@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md), [ARCH-007](../ARCHITECTURE.md#arch-007), [ARCH-026](../ARCHITECTURE.md#arch-026), [ARCH-034](../ARCHITECTURE.md#arch-034)
 - **Touches:** `backend/eslint.config.mjs`, `backend/.prettierrc`, `backend/package.json`, `backend/tsconfig.json`, `frontend/eslint.config.js`, `frontend/.prettierrc`, `frontend/package.json`, `frontend/tsconfig*.json`
-- **Thread:** None
+- **Thread:** quality-tooling
 - **Issue:** [#11](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/11)
 
 ## What

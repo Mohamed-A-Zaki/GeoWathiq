@@ -1,6 +1,6 @@
 # TASK-001: The scaffolds are normalized to the approved backend/ and frontend/ layout on NestJS v12
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
@@ -51,3 +51,41 @@ The existing scaffolds are normalized to the approved `backend/` and `frontend/`
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `backend/` (from `back-end/`) | Renamed | Approved folder layout (How step 1) |
+| `frontend/` (from `front-end/`) | Renamed | Approved folder layout (How step 1) |
+| `backend/package.json` | Modified | Name `geowathiq-backend`; NestJS 11→12 packages; TypeScript `~6.0.3`; `ts-loader ^9.5.4` (How steps 2–3) |
+| `frontend/package.json` | Modified | Name `geowathiq-frontend` (How step 2) |
+| `backend/tsconfig.json` | Modified | Removed deprecated `baseUrl`; added `types: ["node", "jest"]` for TypeScript 6 (How step 3) |
+| `backend/tsconfig.build.json` | Modified | Added `rootDir: "./src"` and `include: ["src"]` for TypeScript 6 (How step 3) |
+| `backend/yarn.lock` | Modified | Lockfile refreshed for NestJS v12 (How step 3) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Repository root lists `backend/` and `frontend/`, and not `back-end/`/`front-end/` | `Get-ChildItem -Force -Name` at the repo root | Pass (only `backend/`, `frontend/` present) |
+| 2 | `backend/package.json` installs and `yarn build` compiles with NestJS v12 and starts without a framework error | `yarn install` + `yarn build`; ran `node dist/main.js`, `GET http://127.0.0.1:3000` → `200 Hello World!`; log `Nest application successfully started` | Pass (Nest `@nestjs/core` 12.6.3, CLI 12.0.15, TypeScript 6.0.3) |
+| 3 | `git log --follow backend/src/main.ts` still reaches the scaffold commit through the rename | `git log --follow --oneline -- backend/src/main.ts` → `b462d1e`, `bdb4325 add project setup` | Pass |
+
+Commands run:
+- `backend`: `yarn install` → success (lockfile saved); `yarn build` → `Done`; `node dist/main.js` → `Nest application successfully started`, `HTTP 200 Hello World!`
+- `frontend`: `yarn build` → `tsc -b && vite build`, `built in 2.88s`, `Done`
+
+### Deviations
+- **TypeScript version:** the How said "currently ... TypeScript 5.x", but the NestJS v12 CLI 12.0.15 bundles/supports TypeScript `~6.0.x`; used `~6.0.3` (matching the frontend), per the task's own rule "the TypeScript version supported by NestJS v12".
+- **Node upgrade during install:** the v12 toolchain (`@nestjs/schematics`/`@angular-devkit`) declares Node `^22.22.3 || ^24.15.0 || >=26`; this machine had 24.14.0. The user upgraded the local Node to LTS v26.15.0 (nvm), after which a plain `yarn install` succeeded (no `--ignore-engines`).
+- **tsconfig edits:** TypeScript 6 required `rootDir`, explicit `types`, and removal of deprecated `baseUrl`; these files are within the task's `Touches`.
+- `frontend/index.html` `<title>front-end</title>` left unchanged: demo application code is out of scope here.
+
+### Follow-ups
+- `backend/tsconfig.build.tsbuildinfo` is emitted by incremental TypeScript 6 builds and is not gitignored; consider adding `*.tsbuildinfo` to `backend/.gitignore` in [TASK-007](TASK-007-quality-tooling-and-boundaries.md) (quality tooling).
+- `frontend/index.html` still sets `<title>front-end</title>`; the real product title belongs to [TASK-003](TASK-003-frontend-platform-foundation.md)/008.

@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [TDR-002](../tdrs/TDR-002-react-vite-spa.md), [TDR-006](../tdrs/TDR-006-tanstack-query.md), [ARCH-004](../ARCHITECTURE.md#arch-004), [ARCH-019](../ARCHITECTURE.md#arch-019), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-030](../ARCHITECTURE.md#arch-030)
 - **Touches:** `frontend/src/shared/config/`, `frontend/src/shared/lib/api/`, `frontend/src/shared/lib/query/`, `frontend/src/shared/types/`, `frontend/src/app/providers.tsx`, `frontend/src/main.tsx`
-- **Thread:** None
+- **Thread:** frontend-platform
 - **Issue:** [#7](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/7)
 
 ## What

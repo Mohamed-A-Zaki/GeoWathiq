@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [TDR-001](../tdrs/TDR-001-typescript.md), [TDR-007](../tdrs/TDR-007-nestjs-v12.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [ARCH-005](../ARCHITECTURE.md#arch-005), [ARCH-009](../ARCHITECTURE.md#arch-009), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-019](../ARCHITECTURE.md#arch-019), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028)
 - **Touches:** `backend/src/main.ts`, `backend/src/app.module.ts`, `backend/src/config/`, `backend/src/common/filters/`, `backend/src/common/interceptors/`, `backend/src/health/`, `backend/test/`
-- **Thread:** None
+- **Thread:** backend-platform
 - **Issue:** [#6](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/6)
 
 ## What
