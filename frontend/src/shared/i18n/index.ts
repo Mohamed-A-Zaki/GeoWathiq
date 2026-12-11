@@ -1,0 +1,110 @@
+import i18n, { type InitOptions } from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import arCommon from './locales/ar/common.json'
+import enCommon from './locales/en/common.json'
+
+/**
+ * Arabic is the product default (PRD-004); English is the only other supported
+ * locale. Feature tasks add their own namespace under locales/{ar,en}/.
+ */
+export const SUPPORTED_LANGUAGES = ['ar', 'en'] as const
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
+
+export const DEFAULT_LANGUAGE: SupportedLanguage = 'ar'
+export const LANGUAGE_STORAGE_KEY = 'geowathiq.language'
+export const DEFAULT_NAMESPACE = 'common'
+
+export const resources = {
+  ar: { common: arCommon },
+  en: { common: enCommon },
+} as const
+
+export function isSupportedLanguage(
+  value: unknown,
+): value is SupportedLanguage {
+  return (
+    typeof value === 'string' &&
+    (SUPPORTED_LANGUAGES as readonly string[]).includes(value)
+  )
+}
+
+export function normalizeLanguage(
+  language: string | undefined,
+): SupportedLanguage {
+  const base = language?.split('-')[0]
+  return isSupportedLanguage(base) ? base : DEFAULT_LANGUAGE
+}
+
+function readStoredLanguage(): SupportedLanguage | null {
+  if (typeof window === 'undefined') {
+    return null
+  }
+
+  try {
+    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY)
+    return isSupportedLanguage(stored) ? stored : null
+  } catch {
+    // Private mode or blocked storage: fall back to the default language.
+    return null
+  }
+}
+
+function writeStoredLanguage(language: SupportedLanguage): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  try {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language)
+  } catch {
+    // The language still changes for this visit even if it cannot be saved.
+  }
+}
+
+/**
+ * Applies lang/dir to the document root and refreshes the localized title
+ * (How step 2). The document is the single place direction is switched.
+ */
+export function applyDocumentLanguage(language: string | undefined): void {
+  const next = normalizeLanguage(language)
+
+  if (typeof document !== 'undefined') {
+    document.documentElement.lang = next
+    document.documentElement.dir = next === 'ar' ? 'rtl' : 'ltr'
+    document.title = i18n.t('app.title', { ns: DEFAULT_NAMESPACE })
+  }
+}
+
+export function getCurrentLanguage(): SupportedLanguage {
+  return normalizeLanguage(i18n.language)
+}
+
+export function setLanguage(language: SupportedLanguage): void {
+  void i18n.changeLanguage(language)
+}
+
+const initialLanguage = readStoredLanguage() ?? DEFAULT_LANGUAGE
+
+i18n.on('languageChanged', (language) => {
+  const next = normalizeLanguage(language)
+  writeStoredLanguage(next)
+  applyDocumentLanguage(next)
+})
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: initialLanguage,
+  fallbackLng: DEFAULT_LANGUAGE,
+  supportedLngs: [...SUPPORTED_LANGUAGES],
+  defaultNS: DEFAULT_NAMESPACE,
+  ns: [DEFAULT_NAMESPACE],
+  interpolation: { escapeValue: false },
+  // Bundled resources: initialize synchronously so the first render and the
+  // document direction already use the saved/default language.
+  initAsync: false,
+  react: { useSuspense: false },
+} satisfies InitOptions)
+
+applyDocumentLanguage(initialLanguage)
+
+export { i18n }

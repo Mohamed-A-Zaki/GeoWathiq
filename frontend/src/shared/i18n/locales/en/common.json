@@ -1,0 +1,21 @@
+{
+  "app": {
+    "title": "GeoWathiq"
+  },
+  "language": {
+    "label": "Language",
+    "change": "Change language",
+    "current": "Current"
+  },
+  "placeholder": {
+    "title": "GeoWathiq",
+    "ready": "Frontend platform ready.",
+    "apiClient": "API client configured: {{status}}",
+    "queryCache": "Server-state cache mounted: {{status}}",
+    "yes": "yes",
+    "no": "no",
+    "sampleDate": "Sample date:",
+    "sampleCount": "Asset count:",
+    "sampleAssetNumber": "Asset number:"
+  }
+}

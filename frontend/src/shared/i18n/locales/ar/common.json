@@ -1,0 +1,21 @@
+{
+  "app": {
+    "title": "جيو واثق"
+  },
+  "language": {
+    "label": "اللغة",
+    "change": "تغيير اللغة",
+    "current": "الحالية"
+  },
+  "placeholder": {
+    "title": "جيو واثق",
+    "ready": "منصة الواجهة جاهزة.",
+    "apiClient": "تم إعداد عميل واجهة برمجة التطبيقات: {{status}}",
+    "queryCache": "تم تحميل ذاكرة حالة الخادم: {{status}}",
+    "yes": "نعم",
+    "no": "لا",
+    "sampleDate": "تاريخ تجريبي:",
+    "sampleCount": "عدد الأصول:",
+    "sampleAssetNumber": "رقم الأصل:"
+  }
+}
