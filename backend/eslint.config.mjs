@@ -33,6 +33,20 @@ const backendPolicies = [
     },
   },
   {
+    // A Nest module imports another module's module file to consume its
+    // exported service (ARCH-006); this is wiring, not data access.
+    from: {
+      element: { type: 'module' },
+      file: { categories: 'nest-module' },
+    },
+    allow: {
+      to: {
+        element: { type: 'module' },
+        file: { categories: 'nest-module' },
+      },
+    },
+  },
+  {
     // Modules may use shared infrastructure helpers.
     from: { element: { type: 'module' } },
     allow: { to: { element: { type: 'common' } } },
