@@ -1,6 +1,6 @@
 # TASK-040: E2E suites run in band
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
@@ -49,3 +49,29 @@ The backend e2e script runs Jest in band, so a last-admin test cannot demote an 
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/package.json | Modified | Appended `--runInBand` to the `test:e2e` script, keeping `--env-file-if-exists=.env`, `--experimental-vm-modules`, and `--config ./test/jest-e2e.json` (How step 1) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given the `test:e2e` script, when inspected, then it passes `--runInBand` to Jest | Read `backend/package.json` line 23: `... --config ./test/jest-e2e.json --runInBand` | Pass |
+| 2 | Given `yarn test:e2e`, when it runs, then all e2e suites pass sequentially and no suite changes another suite's admin role while it is running | `yarn test:e2e` : 5 suites, 48 tests passed; Jest `--runInBand` runs suites serially in one process | Pass |
+| 3 | Given the existing `yarn test:e2e --runInBand` verification, when rerun, then it still passes | `yarn test:e2e --runInBand` : 5 suites, 48 tests passed | Pass |
+
+Commands run: `yarn test:e2e` : 5 suites / 48 tests passed (7.8 s); `yarn test:e2e --runInBand` : 5 suites / 48 tests passed (8.5 s); `yarn typecheck` : pass; `yarn lint` : pass.
+
+### Deviations
+- How step 3 expected "four suites and 36 tests". The backend now has five e2e suites (app, auth, guards, users, categories) and 48 tests, so the planned counts are stale; all suites still pass and `--runInBand` keeps them sequential. No plan or spec change needed.
+
+### Follow-ups
+- None.

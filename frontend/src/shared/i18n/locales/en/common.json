@@ -37,6 +37,71 @@
     "roleTitle": "Your role",
     "sectionsTitle": "Sections you can open"
   },
+  "users": {
+    "title": "Users",
+    "subtitle": "Create and manage account access.",
+    "add": "Add user",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "empty": "No accounts yet. Add the first user to get started.",
+    "errorTitle": "Could not load accounts",
+    "errorMessage": "Something went wrong while loading the accounts.",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "createdAt": "Created",
+      "actions": "Actions"
+    },
+    "actions": {
+      "edit": "Edit",
+      "resetPassword": "Reset password",
+      "delete": "Delete"
+    },
+    "fields": {
+      "name": "Full name",
+      "namePlaceholder": "e.g. Field Inspector",
+      "email": "Email",
+      "emailPlaceholder": "name@example.com",
+      "role": "Role",
+      "rolePlaceholder": "Select a role",
+      "password": "Password",
+      "passwordPlaceholder": "Enter a password"
+    },
+    "create": {
+      "title": "Add user",
+      "description": "Create an account and share its initial password securely.",
+      "submit": "Create user"
+    },
+    "edit": {
+      "title": "Edit user",
+      "description": "Update this account's details.",
+      "submit": "Save changes"
+    },
+    "reset": {
+      "title": "Reset password",
+      "description": "Set a new password for {{name}}.",
+      "submit": "Reset password"
+    },
+    "delete": {
+      "title": "Delete user?",
+      "description": "{{name}} will be permanently removed. This action cannot be undone.",
+      "confirm": "Delete"
+    },
+    "validation": {
+      "nameRequired": "Name is required.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Enter a valid email address.",
+      "passwordRequired": "Password is required."
+    },
+    "errors": {
+      "duplicateEmail": "A user with this email already exists.",
+      "lastAdmin": "At least one active System Admin is required.",
+      "createdAssets": "This user created assets and cannot be deleted.",
+      "notFound": "The account no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
   "placeholder": {
     "title": "GeoWathiq",
     "ready": "Frontend platform ready.",

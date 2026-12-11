@@ -11,3 +11,9 @@ export interface LoginCredentials {
 export interface AuthResponse {
   user: AuthUser
 }
+
+/** Body for `PATCH /auth/password` (no current password; the session identifies the account). */
+export interface ChangePasswordPayload {
+  newPassword: string
+  confirmPassword: string
+}

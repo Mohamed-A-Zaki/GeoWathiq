@@ -1,6 +1,6 @@
 # TASK-021: The backend stores assets with a generated number, required location, and read-only dates
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
@@ -45,3 +45,49 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `backend/src/modules/assets/dto/asset-location.dto.ts` | Created | Validates `{ lat, lng }` with the `[-90, 90]` / `[-180, 180]` ranges (How step 3; [PRD-021](../prds/PRD-021-asset-location-requirement.md)) |
+| `backend/src/modules/assets/dto/create-asset.dto.ts` | Created | Admin create payload: name, categoryId, status (optional), location, photoPath, notes; no number or dates (How step 2) |
+| `backend/src/modules/assets/dto/update-asset.dto.ts` | Created | Editable fields only; the whitelist rejects number/creator/date (How step 5) |
+| `backend/src/modules/assets/dto/list-assets-query.dto.ts` | Created | `page`/`pageSize` with defaults 1/20 and maximum 100 (How step 4) |
+| `backend/src/modules/assets/assets.service.ts` | Created | Create, newest-first page, read, update, hard delete; generated number reloaded from the DB; category check through `CategoriesService` (How steps 2–6) |
+| `backend/src/modules/assets/assets.controller.ts` | Created | `/assets` endpoints with admin-only writes and the session user as creator (How steps 2–6) |
+| `backend/src/modules/assets/assets.module.ts` | Created | Wires the entity repository and the exported `CategoriesService` |
+| `backend/src/app.module.ts` | Modified | Registers `AssetsModule` |
+| `backend/test/assets.e2e-spec.ts` | Created | CRUD, number, default status, location bounds, read-only fields, pagination, and role denial (How step 6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a valid create request, when saved, then it has an `AST-` number from the sequence, a server `created_at`, the chosen category/status/location, and the request user as creator | `assets.e2e-spec.ts > POST ... creates an asset with a generated number, server date, default status, chosen location, and the request user as creator`; `... assigns different numbers to consecutive assets` | Pass |
+| 2 | Given no location or an out-of-range latitude/longitude, when create or update is called, then 400 and nothing is saved | `assets.e2e-spec.ts > POST ... rejects a missing or out-of-range location with 400 and saves nothing`; `PATCH ... rejects an out-of-range location with 400 and keeps the stored location` | Pass |
+| 3 | Given an existing asset, when an update includes `assetNumber` or `createdAt`, then those values are rejected and the stored values stay unchanged | `assets.e2e-spec.ts > PATCH ... rejects assetNumber or createdAt in the body with 400 and keeps the stored values` | Pass |
+| 4 | Given an asset, when it is deleted, then the row is permanently removed and later reads return 404 | `assets.e2e-spec.ts > DELETE ... permanently removes the row so later reads are 404` | Pass |
+| 5 | Given a Viewer, when they call create, update, or delete, then 403 | `assets.e2e-spec.ts > POST ... blocks a Viewer with 403`; `PATCH ... blocks a Viewer with 403`; `DELETE ... blocks a Viewer with 403` | Pass |
+
+Extra checks: `GET /api/v1/assets` returns `{ items, total, page, pageSize }` newest-first with defaults and the 100 cap; `GET /api/v1/assets/:id` returns one asset and 404 `ASSET_NOT_FOUND`; an unknown category returns 400 `INVALID_CATEGORY` and saves nothing.
+
+Commands run:
+- `yarn typecheck` → exit 0
+- `yarn lint` → exit 0, no findings
+- `yarn build` → `Done`
+- `yarn test --runInBand` → 3 suites, 15 tests passed
+- `yarn test:e2e assets.e2e-spec` → 1 suite, 19 tests passed
+- `yarn test:e2e` → 6 suites, 67 tests passed
+
+### Deviations
+- **List envelope:** `GET /api/v1/assets` returns `{ items, total, page, pageSize }`, the exact shape [TASK-023](TASK-023-asset-search-filter-and-map-feed.md) extends, so the hooks and list page can build on it without a later contract change.
+- **Category existence:** checked through the exported `CategoriesService` as [TASK-019](TASK-019-categories-backend.md) recommended; because that service has no by-id lookup, `findAll()` is used. The `assets` module still does not import the category entity ([ARCH-006](../ARCHITECTURE.md#arch-006)).
+- **Number reload:** after insert the row is reloaded to return the database-generated `assetNumber`, as [TASK-005](TASK-005-initial-schema-and-entities.md) flagged for this task.
+
+### Follow-ups
+- Add a lightweight `CategoriesService` by-id existence check so asset validation does not load every category; this is a small refactor for `task-planner`, not part of this task.

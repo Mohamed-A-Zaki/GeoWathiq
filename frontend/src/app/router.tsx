@@ -1,10 +1,41 @@
+import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
-import { LoginPage } from '@/features/auth'
+import { ChangePasswordPage, LoginPage } from '@/features/auth'
+import { UsersPage } from '@/features/users'
+import { useSessionStore } from '@/shared/stores/session.store'
 import { AppShell } from './layouts/AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
-import { ChangePasswordPendingPage } from './pages/ChangePasswordPendingPage'
 import { HomePage } from './pages/HomePage'
 import { UnauthorizedPage } from './pages/UnauthorizedPage'
+
+/**
+ * Keeps `/change-password` for must-change users only; a user without the flag
+ * is sent back to the app (How step 1, PRD-035).
+ */
+function ChangePasswordRoute() {
+  const mustChangePassword = useSessionStore(
+    (state) => state.user?.mustChangePassword ?? false,
+  )
+
+  if (!mustChangePassword) {
+    return <Navigate to="/" replace />
+  }
+
+  return <ChangePasswordPage />
+}
+
+/**
+ * Admin-only area guard: a Viewer is sent to the 403 page (PRD-002, How step 2).
+ */
+function SystemAdminRoute({ children }: { children: ReactNode }) {
+  const role = useSessionStore((state) => state.user?.role)
+
+  if (role !== 'system_admin') {
+    return <Navigate to="/403" replace />
+  }
+
+  return <>{children}</>
+}
 
 const router = createBrowserRouter([
   {
@@ -18,7 +49,17 @@ const router = createBrowserRouter([
         <AppShell />
       </ProtectedRoute>
     ),
-    children: [{ index: true, element: <HomePage /> }],
+    children: [
+      { index: true, element: <HomePage /> },
+      {
+        path: 'users',
+        element: (
+          <SystemAdminRoute>
+            <UsersPage />
+          </SystemAdminRoute>
+        ),
+      },
+    ],
   },
   {
     path: '/403',
@@ -32,7 +73,7 @@ const router = createBrowserRouter([
     path: '/change-password',
     element: (
       <ProtectedRoute allowMustChangePassword>
-        <ChangePasswordPendingPage />
+        <ChangePasswordRoute />
       </ProtectedRoute>
     ),
   },

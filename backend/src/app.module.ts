@@ -5,6 +5,7 @@ import { AppConfigModule } from './config/app-config.module';
 import type { AppConfig } from './config/configuration';
 import { buildDatabaseOptions } from './database/data-source';
 import { HealthModule } from './health/health.module';
+import { AssetsModule } from './modules/assets/assets.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 
@@ -26,6 +27,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
     HealthModule,
     AuthModule,
     CategoriesModule,
+    AssetsModule,
   ],
 })
 export class AppModule {}
