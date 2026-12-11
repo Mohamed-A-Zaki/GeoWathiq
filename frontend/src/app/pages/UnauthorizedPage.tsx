@@ -20,7 +20,11 @@ export function UnauthorizedPage() {
         <div className="flex w-full max-w-md flex-col gap-4">
           <Alert variant="error">
             <ShieldAlert aria-hidden="true" />
-            <AlertTitle>{t('unauthorized.title')}</AlertTitle>
+            <AlertTitle>
+              <h1 className="text-lg font-semibold">
+                {t('unauthorized.title')}
+              </h1>
+            </AlertTitle>
             <AlertDescription>{t('unauthorized.message')}</AlertDescription>
           </Alert>
           <Link

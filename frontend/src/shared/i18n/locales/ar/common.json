@@ -62,7 +62,7 @@
       "name": "الاسم الكامل",
       "namePlaceholder": "مثال: مفتش ميداني",
       "email": "البريد الإلكتروني",
-      "emailPlaceholder": "name@example.com",
+      "emailPlaceholder": "أدخل البريد الإلكتروني",
       "role": "الدور",
       "rolePlaceholder": "اختر الدور",
       "password": "كلمة المرور",

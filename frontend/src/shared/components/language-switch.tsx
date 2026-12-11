@@ -28,11 +28,14 @@ const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
 }
 
 export function LanguageSwitch({ className }: { className?: string }) {
+  // The active language comes from the i18n singleton, not from props, so the
+  // React Compiler must re-evaluate it on every language change.
+  'use no memo'
   const { t } = useTranslation()
   const currentLanguage = getCurrentLanguage()
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
@@ -42,7 +45,12 @@ export function LanguageSwitch({ className }: { className?: string }) {
           aria-label={t('language.change')}
         >
           <Languages aria-hidden="true" className="size-4" />
-          <span lang={currentLanguage}>{LANGUAGE_NAMES[currentLanguage]}</span>
+          <span
+            lang={currentLanguage}
+            dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}
+          >
+            {LANGUAGE_NAMES[currentLanguage]}
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="min-w-40">
@@ -57,13 +65,10 @@ export function LanguageSwitch({ className }: { className?: string }) {
           }}
         >
           {SUPPORTED_LANGUAGES.map((language) => (
-            <DropdownMenuRadioItem
-              key={language}
-              value={language}
-              lang={language}
-              dir={language === 'ar' ? 'rtl' : 'ltr'}
-            >
-              {LANGUAGE_NAMES[language]}
+            <DropdownMenuRadioItem key={language} value={language}>
+              <span lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+                {LANGUAGE_NAMES[language]}
+              </span>
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

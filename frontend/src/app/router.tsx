@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
+import { CategoriesPage } from '@/features/categories'
 import { UsersPage } from '@/features/users'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { AppShell } from './layouts/AppShell'
@@ -56,6 +57,14 @@ const router = createBrowserRouter([
         element: (
           <SystemAdminRoute>
             <UsersPage />
+          </SystemAdminRoute>
+        ),
+      },
+      {
+        path: 'categories',
+        element: (
+          <SystemAdminRoute>
+            <CategoriesPage />
           </SystemAdminRoute>
         ),
       },

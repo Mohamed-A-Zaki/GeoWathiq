@@ -62,7 +62,7 @@
       "name": "Full name",
       "namePlaceholder": "e.g. Field Inspector",
       "email": "Email",
-      "emailPlaceholder": "name@example.com",
+      "emailPlaceholder": "Enter your email",
       "role": "Role",
       "rolePlaceholder": "Select a role",
       "password": "Password",

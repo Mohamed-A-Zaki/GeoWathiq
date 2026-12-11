@@ -1,0 +1,49 @@
+{
+  "title": "Categories",
+  "subtitle": "Create and maintain the asset categories.",
+  "add": "Add category",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "empty": "No categories yet. Add the first category to get started.",
+  "errorTitle": "Could not load categories",
+  "errorMessage": "Something went wrong while loading the categories.",
+  "columns": {
+    "name": "Name",
+    "description": "Description",
+    "actions": "Actions"
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "fields": {
+    "name": "Name",
+    "namePlaceholder": "e.g. Light poles",
+    "description": "Description",
+    "descriptionPlaceholder": "Optional details about this category"
+  },
+  "create": {
+    "title": "Add category",
+    "description": "Create a category for grouping assets.",
+    "submit": "Create category"
+  },
+  "edit": {
+    "title": "Edit category",
+    "description": "Update this category's name or description.",
+    "submit": "Save changes"
+  },
+  "delete": {
+    "title": "Delete category?",
+    "description": "\"{{name}}\" will be permanently removed. Categories that still have assets cannot be deleted.",
+    "confirm": "Delete"
+  },
+  "validation": {
+    "nameRequired": "Name is required."
+  },
+  "errors": {
+    "duplicateName": "A category with this name already exists.",
+    "inUse": "This category still has assets and cannot be deleted.",
+    "notFound": "The category no longer exists.",
+    "generic": "Something went wrong. Try again."
+  }
+}

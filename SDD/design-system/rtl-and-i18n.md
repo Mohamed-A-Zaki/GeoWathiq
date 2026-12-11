@@ -48,8 +48,13 @@ shadcn/ui support logical properties natively ([TDR-003](../tdrs/TDR-003-tailwin
 
 - Isolate mixed-direction runs (asset numbers, emails, coordinates) with unicode
   bidi isolation (or `dir` attributes) so punctuation stays on the correct side.
-- Emails and URLs remain LTR even in RTL sentences.
-- Placeholder and error text follow the field's direction, not the page's.
+- **Editable inputs follow the page direction** ([DS-023](README.md#ds-023)):
+  do not force `dir="ltr"` on an input, including email fields, so the label,
+  placeholder, and typed text share the page's direction.
+- Emails and URLs **shown as read-only data** inside RTL text still stay
+  LTR-isolated; the isolation applies to the value, not to an editable field.
+- Placeholder and error text follow the field's direction, which is the page's
+  direction for editable inputs.
 
 ## Text expansion
 

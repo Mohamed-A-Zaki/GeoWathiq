@@ -1,6 +1,6 @@
 # TASK-037: Sign-out clears all cached server data
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
@@ -40,3 +40,36 @@ Reviewed finding 2 (Should fix, security) from the [TASK-014](TASK-014-login-ses
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `frontend/src/features/auth/api/useLogout.ts` | Modified | `onSuccess` now calls `queryClient.clear()` instead of removing only `authKeys.all`, and the unused `authKeys` import was removed; the mutation signature and hook export are unchanged (How steps 1-2) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given cached queries from a previous signed-in user, When the logout mutation succeeds, Then `queryClient.getQueryCache().getAll()` is empty | Temporary Playwright harness page rendering `useLogout` inside a `QueryClientProvider` (no `ProtectedRoute`/`useMe` observer), signed in through the API, seeded `['auth','me']`, `['assets']`, and `['asset-categories']`, then awaited `mutateAsync()`: after keys were `[]` | Pass |
+| 2 | Given a successful sign-out, When the session store is read, Then `user` is null and `status` is `anonymous` | Same harness result: `user: null`, `status: "anonymous"` | Pass |
+| 3 | Given the [TASK-014](TASK-014-login-session-and-route-guard.md) login, boot, guard, and 403 checks, When re-verified, Then they still pass | Temporary Playwright harness: viewer login reached `/` and `/auth/me` 200; a must-change user reached `/change-password`; wrong password stayed on `/login` with the generic message and `/auth/me` 401; reload restored the session; anonymous `/` redirected to `/login`; `/403` showed "Not authorized" with `/auth/me` still 200. App-level sign-out through the shell also left no `assets`/`asset-categories` cache entries | Pass |
+
+Commands run:
+- `frontend`: `yarn typecheck` → pass.
+- `frontend`: `yarn lint` → pass, no findings.
+- `frontend`: `yarn prettier --check src/features/auth/api/useLogout.ts` → pass.
+- `frontend`: `yarn format:check` → fails only on five files owned by other in-flight threads (`LoginPage.test.tsx`, `CategoriesTable.tsx`, `CategoryDialog.tsx`, `errorMessages.ts`, `CategoriesPage.tsx`); the changed file passes Prettier.
+- `frontend`: `$env:VITE_API_URL='http://localhost:3000/api/v1'; yarn build` → `tsc -b && vite build` pass (892.64 kB bundle warning only).
+- Temporary Playwright harness against the local PostGIS API and Vite dev server → 18/18 checks passed; the harness pages, temporary `task037-*` accounts, and servers were removed afterwards.
+
+### Deviations
+- **AC1 is verified at the hook level:** in the running app a sign-out also unmounts `ProtectedRoute`, whose still-mounted `useMe` observer refetches `/auth/me` after `queryClient.clear()` and re-creates a single errored `['auth','me']` entry (401). That entry is anonymous and holds no previous-account data, so the security intent is met and the hook itself empties the cache at the moment the mutation succeeds, as the How specifies.
+- **Isolation from concurrent threads:** a temporary viewer and must-change account were created for the harness instead of the shared seeded admin, because another thread changed the admin row during the run. Both temporary accounts were deleted afterwards.
+
+### Follow-ups
+- If a later task needs the cache literally empty after navigation (not just at mutation success), address the unmounting boot observer refetch (for example by navigating before clearing or by removing the boot observer), which is outside TASK-037's single-file scope.

@@ -43,7 +43,9 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **Tokens:** `input.*`.
 - **A11y:** always paired with a `<label>`; placeholders are hints, not labels;
   errors use `aria-describedby` and `aria-invalid`.
-- **RTL:** text alignment follows `dir`; numbers stay LTR inside RTL text.
+- **RTL:** inputs inherit the page direction and must not force `dir="ltr"`
+  (including email fields); text alignment follows `dir`; numbers stay LTR inside
+  RTL text ([DS-023](README.md#ds-023)).
 
 ## Form field
 

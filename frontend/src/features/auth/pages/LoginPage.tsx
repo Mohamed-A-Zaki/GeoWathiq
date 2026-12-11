@@ -110,7 +110,6 @@ export function LoginPage() {
                         <Input
                           {...field}
                           type="email"
-                          dir="ltr"
                           autoComplete="username"
                           inputMode="email"
                           placeholder={t('login.emailPlaceholder')}
@@ -130,7 +129,6 @@ export function LoginPage() {
                         <Input
                           {...field}
                           type="password"
-                          dir="ltr"
                           autoComplete="current-password"
                           placeholder={t('login.passwordPlaceholder')}
                         />

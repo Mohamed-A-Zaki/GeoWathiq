@@ -148,7 +148,6 @@ export function EditUserDialog({
                     <Input
                       {...field}
                       type="email"
-                      dir="ltr"
                       autoComplete="off"
                       inputMode="email"
                       placeholder={t('users.fields.emailPlaceholder')}

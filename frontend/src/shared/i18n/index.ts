@@ -1,8 +1,10 @@
 import i18n, { type InitOptions } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import arAuth from './locales/ar/auth.json'
+import arCategories from './locales/ar/categories.json'
 import arCommon from './locales/ar/common.json'
 import enAuth from './locales/en/auth.json'
+import enCategories from './locales/en/categories.json'
 import enCommon from './locales/en/common.json'
 
 /**
@@ -17,8 +19,8 @@ export const LANGUAGE_STORAGE_KEY = 'geowathiq.language'
 export const DEFAULT_NAMESPACE = 'common'
 
 export const resources = {
-  ar: { common: arCommon, auth: arAuth },
-  en: { common: enCommon, auth: enAuth },
+  ar: { common: arCommon, auth: arAuth, categories: arCategories },
+  en: { common: enCommon, auth: enAuth, categories: enCategories },
 } as const
 
 export function isSupportedLanguage(
@@ -99,7 +101,7 @@ void i18n.use(initReactI18next).init({
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: [...SUPPORTED_LANGUAGES],
   defaultNS: DEFAULT_NAMESPACE,
-  ns: [DEFAULT_NAMESPACE, 'auth'],
+  ns: [DEFAULT_NAMESPACE, 'auth', 'categories'],
   interpolation: { escapeValue: false },
   // Bundled resources: initialize synchronously so the first render and the
   // document direction already use the saved/default language.
