@@ -9,6 +9,17 @@
     box-sizing: border-box;
   }
 
+  /*
+   * shadcn primitives use border utilities without a color; resolve them to the
+   * semantic border token instead of the Tailwind v4 currentColor default.
+   * outline-color is preset so the focus ring does not transition from
+   * currentColor when :focus-visible starts.
+   */
+  * {
+    border-color: var(--color-border-default);
+    outline-color: var(--color-focus-ring);
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -32,11 +43,6 @@
   ::selection {
     background-color: var(--color-primary-100);
     color: var(--color-text-primary);
-  }
-
-  :focus-visible {
-    outline: var(--focus-width) solid var(--color-focus-ring);
-    outline-offset: var(--focus-offset);
   }
 
   a {
@@ -63,6 +69,16 @@
   p {
     margin-block: 0;
   }
+}
+
+/*
+ * Unlayered on purpose: shadcn primitives use outline-none utilities, and this
+ * rule must win over the utilities layer so the DS-017 focus indicator is never
+ * suppressed.
+ */
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 @media (prefers-reduced-motion: reduce) {
