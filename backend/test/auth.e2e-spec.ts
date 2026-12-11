@@ -34,6 +34,7 @@ jest.setTimeout(30000);
 
 const PASSWORD = 'correct-horse-battery';
 const NEW_PASSWORD = 'a-brand-new-password';
+const ALLOWED_ORIGIN = 'http://localhost:5173';
 const createdEmails: string[] = [];
 
 function uniqueEmail(label: string): string {
@@ -129,6 +130,7 @@ describe('Authentication (e2e)', () => {
     it('sets an HTTP-only session cookie and returns the user without credentials', async () => {
       const response = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: loginEmail, password: PASSWORD })
         .expect(200);
 
@@ -159,6 +161,7 @@ describe('Authentication (e2e)', () => {
     it('rejects a wrong password with the generic error and no user data', async () => {
       const response = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: loginEmail, password: 'not-the-password' })
         .expect(401);
 
@@ -172,6 +175,7 @@ describe('Authentication (e2e)', () => {
     it('rejects an unknown email with the same generic error', async () => {
       const response = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: uniqueEmail('missing'), password: PASSWORD })
         .expect(401);
 
@@ -186,6 +190,7 @@ describe('Authentication (e2e)', () => {
     it('restores the signed-in user from the session cookie', async () => {
       const login = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: loginEmail, password: PASSWORD })
         .expect(200);
 
@@ -218,6 +223,7 @@ describe('Authentication (e2e)', () => {
 
       const login = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email, password: PASSWORD })
         .expect(200);
 
@@ -236,12 +242,14 @@ describe('Authentication (e2e)', () => {
     it('clears the session cookie and returns 204', async () => {
       const login = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: loginEmail, password: PASSWORD })
         .expect(200);
 
       const response = await request(server())
         .post('/api/v1/auth/logout')
         .set('Cookie', sessionCookieValue(login))
+        .set('Origin', ALLOWED_ORIGIN)
         .expect(204);
 
       const setCookie = sessionSetCookie(response);
@@ -254,6 +262,7 @@ describe('Authentication (e2e)', () => {
     async function loginAsPasswordUser(): Promise<string> {
       const login = await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: passwordEmail, password: PASSWORD })
         .expect(200);
 
@@ -266,6 +275,7 @@ describe('Authentication (e2e)', () => {
       const response = await request(server())
         .patch('/api/v1/auth/password')
         .set('Cookie', cookie)
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ newPassword: '', confirmPassword: '' })
         .expect(400);
 
@@ -280,6 +290,7 @@ describe('Authentication (e2e)', () => {
       const response = await request(server())
         .patch('/api/v1/auth/password')
         .set('Cookie', cookie)
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ newPassword: NEW_PASSWORD, confirmPassword: 'different' })
         .expect(400);
 
@@ -294,6 +305,7 @@ describe('Authentication (e2e)', () => {
       const response = await request(server())
         .patch('/api/v1/auth/password')
         .set('Cookie', cookie)
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ newPassword: PASSWORD, confirmPassword: PASSWORD })
         .expect(400);
 
@@ -308,6 +320,7 @@ describe('Authentication (e2e)', () => {
       const response = await request(server())
         .patch('/api/v1/auth/password')
         .set('Cookie', cookie)
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ newPassword: NEW_PASSWORD, confirmPassword: NEW_PASSWORD })
         .expect(200);
 
@@ -336,10 +349,12 @@ describe('Authentication (e2e)', () => {
       // The new password signs in; the old one no longer does.
       await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: passwordEmail, password: NEW_PASSWORD })
         .expect(200);
       await request(server())
         .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
         .send({ email: passwordEmail, password: PASSWORD })
         .expect(401);
     });

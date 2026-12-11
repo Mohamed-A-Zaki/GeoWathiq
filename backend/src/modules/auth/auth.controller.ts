@@ -8,18 +8,18 @@ import {
   Post,
   Req,
   Res,
-  UseGuards,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { CookieOptions, Response } from 'express';
+import { AllowDuringMustChange } from '../../common/decorators/allow-during-must-change.decorator';
+import { Public } from '../../common/decorators/public.decorator';
 import type { AppConfig } from '../../config/configuration';
 import { AuthService } from './auth.service';
 import { SESSION_COOKIE_NAME, SESSION_MAX_AGE_MS } from './auth.constants';
 import type { AuthenticatedRequest, PublicUser } from './auth.types';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { LoginDto } from './dto/login.dto';
-import { JwtAuthGuard } from './jwt-auth.guard';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -30,6 +30,7 @@ export class AuthController {
   ) {}
 
   @Post('login')
+  @Public()
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Sign in and set the HTTP-only session cookie' })
   async login(
@@ -43,7 +44,7 @@ export class AuthController {
   }
 
   @Get('me')
-  @UseGuards(JwtAuthGuard)
+  @AllowDuringMustChange()
   @ApiCookieAuth(SESSION_COOKIE_NAME)
   @ApiOperation({
     summary: 'Return the signed-in user from the session cookie',
@@ -53,6 +54,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @AllowDuringMustChange()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Clear the session cookie' })
   logout(@Res({ passthrough: true }) response: Response): void {
@@ -63,7 +65,7 @@ export class AuthController {
   }
 
   @Patch('password')
-  @UseGuards(JwtAuthGuard)
+  @AllowDuringMustChange()
   @ApiCookieAuth(SESSION_COOKIE_NAME)
   @ApiOperation({ summary: 'Change the signed-in user password' })
   async changePassword(

@@ -12,6 +12,7 @@ import { IsString } from 'class-validator';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
+import { Public } from './../src/common/decorators/public.decorator';
 import { configureApp } from './../src/main';
 
 class EchoDto {
@@ -32,6 +33,7 @@ interface OpenApiDocument {
 }
 
 @Controller('validation-probe')
+@Public()
 class ValidationProbeController {
   @Post()
   echo(@Body() dto: EchoDto): EchoDto {
@@ -92,6 +94,7 @@ describe('Platform surface (e2e)', () => {
   it('returns a 400 error envelope with details for an invalid DTO', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/validation-probe')
+      .set('Origin', 'http://localhost:5173')
       .send({ name: 123 })
       .expect(400);
 
@@ -106,6 +109,7 @@ describe('Platform surface (e2e)', () => {
   it('rejects unknown properties on a DTO', async () => {
     const response = await request(app.getHttpServer())
       .post('/api/v1/validation-probe')
+      .set('Origin', 'http://localhost:5173')
       .send({ name: 'ok', extra: true })
       .expect(400);
 
