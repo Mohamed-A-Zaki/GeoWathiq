@@ -31,6 +31,45 @@
 $ yarn install
 ```
 
+## Local configuration
+
+Copy `.env.example` to `.env` and fill in local values. Required variables:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection URL, e.g. `postgres://geowathiq:<password>@localhost:5432/geowathiq` |
+| `JWT_SECRET` | Secret used to sign the session cookie |
+| `APP_ORIGINS` | Comma-separated origins allowed by CORS and the CSRF check |
+| `UPLOADS_DIR` | Local directory for asset photos |
+| `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD` | Initial System Admin used by `yarn seed` (see [TASK-006](../SDD/tasks/TASK-006-seed-admin-and-categories.md)) |
+
+Never commit a real `.env`; it is ignored by Git.
+
+## Local database (PostgreSQL + PostGIS)
+
+Local development uses a native PostgreSQL 19 installation with PostGIS, not
+Docker ([TDR-008](../SDD/tdrs/TDR-008-postgres-postgis.md)). Install PostgreSQL
+and PostGIS with the EDB installer and StackBuilder, then create the role,
+database, and extensions as the `postgres` superuser:
+
+```sql
+CREATE ROLE geowathiq WITH LOGIN PASSWORD '<your-local-password>';
+CREATE DATABASE geowathiq OWNER geowathiq;
+\c geowathiq
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+SELECT postgis_version();
+```
+
+Migrations are versioned with TypeORM ([TDR-013](../SDD/tdrs/TDR-013-typeorm-migrations.md))
+and run from the command line:
+
+```bash
+$ yarn migration:run       # apply pending migrations
+$ yarn migration:revert    # revert the last migration
+$ yarn migration:generate src/database/migrations/<Name>  # generate from entity changes
+```
+
 ## Compile and run the project
 
 ```bash

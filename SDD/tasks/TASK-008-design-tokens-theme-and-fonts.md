@@ -1,6 +1,6 @@
 # TASK-008: The frontend applies the approved design tokens, theme, and fonts
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
@@ -43,3 +43,38 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| frontend/src/styles/theme.css | Created | Tailwind v4 `@theme` tokens, shadcn/ui variable aliases, light-only `color-scheme` (How steps 1–2, 4) |
+| frontend/src/styles/globals.css | Created | Base body, focus-visible ring, selection, logical-property and reduced-motion rules (How step 3) |
+| frontend/index.html | Modified | Google Fonts preconnects and IBM Plex Sans Arabic / Sans / Mono request (How step 4) |
+| frontend/vite.config.ts | Modified | Registered `@tailwindcss/vite` (How step 1) |
+| frontend/src/main.tsx | Modified | Imports `theme.css` and `globals.css`; dropped the old `index.css` import so the Vite demo styles and dark media query no longer apply (How step 3) |
+| frontend/package.json | Modified | Added `tailwindcss` and `@tailwindcss/vite` dev dependencies (How step 1) |
+| frontend/yarn.lock | Modified | Locked Tailwind v4 packages (How step 1) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given the app running, When the body is inspected, Then its font family resolves to IBM Plex Sans Arabic and the primary token is `#176B52`. | `yarn build`, then inspect `frontend/dist/assets/index-*.css`: `body{...font-family:var(--font-arabic)...}`, `--font-arabic:"IBM Plex Sans Arabic", ...`, `--color-primary-600:#176b52` (same value, minifier lowercased the hex). | Pass |
+| 2 | Given a component using `space.4`, `radius.*`, or `color.status.*`, When it renders, Then the computed values match SDD/design-system/tokens.md. | Temporary `src/styles/__token-check.html` with `p-4 rounded-sm bg-status-good-bg text-status-good-fg font-arabic` -> `yarn build` produced `.p-4{padding:var(--spacing-4)}` (`16px`), `.rounded-sm{border-radius:var(--radius-sm)}` (`4px`), `.bg-status-good-bg{background-color:var(--color-status-good-bg)}` -> `color.success.50` `#EAF7EF`, `.text-status-good-fg` -> `color.success.700` `#15803D`, `.font-arabic{font-family:var(--font-arabic)}`. Temporary file removed after the check. | Pass |
+| 3 | Given the production build, When it is inspected, Then the Google Fonts families are requested from the CDN and no self-hosted font files are bundled. | `frontend/dist/index.html` contains the `fonts.googleapis.com` / `fonts.gstatic.com` preconnects and the IBM Plex Sans Arabic, IBM Plex Sans, and IBM Plex Mono request. `dist` contains no font files and the compiled CSS has zero `@font-face` rules. | Pass |
+| 4 | Given the app, When the OS prefers dark mode, Then the rendered theme stays light (no dark-mode variables are active). | Inspected the production CSS: zero `prefers-color-scheme: dark` rules and `:root{color-scheme:light}` is present; `index.css` (which held the old dark media query) is no longer imported. | Pass |
+
+Commands run: `yarn add -D tailwindcss @tailwindcss/vite` (Tailwind 4.3.5 installed) : success; `yarn build` : success; `yarn typecheck` : success; `yarn lint` : success; `yarn format:check` : success.
+
+### Deviations
+- `theme.css` uses `@theme static` so every design token variable is present in the built CSS even when no utility consumes it yet (needed for the token-as-contract verification; no values changed).
+- The old `frontend/src/index.css` import was removed from `main.tsx`; the file itself was left on disk (unused) because deleting demo files is outside this task.
+
+### Follow-ups
+- Old Vite demo files `frontend/src/index.css`, `frontend/src/App.css`, `frontend/src/App.tsx`, and the demo assets are now unused; consider a Refactor/cleanup task to remove them.
+- Runtime browser inspection of the loaded font can be repeated once the app shell exists; this task verified the compiled CSS and font request statically.

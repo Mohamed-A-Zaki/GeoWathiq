@@ -1,0 +1,319 @@
+@import 'tailwindcss';
+
+/*
+ * GeoWathiq design tokens.
+ * Values are owned by SDD/design-system/tokens.md; this file is the single
+ * runtime mapping for Tailwind v4 (@theme) and shadcn/ui CSS variables.
+ */
+@theme static {
+  /* Primitive color - Primary (Deep Saudi Green) */
+  --color-primary-50: #EAF5F0;
+  --color-primary-100: #CFE9DE;
+  --color-primary-200: #A6D4C2;
+  --color-primary-300: #6FB89E;
+  --color-primary-400: #3E967A;
+  --color-primary-500: #237A5F;
+  --color-primary-600: #176B52;
+  --color-primary-700: #135A45;
+  --color-primary-800: #0F4736;
+  --color-primary-900: #0B3528;
+
+  /* Primitive color - Secondary (Slate Blue) */
+  --color-secondary-50: #EDF1F5;
+  --color-secondary-100: #D6DFE8;
+  --color-secondary-200: #B0C0D0;
+  --color-secondary-300: #8399B0;
+  --color-secondary-400: #5A7390;
+  --color-secondary-500: #446079;
+  --color-secondary-600: #36566F;
+  --color-secondary-700: #2C475C;
+  --color-secondary-800: #233849;
+  --color-secondary-900: #1A2A37;
+
+  /* Primitive color - Neutral (cool slate) */
+  --color-neutral-0: #FFFFFF;
+  --color-neutral-50: #F7F9FB;
+  --color-neutral-100: #F1F4F7;
+  --color-neutral-200: #E4E9EF;
+  --color-neutral-300: #D5DBE3;
+  --color-neutral-400: #AEB8C4;
+  --color-neutral-500: #8A93A0;
+  --color-neutral-600: #6E7A8A;
+  --color-neutral-700: #55606E;
+  --color-neutral-800: #3C4757;
+  --color-neutral-900: #0F1B2A;
+
+  /* Primitive color - Status */
+  --color-success-50: #EAF7EF;
+  --color-success-500: #16A34A;
+  --color-success-700: #15803D;
+  --color-warning-50: #FFF7E6;
+  --color-warning-500: #D97706;
+  --color-warning-700: #B45309;
+  --color-danger-50: #FDECEC;
+  --color-danger-500: #DC2626;
+  --color-danger-700: #B91C1C;
+
+  /* Semantic color - text */
+  --color-text-primary: var(--color-neutral-900);
+  --color-text-secondary: var(--color-neutral-800);
+  --color-text-muted: var(--color-neutral-700);
+  --color-text-disabled: var(--color-neutral-500);
+  --color-text-inverse: var(--color-neutral-0);
+  --color-text-link: var(--color-primary-600);
+  --color-text-link-hover: var(--color-primary-700);
+
+  /* Semantic color - action */
+  --color-action-primary: var(--color-primary-600);
+  --color-action-primary-hover: var(--color-primary-700);
+  --color-action-primary-active: var(--color-primary-800);
+  --color-action-primary-disabled: var(--color-neutral-300);
+  --color-action-secondary: var(--color-secondary-600);
+  --color-action-secondary-hover: var(--color-secondary-700);
+  --color-action-destructive: var(--color-danger-700);
+  --color-action-destructive-hover: var(--color-danger-700);
+
+  /* Semantic color - surface, border, focus */
+  --color-surface-default: var(--color-neutral-0);
+  --color-surface-subtle: var(--color-neutral-50);
+  --color-surface-muted: var(--color-neutral-100);
+  --color-surface-raised: var(--color-neutral-0);
+  --color-surface-overlay: rgba(15, 27, 42, 0.55);
+  --color-border-default: var(--color-neutral-300);
+  --color-border-strong: var(--color-neutral-600);
+  --color-focus-ring: var(--color-secondary-600);
+  --color-focus-offset: var(--color-neutral-0);
+
+  /* Semantic color - status and map */
+  --color-status-good-bg: var(--color-success-50);
+  --color-status-good-fg: var(--color-success-700);
+  --color-status-maintenance-bg: var(--color-warning-50);
+  --color-status-maintenance-fg: var(--color-warning-700);
+  --color-status-out-bg: var(--color-danger-50);
+  --color-status-out-fg: var(--color-danger-700);
+  --color-status-info-bg: var(--color-secondary-50);
+  --color-status-info-fg: var(--color-secondary-600);
+  --color-map-marker-good: var(--color-success-700);
+  --color-map-marker-maintenance: var(--color-warning-700);
+  --color-map-marker-out: var(--color-danger-700);
+  --color-map-marker-glyph: var(--color-neutral-0);
+
+  /* Semantic color - charts */
+  --color-chart-1: var(--color-primary-600);
+  --color-chart-2: var(--color-secondary-600);
+  --color-chart-3: var(--color-neutral-400);
+  --color-chart-4: var(--color-success-700);
+  --color-chart-5: var(--color-warning-700);
+  --color-chart-6: var(--color-danger-700);
+
+  /* Typography */
+  --font-latin:
+    'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-arabic:
+    'IBM Plex Sans Arabic', 'IBM Plex Sans', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --tracking-normal: 0;
+  --tracking-tight: -0.01em;
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-xs--line-height-ar: 20px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-sm--line-height-ar: 24px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-base--line-height-ar: 28px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-lg--line-height-ar: 30px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-xl--line-height-ar: 32px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-2xl--line-height-ar: 36px;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 36px;
+  --text-3xl--line-height-ar: 40px;
+  --text-4xl: 32px;
+  --text-4xl--line-height: 40px;
+  --text-4xl--line-height-ar: 44px;
+
+  /* Spacing and layout */
+  --spacing: 4px;
+  --spacing-0: 0;
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-20: 80px;
+
+  --layout-container-max: 1280px;
+  --layout-content-max: 1120px;
+  --layout-sidebar-width: 256px;
+  --layout-sidebar-width-collapsed: 64px;
+  --layout-header-height: 56px;
+  --layout-grid-columns: 12;
+  --layout-grid-gutter: var(--spacing-4);
+  --layout-touch-target-min: 44px;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* Shape and elevation */
+  --radius-none: 0;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-full: 9999px;
+
+  --border-width-default: 1px;
+  --border-width-emphasis: 2px;
+
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px 0 rgba(15, 27, 42, 0.06);
+  --shadow-md: 0 2px 8px -2px rgba(15, 27, 42, 0.12);
+  --shadow-lg: 0 8px 24px -6px rgba(15, 27, 42, 0.18);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+
+  /* Motion */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Iconography */
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+  --icon-stroke-width: 2;
+
+  /* Component tokens */
+  --button-primary-bg: var(--color-action-primary);
+  --button-primary-bg-hover: var(--color-action-primary-hover);
+  --button-primary-fg: var(--color-text-inverse);
+  --button-secondary-bg: var(--color-surface-default);
+  --button-secondary-fg: var(--color-action-secondary);
+  --button-secondary-border: var(--color-border-strong);
+  --button-destructive-bg: var(--color-action-destructive);
+  --button-destructive-fg: var(--color-text-inverse);
+  --button-radius: var(--radius-sm);
+  --button-height-sm: var(--spacing-8);
+  --button-height-md: var(--spacing-10);
+
+  --input-bg: var(--color-surface-default);
+  --input-fg: var(--color-text-primary);
+  --input-border: var(--color-border-strong);
+  --input-border-focus: var(--color-focus-ring);
+  --input-placeholder: var(--color-text-muted);
+  --input-radius: var(--radius-sm);
+  --input-height-md: var(--spacing-10);
+
+  --table-row-height-compact: var(--spacing-8);
+  --table-header-bg: var(--color-surface-muted);
+  --table-border: var(--color-border-default);
+
+  --badge-bg-good: var(--color-status-good-bg);
+  --badge-fg-good: var(--color-status-good-fg);
+  --badge-bg-maintenance: var(--color-status-maintenance-bg);
+  --badge-fg-maintenance: var(--color-status-maintenance-fg);
+  --badge-bg-out: var(--color-status-out-bg);
+  --badge-fg-out: var(--color-status-out-fg);
+  --badge-radius: var(--radius-full);
+
+  --card-bg: var(--color-surface-raised);
+  --card-border: var(--color-border-default);
+  --card-radius: var(--radius-md);
+
+  --dialog-radius: var(--radius-lg);
+  --dialog-shadow: var(--shadow-lg);
+
+  --focus-width: var(--border-width-emphasis);
+  --focus-offset: var(--spacing-1);
+}
+
+/*
+ * shadcn/ui color aliases. Utilities such as bg-background and text-foreground
+ * resolve through these names, while the values stay owned by the tokens above.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+}
+
+:root {
+  color-scheme: light;
+
+  /* shadcn/ui variables, mapped to semantic tokens */
+  --background: var(--color-surface-subtle);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-surface-raised);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-surface-raised);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-action-primary);
+  --primary-foreground: var(--color-text-inverse);
+  --secondary: var(--color-secondary-50);
+  --secondary-foreground: var(--color-action-secondary);
+  --muted: var(--color-surface-muted);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-surface-muted);
+  --accent-foreground: var(--color-text-primary);
+  --destructive: var(--color-action-destructive);
+  --destructive-foreground: var(--color-text-inverse);
+  --border: var(--color-border-default);
+  --input: var(--color-border-strong);
+  --ring: var(--color-focus-ring);
+  --radius: var(--radius-sm);
+  --chart-1: var(--color-chart-1);
+  --chart-2: var(--color-chart-2);
+  --chart-3: var(--color-chart-3);
+  --chart-4: var(--color-chart-4);
+  --chart-5: var(--color-chart-5);
+  --chart-6: var(--color-chart-6);
+  --sidebar: var(--color-surface-default);
+  --sidebar-foreground: var(--color-text-primary);
+}

@@ -1,7 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { useQueryClient } from '@tanstack/react-query'
-import './index.css'
+import './styles/theme.css'
+import './styles/globals.css'
 import { AppProviders } from './app/providers'
 import { apiClient } from './shared/lib/api/client'
 
