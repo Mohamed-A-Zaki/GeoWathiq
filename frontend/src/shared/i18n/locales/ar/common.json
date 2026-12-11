@@ -7,6 +7,36 @@
     "change": "تغيير اللغة",
     "current": "الحالية"
   },
+  "roles": {
+    "systemAdmin": "مدير النظام",
+    "viewer": "مستخدم الاستعراض"
+  },
+  "shell": {
+    "skipToContent": "تخطَّ إلى المحتوى الرئيسي",
+    "menu": {
+      "open": "فتح قائمة التنقل",
+      "title": "التنقل"
+    },
+    "nav": {
+      "label": "التنقل الرئيسي",
+      "home": "الرئيسية",
+      "assets": "الأصول",
+      "map": "الخريطة",
+      "users": "المستخدمون",
+      "categories": "التصنيفات",
+      "dashboard": "لوحة المؤشرات"
+    },
+    "account": {
+      "label": "قائمة الحساب",
+      "signOut": "تسجيل الخروج"
+    }
+  },
+  "home": {
+    "title": "الرئيسية",
+    "welcome": "مرحبًا، {{name}}.",
+    "roleTitle": "دورك",
+    "sectionsTitle": "الأقسام المتاحة لك"
+  },
   "placeholder": {
     "title": "جيو واثق",
     "ready": "منصة الواجهة جاهزة.",

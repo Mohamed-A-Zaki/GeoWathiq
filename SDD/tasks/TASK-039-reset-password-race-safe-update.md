@@ -1,6 +1,6 @@
 # TASK-039: Admin password reset cannot resurrect or overwrite an account
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
@@ -48,4 +48,33 @@ The admin password-reset path writes only the new Argon2id hash, so a concurrent
 Fully determined by the Approved specs and the [TASK-013](TASK-013-users-backend-and-admin-guards.md) review finding listed in Sources. The user confirmed the targeted-update approach in the task list, so no further options were offered.
 
 ## Spec changes
+None.
+
+## Implementation record
+
+- **Started:** 2026-12-11
+- **Finished:** 2026-12-11
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/src/modules/users/users.service.ts | Modified | `resetPassword` now writes only `passwordHash` via a targeted `update`, throws 404 on 0 affected rows, and reloads the account (How steps 1-4) |
+| backend/src/modules/users/users.service.spec.ts | Created | Colocated Jest unit tests for the targeted update, 0-row 404, reload-race 404, and credential-free response (How step 5) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Existing account reset stores an Argon2id hash and issues a targeted update containing only `passwordHash` | `users.service.spec.ts > writes only the password hash and never saves the entity` | Pass |
+| 2 | Deleted account between read and write returns 404 `USER_NOT_FOUND` and is not recreated | `users.service.spec.ts > returns USER_NOT_FOUND when the update affects no row` | Pass |
+| 3 | Concurrent name/email/role edit keeps its values because only `passwordHash` is written | `users.service.spec.ts > writes only the password hash and never saves the entity` (asserts `Object.keys(patch)` is `['passwordHash']`, `save`/`create` not called) | Pass |
+| 4 | [TASK-013](TASK-013-users-backend-and-admin-guards.md) reset e2e still passes: old password fails, new works, `must_change_password` unchanged | `users.e2e-spec.ts > PATCH /api/v1/users/:id/password` suite | Pass |
+| 5 | Full backend suite still passes | `yarn test`: 3 suites / 15 tests; `yarn test:e2e --runInBand`: 4 suites / 36 tests | Pass |
+
+Commands run: `yarn test` (3 suites, 15 tests passed), `yarn test:e2e --runInBand` (4 suites, 36 tests passed), `yarn typecheck` (passed), `yarn lint` (passed), `yarn build` (passed).
+
+### Deviations
+None.
+
+### Follow-ups
 None.

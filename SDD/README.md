@@ -16,13 +16,13 @@ Features + PRDs -> TDRs -> Database Design -> Design System -> Architecture -> T
 | 3 | Database Design | [`DATABASE.md`](DATABASE.md) | 13 | 13 | 0 | 0 | passed |
 | 4 | Design System | [`design-system/README.md`](design-system/README.md) | 22 | 22 | 0 | 0 | passed |
 | 5 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 38 | 38 | 0 | 0 | passed |
-| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 45 | 31 ready / 14 done | 0 | 0 | passed |
+| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 45 | 28 ready / 17 done | 0 | 0 | passed |
 | 7 | Implementation | code at the project root | - | - | - | - | tracked per task in [`tasks/README.md`](tasks/README.md) |
 
 | Feature | Status | PRDs | Tasks done/total | Next |
 |---|---|---|---|---|
-| FEAT-001 Foundation access | Building | 11/11 | 14/28 | implement TASK-015 |
-| FEAT-002 Asset registry | Building | 13/13 | 0/11 | implement TASK-019 |
+| FEAT-001 Foundation access | Building | 11/11 | 16/28 | implement TASK-016 |
+| FEAT-002 Asset registry | Building | 13/13 | 1/11 | implement TASK-020 |
 | FEAT-003 Interactive map | Building | 3/3 | 0/4 | implement TASK-030 |
 | FEAT-004 Dashboard | Building | 3/3 | 0/2 | implement TASK-034 |
 

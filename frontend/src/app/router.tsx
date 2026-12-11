@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { LoginPage } from '@/features/auth'
+import { AppShell } from './layouts/AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
 import { ChangePasswordPendingPage } from './pages/ChangePasswordPendingPage'
 import { HomePage } from './pages/HomePage'
@@ -14,9 +15,10 @@ const router = createBrowserRouter([
     path: '/',
     element: (
       <ProtectedRoute>
-        <HomePage />
+        <AppShell />
       </ProtectedRoute>
     ),
+    children: [{ index: true, element: <HomePage /> }],
   },
   {
     path: '/403',

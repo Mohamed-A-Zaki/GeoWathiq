@@ -7,6 +7,36 @@
     "change": "Change language",
     "current": "Current"
   },
+  "roles": {
+    "systemAdmin": "System Admin",
+    "viewer": "Viewer"
+  },
+  "shell": {
+    "skipToContent": "Skip to main content",
+    "menu": {
+      "open": "Open navigation menu",
+      "title": "Navigation"
+    },
+    "nav": {
+      "label": "Main navigation",
+      "home": "Home",
+      "assets": "Assets",
+      "map": "Map",
+      "users": "Users",
+      "categories": "Categories",
+      "dashboard": "Dashboard"
+    },
+    "account": {
+      "label": "Account menu",
+      "signOut": "Sign out"
+    }
+  },
+  "home": {
+    "title": "Home",
+    "welcome": "Welcome, {{name}}.",
+    "roleTitle": "Your role",
+    "sectionsTitle": "Sections you can open"
+  },
   "placeholder": {
     "title": "GeoWathiq",
     "ready": "Frontend platform ready.",

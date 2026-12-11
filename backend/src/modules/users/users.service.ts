@@ -227,20 +227,28 @@ export class UsersService {
 
   /**
    * Stores a new Argon2id hash and leaves `must_change_password` untouched
-   * (PRD-011): only the seeded initial admin is forced to change.
+   * (PRD-011): only the seeded initial admin is forced to change. A targeted
+   * update writes only `passwordHash`, so a concurrent delete is not
+   * resurrected and a concurrent edit is not reverted (PRD-032).
    */
   async resetPassword(
     id: string,
     dto: ResetUserPasswordDto,
   ): Promise<UserResponse> {
+    const result = await this.users.update(
+      { id },
+      { passwordHash: await hashPassword(dto.password) },
+    );
+
+    if (!result.affected) {
+      throw userNotFound();
+    }
+
     const user = await this.findById(id);
 
     if (!user) {
       throw userNotFound();
     }
-
-    user.passwordHash = await hashPassword(dto.password);
-    await this.users.save(user);
 
     return toUserResponse(user);
   }
