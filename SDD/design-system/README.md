@@ -1,0 +1,120 @@
+# GeoWathiq Design System
+
+The visual language for GeoWathiq (جيو واثق): a modern Saudi governmental
+enterprise UI. This folder is the contract between design intent and code; it
+contains Markdown only. The values live in [tokens.md](tokens.md).
+
+## Inputs
+
+- **Brief:** "Saudi Government Minimalism", primary Deep Saudi Green
+  (`color.primary.600`), secondary Slate Blue (`color.secondary.600`),
+  white/light-gray/charcoal neutrals, IBM Plex Sans Arabic + IBM Plex Sans,
+  Arabic-first RTL with English LTR.
+- **TDRs:** [TDR-003](../tdrs/TDR-003-tailwind-v4.md) (Tailwind v4),
+  [TDR-004](../tdrs/TDR-004-shadcn-ui.md) (shadcn/ui),
+  [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md) (react-i18next, ar/en, RTL),
+  [TDR-015](../tdrs/TDR-015-leaflet-openstreetmap.md) (Leaflet map).
+- **PRDs:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md),
+  [PRD-005](../prds/PRD-005-responsive-web-access.md),
+  [PRD-008](../prds/PRD-008-dashboard-visibility-admin-only.md), and
+  [PRD-013](../prds/PRD-013-asset-core-data-fields.md)–[PRD-032](../prds/PRD-032-account-deletion-creator-protection.md)
+  (asset list/form, map, dashboard, accounts, categories, statuses).
+
+## Design principles
+
+1. **Clarity over decoration.** Separation comes from space and thin borders,
+   not shadows or ornament.
+2. **Trust through restraint.** One brand green for primary action; status colors
+   are reserved for status.
+3. **Arabic-first, bilingual by design.** RTL is the default, not a retrofit;
+   English is a first-class second locale.
+4. **Accessible by construction.** Every color pair is calculated; focus and
+   targets are specified, not left to chance.
+5. **Dense but legible.** Compact on desktop, comfortable on touch.
+
+## Files
+
+| File | Contents |
+|---|---|
+| [tokens.md](tokens.md) | Every value: primitive, semantic, component tokens; type, spacing, shape, motion, icons. |
+| [colors.md](colors.md) | Palette roles, status colors, focus, calculated contrast, do/don't. |
+| [typography.md](typography.md) | IBM Plex families, scale, weights, Arabic/Latin rules. |
+| [spacing-and-layout.md](spacing-and-layout.md) | `space.*` scale, grid, breakpoints, page patterns, density. |
+| [shape-and-elevation.md](shape-and-elevation.md) | Sharp radius scale, borders, shadows, z-index. |
+| [motion.md](motion.md) | Durations, easing, interaction map, reduced motion. |
+| [iconography.md](iconography.md) | Lucide usage, sizes, status icons, RTL mirroring. |
+| [components.md](components.md) | Specs for every required component (states, tokens, a11y, RTL). |
+| [accessibility.md](accessibility.md) | WCAG 2.2 AA baseline, focus, keyboard, forms, screen reader. |
+| [rtl-and-i18n.md](rtl-and-i18n.md) | Logical properties, mirroring, Arabic typography, numbers/dates, bidi. |
+| [framework-mapping.md](framework-mapping.md) | Tokens → Tailwind v4 `@theme` and shadcn/ui CSS variables. |
+
+Conditional files: `motion.md`, `iconography.md`, and `rtl-and-i18n.md` all
+apply here (states need motion; icons are required; Arabic RTL is required), so
+none were skipped.
+
+## How to use
+
+1. Start from [tokens.md](tokens.md); never hard-code a value in a component.
+2. Use **semantic** tokens in UI code and **component** tokens inside component
+   variants; primitives are for building the theme only.
+3. Map the theme once per [framework-mapping.md](framework-mapping.md); keep
+   shadcn variables as aliases of the semantic tokens.
+4. Build with logical properties so one codebase serves RTL and LTR.
+5. Adding a token or component: add a new `DS-` decision (next number), update
+   `tokens.md` and the affected file, and record it below. Never renumber or edit
+   a past decision.
+
+## Decision log
+
+⭐ = recommended, ✅ = chosen. Sources: **Stated** (from the brief), **Derived**
+(from an Approved TDR/PRD), **Open** (asked as a choice), **Default** (confirmed
+default).
+
+| ID | Decision | Source | Status | Options offered | Related | Date |
+|---|---|---|---|---|---|---|
+| <a id="ds-001"></a>[DS-001](colors.md) | Primary color is `#176B52` (Deep Saudi Green) | Stated | Approved | Provided by the user; no options were offered | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
+| <a id="ds-002"></a>[DS-002](colors.md) | Secondary color is `#36566F` (Slate Blue) | Stated | Approved | Provided by the user; no options were offered | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
+| <a id="ds-003"></a>[DS-003](colors.md) | Neutral palette is cool (slate-tinted) | Open | Approved | A ⭐✅ Cool (slate-tinted); B Pure gray; C Warm gray; D Not decided yet | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-004"></a>[DS-004](README.md) | Style direction is Saudi Government Minimalism | Stated | Approved | Provided by the user; no options were offered | [PRD-005](../prds/PRD-005-responsive-web-access.md) | 2026-12-11 |
+| <a id="ds-005"></a>[DS-005](iconography.md) | Icon library is Lucide | Open | Approved | A ⭐✅ Lucide; B Heroicons; C Tabler Icons; D Not decided yet | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-006"></a>[DS-006](README.md) | Light theme only for now | Open | Approved | A ⭐✅ Light only for now; B Support light + dark now; C Plan dark mode later; D Not decided yet | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
+| <a id="ds-007"></a>[DS-007](colors.md) | Status uses a separate semantic color set | Open | Approved | A ⭐✅ Separate semantic set; B Reuse brand green for Good; C Monochrome + icon/label; D Not decided yet | [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-024](../prds/PRD-024-map-assets-by-status.md) | 2026-12-11 |
+| <a id="ds-008"></a>[DS-008](spacing-and-layout.md) | UI density is compact | Open | Approved | A ⭐ Comfortable; B ✅ Compact; C Spacious; D Not decided yet | [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-022](../prds/PRD-022-asset-search-and-filtering.md) | 2026-12-11 |
+| <a id="ds-009"></a>[DS-009](shape-and-elevation.md) | Corner radius is sharp/minimal | Open | Approved | A ⭐ Medium / soft; B ✅ Sharp / minimal; C Rounded; D Not decided yet | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-010"></a>[DS-010](typography.md) | Fonts are IBM Plex Sans Arabic (ar) and IBM Plex Sans (en) | Stated | Approved | Provided by the user; no options were offered | [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md) | 2026-12-11 |
+| <a id="ds-011"></a>[DS-011](typography.md) | Type scale is 1.25 on a 16px base | Default | Approved | Assumed default, confirmed by the user | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
+| <a id="ds-012"></a>[DS-012](spacing-and-layout.md) | Spacing base unit is 4px | Derived | Approved | Derived from [TDR-003](../tdrs/TDR-003-tailwind-v4.md) (Tailwind v4 default); no options were offered | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
+| <a id="ds-013"></a>[DS-013](shape-and-elevation.md) | Elevation is border-first with minimal shadows | Default | Approved | Assumed default, confirmed by the user | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-014"></a>[DS-014](motion.md) | Motion is minimal (120/180/240ms, ease-out) | Default | Approved | Assumed default, confirmed by the user | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-015"></a>[DS-015](tokens.md) | Tokens use three tiers (primitive, semantic, component) | Derived | Approved | Derived from [TDR-003](../tdrs/TDR-003-tailwind-v4.md) / [TDR-004](../tdrs/TDR-004-shadcn-ui.md); no options were offered | [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-016"></a>[DS-016](components.md) | Component inventory is derived from the PRD screens | Derived | Approved | Derived from [PRD-013](../prds/PRD-013-asset-core-data-fields.md)–[PRD-032](../prds/PRD-032-account-deletion-creator-protection.md) and [PRD-001](../prds/PRD-001-user-roles-and-permissions.md)–[PRD-012](../prds/PRD-012-account-core-fields.md); no options were offered | [PRD-001](../prds/PRD-001-user-roles-and-permissions.md)–[PRD-032](../prds/PRD-032-account-deletion-creator-protection.md) | 2026-12-11 |
+| <a id="ds-017"></a>[DS-017](accessibility.md) | Accessibility baseline is WCAG 2.2 AA | Default | Approved | Assumed default, confirmed by the user | [PRD-005](../prds/PRD-005-responsive-web-access.md) | 2026-12-11 |
+| <a id="ds-018"></a>[DS-018](rtl-and-i18n.md) | RTL via logical properties; mirror directional icons only | Derived | Approved | Derived from [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md) and [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md); no options were offered | [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md), [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md) | 2026-12-11 |
+| <a id="ds-019"></a>[DS-019](framework-mapping.md) | Tokens map to Tailwind v4 `@theme` + shadcn/ui CSS variables | Derived | Approved | Derived from [TDR-003](../tdrs/TDR-003-tailwind-v4.md) and [TDR-004](../tdrs/TDR-004-shadcn-ui.md); no options were offered | [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
+| <a id="ds-020"></a>[DS-020](rtl-and-i18n.md) | Display numerals use Western digits (0–9) | Default | Approved | Assumed default, confirmed by the user | [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-017](../prds/PRD-017-asset-number-generation.md) | 2026-12-11 |
+
+## Not approved (pending)
+
+None.
+
+## Blocked
+
+None.
+
+## Unconfirmed defaults
+
+These are recommended but not yet confirmed, so they are not written as
+decisions. Confirm during implementation (task planning) or they can change.
+
+- **Font delivery:** self-host IBM Plex `woff2` subsets (Arabic + Latin) instead
+  of a CDN, for government/offline reliability. Recommended; not confirmed.
+- **Data-table engine:** using TanStack Table for sorting/filtering under shadcn
+  `Table` is an implementation choice, not a design decision.
+
+## Governance
+
+- Every change is a new `DS-` decision; the old row is marked `Superseded by
+  DS-0XX`, and affected files and tokens are updated.
+- `tokens.md` is the only place values are edited; other files reference names.
+- Design changes that need a product or technical decision are blocked on the
+  relevant PRD/TDR instead of being assumed.
