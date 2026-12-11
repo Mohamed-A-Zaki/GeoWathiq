@@ -53,6 +53,19 @@ interface AssetListResponse {
   pageSize: number;
 }
 
+interface AssetMapPoint {
+  id: string;
+  assetNumber: string;
+  name: string;
+  status: AssetStatus;
+  lat: number;
+  lng: number;
+}
+
+interface AssetMapResponse {
+  items: AssetMapPoint[];
+}
+
 interface CreateAssetOverrides {
   name?: string;
   categoryId?: string;
@@ -650,6 +663,297 @@ describe('Asset core (e2e)', () => {
         'NOT_AUTHORIZED',
       );
       expect(await assets().findOneBy({ id: asset.id })).not.toBeNull();
+    });
+  });
+
+  describe('GET /api/v1/assets search, filters, sort, and map (TASK-023)', () => {
+    const SEED_COUNT = 45;
+    const STATUS_CYCLE = [
+      AssetStatus.Good,
+      AssetStatus.NeedsMaintenance,
+      AssetStatus.OutOfService,
+    ];
+
+    let searchTerm: string;
+    let categoryTerm: string;
+    let searchCategoryId: string;
+    let seeded: AssetBody[] = [];
+    let categoryAssetIds: string[] = [];
+
+    /** Inserts a full asset row directly so a 45-row page fixture stays fast. */
+    async function insertAssetRow(fields: {
+      name: string;
+      category: string;
+      status: AssetStatus;
+      latitude: number;
+      longitude: number;
+    }): Promise<AssetBody> {
+      const repository = assets();
+      const saved = await repository.save(
+        repository.create({
+          name: fields.name,
+          categoryId: fields.category,
+          status: fields.status,
+          location: {
+            type: 'Point',
+            coordinates: [fields.longitude, fields.latitude],
+          },
+          photoPath: 'assets/test/placeholder.jpg',
+          notes: null,
+          createdByUserId: adminId,
+        }),
+      );
+
+      assetIds.push(saved.id);
+
+      return {
+        id: saved.id,
+        assetNumber: saved.assetNumber,
+        name: saved.name,
+        categoryId: saved.categoryId,
+        status: saved.status,
+        location: { lat: fields.latitude, lng: fields.longitude },
+        photoPath: saved.photoPath,
+        photoUrl: `/assets/${saved.id}/photo`,
+        notes: null,
+        createdByUserId: adminId,
+        createdAt: saved.createdAt.toISOString(),
+        updatedAt: saved.updatedAt.toISOString(),
+      };
+    }
+
+    beforeAll(async () => {
+      searchTerm = uniqueLabel('qsearch');
+      categoryTerm = uniqueLabel('qcat');
+
+      const categoryResponse = await request(server())
+        .post('/api/v1/asset-categories')
+        .set('Cookie', adminCookie)
+        .set('Origin', ALLOWED_ORIGIN)
+        .send({ name: categoryTerm })
+        .expect(201);
+
+      searchCategoryId = (categoryResponse.body as { category: { id: string } })
+        .category.id;
+      categoryIds.push(searchCategoryId);
+
+      seeded = [];
+      for (let index = 0; index < SEED_COUNT; index += 1) {
+        seeded.push(
+          await insertAssetRow({
+            name: `${searchTerm} asset ${String(index).padStart(2, '0')}`,
+            category: categoryId,
+            status: STATUS_CYCLE[index % STATUS_CYCLE.length],
+            latitude: 24 + index / 1000,
+            longitude: 46 + index / 1000,
+          }),
+        );
+      }
+
+      categoryAssetIds = [];
+      for (let index = 0; index < 3; index += 1) {
+        const created = await insertAssetRow({
+          name: uniqueLabel('qca'),
+          category: searchCategoryId,
+          status: AssetStatus.Good,
+          latitude: 25 + index / 1000,
+          longitude: 47 + index / 1000,
+        });
+        categoryAssetIds.push(created.id);
+      }
+    });
+
+    it('returns 20 items and total=45 on page 1, 5 on page 3, and none over-range', async () => {
+      const search = encodeURIComponent(searchTerm);
+
+      const first = await request(server())
+        .get(`/api/v1/assets?search=${search}`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const firstBody = first.body as AssetListResponse;
+      expect(firstBody.total).toBe(SEED_COUNT);
+      expect(firstBody.page).toBe(1);
+      expect(firstBody.pageSize).toBe(20);
+      expect(firstBody.items).toHaveLength(20);
+
+      const third = await request(server())
+        .get(`/api/v1/assets?search=${search}&page=3`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const thirdBody = third.body as AssetListResponse;
+      expect(thirdBody.page).toBe(3);
+      expect(thirdBody.total).toBe(SEED_COUNT);
+      expect(thirdBody.items).toHaveLength(5);
+
+      const overRange = await request(server())
+        .get(`/api/v1/assets?search=${search}&page=4`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      expect((overRange.body as AssetListResponse).items).toHaveLength(0);
+    });
+
+    it('includes the category name and photoUrl on list rows', async () => {
+      const response = await request(server())
+        .get(
+          `/api/v1/assets?search=${encodeURIComponent(searchTerm)}&pageSize=1`,
+        )
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const item = (response.body as AssetListResponse).items[0];
+      expect(typeof (item as { categoryName?: string }).categoryName).toBe(
+        'string',
+      );
+      expect(item.photoUrl).toBe(`/assets/${item.id}/photo`);
+    });
+
+    it('matches the asset number, the name, or the category name', async () => {
+      const byNumber = await request(server())
+        .get(
+          `/api/v1/assets?search=${encodeURIComponent(seeded[0].assetNumber)}`,
+        )
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const numberBody = byNumber.body as AssetListResponse;
+      expect(numberBody.total).toBe(1);
+      expect(numberBody.items[0].id).toBe(seeded[0].id);
+
+      const byName = await request(server())
+        .get(`/api/v1/assets?search=${encodeURIComponent(seeded[7].name)}`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const nameBody = byName.body as AssetListResponse;
+      expect(nameBody.total).toBe(1);
+      expect(nameBody.items[0].id).toBe(seeded[7].id);
+
+      const byCategory = await request(server())
+        .get(`/api/v1/assets?search=${encodeURIComponent(categoryTerm)}`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const categoryBody = byCategory.body as AssetListResponse;
+      expect(categoryBody.total).toBe(3);
+      expect(categoryBody.items.map((item) => item.id).sort()).toEqual(
+        [...categoryAssetIds].sort(),
+      );
+    });
+
+    it('filters by category, by status, and by both together with AND', async () => {
+      const byCategory = await request(server())
+        .get(`/api/v1/assets?categoryId=${searchCategoryId}`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const categoryBody = byCategory.body as AssetListResponse;
+      expect(categoryBody.total).toBe(3);
+      expect(
+        categoryBody.items.every(
+          (item) => item.categoryId === searchCategoryId,
+        ),
+      ).toBe(true);
+
+      const search = encodeURIComponent(searchTerm);
+      const byStatus = await request(server())
+        .get(`/api/v1/assets?search=${search}&status=needs_maintenance`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const statusBody = byStatus.body as AssetListResponse;
+      expect(statusBody.total).toBe(15);
+      expect(
+        statusBody.items.every(
+          (item) => item.status === AssetStatus.NeedsMaintenance,
+        ),
+      ).toBe(true);
+
+      const combined = await request(server())
+        .get(
+          `/api/v1/assets?search=${search}&categoryId=${categoryId}&status=good`,
+        )
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const combinedBody = combined.body as AssetListResponse;
+      expect(combinedBody.total).toBe(15);
+      expect(
+        combinedBody.items.every(
+          (item) =>
+            item.categoryId === categoryId && item.status === AssetStatus.Good,
+        ),
+      ).toBe(true);
+    });
+
+    it('sorts by name ascending and rejects an unsupported sort field', async () => {
+      const response = await request(server())
+        .get(
+          `/api/v1/assets?search=${encodeURIComponent(searchTerm)}&sort=name&order=asc&pageSize=100`,
+        )
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const body = response.body as AssetListResponse;
+      expect(body.total).toBe(SEED_COUNT);
+      expect(body.items.map((item) => item.name)).toEqual(
+        seeded.map((item) => item.name).sort(),
+      );
+
+      const rejected = await request(server())
+        .get(`/api/v1/assets?sort=bogus`)
+        .set('Cookie', viewerCookie)
+        .expect(400);
+      expect((rejected.body as ErrorEnvelope).error.code).toBe(
+        'VALIDATION_ERROR',
+      );
+
+      await request(server())
+        .get(`/api/v1/assets?sort=asset_number`)
+        .set('Cookie', viewerCookie)
+        .expect(400);
+    });
+
+    it('returns every matching asset from /assets/map with only marker fields', async () => {
+      const search = encodeURIComponent(searchTerm);
+
+      const all = await request(server())
+        .get(`/api/v1/assets/map?search=${search}`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const allBody = all.body as AssetMapResponse;
+      expect(allBody.items).toHaveLength(SEED_COUNT);
+      expect(Object.keys(allBody.items[0]).sort()).toEqual([
+        'assetNumber',
+        'id',
+        'lat',
+        'lng',
+        'name',
+        'status',
+      ]);
+      expect(Number.isFinite(allBody.items[0].lat)).toBe(true);
+      expect(Number.isFinite(allBody.items[0].lng)).toBe(true);
+
+      const outOfService = await request(server())
+        .get(`/api/v1/assets/map?search=${search}&status=out_of_service`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      const outBody = outOfService.body as AssetMapResponse;
+      expect(outBody.items).toHaveLength(15);
+      expect(
+        outBody.items.every((item) => item.status === AssetStatus.OutOfService),
+      ).toBe(true);
+
+      const byCategory = await request(server())
+        .get(`/api/v1/assets/map?categoryId=${searchCategoryId}`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+      expect((byCategory.body as AssetMapResponse).items).toHaveLength(3);
+    });
+
+    it('requires a session for the map feed', async () => {
+      const response = await request(server())
+        .get('/api/v1/assets/map')
+        .expect(401);
+
+      expect((response.body as ErrorEnvelope).error.code).toBe('UNAUTHORIZED');
     });
   });
 });

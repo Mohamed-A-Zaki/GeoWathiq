@@ -6,12 +6,20 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { ReadStream } from 'node:fs';
-import { Repository } from 'typeorm';
+import { Brackets, Repository, type SelectQueryBuilder } from 'typeorm';
 import { uuidv7 } from 'uuidv7';
-import { CategoriesService } from '../categories/categories.service';
+import {
+  CategoriesService,
+  type CategoryResponse,
+} from '../categories/categories.service';
 import { StorageService } from '../storage/storage.service';
+import { AssetFilterQueryDto } from './dto/asset-filter-query.dto';
 import { CreateAssetDto } from './dto/create-asset.dto';
-import { ListAssetsQueryDto } from './dto/list-assets-query.dto';
+import {
+  type AssetSortField,
+  ListAssetsQueryDto,
+} from './dto/list-assets-query.dto';
+import { MapAssetsQueryDto } from './dto/map-assets-query.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 import { Asset, AssetStatus, type GeoJsonPoint } from './entities/asset.entity';
 
@@ -37,12 +45,44 @@ export interface AssetResponse {
   updatedAt: Date;
 }
 
-/** One newest-first page of assets. */
+/** A list row adds the joined category name (PRD-022, TASK-023). */
+export interface AssetListItemResponse extends AssetResponse {
+  categoryName: string;
+}
+
+/** One page of assets matching the search and filters (TASK-023). */
 export interface AssetListResponse {
-  items: AssetResponse[];
+  items: AssetListItemResponse[];
   total: number;
   page: number;
   pageSize: number;
+}
+
+/** A lightweight map point with only the marker fields (PRD-024, TASK-023). */
+export interface AssetMapPoint {
+  id: string;
+  assetNumber: string;
+  name: string;
+  status: AssetStatus;
+  lat: number;
+  lng: number;
+}
+
+/** Every asset matching the map filters (PRD-026, TASK-023). */
+export interface AssetMapResponse {
+  items: AssetMapPoint[];
+}
+
+/** Maps an allowed sort field to its safe column path (TASK-023). */
+const SORT_COLUMNS: Record<AssetSortField, string> = {
+  assetNumber: 'asset.assetNumber',
+  name: 'asset.name',
+  createdAt: 'asset.createdAt',
+};
+
+/** Escapes `LIKE` wildcards so user input is matched literally. */
+function escapeLike(term: string): string {
+  return term.replace(/[\\%_]/g, '\\$&');
 }
 
 /** A stored photo opened for the authenticated photo endpoint (ARCH-038). */
@@ -127,6 +167,16 @@ function toAssetResponse(asset: Asset): AssetResponse {
   };
 }
 
+function toAssetListItemResponse(
+  asset: Asset,
+  categoryNames: Map<string, string>,
+): AssetListItemResponse {
+  return {
+    ...toAssetResponse(asset),
+    categoryName: categoryNames.get(asset.categoryId) ?? '',
+  };
+}
+
 /**
  * Asset data access and management (ARCH-003, ARCH-005, ARCH-013). The number,
  * creator, and registration date are set by the server and never accepted from
@@ -190,20 +240,63 @@ export class AssetsService {
     return this.findStored(asset.id);
   }
 
-  /** Returns one newest-first page of assets (TASK-021). */
+  /**
+   * Returns one page of assets matching the search, category, and status
+   * filters, ordered by the requested safe field (PRD-022, TASK-023). The
+   * category names for the rows are resolved through `CategoriesService`
+   * instead of importing the category entity (ARCH-006, ARCH-011).
+   */
   async findAll(query: ListAssetsQueryDto): Promise<AssetListResponse> {
-    const { page, pageSize } = query;
-    const [items, total] = await this.assets.findAndCount({
-      order: { createdAt: 'DESC' },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
+    const { page, pageSize, sort, order } = query;
+    const categories = await this.categories.findAll();
+    const categoryNames = new Map(
+      categories.map((category) => [category.id, category.name]),
+    );
+
+    const assets = this.assets.createQueryBuilder('asset');
+    this.applyFilters(assets, query, categories);
+
+    const [items, total] = await assets
+      .orderBy(SORT_COLUMNS[sort], order === 'asc' ? 'ASC' : 'DESC')
+      .skip((page - 1) * pageSize)
+      .take(pageSize)
+      .getManyAndCount();
 
     return {
-      items: items.map(toAssetResponse),
+      items: items.map((asset) =>
+        toAssetListItemResponse(asset, categoryNames),
+      ),
       total,
       page,
       pageSize,
+    };
+  }
+
+  /**
+   * Returns every asset matching the same search and filters as the list, with
+   * only the marker fields and no pagination (PRD-024, PRD-026, TASK-023).
+   */
+  async findMap(query: MapAssetsQueryDto): Promise<AssetMapResponse> {
+    const categories = await this.categories.findAll();
+    const assets = this.assets.createQueryBuilder('asset');
+    this.applyFilters(assets, query, categories);
+    assets.orderBy('asset.createdAt', 'DESC');
+
+    const rows = await assets.getMany();
+
+    return {
+      items: rows.map((asset) => {
+        const [lng, lat] = asset.location.coordinates;
+
+        return {
+          id: asset.id,
+          assetNumber: asset.assetNumber,
+          name: asset.name,
+          status: asset.status,
+          lat,
+          lng,
+        };
+      }),
     };
   }
 
@@ -303,6 +396,59 @@ export class AssetsService {
 
       throw error;
     }
+  }
+
+  /**
+   * Applies the shared filters with AND semantics (PRD-022, PRD-026). The
+   * search is a case-insensitive partial match on the number and name; a
+   * matching category name is turned into its category ids through
+   * `CategoriesService`, so no category table is joined or entity imported.
+   */
+  private applyFilters(
+    query: SelectQueryBuilder<Asset>,
+    filters: AssetFilterQueryDto,
+    categories: CategoryResponse[],
+  ): void {
+    if (filters.categoryId !== undefined) {
+      query.andWhere('asset.categoryId = :categoryId', {
+        categoryId: filters.categoryId,
+      });
+    }
+
+    if (filters.status !== undefined) {
+      query.andWhere('asset.status = :status', { status: filters.status });
+    }
+
+    if (filters.search !== undefined && filters.search.length > 0) {
+      const pattern = `%${escapeLike(filters.search)}%`;
+      const categoryIds = this.categoryIdsMatching(categories, filters.search);
+
+      query.andWhere(
+        new Brackets((where) => {
+          where
+            .where('asset.assetNumber ILIKE :pattern', { pattern })
+            .orWhere('asset.name ILIKE :pattern', { pattern });
+
+          if (categoryIds.length > 0) {
+            where.orWhere('asset.categoryId IN (:...categoryIds)', {
+              categoryIds,
+            });
+          }
+        }),
+      );
+    }
+  }
+
+  /** The categories whose name contains the search term (PRD-022). */
+  private categoryIdsMatching(
+    categories: CategoryResponse[],
+    search: string,
+  ): string[] {
+    const needle = search.toLowerCase();
+
+    return categories
+      .filter((category) => category.name.toLowerCase().includes(needle))
+      .map((category) => category.id);
   }
 
   private async findAsset(id: string): Promise<Asset> {

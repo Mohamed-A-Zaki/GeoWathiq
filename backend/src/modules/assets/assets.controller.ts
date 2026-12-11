@@ -38,10 +38,12 @@ import {
 import {
   AssetsService,
   type AssetListResponse,
+  type AssetMapResponse,
   type AssetResponse,
 } from './assets.service';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { ListAssetsQueryDto } from './dto/list-assets-query.dto';
+import { MapAssetsQueryDto } from './dto/map-assets-query.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 
 /** The authenticated request set by `JwtAuthGuard` before the controller runs. */
@@ -88,11 +90,21 @@ export class AssetsController {
   constructor(private readonly assets: AssetsService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List assets newest-first with page/pageSize' })
+  @ApiOperation({
+    summary:
+      'List assets with search, category/status filters, page/pageSize, and sort',
+  })
   async findAll(
     @Query() query: ListAssetsQueryDto,
   ): Promise<AssetListResponse> {
     return this.assets.findAll(query);
+  }
+
+  // Declared before `:id` so `map` is not read as an asset id (TASK-023).
+  @Get('map')
+  @ApiOperation({ summary: 'Return matching assets as lightweight map points' })
+  async map(@Query() query: MapAssetsQueryDto): Promise<AssetMapResponse> {
+    return this.assets.findMap(query);
   }
 
   @Get(':id')
