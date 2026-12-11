@@ -14,6 +14,7 @@ import { configureApp } from './../src/main';
 import {
   Asset,
   AssetStatus,
+  type GeoJsonPoint,
 } from './../src/modules/assets/entities/asset.entity';
 import { AssetCategory } from './../src/modules/categories/entities/asset-category.entity';
 import { User, UserRole } from './../src/modules/users/entities/user.entity';
@@ -64,6 +65,18 @@ interface AssetMapPoint {
 
 interface AssetMapResponse {
   items: AssetMapPoint[];
+}
+
+interface NearbyAsset {
+  id: string;
+  assetNumber: string;
+  name: string;
+  status: AssetStatus;
+  distanceMeters: number;
+}
+
+interface NearbyAssetsResponse {
+  items: NearbyAsset[];
 }
 
 interface CreateAssetOverrides {
@@ -951,6 +964,168 @@ describe('Asset core (e2e)', () => {
     it('requires a session for the map feed', async () => {
       const response = await request(server())
         .get('/api/v1/assets/map')
+        .expect(401);
+
+      expect((response.body as ErrorEnvelope).error.code).toBe('UNAUTHORIZED');
+    });
+  });
+
+  describe('GET /api/v1/assets/nearby (TASK-024)', () => {
+    /** Returns a point `distanceMeters` north of `base`, computed by PostGIS. */
+    async function projectPoint(
+      base: { lat: number; lng: number },
+      distanceMeters: number,
+    ): Promise<GeoJsonPoint> {
+      const rows = await dataSource.query<{ point: GeoJsonPoint }[]>(
+        `SELECT ST_AsGeoJSON(
+           ST_Project(
+             ST_SetSRID(
+               ST_MakePoint($1::double precision, $2::double precision),
+               4326
+             )::geography,
+             $3::double precision,
+             0::double precision
+           )::geometry
+         )::json AS point`,
+        [base.lng, base.lat, distanceMeters],
+      );
+
+      return rows[0].point;
+    }
+
+    /** Inserts an asset row directly so the distances can be exact. */
+    async function insertNearbyAsset(
+      point: GeoJsonPoint,
+      name: string = uniqueName('nearby'),
+    ): Promise<Asset> {
+      const repository = assets();
+      const saved = await repository.save(
+        repository.create({
+          name,
+          categoryId,
+          status: AssetStatus.Good,
+          location: point,
+          photoPath: 'assets/test/placeholder.jpg',
+          notes: null,
+          createdByUserId: adminId,
+        }),
+      );
+
+      assetIds.push(saved.id);
+
+      return saved;
+    }
+
+    function nearbyRequest(
+      base: { lat: number; lng: number },
+      excludeId?: string,
+    ): request.Test {
+      const query: Record<string, number | string> = {
+        lat: base.lat,
+        lng: base.lng,
+      };
+
+      if (excludeId !== undefined) {
+        query.excludeId = excludeId;
+      }
+
+      return request(server())
+        .get('/api/v1/assets/nearby')
+        .query(query)
+        .set('Cookie', viewerCookie);
+    }
+
+    it('returns assets at 0 m and exactly 50 m, excludes 50.1 m, and orders by distance', async () => {
+      const base = { lat: 24.7136, lng: 46.6753 };
+      const atPoint = await insertNearbyAsset(await projectPoint(base, 0));
+      const atFifty = await insertNearbyAsset(await projectPoint(base, 50));
+      const overLimit = await insertNearbyAsset(await projectPoint(base, 50.1));
+
+      const response = await nearbyRequest(base).expect(200);
+
+      const items = (response.body as NearbyAssetsResponse).items;
+      const ids = items.map((item) => item.id);
+      expect(ids).toContain(atPoint.id);
+      expect(ids).toContain(atFifty.id);
+      expect(ids).not.toContain(overLimit.id);
+
+      const pointItem = items.find((item) => item.id === atPoint.id)!;
+      const fiftyItem = items.find((item) => item.id === atFifty.id)!;
+      expect(pointItem).toMatchObject({
+        assetNumber: atPoint.assetNumber,
+        name: atPoint.name,
+        status: AssetStatus.Good,
+      });
+      expect(pointItem.distanceMeters).toBeCloseTo(0, 1);
+      expect(fiftyItem.distanceMeters).toBeCloseTo(50, 1);
+
+      expect(ids.indexOf(atPoint.id)).toBeLessThan(ids.indexOf(atFifty.id));
+      expect(
+        items.every(
+          (item, index) =>
+            index === 0 ||
+            items[index - 1].distanceMeters <= item.distanceMeters,
+        ),
+      ).toBe(true);
+    });
+
+    it('omits the asset being edited when excludeId is that asset', async () => {
+      const base = { lat: 24.5, lng: 46.5 };
+      const editing = await insertNearbyAsset(await projectPoint(base, 0));
+      const neighbour = await insertNearbyAsset(await projectPoint(base, 10));
+
+      const all = await nearbyRequest(base).expect(200);
+      const allIds = (all.body as NearbyAssetsResponse).items.map(
+        (item) => item.id,
+      );
+      expect(allIds).toContain(editing.id);
+      expect(allIds).toContain(neighbour.id);
+
+      const excluded = await nearbyRequest(base, editing.id).expect(200);
+      const excludedIds = (excluded.body as NearbyAssetsResponse).items.map(
+        (item) => item.id,
+      );
+      expect(excludedIds).not.toContain(editing.id);
+      expect(excludedIds).toContain(neighbour.id);
+    });
+
+    it('returns an empty list for a point with no neighbours', async () => {
+      const response = await nearbyRequest({
+        lat: -33.8688,
+        lng: 151.2093,
+      }).expect(200);
+
+      expect((response.body as NearbyAssetsResponse).items).toEqual([]);
+    });
+
+    it('rejects out-of-range or missing coordinates and a non-UUID excludeId with 400', async () => {
+      const cases: Array<Record<string, number | string>> = [
+        { lat: 91, lng: 46.6753 },
+        { lat: -91, lng: 46.6753 },
+        { lat: 24.7136, lng: -181 },
+        { lat: 24.7136, lng: 181 },
+        { lng: 46.6753 },
+        { lat: 24.7136 },
+        { lat: 24.7136, lng: 46.6753, excludeId: 'not-a-uuid' },
+      ];
+
+      for (const query of cases) {
+        const response = await request(server())
+          .get('/api/v1/assets/nearby')
+          .query(query)
+          .set('Cookie', viewerCookie)
+          .expect(400);
+
+        expect((response.body as ErrorEnvelope).error.code).toBe(
+          'VALIDATION_ERROR',
+        );
+      }
+    });
+
+    it('requires a session', async () => {
+      const response = await request(server())
+        .get('/api/v1/assets/nearby')
+        .query({ lat: 24.7136, lng: 46.6753 })
         .expect(401);
 
       expect((response.body as ErrorEnvelope).error.code).toBe('UNAUTHORIZED');

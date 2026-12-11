@@ -13,6 +13,7 @@ import {
   type CategoryResponse,
 } from '../categories/categories.service';
 import { StorageService } from '../storage/storage.service';
+import { findNearbyAssets } from './data-access/proximity.query';
 import { AssetFilterQueryDto } from './dto/asset-filter-query.dto';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import {
@@ -20,6 +21,7 @@ import {
   ListAssetsQueryDto,
 } from './dto/list-assets-query.dto';
 import { MapAssetsQueryDto } from './dto/map-assets-query.dto';
+import { NearbyAssetsQueryDto } from './dto/nearby-assets-query.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 import { Asset, AssetStatus, type GeoJsonPoint } from './entities/asset.entity';
 
@@ -71,6 +73,20 @@ export interface AssetMapPoint {
 /** Every asset matching the map filters (PRD-026, TASK-023). */
 export interface AssetMapResponse {
   items: AssetMapPoint[];
+}
+
+/** An existing asset within 50 metres of the chosen point (PRD-034, TASK-024). */
+export interface NearbyAsset {
+  id: string;
+  assetNumber: string;
+  name: string;
+  status: AssetStatus;
+  distanceMeters: number;
+}
+
+/** The nearby-asset result the form uses to warn before saving (TASK-024). */
+export interface NearbyAssetsResponse {
+  items: NearbyAsset[];
 }
 
 /** Maps an allowed sort field to its safe column path (TASK-023). */
@@ -297,6 +313,17 @@ export class AssetsService {
           lng,
         };
       }),
+    };
+  }
+
+  /**
+   * Returns the existing assets within 50 metres (inclusive) of the chosen
+   * point, nearest first, omitting the asset being edited so it does not warn
+   * against itself (PRD-034, TASK-024).
+   */
+  async findNearby(query: NearbyAssetsQueryDto): Promise<NearbyAssetsResponse> {
+    return {
+      items: await findNearbyAssets(this.assets, query, query.excludeId),
     };
   }
 

@@ -40,10 +40,12 @@ import {
   type AssetListResponse,
   type AssetMapResponse,
   type AssetResponse,
+  type NearbyAssetsResponse,
 } from './assets.service';
 import { CreateAssetDto } from './dto/create-asset.dto';
 import { ListAssetsQueryDto } from './dto/list-assets-query.dto';
 import { MapAssetsQueryDto } from './dto/map-assets-query.dto';
+import { NearbyAssetsQueryDto } from './dto/nearby-assets-query.dto';
 import { UpdateAssetDto } from './dto/update-asset.dto';
 
 /** The authenticated request set by `JwtAuthGuard` before the controller runs. */
@@ -105,6 +107,17 @@ export class AssetsController {
   @ApiOperation({ summary: 'Return matching assets as lightweight map points' })
   async map(@Query() query: MapAssetsQueryDto): Promise<AssetMapResponse> {
     return this.assets.findMap(query);
+  }
+
+  // Declared before `:id` so `nearby` is not read as an asset id (TASK-024).
+  @Get('nearby')
+  @ApiOperation({
+    summary: 'Return existing assets within 50 metres of a point',
+  })
+  async nearby(
+    @Query() query: NearbyAssetsQueryDto,
+  ): Promise<NearbyAssetsResponse> {
+    return this.assets.findNearby(query);
   }
 
   @Get(':id')
