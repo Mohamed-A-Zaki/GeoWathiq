@@ -83,8 +83,8 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 
 ## Table (data table)
 
-- **Library:** shadcn `Table` (rows rendered by TanStack Table is an
-  implementation choice for tasks, not fixed here).
+- **Library:** shadcn `Table` (rows rendered by TanStack Table; recorded in the
+  task plan as an implementation choice).
 - **Density:** compact — rows `table.row.height.compact`; header
   `table.header.bg`; lines `table.border`.
 - **Columns (assets):** asset number (mono), name, category, status badge,
@@ -105,6 +105,23 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **States:** static; interactive cards get hover + focus like a link.
 - **A11y:** the value and its label are one readable unit.
 - **RTL:** icon on the start side; numbers LTR.
+
+## Chart (dashboard)
+
+- **Library:** shadcn/ui Charts (Recharts) wrapped by `ChartContainer`
+  ([DS-022](README.md#ds-022)).
+- **Use:** counts by status and by category on the dashboard
+  ([PRD-029](../prds/PRD-029-dashboard-indicators.md),
+  [PRD-030](../prds/PRD-030-dashboard-zero-count-display.md),
+  [PRD-031](../prds/PRD-031-dashboard-total-scope.md)).
+- **Encoding:** one bar per category/status; the exact value is labelled or in
+  the tooltip; zero values render a visible 0 label.
+- **Tokens:** `color.chart.*`, `card.*`, axis/legend text `color.text.muted`,
+  `font.size.sm`.
+- **A11y:** every chart has a title and a table/list alternative with the same
+  numbers; never rely on hue alone.
+- **RTL:** bars grow from the inline-start; category labels follow `dir`;
+  numbers stay LTR.
 
 ## Dialog and confirm dialog
 
@@ -175,8 +192,7 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 ## Photo upload and viewer
 
 - **Library:** shadcn `Form` + a file input; `Dialog` for the full-size viewer.
-- **Rules:** exactly one photo per asset, required ([PRD-020](../prds/PRD-020-asset-photo.md)); accept common image
-  types; preview before save; replace is explicit.
+- **Rules:** exactly one photo per asset, required ([PRD-020](../prds/PRD-020-asset-photo.md)); accept JPEG, PNG, or WebP up to 5 MiB; preview before save; replace is explicit. The previous file is removed on replace or asset delete ([ARCH-038](../ARCHITECTURE.md#arch-038), [DB-013](../DATABASE.md#db-013)).
 - **States:** empty, selected, uploading, error (wrong type/too large), saved.
 - **A11y:** upload button labelled; preview has alt text ("Asset photo");
   keyboard-operable.
@@ -194,9 +210,9 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **Popup / panel:** read-only asset details (number, name, category, status,
   photo, registration date) for both roles ([PRD-025](../prds/PRD-025-map-asset-details.md)).
 - **Pin capture:** click/drag a pin to set location; required before save
-  ([PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-027](../prds/PRD-027-map-location-capture.md)).
+  ([PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-033](../prds/PRD-033-map-location-capture.md)).
 - **Nearby warning:** inline `Alert` when the pin is within the 50 m threshold of
-  another asset; **warn but allow saving** ([PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md)).
+  another asset; **warn but allow saving** ([PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md)).
 - **A11y:** map has a keyboard-focusable container and a text list alternative;
   markers reachable/announced; legend not color-only.
 - **RTL:** map tiles do not mirror; controls and panels use logical positions.

@@ -5,9 +5,9 @@
 This is the single architecture record for GeoWathiq (جيو واثق): where every kind
 of file lives, how it is named, and which layer may depend on which. It follows
 the Approved specs: [TDR-001](tdrs/TDR-001-typescript.md)–[TDR-021](tdrs/TDR-021-lint-format-eslint-prettier.md),
-[PRD-001](prds/PRD-001-user-roles-and-permissions.md)–[PRD-032](prds/PRD-032-account-deletion-creator-protection.md),
-[SDD/DATABASE.md](DATABASE.md) ([DB-001](DATABASE.md#db-001)–[DB-012](DATABASE.md#db-012)), and the
-[design system](design-system/README.md) ([DS-001](design-system/README.md#ds-001)–[DS-020](design-system/README.md#ds-020)). All inputs were
+[PRD-001](prds/PRD-001-user-roles-and-permissions.md)–[PRD-035](prds/PRD-035-forced-initial-password-change.md),
+[SDD/DATABASE.md](DATABASE.md) ([DB-001](DATABASE.md#db-001)–[DB-013](DATABASE.md#db-013)), and the
+[design system](design-system/README.md) ([DS-001](design-system/README.md#ds-001)–[DS-022](design-system/README.md#ds-022)). All inputs were
 present. No section is omitted. Names of tables/modules/components match their
 specs; the one naming difference (`accounts` vs `users`) is resolved by
 [ARCH-036](#decision-log).
@@ -88,8 +88,8 @@ GeoWathiq/
 | auth | [PRD-006](prds/PRD-006-login-identifier-and-authentication.md), [PRD-007](prds/PRD-007-unauthorized-access-handling.md), [PRD-009](prds/PRD-009-minimum-one-active-admin.md), [PRD-010](prds/PRD-010-session-persistence-until-logout.md), [PRD-011](prds/PRD-011-admin-created-initial-password.md) | `users` ([DB-001](DATABASE.md#db-001)–[DB-009](DATABASE.md#db-009)) | `frontend/src/features/auth/`, `backend/src/modules/auth/` | Login form, App shell, Language switch | [ARCH-003](#decision-log) |
 | users | [PRD-002](prds/PRD-002-admin-only-account-provisioning.md), [PRD-012](prds/PRD-012-account-core-fields.md), [PRD-032](prds/PRD-032-account-deletion-creator-protection.md) | `users` ([DB-003](DATABASE.md#db-003), [DB-004](DATABASE.md#db-004)) | `frontend/src/features/users/`, `backend/src/modules/users/` | Table, Dialog, Form field, Badge | [ARCH-003](#decision-log) |
 | categories | [PRD-015](prds/PRD-015-asset-category-management.md), [PRD-016](prds/PRD-016-asset-category-fields-and-uniqueness.md), [PRD-019](prds/PRD-019-asset-category-deletion-when-in-use.md) | `asset_categories` ([DB-009](DATABASE.md#db-009), [DB-010](DATABASE.md#db-010), [DB-012](DATABASE.md#db-012)) | `frontend/src/features/categories/`, `backend/src/modules/categories/` | Table, Dialog, Form field | [ARCH-003](#decision-log) |
-| assets | [PRD-013](prds/PRD-013-asset-core-data-fields.md), [PRD-014](prds/PRD-014-asset-statuses.md), [PRD-017](prds/PRD-017-asset-number-generation.md), [PRD-018](prds/PRD-018-asset-deletion.md), [PRD-020](prds/PRD-020-asset-photo.md), [PRD-021](prds/PRD-021-asset-location-requirement.md), [PRD-022](prds/PRD-022-asset-search-and-filtering.md), [PRD-023](prds/PRD-023-asset-registration-date.md) | `assets` ([DB-002](DATABASE.md#db-002), [DB-006](DATABASE.md#db-006)–[DB-011](DATABASE.md#db-011)) | `frontend/src/features/assets/`, `backend/src/modules/assets/` | Table, Filter bar, Asset form, Photo upload | [ARCH-003](#decision-log) |
-| map | [PRD-024](prds/PRD-024-map-assets-by-status.md), [PRD-025](prds/PRD-025-map-asset-details.md), [PRD-026](prds/PRD-026-map-search-and-filtering.md), [PRD-027](prds/PRD-027-map-location-capture.md), [PRD-028](prds/PRD-028-nearby-asset-duplicate-warning.md) | `assets` geography ([DB-006](DATABASE.md#db-006)) | `frontend/src/features/map/`, `backend/src/modules/assets/` (proximity) | Map, marker, popup, pin capture, nearby Alert | [ARCH-003](#decision-log) |
+| assets | [PRD-013](prds/PRD-013-asset-core-data-fields.md), [PRD-014](prds/PRD-014-asset-statuses.md), [PRD-017](prds/PRD-017-asset-number-generation.md), [PRD-018](prds/PRD-018-asset-deletion.md), [PRD-020](prds/PRD-020-asset-photo.md), [PRD-021](prds/PRD-021-asset-location-requirement.md), [PRD-022](prds/PRD-022-asset-search-and-filtering.md), [PRD-023](prds/PRD-023-asset-registration-date.md), [PRD-033](prds/PRD-033-map-location-capture.md), [PRD-034](prds/PRD-034-nearby-asset-duplicate-warning.md) | `assets` ([DB-002](DATABASE.md#db-002), [DB-006](DATABASE.md#db-006)–[DB-011](DATABASE.md#db-011), [DB-013](DATABASE.md#db-013)) | `frontend/src/features/assets/`, `backend/src/modules/assets/` | Table, Filter bar, Asset form, Photo upload, pin capture, nearby Alert | [ARCH-003](#decision-log) |
+| map | [PRD-024](prds/PRD-024-map-assets-by-status.md), [PRD-025](prds/PRD-025-map-asset-details.md), [PRD-026](prds/PRD-026-map-search-and-filtering.md) | `assets` geography ([DB-006](DATABASE.md#db-006)) | `frontend/src/features/map/`, `backend/src/modules/assets/` (proximity) | Map, marker, popup | [ARCH-003](#decision-log) |
 | dashboard | [PRD-008](prds/PRD-008-dashboard-visibility-admin-only.md), [PRD-029](prds/PRD-029-dashboard-indicators.md), [PRD-030](prds/PRD-030-dashboard-zero-count-display.md), [PRD-031](prds/PRD-031-dashboard-total-scope.md) | `assets` + `asset_categories` ([DB-010](DATABASE.md#db-010)) | `frontend/src/features/dashboard/`, `backend/src/modules/dashboard/` | KPI card, chart, Table | [ARCH-003](#decision-log) |
 
 The `map` feature reads assets through the assets API; there is no separate
@@ -217,7 +217,7 @@ exposes). Entities and repositories are private. [[ARCH-011](#arch-011)]
 |---|---|---|---|
 | Entities | `backend/src/modules/<module>/entities/*.entity.ts` | structure, types, enums ([DB-001](DATABASE.md#db-001), [DB-005](DATABASE.md#db-005), [DB-006](DATABASE.md#db-006)) | [ARCH-012](#decision-log) |
 | Repositories / queries | Injected `Repository<T>` inside `*.service.ts`; no custom repository classes | data access and simple business filters | [ARCH-013](#decision-log) |
-| PostGIS proximity query | `backend/src/modules/assets/data-access/proximity.query.ts` | 50 m nearby check ([DB-006](DATABASE.md#db-006), [DB-011](DATABASE.md#db-011); [PRD-028](prds/PRD-028-nearby-asset-duplicate-warning.md)) | [ARCH-016](#decision-log) |
+| PostGIS proximity query | `backend/src/modules/assets/data-access/proximity.query.ts` | 50 m nearby check ([DB-006](DATABASE.md#db-006), [DB-011](DATABASE.md#db-011); [PRD-034](prds/PRD-034-nearby-asset-duplicate-warning.md)) | [ARCH-016](#decision-log) |
 | Migrations | `backend/src/database/migrations/` | schema, indexes, constraints ([DB-001](DATABASE.md#db-001)–[DB-011](DATABASE.md#db-011)) | [ARCH-014](#decision-log) |
 | Seeds | `backend/src/database/seeds/` | initial admin + example categories ([DB-004](DATABASE.md#db-004), [DB-012](DATABASE.md#db-012)) | [ARCH-015](#decision-log) |
 | DTOs + validation | `backend/src/modules/<module>/dto/*.dto.ts` | request shape; class-validator | [ARCH-017](#decision-log) |
@@ -238,7 +238,7 @@ NOT restate the rule. [[ARCH-018](#arch-018)]
 | Composed shared components | `frontend/src/shared/components/` | features, `app` | [ARCH-022](#decision-log) |
 | Feature components | `frontend/src/features/<feature>/components/` | own feature only | [ARCH-023](#decision-log) |
 | Icons | `lucide-react`; local marker assets in `frontend/src/shared/assets/` | features, shared | [ARCH-024](#decision-log) |
-| Fonts | `frontend/src/assets/fonts/` (delivery method pending DS) | global styles | [ARCH-024](#decision-log) |
+| Fonts | Google Fonts CDN (`<link>` in `frontend/index.html`), families declared in `frontend/src/styles/theme.css` | global styles | [ARCH-024](#decision-log), [DS-021](design-system/README.md#ds-021) |
 | RTL / i18n resources | `frontend/src/shared/i18n/` (`index.ts`, `locales/{ar,en}/`) | app, features | [ARCH-025](#decision-log) |
 
 Token values and component specs are owned by the
@@ -273,13 +273,14 @@ Token values and component specs are owned by the
 | Errors (backend) | `backend/src/common/filters/http-exception.filter.ts` → `{ error: { code, message, details? } }` | registered globally in `main.ts` | [ARCH-028](#decision-log) |
 | Errors (frontend) | `frontend/src/shared/lib/api/` axios interceptor | all feature API calls | [ARCH-028](#decision-log) |
 | Logging | `backend/src/common/interceptors/` using Nest `Logger` | global | [ARCH-028](#decision-log) |
-| Auth / permissions | `backend/src/modules/auth/` + `common/guards/` (`JwtAuthGuard`, `RolesGuard`, per-request user check); `frontend/src/features/auth/` + route guard in `app/router.tsx` | guards decorate controllers; router guards wrap admin routes | [ARCH-029](#decision-log) |
+| Auth / permissions | `backend/src/modules/auth/` + `common/guards/` (`JwtAuthGuard`, `RolesGuard`, `MustChangePasswordGuard`, per-request user check); `frontend/src/features/auth/` + route guard in `app/router.tsx` | guards decorate controllers; router guards wrap admin routes | [ARCH-029](#decision-log) |
+| CSRF protection | `backend/src/common/guards/` + CORS config in `main.ts` | all mutating routes | `SameSite=Lax` cookie + Origin/Referer allowlist for POST/PATCH/DELETE; reject absent/mismatched origins with 403 [ARCH-037](#decision-log) |
 | Session client state | `frontend/src/shared/stores/session.store.ts` (Zustand) | app, features | [ARCH-032](#decision-log) |
 | Server state | TanStack Query hooks in `features/<feature>/api/` | own feature | [ARCH-032](#decision-log) |
 | Validation | backend DTOs (class-validator); frontend form schemas inside the feature form (shadcn `Form`) | boundary only | [ARCH-017](#decision-log) |
 | i18n / RTL | `frontend/src/shared/i18n/`; `dir`/`lang` on `<html>` | app, features | [ARCH-025](#decision-log) |
 | Shared types | duplicated: `backend/.../dto/` and `frontend/.../types.ts`; OpenAPI is the reference | each app | [ARCH-019](#decision-log) |
-| Uploaded photos | `backend/src/modules/storage/` (local disk storage abstraction); uploads dir outside `src` | assets service | [ARCH-027](#decision-log) |
+| Uploaded photos | `backend/src/modules/storage/` (local disk storage abstraction); uploads dir outside `src`; JPEG/PNG/WebP ≤ 5 MiB under `assets/<asset-id>/`, old file removed on replace/delete | assets service | [ARCH-027](#decision-log), [ARCH-038](#arch-038), [DB-013](DATABASE.md#db-013) |
 | `utils`/`helpers` | `shared/lib/` (frontend), `common/` (backend) — each file has a clear name; no generic `utils.ts` dumping ground | shared/app | [ARCH-035](#decision-log) |
 
 ## Where does X go?
@@ -318,7 +319,7 @@ Token values and component specs are owned by the
 |---|---|---|---|---|---|---|
 | <a id="arch-001"></a>ARCH-001 | Code is organized feature-first | Open | Approved | A ⭐✅ Feature-first; B Layer-first; C Hybrid; D Not decided yet | [TDR-002](tdrs/TDR-002-react-vite-spa.md), [TDR-007](tdrs/TDR-007-nestjs-v12.md) | 2026-12-11 |
 | <a id="arch-002"></a>ARCH-002 | Repo has `frontend/`, `backend/`, `e2e/`, `SDD/` | Derived | Approved | Derived from [TDR-010](tdrs/TDR-010-repo-layout-separate-folders.md), [TDR-011](tdrs/TDR-011-scaffolding-clis.md), [TDR-020](tdrs/TDR-020-testing-strategy.md); no options were offered | [TDR-010](tdrs/TDR-010-repo-layout-separate-folders.md), [TDR-011](tdrs/TDR-011-scaffolding-clis.md), [TDR-020](tdrs/TDR-020-testing-strategy.md) | 2026-12-11 |
-| <a id="arch-003"></a>ARCH-003 | Domains map to modules and tables | Derived | Approved | Derived from the PRDs and `SDD/DATABASE.md`; no options were offered | [PRD-001](prds/PRD-001-user-roles-and-permissions.md)–[PRD-032](prds/PRD-032-account-deletion-creator-protection.md), DATABASE.md | 2026-12-11 |
+| <a id="arch-003"></a>ARCH-003 | Domains map to modules and tables | Derived | Approved | Derived from the PRDs and `SDD/DATABASE.md`; no options were offered | [PRD-001](prds/PRD-001-user-roles-and-permissions.md)–[PRD-035](prds/PRD-035-forced-initial-password-change.md), DATABASE.md | 2026-12-11 |
 | <a id="arch-004"></a>ARCH-004 | Frontend layers are app / features / shared / styles | Derived | Approved | Derived from [TDR-002](tdrs/TDR-002-react-vite-spa.md); no options were offered | [TDR-002](tdrs/TDR-002-react-vite-spa.md) | 2026-12-11 |
 | <a id="arch-005"></a>ARCH-005 | Backend flows controller → service → data access | Derived | Approved | Derived from [TDR-007](tdrs/TDR-007-nestjs-v12.md) and [TDR-013](tdrs/TDR-013-typeorm-migrations.md); no options were offered | [TDR-007](tdrs/TDR-007-nestjs-v12.md), [TDR-013](tdrs/TDR-013-typeorm-migrations.md) | 2026-12-11 |
 | <a id="arch-006"></a>ARCH-006 | Cross-feature/module use goes through a public entry point | Open | Approved | A ⭐✅ Public index only; B Direct imports allowed; C No cross-feature imports; D Not decided yet | [TDR-002](tdrs/TDR-002-react-vite-spa.md), [TDR-007](tdrs/TDR-007-nestjs-v12.md) | 2026-12-11 |
@@ -352,6 +353,8 @@ Token values and component specs are owned by the
 | <a id="arch-034"></a>ARCH-034 | Import boundaries are enforced by ESLint + review | Open | Approved | A ⭐✅ ESLint boundaries + review; B Manual review only; C TypeScript project references; D Not decided yet | [TDR-021](tdrs/TDR-021-lint-format-eslint-prettier.md) | 2026-12-11 |
 | <a id="arch-035"></a>ARCH-035 | Code moves to `shared/` when 2+ features need it | Default | Approved | Assumed default, confirmed by the user | [ARCH-006](#arch-006) | 2026-12-11 |
 | <a id="arch-036"></a>ARCH-036 | The account domain is named `users` in code | Open | Approved | A ⭐✅ users in code; B accounts FE / users BE; C Not decided yet | [PRD-012](prds/PRD-012-account-core-fields.md), DATABASE.md | 2026-12-11 |
+| <a id="arch-037"></a>ARCH-037 | Mutating requests require a `SameSite=Lax` session cookie and an Origin/Referer allowlist check | Open | Approved | A ⭐✅ `SameSite=Lax` + Origin/Referer allowlist; B CSRF token per request; C Not decided yet | [TDR-009](tdrs/TDR-009-http-only-cookie-auth.md), [TDR-014](tdrs/TDR-014-stateless-jwt-cookie.md), [PRD-007](prds/PRD-007-unauthorized-access-handling.md) | 2026-12-11 |
+| <a id="arch-038"></a>ARCH-038 | Asset photos are JPEG/PNG/WebP up to 5 MiB, stored per asset, and cleaned up on replace/delete | Open | Approved | A ⭐✅ JPEG/PNG/WebP ≤ 5 MiB + cleanup; B any image type ≤ 10 MiB, keep old files; C Not decided yet | [PRD-020](prds/PRD-020-asset-photo.md), [TDR-016](tdrs/TDR-016-photo-storage-local-disk.md), [DB-013](DATABASE.md#db-013) | 2026-12-11 |
 
 ## Pending (Not approved / Blocked)
 

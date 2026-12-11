@@ -41,7 +41,7 @@ The backend uses TypeORM entities with explicit migrations for schema changes. P
 - Follow-ups: entity list, relationships, and indexes designed in `SDD/DATABASE.md`.
 
 ## Verification
-Running migrations from an empty database produces the full schema, and a proximity query ([PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md)) returns the expected assets.
+Running migrations from an empty database produces the full schema, and a proximity query ([PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md)) returns the expected assets.
 
 ## Revisit when
 TypeORM limitations (especially geospatial) cause significant workarounds or the team standardizes on another ORM.

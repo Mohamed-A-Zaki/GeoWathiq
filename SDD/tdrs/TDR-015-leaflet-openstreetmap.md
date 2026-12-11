@@ -2,7 +2,7 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-11
-- **Related:** [PRD-024](../prds/PRD-024-map-assets-by-status.md), [PRD-025](../prds/PRD-025-map-asset-details.md), [PRD-026](../prds/PRD-026-map-search-and-filtering.md), [PRD-027](../prds/PRD-027-map-location-capture.md), [PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md)
+- **Related:** [PRD-024](../prds/PRD-024-map-assets-by-status.md), [PRD-025](../prds/PRD-025-map-asset-details.md), [PRD-026](../prds/PRD-026-map-search-and-filtering.md), [PRD-033](../prds/PRD-033-map-location-capture.md), [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md)
 
 ## Context
 The system needs an interactive map to place an asset pin, display all assets distinguished by status, show details, filter, and support a 50 m proximity warning. It targets Saudi Arabia and about 10,000 assets. The deployment is currently local/internal.
@@ -41,7 +41,7 @@ The frontend uses Leaflet (via a React binding such as react-leaflet) with OpenS
 - Follow-ups: marker clustering and status styling defined in the design system and frontend implementation.
 
 ## Verification
-A map renders in the app, an admin can place a pin ([PRD-027](../prds/PRD-027-map-location-capture.md)), assets appear with status-distinct markers ([PRD-024](../prds/PRD-024-map-assets-by-status.md)), and filtering hides/shows markers ([PRD-026](../prds/PRD-026-map-search-and-filtering.md)).
+A map renders in the app, an admin can place a pin ([PRD-033](../prds/PRD-033-map-location-capture.md)), assets appear with status-distinct markers ([PRD-024](../prds/PRD-024-map-assets-by-status.md)), and filtering hides/shows markers ([PRD-026](../prds/PRD-026-map-search-and-filtering.md)).
 
 ## Revisit when
 Tile quality, offline tiles, or advanced vector styling are required, or OSM tile usage limits become an issue.

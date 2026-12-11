@@ -1,9 +1,9 @@
 # PRD-027: Map location capture via pin
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-033](PRD-033-map-location-capture.md)
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-003](../features/FEAT-003-geo-map.md)
-- **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-028](PRD-028-nearby-asset-duplicate-warning.md)
+- **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-028](PRD-028-nearby-asset-duplicate-warning.md), [PRD-033](PRD-033-map-location-capture.md)
 
 ## Context
 An asset's location is required at registration. The way the System Admin sets that location determines how precise and easy registration is, and it must be consistent with the interactive map.

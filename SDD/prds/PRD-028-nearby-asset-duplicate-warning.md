@@ -1,9 +1,9 @@
 # PRD-028: Nearby-asset duplicate warning
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-034](PRD-034-nearby-asset-duplicate-warning.md)
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-003](../features/FEAT-003-geo-map.md)
-- **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-027](PRD-027-map-location-capture.md)
+- **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-027](PRD-027-map-location-capture.md), [PRD-034](PRD-034-nearby-asset-duplicate-warning.md)
 
 ## Context
 The business requires detecting nearby assets to avoid registering the same asset more than once. The distance that counts as "nearby" and whether the system blocks or only warns must be defined so registration behaves predictably.

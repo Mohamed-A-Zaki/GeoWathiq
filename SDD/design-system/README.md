@@ -92,6 +92,8 @@ default).
 | <a id="ds-018"></a>[DS-018](rtl-and-i18n.md) | RTL via logical properties; mirror directional icons only | Derived | Approved | Derived from [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md) and [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md); no options were offered | [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md), [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md) | 2026-12-11 |
 | <a id="ds-019"></a>[DS-019](framework-mapping.md) | Tokens map to Tailwind v4 `@theme` + shadcn/ui CSS variables | Derived | Approved | Derived from [TDR-003](../tdrs/TDR-003-tailwind-v4.md) and [TDR-004](../tdrs/TDR-004-shadcn-ui.md); no options were offered | [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-11 |
 | <a id="ds-020"></a>[DS-020](rtl-and-i18n.md) | Display numerals use Western digits (0–9) | Default | Approved | Assumed default, confirmed by the user | [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-017](../prds/PRD-017-asset-number-generation.md) | 2026-12-11 |
+| <a id="ds-021"></a>[DS-021](typography.md) | Fonts load from the Google Fonts CDN | Open | Approved | A ⭐✅ Google Fonts CDN; B self-hosted `woff2` subsets; C Not decided yet | [DS-010](#ds-010), [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
+| <a id="ds-022"></a>[DS-022](components.md) | Dashboard charts use shadcn/ui Charts (Recharts) with the chart tokens | Open | Approved | A ⭐✅ shadcn/ui Charts (Recharts); B custom SVG; C Not decided yet | [PRD-029](../prds/PRD-029-dashboard-indicators.md)–[PRD-031](../prds/PRD-031-dashboard-total-scope.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [DS-007](#ds-007) | 2026-12-11 |
 
 ## Not approved (pending)
 
@@ -103,13 +105,9 @@ None.
 
 ## Unconfirmed defaults
 
-These are recommended but not yet confirmed, so they are not written as
-decisions. Confirm during implementation (task planning) or they can change.
-
-- **Font delivery:** self-host IBM Plex `woff2` subsets (Arabic + Latin) instead
-  of a CDN, for government/offline reliability. Recommended; not confirmed.
-- **Data-table engine:** using TanStack Table for sorting/filtering under shadcn
-  `Table` is an implementation choice, not a design decision.
+None. Font delivery was confirmed as [DS-021](#ds-021); the data-table engine
+(TanStack Table) is an implementation choice recorded in the task plan, not a
+design decision.
 
 ## Governance
 

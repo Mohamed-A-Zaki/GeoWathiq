@@ -1,6 +1,6 @@
 # FEAT-004: Dashboard
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-11
 - **Epic:** None
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md)

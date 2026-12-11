@@ -16,9 +16,11 @@ Pairing: when the locale is English, use `font.family.latin`; when Arabic, use
 Both families come from the same IBM Plex superfamily, so weights and shapes
 stay consistent.
 
-**Delivery:** the method of loading the fonts (self-hosted `woff2` subsets vs a
-CDN) is not decided yet — see the pending list in [README.md](README.md). Do not
-add a font `<link>` until it is confirmed.
+**Delivery:** load the fonts from the Google Fonts CDN with a `<link>` in
+`frontend/index.html` (preconnect to `fonts.googleapis.com` and
+`fonts.gstatic.com`), and declare the same families in
+`frontend/src/styles/theme.css` ([DS-021](README.md#ds-021)). Self-hosted
+`woff2` subsets are not used.
 
 ## Type scale
 

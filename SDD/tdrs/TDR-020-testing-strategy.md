@@ -2,7 +2,7 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-11
-- **Related:** [PRD-001](../prds/PRD-001-user-roles-and-permissions.md), [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), [PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md)
+- **Related:** [PRD-001](../prds/PRD-001-user-roles-and-permissions.md), [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md)
 
 ## Context
 The system enforces role-based access, asset rules, and a geospatial proximity check. Automated tests are needed to catch regressions, especially around permissions and the 50 m duplicate warning.
@@ -32,7 +32,7 @@ Assumed default, confirmed by the user in the summary.
 ## Consequences
 - Positive: coverage at unit, API, and browser levels.
 - Negative / trade-offs we accept: maintaining test suites and two runners.
-- Follow-ups: key scenarios (role denial [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), duplicate warning [PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md), login [PRD-006](../prds/PRD-006-login-identifier-and-authentication.md)) must have tests.
+- Follow-ups: key scenarios (role denial [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), duplicate warning [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md), login [PRD-006](../prds/PRD-006-login-identifier-and-authentication.md)) must have tests.
 
 ## Verification
 `vitest run` passes in `frontend/`, `jest` passes in `backend/`, and a Playwright smoke test covers sign-in and asset creation.

@@ -2,10 +2,10 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-11
-- **Related:** [PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-024](../prds/PRD-024-map-assets-by-status.md), [PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md)
+- **Related:** [PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-024](../prds/PRD-024-map-assets-by-status.md), [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md)
 
 ## Context
-Assets are structured records with relationships (categories, accounts) and every asset has a geographic location ([PRD-021](../prds/PRD-021-asset-location-requirement.md)). The map and the nearby-duplicate check ([PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md), within 50 metres) need proximity queries. The user chose PostgreSQL with PostGIS.
+Assets are structured records with relationships (categories, accounts) and every asset has a geographic location ([PRD-021](../prds/PRD-021-asset-location-requirement.md)). The map and the nearby-duplicate check ([PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md), within 50 metres) need proximity queries. The user chose PostgreSQL with PostGIS.
 
 ## Options offered and your choice
 Provided by the user; no options were offered.
@@ -32,7 +32,7 @@ Persistent data is stored in PostgreSQL, with the PostGIS extension enabled for 
 - Follow-ups: schema, CRS, and spatial indexes designed in `SDD/DATABASE.md`.
 
 ## Verification
-A proximity query returns existing assets within 50 metres of a given point, and assets outside that radius are excluded, as required by [PRD-028](../prds/PRD-028-nearby-asset-duplicate-warning.md).
+A proximity query returns existing assets within 50 metres of a given point, and assets outside that radius are excluded, as required by [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md).
 
 ## Revisit when
 Data volume or geospatial query patterns outgrow a single Postgres instance, or a dedicated spatial store is justified.

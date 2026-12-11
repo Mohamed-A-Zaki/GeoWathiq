@@ -32,12 +32,15 @@ Product requirement decisions for GeoWathiq (جيو واثق). Each PRD records 
 | [PRD-024](PRD-024-map-assets-by-status.md) | Assets displayed on the map by status | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | All assets on the map, markers distinguished by status. |
 | [PRD-025](PRD-025-map-asset-details.md) | Asset details on map selection | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | Selecting a marker shows read-only asset details. |
 | [PRD-026](PRD-026-map-search-and-filtering.md) | Map search and filtering | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | Same search/filter fields as the list, applied to map markers. |
-| [PRD-027](PRD-027-map-location-capture.md) | Map location capture via pin | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | Set location by placing/adjusting a pin on the map. |
-| [PRD-028](PRD-028-nearby-asset-duplicate-warning.md) | Nearby-asset duplicate warning | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | Warn when within 50 m; warn but allow saving. |
+| [PRD-027](PRD-027-map-location-capture.md) | Map location capture via pin | Superseded by [PRD-033](PRD-033-map-location-capture.md) | [FEAT-003](../features/FEAT-003-geo-map.md) | Superseded: capture moved to [FEAT-002](../features/FEAT-002-asset-registry.md) by [PRD-033](PRD-033-map-location-capture.md). |
+| [PRD-028](PRD-028-nearby-asset-duplicate-warning.md) | Nearby-asset duplicate warning | Superseded by [PRD-034](PRD-034-nearby-asset-duplicate-warning.md) | [FEAT-003](../features/FEAT-003-geo-map.md) | Superseded: warning moved to [FEAT-002](../features/FEAT-002-asset-registry.md) by [PRD-034](PRD-034-nearby-asset-duplicate-warning.md). |
 | [PRD-029](PRD-029-dashboard-indicators.md) | Dashboard indicators | Approved | [FEAT-004](../features/FEAT-004-dashboard.md) | Total assets, by category, by status; admin-only. |
 | [PRD-030](PRD-030-dashboard-zero-count-display.md) | Dashboard zero-count display | Approved | [FEAT-004](../features/FEAT-004-dashboard.md) | Every category/status shown, with 0 when empty. |
 | [PRD-031](PRD-031-dashboard-total-scope.md) | Dashboard total includes out-of-service assets | Approved | [FEAT-004](../features/FEAT-004-dashboard.md) | Total and by-status counts include out-of-service assets. |
 | [PRD-032](PRD-032-account-deletion-creator-protection.md) | Account deletion and asset-creator protection | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | Supersedes [PRD-003](PRD-003-admin-account-management.md); users who created assets cannot be hard-deleted. |
+| [PRD-033](PRD-033-map-location-capture.md) | Map location capture via pin | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | Supersedes [PRD-027](PRD-027-map-location-capture.md); location is set by a pin in the asset form. |
+| [PRD-034](PRD-034-nearby-asset-duplicate-warning.md) | Nearby-asset duplicate warning | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | Supersedes [PRD-028](PRD-028-nearby-asset-duplicate-warning.md); warn within 50 m but allow saving. |
+| [PRD-035](PRD-035-forced-initial-password-change.md) | Forced initial password change for the seeded admin | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | The seeded admin must set a new password before any other function. |
 
 ## Not approved (pending)
 

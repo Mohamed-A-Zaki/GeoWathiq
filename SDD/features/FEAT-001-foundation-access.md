@@ -1,6 +1,6 @@
 # FEAT-001: Foundation access
 
-- **Status:** Designing
+- **Status:** Building
 - **Date:** 2026-12-11
 - **Epic:** None
 - **Depends on:** None
@@ -17,6 +17,6 @@ Establish the project foundation for GeoWathiq (جيو واثق): user roles and
 
 ## Out of scope
 - Asset and category data management (lives in [FEAT-002](FEAT-002-asset-registry.md)).
-- Map display and location capture (lives in [FEAT-003](FEAT-003-geo-map.md)).
+- Map display and location capture (lives in [FEAT-002](FEAT-002-asset-registry.md) and [FEAT-003](FEAT-003-geo-map.md)).
 - Dashboard indicators (lives in [FEAT-004](FEAT-004-dashboard.md)).
 - Technical choices (frameworks, database, hosting, API shape) — recorded later as TDRs.
