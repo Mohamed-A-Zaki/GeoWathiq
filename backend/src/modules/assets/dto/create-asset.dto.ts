@@ -1,5 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type, type TransformFnParams } from 'class-transformer';
+import {
+  plainToInstance,
+  Transform,
+  Type,
+  type TransformFnParams,
+} from 'class-transformer';
 import {
   IsDefined,
   IsEnum,
@@ -28,6 +33,22 @@ function trimToNull({ value }: TransformFnParams): unknown {
   return trimmed.length === 0 ? null : trimmed;
 }
 
+/** Parses the `location` field sent as JSON in a multipart form (ARCH-038). */
+function parseLocation({ value }: TransformFnParams): unknown {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  try {
+    return plainToInstance(
+      AssetLocationDto,
+      JSON.parse(value) as Record<string, unknown>,
+    );
+  } catch {
+    return value;
+  }
+}
+
 /**
  * The admin-supplied fields of a new asset (PRD-013). The number, creator, and
  * dates are never accepted from the client (PRD-017, PRD-023).
@@ -49,16 +70,11 @@ export class CreateAssetDto {
   status?: AssetStatus;
 
   @ApiProperty({ type: AssetLocationDto })
+  @Transform(parseLocation)
   @IsDefined()
   @ValidateNested()
   @Type(() => AssetLocationDto)
   location: AssetLocationDto;
-
-  @ApiProperty({ example: 'assets/2026/12/photo.jpg' })
-  @Transform(trimString)
-  @IsString()
-  @IsNotEmpty()
-  photoPath: string;
 
   @ApiPropertyOptional({ example: 'Near the main gate' })
   @IsOptional()

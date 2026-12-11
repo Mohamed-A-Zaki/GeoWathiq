@@ -1,6 +1,6 @@
 export { LoginPage } from './pages/LoginPage'
 export { ChangePasswordPage } from './pages/ChangePasswordPage'
-export { useMe } from './api/useMe'
+export { isUnauthorizedError, useMe } from './api/useMe'
 export { useLogin } from './api/useLogin'
 export { useLogout } from './api/useLogout'
 export { useChangePassword } from './api/useChangePassword'

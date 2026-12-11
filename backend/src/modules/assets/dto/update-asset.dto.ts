@@ -1,5 +1,10 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, Type, type TransformFnParams } from 'class-transformer';
+import {
+  plainToInstance,
+  Transform,
+  Type,
+  type TransformFnParams,
+} from 'class-transformer';
 import {
   IsEnum,
   IsNotEmpty,
@@ -27,6 +32,22 @@ function trimToNull({ value }: TransformFnParams): unknown {
   return trimmed.length === 0 ? null : trimmed;
 }
 
+/** Parses the `location` field sent as JSON in a multipart form (ARCH-038). */
+function parseLocation({ value }: TransformFnParams): unknown {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  try {
+    return plainToInstance(
+      AssetLocationDto,
+      JSON.parse(value) as Record<string, unknown>,
+    );
+  } catch {
+    return value;
+  }
+}
+
 /**
  * The editable fields of an asset (PRD-013). The number, creator, and
  * registration date are deliberately absent, so the validation whitelist
@@ -52,16 +73,10 @@ export class UpdateAssetDto {
 
   @ApiPropertyOptional({ type: AssetLocationDto })
   @IsOptional()
+  @Transform(parseLocation)
   @ValidateNested()
   @Type(() => AssetLocationDto)
   location?: AssetLocationDto;
-
-  @ApiPropertyOptional({ example: 'assets/2026/12/photo.jpg' })
-  @IsOptional()
-  @Transform(trimString)
-  @IsString()
-  @IsNotEmpty()
-  photoPath?: string;
 
   @ApiPropertyOptional({ example: 'Near the main gate' })
   @IsOptional()

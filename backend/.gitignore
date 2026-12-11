@@ -47,6 +47,10 @@ lerna-debug.log*
 .temp
 .tmp
 
+# Uploaded asset photos (TDR-016)
+/uploads
+/test-uploads
+
 # Runtime data
 pids
 *.pid

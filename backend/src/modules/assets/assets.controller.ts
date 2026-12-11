@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,15 +12,29 @@ import {
   Post,
   Query,
   Req,
+  Res,
+  StreamableFile,
+  UploadedFile,
+  UseFilters,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import {
+  ApiBody,
+  ApiConsumes,
   ApiCookieAuth,
   ApiOperation,
   ApiParam,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { Roles } from '../../common/decorators/roles.decorator';
+import {
+  assetPhotoMulterOptions,
+  PhotoContentInterceptor,
+  PhotoUploadExceptionFilter,
+} from '../storage/asset-photo.service';
 import {
   AssetsService,
   type AssetListResponse,
@@ -34,13 +49,40 @@ interface AuthenticatedAssetRequest extends Request {
   user?: { id: string };
 }
 
+const PHOTO_BODY_SCHEMA = {
+  type: 'object',
+  properties: {
+    name: { type: 'string' },
+    categoryId: { type: 'string', format: 'uuid' },
+    status: {
+      type: 'string',
+      enum: ['good', 'needs_maintenance', 'out_of_service'],
+    },
+    location: {
+      type: 'string',
+      description: 'JSON object { "lat": number, "lng": number }',
+    },
+    notes: { type: 'string' },
+    photo: { type: 'string', format: 'binary' },
+  },
+};
+
+function photoRequired(): BadRequestException {
+  return new BadRequestException({
+    code: 'PHOTO_REQUIRED',
+    message: 'An asset photo is required',
+  });
+}
+
 /**
  * Asset endpoints (PRD-013–PRD-023). Reads are available to any authenticated
  * user; create, edit, and delete require a System Admin, so a Viewer is
- * rejected by the global role guard with 403 and no data.
+ * rejected by the global role guard with 403 and no data. Create and replace
+ * accept exactly one multipart `photo` field (PRD-020, ARCH-038).
  */
 @ApiTags('assets')
 @ApiCookieAuth()
+@UseFilters(PhotoUploadExceptionFilter)
 @Controller('assets')
 export class AssetsController {
   constructor(private readonly assets: AssetsService) {}
@@ -62,25 +104,57 @@ export class AssetsController {
     return { asset: await this.assets.findOne(id) };
   }
 
+  @Get(':id/photo')
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiProduces('image/jpeg', 'image/png', 'image/webp')
+  @ApiOperation({ summary: 'Stream the stored asset photo' })
+  async photo(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const photo = await this.assets.getPhoto(id);
+    response.setHeader('Content-Type', photo.contentType);
+
+    return new StreamableFile(photo.stream);
+  }
+
   @Post()
   @Roles('system_admin')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: PHOTO_BODY_SCHEMA, required: true })
   @ApiOperation({ summary: 'Create an asset with a generated number' })
+  @UseInterceptors(
+    FileInterceptor('photo', assetPhotoMulterOptions),
+    PhotoContentInterceptor,
+  )
   async create(
     @Req() request: AuthenticatedAssetRequest,
+    @UploadedFile() photo: Express.Multer.File | undefined,
     @Body() dto: CreateAssetDto,
   ): Promise<{ asset: AssetResponse }> {
-    return { asset: await this.assets.create(dto, request.user!.id) };
+    if (!photo) {
+      throw photoRequired();
+    }
+
+    return { asset: await this.assets.create(dto, request.user!.id, photo) };
   }
 
   @Patch(':id')
   @Roles('system_admin')
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({ schema: PHOTO_BODY_SCHEMA })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOperation({ summary: 'Update the editable asset fields' })
+  @UseInterceptors(
+    FileInterceptor('photo', assetPhotoMulterOptions),
+    PhotoContentInterceptor,
+  )
   async update(
     @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile() photo: Express.Multer.File | undefined,
     @Body() dto: UpdateAssetDto,
   ): Promise<{ asset: AssetResponse }> {
-    return { asset: await this.assets.update(id, dto) };
+    return { asset: await this.assets.update(id, dto, photo) };
   }
 
   @Delete(':id')

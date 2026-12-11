@@ -4,6 +4,8 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import argon2 from 'argon2';
 import { randomUUID } from 'node:crypto';
+import { rm } from 'node:fs/promises';
+import path from 'node:path';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { DataSource, In } from 'typeorm';
@@ -15,6 +17,7 @@ import {
 } from './../src/modules/assets/entities/asset.entity';
 import { AssetCategory } from './../src/modules/categories/entities/asset-category.entity';
 import { User, UserRole } from './../src/modules/users/entities/user.entity';
+import { JPEG_PHOTO } from './fixtures/photos';
 
 interface ErrorEnvelope {
   error: {
@@ -32,6 +35,7 @@ interface AssetBody {
   status: AssetStatus;
   location: { lat: number; lng: number };
   photoPath: string;
+  photoUrl: string;
   notes: string | null;
   createdByUserId: string;
   createdAt: string;
@@ -54,7 +58,6 @@ interface CreateAssetOverrides {
   categoryId?: string;
   status?: AssetStatus;
   location?: { lat: number; lng: number } | null;
-  photoPath?: string;
   notes?: string | null;
 }
 
@@ -150,21 +153,30 @@ describe('Asset core (e2e)', () => {
   async function createAssetViaApi(
     overrides: CreateAssetOverrides = {},
   ): Promise<AssetBody> {
-    const payload: Record<string, unknown> = {
-      name: overrides.name ?? uniqueName('asset'),
-      categoryId: overrides.categoryId ?? categoryId,
-      location: overrides.location ?? { lat: 24.7136, lng: 46.6753 },
-      photoPath: overrides.photoPath ?? 'test/assets-e2e.jpg',
-      ...(overrides.status !== undefined ? { status: overrides.status } : {}),
-      ...(overrides.notes !== undefined ? { notes: overrides.notes } : {}),
-    };
-
-    const response = await request(server())
+    let requestBuilder = request(server())
       .post('/api/v1/assets')
       .set('Cookie', adminCookie)
       .set('Origin', ALLOWED_ORIGIN)
-      .send(payload)
-      .expect(201);
+      .field('name', overrides.name ?? uniqueName('asset'))
+      .field('categoryId', overrides.categoryId ?? categoryId)
+      .field(
+        'location',
+        JSON.stringify(overrides.location ?? { lat: 24.7136, lng: 46.6753 }),
+      )
+      .attach('photo', JPEG_PHOTO.buffer, {
+        filename: JPEG_PHOTO.filename,
+        contentType: JPEG_PHOTO.contentType,
+      });
+
+    if (overrides.status !== undefined) {
+      requestBuilder = requestBuilder.field('status', overrides.status);
+    }
+
+    if (overrides.notes !== undefined) {
+      requestBuilder = requestBuilder.field('notes', overrides.notes ?? '');
+    }
+
+    const response = await requestBuilder.expect(201);
 
     const asset = (response.body as AssetResponse).asset;
     assetIds.push(asset.id);
@@ -208,6 +220,21 @@ describe('Asset core (e2e)', () => {
       await dataSource.getRepository(User).delete({ email: In(createdEmails) });
     }
 
+    if (assetIds.length > 0) {
+      const uploadsRoot = path.resolve(
+        process.env.UPLOADS_DIR ?? 'test-uploads',
+      );
+
+      await Promise.all(
+        assetIds.map((id) =>
+          rm(path.join(uploadsRoot, 'assets', id), {
+            recursive: true,
+            force: true,
+          }),
+        ),
+      );
+    }
+
     await app?.close();
   });
 
@@ -219,11 +246,12 @@ describe('Asset core (e2e)', () => {
         .post('/api/v1/assets')
         .set('Cookie', adminCookie)
         .set('Origin', ALLOWED_ORIGIN)
-        .send({
-          name: `  ${uniqueName('created')}  `,
-          categoryId,
-          location,
-          photoPath: '  test/assets-created.jpg  ',
+        .field('name', `  ${uniqueName('created')}  `)
+        .field('categoryId', categoryId)
+        .field('location', JSON.stringify(location))
+        .attach('photo', JPEG_PHOTO.buffer, {
+          filename: JPEG_PHOTO.filename,
+          contentType: JPEG_PHOTO.contentType,
         })
         .expect(201);
 
@@ -235,7 +263,10 @@ describe('Asset core (e2e)', () => {
       expect(asset.categoryId).toBe(categoryId);
       expect(asset.location.lat).toBeCloseTo(location.lat, 6);
       expect(asset.location.lng).toBeCloseTo(location.lng, 6);
-      expect(asset.photoPath).toBe('test/assets-created.jpg');
+      expect(asset.photoPath).toMatch(
+        new RegExp(`^assets/${asset.id}/[0-9a-f-]+\\.jpg$`),
+      );
+      expect(asset.photoUrl).toBe(`/assets/${asset.id}/photo`);
       expect(asset.notes).toBeNull();
       expect(asset.createdByUserId).toBe(adminId);
       expect(typeof asset.createdAt).toBe('string');
@@ -267,10 +298,11 @@ describe('Asset core (e2e)', () => {
         .post('/api/v1/assets')
         .set('Cookie', adminCookie)
         .set('Origin', ALLOWED_ORIGIN)
-        .send({
-          name,
-          categoryId,
-          photoPath: 'test/assets-e2e.jpg',
+        .field('name', name)
+        .field('categoryId', categoryId)
+        .attach('photo', JPEG_PHOTO.buffer, {
+          filename: JPEG_PHOTO.filename,
+          contentType: JPEG_PHOTO.contentType,
         })
         .expect(400);
       expect((missing.body as ErrorEnvelope).error.code).toBe(
@@ -281,11 +313,12 @@ describe('Asset core (e2e)', () => {
         .post('/api/v1/assets')
         .set('Cookie', adminCookie)
         .set('Origin', ALLOWED_ORIGIN)
-        .send({
-          name,
-          categoryId,
-          location: { lat: 91, lng: 46.6753 },
-          photoPath: 'test/assets-e2e.jpg',
+        .field('name', name)
+        .field('categoryId', categoryId)
+        .field('location', JSON.stringify({ lat: 91, lng: 46.6753 }))
+        .attach('photo', JPEG_PHOTO.buffer, {
+          filename: JPEG_PHOTO.filename,
+          contentType: JPEG_PHOTO.contentType,
         })
         .expect(400);
 
@@ -293,11 +326,12 @@ describe('Asset core (e2e)', () => {
         .post('/api/v1/assets')
         .set('Cookie', adminCookie)
         .set('Origin', ALLOWED_ORIGIN)
-        .send({
-          name,
-          categoryId,
-          location: { lat: 24.7136, lng: -181 },
-          photoPath: 'test/assets-e2e.jpg',
+        .field('name', name)
+        .field('categoryId', categoryId)
+        .field('location', JSON.stringify({ lat: 24.7136, lng: -181 }))
+        .attach('photo', JPEG_PHOTO.buffer, {
+          filename: JPEG_PHOTO.filename,
+          contentType: JPEG_PHOTO.contentType,
         })
         .expect(400);
 
@@ -312,11 +346,12 @@ describe('Asset core (e2e)', () => {
         .post('/api/v1/assets')
         .set('Cookie', adminCookie)
         .set('Origin', ALLOWED_ORIGIN)
-        .send({
-          name,
-          categoryId: randomUUID(),
-          location: { lat: 24.7136, lng: 46.6753 },
-          photoPath: 'test/assets-e2e.jpg',
+        .field('name', name)
+        .field('categoryId', randomUUID())
+        .field('location', JSON.stringify({ lat: 24.7136, lng: 46.6753 }))
+        .attach('photo', JPEG_PHOTO.buffer, {
+          filename: JPEG_PHOTO.filename,
+          contentType: JPEG_PHOTO.contentType,
         })
         .expect(400);
 
@@ -333,11 +368,12 @@ describe('Asset core (e2e)', () => {
         .post('/api/v1/assets')
         .set('Cookie', viewerCookie)
         .set('Origin', ALLOWED_ORIGIN)
-        .send({
-          name,
-          categoryId,
-          location: { lat: 24.7136, lng: 46.6753 },
-          photoPath: 'test/assets-e2e.jpg',
+        .field('name', name)
+        .field('categoryId', categoryId)
+        .field('location', JSON.stringify({ lat: 24.7136, lng: 46.6753 }))
+        .attach('photo', JPEG_PHOTO.buffer, {
+          filename: JPEG_PHOTO.filename,
+          contentType: JPEG_PHOTO.contentType,
         })
         .expect(403);
 
@@ -459,7 +495,6 @@ describe('Asset core (e2e)', () => {
           categoryId: nextCategoryId,
           status: AssetStatus.OutOfService,
           location: { lat: 21.4858, lng: 39.1925 },
-          photoPath: 'test/assets-updated.jpg',
           notes: '  Updated note  ',
         })
         .expect(200);
@@ -470,7 +505,8 @@ describe('Asset core (e2e)', () => {
         name: nextName,
         categoryId: nextCategoryId,
         status: AssetStatus.OutOfService,
-        photoPath: 'test/assets-updated.jpg',
+        photoPath: asset.photoPath,
+        photoUrl: asset.photoUrl,
         notes: 'Updated note',
         assetNumber: asset.assetNumber,
         createdByUserId: asset.createdByUserId,

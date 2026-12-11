@@ -1,6 +1,6 @@
 # TASK-036: A non-401 boot failure keeps the signed-in user on the app
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
@@ -42,3 +42,42 @@ Reviewed finding 1 (Should fix, correctness) from the [TASK-014](TASK-014-login-
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `frontend/src/features/auth/api/useMe.ts` | Modified | Added `isUnauthorizedError`; clear the store only on a 401/`UNAUTHORIZED` boot error and dropped `retry: false` so the query-client default retry applies (How step 1) |
+| `frontend/src/features/auth/index.ts` | Modified | Exported `isUnauthorizedError` through the feature's public surface ([ARCH-010](../ARCHITECTURE.md#arch-010)) |
+| `frontend/src/app/ProtectedRoute.tsx` | Modified | Kept the loading spinner, added a localized retry error state for non-401 boot failures, left the 401 → `/login` and must-change → `/change-password` redirects unchanged (How step 2) |
+| `frontend/src/shared/i18n/locales/en/auth.json` | Modified | Added `session.error` and `session.retry` (How step 3) |
+| `frontend/src/shared/i18n/locales/ar/auth.json` | Modified | Added the Arabic `session.error` and `session.retry` (How step 3) |
+| `frontend/src/app/ProtectedRoute.test.tsx` | Created | Colocated Vitest/RTL tests for the boot 401, 500, network, and retry-success paths ([ARCH-033](../ARCHITECTURE.md#arch-033), [TDR-020](../tdrs/TDR-020-testing-strategy.md)) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a valid session and `/auth/me` returning 401, When the app boots, Then the store becomes anonymous and the app redirects to `/login` | `ProtectedRoute.test.tsx > clears the session and redirects to /login on a 401` | Pass |
+| 2 | Given a valid session and `/auth/me` failing with a 500 or a network error, When the app boots, Then the user is not redirected to `/login` and a localized retry message is shown | `ProtectedRoute.test.tsx > keeps the session and offers a retry on a 500 error` and `... on a network error` | Pass |
+| 3 | Given the retry message, When the user activates Retry and `/auth/me` succeeds, Then the boot wait ends, the user is restored, and the protected page renders | `ProtectedRoute.test.tsx > restores the user and renders the page after Retry succeeds` | Pass |
+| 4 | Given the [TASK-014](TASK-014-login-session-and-route-guard.md) acceptance criteria, When this fix is verified, Then all five still pass | `yarn test` (7/7: 3 `LoginPage` + 4 `ProtectedRoute`), `yarn typecheck`, `yarn lint`, `yarn build`; the diff does not touch the login success flow or the `/403` page, only boot error handling | Pass |
+
+Commands run:
+- `frontend`: `yarn typecheck` → pass.
+- `frontend`: `yarn lint` → pass, no findings.
+- `frontend`: `yarn format:check` → pass after Prettier rewrote the two changed files.
+- `frontend`: `yarn test` → 2 files, 7 tests passed.
+- `frontend`: `$env:VITE_API_URL='http://localhost:3000/api/v1'; yarn build` → `tsc -b && vite build` pass (existing ~500 kB chunk-size warning only).
+
+### Deviations
+- **Touches were narrower than the change:** `frontend/src/features/auth/index.ts` was added so `app/` reaches `isUnauthorizedError` through the feature's public surface instead of a deep import ([ARCH-010](../ARCHITECTURE.md#arch-010)).
+- **New test file:** `frontend/src/app/ProtectedRoute.test.tsx` was added (not listed in Touches) to prove the acceptance criteria, as [TDR-020](../tdrs/TDR-020-testing-strategy.md) and [ARCH-033](../ARCHITECTURE.md#arch-033) require colocated frontend tests.
+
+### Follow-ups
+- None.
+
