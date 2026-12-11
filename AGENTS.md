@@ -1,0 +1,33 @@
+# Project rules: spec-driven development
+
+This project is built from approved specs, in a fixed order:
+
+Features + PRDs -> TDRs -> Database Design -> Design System -> Architecture -> Tasks -> Implementation
+
+A big project is organized as epics -> features -> tasks (optionally mirrored to GitHub issues with `sdd-github-tracker`) and built **one feature at a time** (`SDD/features/`): Planned later -> Specifying -> Designing -> Planning -> Building -> Done.
+
+Everything the process produces lives in `SDD/` (specs and plan only). Application code lives at the project root, laid out as `SDD/ARCHITECTURE.md` says.
+
+## How to work
+
+- Start with the `spec-driven-development` skill (in `.agents/skills`). It detects where the project is, runs the next step with the right skill, stops between steps to confirm, and asks only at decision points.
+- Steps, gates, and statuses are defined in `.agents/skills/spec-driven-development/references/steps.md`. Read it before doing any spec or code work.
+- Skills: `prd-writer`, `tdr-writer`, `database-designer`, `design-system-builder`, `architecture-builder`, `task-planner`, `task-implementer`, `sdd-code-review`, `sdd-refactor`, `sdd-github-tracker`.
+- Checker (run from the project root): `python3 .agents/skills/spec-driven-development/scripts/sdd_check.py status | check | linkify | index | impact <ID> | facts | feature FEAT-NNN [--set Stage] | parallel | claim TASK-NNN --thread NAME | release TASK-NNN | tracker | tracker-diff FILE | set-issue ID N | labels`. `check` must report 0 errors before moving to the next step.
+
+## Rules (always)
+
+- Write code only for a task whose status is `Ready` in `SDD/tasks/`, using `task-implementer`. One task at a time. Code goes at the project root, never inside `SDD/`.
+- Never build on anything marked `Not decided yet`, `Not approved`, or `Blocked`. A recommended option is not a decision.
+- Never edit a decided spec. Record a new decision and mark the old one `Superseded by ...`, then update everything that referenced it (use `impact <ID>`), in step order.
+- Stop and ask before moving from one step to the next, and between implemented tasks.
+- No ad hoc changes: every code change is a task (Build, Fix, or Refactor) and every spec change is a new decision. When the user reports a bug or issue (`bug: ...`), triage it first (defect, spec gap, works as specified, new requirement, structure problem), confirm the route, then follow it. Stay inside this system.
+- Work on one feature at a time and read only that feature's records.
+- Parallel threads: one git worktree per thread, one claimed task per thread, disjoint `Touches`; spec work happens in one thread at a time.
+- If something is unclear, ask it as a choice question (recommended option first, last option "Not decided yet"). Do not assume.
+- If a spec must change while planning or coding, stop and go back to the step that owns it.
+- Every reference to another record is a clickable relative link; run `linkify` after writing.
+- Do not commit, push, or deploy unless asked.
+- Talk to the user in their language; write all files in English.
+- The user can say "stop and save" at any time; resume later with "continue".
+- If `SDD/tracker.md` is enabled, keep GitHub in sync after every step and task (`sdd-github-tracker`). GitHub issues created outside SDD are triaged, not ignored; an issue closed on GitHub does not make a task Done until it is verified.
