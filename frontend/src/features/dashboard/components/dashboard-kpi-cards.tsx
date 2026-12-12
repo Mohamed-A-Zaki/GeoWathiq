@@ -31,9 +31,7 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
         </CardHeader>
         <CardContent>
           <p className={valueClass}>
-            <span dir="ltr">
-              {formatNumber(summary.total, undefined, i18n.language)}
-            </span>
+            <span>{formatNumber(summary.total, undefined, i18n.language)}</span>
           </p>
         </CardContent>
       </Card>
@@ -47,9 +45,7 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
           </CardHeader>
           <CardContent>
             <p className={valueClass}>
-              <span dir="ltr">
-                {formatNumber(count, undefined, i18n.language)}
-              </span>
+              <span>{formatNumber(count, undefined, i18n.language)}</span>
             </p>
           </CardContent>
         </Card>
