@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [PRD-025](../prds/PRD-025-map-asset-details.md), [DS-016](../design-system/README.md#ds-016), [ARCH-023](../ARCHITECTURE.md#arch-023)
 - **Touches:** `frontend/src/features/map/components/AssetDetailsPanel.tsx`, `frontend/src/features/map/pages/MapPage.tsx`, `frontend/src/shared/i18n/locales/`
-- **Thread:** None
+- **Thread:** map-details
 - **Issue:** [#36](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/36)
 
 ## What
