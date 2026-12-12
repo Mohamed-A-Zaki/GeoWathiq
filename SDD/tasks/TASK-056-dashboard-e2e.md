@@ -1,6 +1,6 @@
 # TASK-056: Browser e2e for dashboard totals, statuses, and categories
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-12
 - **Feature:** [FEAT-004](../features/FEAT-004-dashboard.md)
 - **Kind:** Build
@@ -47,3 +47,36 @@ Derived from the approved e2e coverage decision recorded in [TASK-048](TASK-048-
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| e2e/dashboard.spec.ts | Created | One browser scenario covering the total KPI, every status row, every category row, exact counts, the no-assets message, and cleanup (How steps 1-7) |
+| SDD/tasks/TASK-056-dashboard-e2e.md | Updated | Status and this record |
+| SDD/tasks/README.md | Updated | Task status |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given two created assets, when the admin opens `/dashboard`, then the total card shows at least 2 | `npm run test:e2e -- e2e/dashboard.spec.ts` -> reads the numeric value from `kpi-total` and asserts it is at least 2 | Pass |
+| 2 | Given one good and one out-of-service asset, when the status table renders, then `Good` and `Out of service` each show at least 1 and the total still includes the out-of-service asset | Same spec -> both rows are at least 1; the total equals the sum of the three status counts, so out-of-service is included | Pass |
+| 3 | Given statuses with no matching assets in the run, when the status table renders, then every status row is still present, including zero counts | Same spec -> `Good`, `Needs maintenance`, and `Out of service` rows each exist exactly once | Pass |
+| 4 | Given one populated and one empty category, when the category table renders, then the populated row shows `2` and the empty row shows `0` | Same spec -> the unique populated category row is exactly 2 and the unique empty category row is exactly 0 | Pass |
+| 5 | Given the dashboard has assets, when it renders, then the no-assets message is absent | Same spec -> the no-assets status text has count 0 | Pass |
+| 6 | Given the spec finishes or fails, when cleanup runs, then the temporary assets, photos, and categories are removed | `cleanup.run(page)` in `finally`; both asset GETs return 404 and both categories are absent from the list | Pass |
+
+Commands run: `npm run test:e2e -- e2e/dashboard.spec.ts` -> 1 passed; `npm run test:e2e` -> 12 passed, 1 expected skip (`users.spec.ts` last-admin case because the demo seed creates multiple admins); Prettier check on `e2e/dashboard.spec.ts` -> pass.
+
+### Deviations
+- `npx playwright ...` remains unusable in this environment; `npm run test:e2e -- e2e/dashboard.spec.ts` is the working equivalent and loads the env files.
+- Prettier reformatted the new spec; the targeted spec was run after formatting.
+- An intermediate full-suite run had three transient failures in existing specs (session boot/asset form, auth reload, and the users delete dialog). A clean rerun passed 12/1 expected skip; no task code changed.
+
+### Follow-ups
+- The existing e2e suite showed a one-off transient full-run failure that did not reproduce on rerun; monitor it for flakiness.

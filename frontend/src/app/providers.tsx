@@ -20,7 +20,11 @@ function AppDirection({ children }: { children: ReactNode }) {
   const { i18n: activeI18n } = useTranslation()
   const dir = normalizeLanguage(activeI18n.language) === 'ar' ? 'rtl' : 'ltr'
 
-  return <Direction.DirectionProvider dir={dir}>{children}</Direction.DirectionProvider>
+  return (
+    <Direction.DirectionProvider dir={dir}>
+      {children}
+    </Direction.DirectionProvider>
+  )
 }
 
 export function AppProviders({ children }: AppProvidersProps) {

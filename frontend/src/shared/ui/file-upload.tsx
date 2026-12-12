@@ -57,8 +57,7 @@ export function FileUpload({
   const inputId = id ?? generatedId
   const helpId = hint ? `${inputId}-help` : undefined
   const errorId = error ? `${inputId}-error` : undefined
-  const describedBy =
-    [helpId, errorId].filter(Boolean).join(' ') || undefined
+  const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined
 
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [dragging, setDragging] = useState(false)
@@ -179,7 +178,8 @@ export function FileUpload({
             className={cn(
               'flex w-full items-center justify-center gap-2 rounded-[var(--input-radius)] border border-dashed border-[var(--input-border)] px-4 py-6 text-sm font-medium transition-colors',
               'hover:border-[var(--input-border-focus)] hover:bg-[var(--color-surface-subtle)]',
-              dragging && 'border-[var(--input-border-focus)] bg-[var(--color-surface-subtle)]',
+              dragging &&
+                'border-[var(--input-border-focus)] bg-[var(--color-surface-subtle)]',
               disabled && 'cursor-not-allowed opacity-60',
             )}
           >
@@ -195,7 +195,7 @@ export function FileUpload({
 
           {value ? (
             <p
-              // dir="ltr"
+              dir="ltr"
               className="truncate text-xs text-muted-foreground"
               title={value.name}
             >

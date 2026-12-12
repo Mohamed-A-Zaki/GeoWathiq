@@ -190,6 +190,7 @@ Indexes:
 - **Seed data** (no scripts written here):
   - One initial **System Admin** created at setup from deployment-provided credentials, with `must_change_password = true` [[DB-004](#db-004)] and the forced change flow in [PRD-035](prds/PRD-035-forced-initial-password-change.md).
   - Three example categories: `Light poles`, `Trees`, `Guide signs` ([PRD-015](prds/PRD-015-asset-category-management.md) examples) [[DB-012](#db-012)].
+  - A local-development **demo dataset** [[DB-014](#db-014)]: 50 accounts (10 System Admins with password `admin`, 40 Viewers with password `user`, `must_change_password = false`), 10 Arabic asset categories, and 300 assets spread across Riyadh, each with a placeholder photo file written under `UPLOADS_DIR`. The credentials are deliberately weak and must never be used outside a disposable local database; the seed stays idempotent.
 
 ## Decision log
 | ID | Decision (one line) | Source | Status | Options offered (⭐ recommended, ✅ chosen) | Related | Date |
@@ -207,6 +208,7 @@ Indexes:
 | <a id="db-011"></a>DB-011 | Trigram GIN index on asset name + btree indexes for search/filter | Default | Approved | Assumed default, confirmed by the user (pg_trgm for name search) | [PRD-022](prds/PRD-022-asset-search-and-filtering.md), [PRD-026](prds/PRD-026-map-search-and-filtering.md) | 2026-12-11 |
 | <a id="db-012"></a>DB-012 | Seed three example categories (light poles, trees, guide signs) | Default | Approved | Assumed default, confirmed by the user (from [PRD-015](prds/PRD-015-asset-category-management.md) examples) | [PRD-015](prds/PRD-015-asset-category-management.md) | 2026-12-11 |
 | <a id="db-013"></a>DB-013 | Photo files live outside PostgreSQL and are removed on replace/delete | Open | Approved | A ⭐✅ local files + cleanup; B store photo bytes in PostgreSQL; C local files, keep old files; D Not decided yet | [PRD-020](prds/PRD-020-asset-photo.md), [TDR-016](tdrs/TDR-016-photo-storage-local-disk.md), [ARCH-038](ARCHITECTURE.md#arch-038) | 2026-12-11 |
+| <a id="db-014"></a>DB-014 | A local-development demo dataset is added to `yarn seed` (50 accounts, 300 assets) | Open | Approved | A separate opt-in `seed:demo` command; B ✅ extend the existing `yarn seed`; C no demo dataset; D Not decided yet | [PRD-001](prds/PRD-001-user-roles-and-permissions.md), [PRD-013](prds/PRD-013-asset-core-data-fields.md), [PRD-020](prds/PRD-020-asset-photo.md), [TASK-066](tasks/TASK-066-demo-seed-dataset.md) | 2026-12-12 |
 
 ## Not approved (pending)
 None. Every decision above is Approved; there are no Blocked items.

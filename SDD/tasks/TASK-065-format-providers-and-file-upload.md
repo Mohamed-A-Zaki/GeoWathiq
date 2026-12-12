@@ -1,13 +1,13 @@
 # TASK-065: Format the reviewed providers and file-upload files
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-12
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
 - **Depends on:** [TASK-064](TASK-064-restore-bidi-isolation-for-data-tokens.md)
 - **Blocked by:** None
 - **Sources:** [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md)
-- **Touches:** `frontend/src/app/providers.tsx`, `frontend/src/shared/ui/file-upload.tsx`
+- **Touches:** `frontend/src/app/providers.tsx`, `frontend/src/shared/ui/file-upload.tsx`, `frontend/src/features/assets/pages/AssetListPage.test.tsx`
 - **Thread:** None
 - **Issue:** [#71](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/71)
 
@@ -41,3 +41,32 @@ Fully determined by the Approved specs and the review finding; no options were o
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| frontend/src/app/providers.tsx | Modified | Applied Prettier formatting only (How step 1) |
+| frontend/src/shared/ui/file-upload.tsx | Modified | Applied Prettier formatting only; the `dir="ltr"` restoration is from [TASK-064](TASK-064-restore-bidi-isolation-for-data-tokens.md) (How step 1) |
+| frontend/src/features/assets/pages/AssetListPage.test.tsx | Modified | Collapsed the [TASK-064](TASK-064-restore-bidi-isolation-for-data-tokens.md) direction assertion to Prettier style so the repository-wide check passes; added to Touches |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | `npm run format:check` passes for the frontend | `npm run format:check` | Pass |
+| 2 | The task diff contains only formatting changes | Inspected `git diff`; only line wrapping/collapsing, no logic or behavior changes | Pass |
+| 3 | Frontend typecheck, lint, test, and build pass | `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build` | Pass |
+| 4 | Test count is unchanged | `npm run test`: 16 files / 97 tests before and after | Pass |
+
+Commands run: `node node_modules/prettier/bin/prettier.cjs --write src/app/providers.tsx src/shared/ui/file-upload.tsx` : both formatted; `node node_modules/prettier/bin/prettier.cjs --write src/features/assets/pages/AssetListPage.test.tsx` : assertion collapsed; `npm run format:check` : passed; `npm run typecheck` : passed; `npm run lint` : passed; `npm run test` : 16 files / 97 tests passed; `npm run build` : passed with the pre-existing >500 kB chunk warning.
+
+### Deviations
+- The first `format:check` after formatting the two planned files failed on `AssetListPage.test.tsx` because the [TASK-064](TASK-064-restore-bidi-isolation-for-data-tokens.md) assertion was written multi-line and Prettier wanted one line. Formatted that test assertion (formatting only) and added the file to `Touches` so the acceptance criterion `format:check` exits successfully.
+
+### Follow-ups
+- None.

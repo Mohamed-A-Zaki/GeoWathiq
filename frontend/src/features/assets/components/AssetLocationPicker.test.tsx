@@ -264,7 +264,7 @@ describe('AssetLocationPicker', () => {
     })
 
     expect(screen.getByText('Nearby assets')).toBeInTheDocument()
-    expect(screen.getByText('AST-000001')).toBeInTheDocument()
+    expect(screen.getByText('AST-000001')).toHaveAttribute('dir', 'ltr')
     expect(screen.getByText('Street light 12')).toBeInTheDocument()
     expect(useNearbyAssets).toHaveBeenCalledWith({
       lat: 24.7,

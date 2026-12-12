@@ -1,6 +1,6 @@
 # FEAT-001: Foundation access
 
-- **Status:** Building
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Epic:** None
 - **Depends on:** None

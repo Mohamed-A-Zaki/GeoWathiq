@@ -345,14 +345,15 @@ export class AssetsService {
   ): Promise<AssetResponse> {
     const asset = await this.findAsset(id);
     const previousPhotoPath = asset.photoPath;
-    const nextPhotoPath = photo
-      ? await this.storage.saveAssetPhoto(asset.id, photo)
-      : undefined;
 
     if (dto.categoryId !== undefined && dto.categoryId !== asset.categoryId) {
       await this.assertCategoryExists(dto.categoryId);
       asset.categoryId = dto.categoryId;
     }
+
+    const nextPhotoPath = photo
+      ? await this.storage.saveAssetPhoto(asset.id, photo)
+      : undefined;
 
     if (dto.name !== undefined) {
       asset.name = dto.name;

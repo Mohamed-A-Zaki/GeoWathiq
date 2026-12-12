@@ -378,6 +378,7 @@ describe('AssetListPage', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(within(dialog).getByText('Delete asset?')).toBeInTheDocument()
     expect(within(dialog).getByText(/Street light 12/)).toBeInTheDocument()
+    expect(within(dialog).getByText('AST-000041')).toHaveAttribute('dir', 'ltr')
 
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
 

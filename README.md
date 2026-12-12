@@ -118,9 +118,13 @@ yarn --cwd backend migration:run
 yarn --cwd backend seed
 ```
 
-`seed` creates the initial System Admin (only if none exists) and three example
-categories. It is safe to run repeatedly. The seeded admin must change its
-password at first sign-in.
+`seed` creates the initial System Admin (only if none exists), the three example
+categories, and a local demo dataset: 50 accounts (10 System Admins with password
+`admin` and 40 Viewers with password `user`), 10 Arabic asset categories, and 300
+assets spread across Riyadh with placeholder photos under `UPLOADS_DIR`. It is
+safe to run repeatedly. The seeded initial admin must change its password at
+first sign-in; the demo accounts do not. The demo credentials are intentionally
+weak and are for local development only.
 
 ### 5. Start the apps
 
@@ -135,7 +139,8 @@ yarn --cwd frontend dev
 ```
 
 Sign in with the `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` from `backend/.env`,
-then set a new password when prompted.
+then set a new password when prompted. For the demo dataset, sign in with any
+`@geowathiq.sa` admin email (password `admin`) or viewer email (password `user`).
 
 ## Common commands
 
@@ -147,7 +152,7 @@ then set a new password when prompted.
 | `yarn build` / `yarn start:prod` | Build and run for production |
 | `yarn migration:run` / `migration:revert` | Apply / revert migrations |
 | `yarn migration:generate src/database/migrations/<Name>` | Generate a migration from entity changes |
-| `yarn seed` | Seed the initial admin and example categories |
+| `yarn seed` | Seed the initial admin, example categories, and the demo dataset |
 | `yarn test` / `yarn test:cov` | Unit tests / coverage |
 | `yarn test:e2e` | Supertest e2e suite |
 | `yarn lint` / `yarn typecheck` / `yarn format` | Lint, type-check, format |
