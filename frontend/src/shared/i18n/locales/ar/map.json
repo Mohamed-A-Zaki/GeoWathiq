@@ -19,5 +19,29 @@
   },
   "legend": {
     "title": "مفتاح الحالات"
+  },
+  "details": {
+    "title": "تفاصيل الأصل",
+    "description": "تفاصيل للقراءة فقط للأصل المحدد.",
+    "close": "إغلاق",
+    "loading": "جارٍ تحميل تفاصيل الأصل",
+    "categoryUnavailable": "غير متاح",
+    "photoAlt": "صورة {{number}} — {{name}}",
+    "fields": {
+      "assetNumber": "رقم الأصل",
+      "name": "الاسم",
+      "category": "الفئة",
+      "status": "الحالة",
+      "registrationDate": "تاريخ التسجيل",
+      "notes": "ملاحظات"
+    },
+    "notFound": {
+      "title": "الأصل غير موجود",
+      "description": "ربما تم حذف هذا الأصل. أغلق اللوحة للعودة إلى الخريطة."
+    },
+    "loadError": {
+      "title": "تعذّر تحميل تفاصيل الأصل",
+      "description": "أغلق اللوحة واختر العلامة مرة أخرى."
+    }
   }
 }

@@ -19,5 +19,29 @@
   },
   "legend": {
     "title": "Status legend"
+  },
+  "details": {
+    "title": "Asset details",
+    "description": "Read-only details of the selected asset.",
+    "close": "Close",
+    "loading": "Loading asset details",
+    "categoryUnavailable": "Not available",
+    "photoAlt": "Photo of {{number}} — {{name}}",
+    "fields": {
+      "assetNumber": "Asset number",
+      "name": "Name",
+      "category": "Category",
+      "status": "Status",
+      "registrationDate": "Registration date",
+      "notes": "Notes"
+    },
+    "notFound": {
+      "title": "Asset not found",
+      "description": "This asset may have been deleted. Close the panel to return to the map."
+    },
+    "loadError": {
+      "title": "Asset details could not be loaded",
+      "description": "Close the panel and select the marker again."
+    }
   }
 }

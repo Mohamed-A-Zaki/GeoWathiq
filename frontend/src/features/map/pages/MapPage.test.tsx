@@ -1,10 +1,18 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { forwardRef, type ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useMapAssets, type AssetMapPoint } from '@/features/assets'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  useAsset,
+  useMapAssets,
+  type Asset,
+  type AssetMapPoint,
+} from '@/features/assets'
+import { useCategories } from '@/features/categories'
 import { i18n } from '@/shared/i18n'
+import { formatDate } from '@/shared/i18n/formatters'
 import { useSessionStore } from '@/shared/stores/session.store'
+import { ApiError } from '@/shared/types/api'
 import { MapPage } from './MapPage'
 
 const TEST_ASSETS: AssetMapPoint[] = [
@@ -34,8 +42,28 @@ const TEST_ASSETS: AssetMapPoint[] = [
   },
 ]
 
+const TEST_ASSET_DETAIL: Asset = {
+  id: 'asset-2',
+  assetNumber: 'AST-002',
+  name: 'Pump two',
+  categoryId: 'cat-1',
+  status: 'needs_maintenance',
+  location: { lat: 24.72, lng: 46.68 },
+  photoPath: 'asset-2.jpg',
+  photoUrl: '/assets/asset-2/photo',
+  notes: 'Check the valve before inspection.',
+  createdByUserId: 'user-1',
+  createdAt: '2026-01-15T10:00:00.000Z',
+  updatedAt: '2026-01-16T10:00:00.000Z',
+}
+
 vi.mock('@/features/assets', () => ({
   useMapAssets: vi.fn(),
+  useAsset: vi.fn(),
+}))
+
+vi.mock('@/features/categories', () => ({
+  useCategories: vi.fn(),
 }))
 
 vi.mock('react-leaflet-cluster', () => ({
@@ -158,6 +186,31 @@ function mockMapAssets({
   return refetch
 }
 
+function mockAssetDetails({
+  data = TEST_ASSET_DETAIL,
+  isLoading = false,
+  isError = false,
+  error = null,
+}: {
+  data?: Asset
+  isLoading?: boolean
+  isError?: boolean
+  error?: unknown
+} = {}) {
+  vi.mocked(useAsset).mockReturnValue({
+    data,
+    isLoading,
+    isError,
+    error,
+  } as unknown as ReturnType<typeof useAsset>)
+}
+
+function mockCategories() {
+  vi.mocked(useCategories).mockReturnValue({
+    data: [{ id: 'cat-1', name: 'Pumps', description: null }],
+  } as unknown as ReturnType<typeof useCategories>)
+}
+
 function renderPage() {
   return render(
     <I18nextProvider i18n={i18n}>
@@ -180,10 +233,18 @@ function setRole(role: 'system_admin' | 'viewer') {
 }
 
 describe('MapPage', () => {
+  beforeAll(() => {
+    Element.prototype.hasPointerCapture = vi.fn(() => false)
+    Element.prototype.releasePointerCapture = vi.fn()
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+
   beforeEach(async () => {
     await i18n.changeLanguage('en')
     useSessionStore.setState({ user: null, status: 'loading' })
     mockMapAssets()
+    mockAssetDetails()
+    mockCategories()
   })
 
   it('renders a Riyadh-centered Leaflet map with the OSM tile layer and attribution', () => {
@@ -249,6 +310,100 @@ describe('MapPage', () => {
       screen.getAllByTestId('asset-marker')[0].getAttribute('data-icon-class'),
     ).toContain('geo-map-marker--selected')
   })
+
+  it('opens the read-only details panel when a marker is selected', () => {
+    renderPage()
+
+    fireEvent.click(screen.getAllByTestId('asset-marker')[1])
+
+    const dialog = screen.getByRole('dialog')
+    expect(
+      within(dialog).getByRole('heading', { name: 'Asset details' }),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText('AST-002')).toBeInTheDocument()
+    expect(within(dialog).getByText('Pump two')).toBeInTheDocument()
+    expect(within(dialog).getByText('Pumps')).toBeInTheDocument()
+    expect(within(dialog).getByText('Needs maintenance')).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        formatDate(TEST_ASSET_DETAIL.createdAt, undefined, 'en'),
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('img', {
+        name: 'Photo of AST-002 — Pump two',
+      }),
+    ).toHaveAttribute('src', TEST_ASSET_DETAIL.photoUrl)
+    expect(
+      within(dialog).queryByRole('button', { name: /edit|delete/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('keeps the details panel open across re-renders', () => {
+    const { rerender } = renderPage()
+
+    fireEvent.click(screen.getAllByTestId('asset-marker')[1])
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapPage />
+      </I18nextProvider>,
+    )
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(screen.getByText('AST-002')).toBeInTheDocument()
+  })
+
+  it('clears the selection when the details panel closes and keeps the map interactive', () => {
+    renderPage()
+
+    fireEvent.click(screen.getAllByTestId('asset-marker')[1])
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(
+      screen.getAllByTestId('asset-marker')[1].getAttribute('data-icon-class'),
+    ).not.toContain('geo-map-marker--selected')
+    expect(screen.getByTestId('map')).toBeInTheDocument()
+
+    fireEvent.click(screen.getAllByTestId('asset-marker')[0])
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('shows a not-found message for a deleted asset and closes', () => {
+    mockAssetDetails({
+      data: undefined,
+      isError: true,
+      error: new ApiError('ASSET_NOT_FOUND', 'Asset not found', undefined, 404),
+    })
+    renderPage()
+
+    fireEvent.click(screen.getAllByTestId('asset-marker')[1])
+
+    expect(screen.getByText('Asset not found')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByTestId('map')).toBeInTheDocument()
+  })
+
+  it.each(['viewer', 'system_admin'] as const)(
+    'shows the same read-only details to a signed-in %s',
+    (role) => {
+      setRole(role)
+      renderPage()
+
+      fireEvent.click(screen.getAllByTestId('asset-marker')[1])
+
+      const dialog = screen.getByRole('dialog')
+      expect(within(dialog).getByText('AST-002')).toBeInTheDocument()
+      expect(within(dialog).getByText('Pump two')).toBeInTheDocument()
+      expect(
+        within(dialog).queryByRole('button', { name: /edit|delete/i }),
+      ).not.toBeInTheDocument()
+    },
+  )
 
   it('shows a clear empty message while keeping the map usable', () => {
     mockMapAssets({ data: [] })

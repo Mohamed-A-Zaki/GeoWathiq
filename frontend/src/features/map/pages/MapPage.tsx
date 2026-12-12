@@ -1,12 +1,14 @@
 import { useCallback, useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMapAssets, type AssetMapPoint } from '@/features/assets'
+import { AssetDetailsPanel } from '../components/AssetDetailsPanel'
 import { MapView } from '../components/MapView'
 import { StatusLegend } from '../components/StatusLegend'
 
 /**
  * Interactive asset map page (How steps 1-5, PRD-024, TDR-015). Both roles can
- * open it read-only; the details panel and filters arrive in later tasks.
+ * open it read-only; selecting a marker opens the read-only details panel
+ * (PRD-025). Filters arrive in a later task.
  */
 export function MapPage() {
   const { t } = useTranslation('map')
@@ -36,6 +38,10 @@ export function MapPage() {
     [t],
   )
 
+  const handleCloseDetails = useCallback(() => {
+    setSelectedAssetId(null)
+  }, [])
+
   return (
     <div className="flex flex-col gap-4">
       <header className="flex flex-col gap-1">
@@ -61,6 +67,13 @@ export function MapPage() {
           onSelectAsset={handleSelectAsset}
         />
       </div>
+
+      {activeSelectedAssetId ? (
+        <AssetDetailsPanel
+          assetId={activeSelectedAssetId}
+          onClose={handleCloseDetails}
+        />
+      ) : null}
 
       <p role="status" aria-live="polite" className="sr-only">
         {announcement}
