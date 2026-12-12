@@ -6,15 +6,9 @@ import {
   useReactTable,
   type ColumnDef,
 } from '@tanstack/react-table'
-import {
-  ArrowDown,
-  ArrowUp,
-  ChevronsUpDown,
-  MoreHorizontal,
-  Pencil,
-  Trash2,
-} from 'lucide-react'
+import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
+import { SortableHeader } from '@/shared/components/sortable-header'
 import {
   StatusBadge,
   type StatusBadgeVariant,
@@ -94,16 +88,16 @@ export function AssetsTable({
       {
         accessorKey: 'assetNumber',
         header: () => (
-          <SortHeader
-            field="assetNumber"
+          <SortableHeader
             label={t('columns.assetNumber')}
-            sort={sort}
+            ariaLabel={t('sort.label', { column: t('columns.assetNumber') })}
+            active={sort === 'assetNumber'}
             order={order}
-            onSort={onSort}
+            onSort={() => onSort('assetNumber')}
           />
         ),
         cell: ({ getValue }) => (
-          <span className="font-mono">
+          <span dir="ltr" className="font-mono">
             {formatAssetNumber(getValue<string>())}
           </span>
         ),
@@ -111,12 +105,12 @@ export function AssetsTable({
       {
         accessorKey: 'name',
         header: () => (
-          <SortHeader
-            field="name"
+          <SortableHeader
             label={t('columns.name')}
-            sort={sort}
+            ariaLabel={t('sort.label', { column: t('columns.name') })}
+            active={sort === 'name'}
             order={order}
-            onSort={onSort}
+            onSort={() => onSort('name')}
           />
         ),
       },
@@ -144,12 +138,12 @@ export function AssetsTable({
       {
         accessorKey: 'createdAt',
         header: () => (
-          <SortHeader
-            field="createdAt"
+          <SortableHeader
             label={t('columns.createdAt')}
-            sort={sort}
+            ariaLabel={t('sort.label', { column: t('columns.createdAt') })}
+            active={sort === 'createdAt'}
             order={order}
-            onSort={onSort}
+            onSort={() => onSort('createdAt')}
           />
         ),
         cell: ({ getValue }) => (
@@ -233,43 +227,6 @@ function sortFieldForColumn(columnId: string): AssetSortField | null {
   return SORT_FIELDS.includes(columnId as AssetSortField)
     ? (columnId as AssetSortField)
     : null
-}
-
-interface SortHeaderProps {
-  field: AssetSortField
-  label: string
-  sort: AssetSortField
-  order: AssetSortOrder
-  onSort: (field: AssetSortField) => void
-}
-
-function SortHeader({ field, label, sort, order, onSort }: SortHeaderProps) {
-  const { t } = useTranslation('assets')
-  const isActive = sort === field
-  const Icon = !isActive
-    ? ChevronsUpDown
-    : order === 'asc'
-      ? ArrowUp
-      : ArrowDown
-
-  return (
-    <button
-      type="button"
-      className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] text-start font-medium"
-      aria-label={t('sort.label', { column: label })}
-      onClick={() => onSort(field)}
-    >
-      <span>{label}</span>
-      <Icon
-        className={
-          isActive
-            ? 'size-3.5 text-foreground'
-            : 'size-3.5 text-muted-foreground'
-        }
-        aria-hidden="true"
-      />
-    </button>
-  )
 }
 
 interface AssetRowActionsProps {

@@ -25,6 +25,10 @@ shadcn/ui support logical properties natively ([TDR-003](../tdrs/TDR-003-tailwin
 | Text alignment and reading order | Photos and images (never flip people/places) |
 | Dropdown/popover alignment (to the start edge) | Numerals themselves (see below) |
 
+The [Page header](components.md#page-header) back control sits on the inline-start
+and its arrow mirrors in RTL ([DS-026](README.md#ds-026)); the scroll container
+itself is direction-neutral.
+
 ## Arabic typography
 
 - Use `font.family.arabic`; letter spacing stays `font.letterSpacing.normal`.

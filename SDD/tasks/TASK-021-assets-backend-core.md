@@ -19,6 +19,8 @@ The backend creates, reads, updates, and hard-deletes assets with the eight requ
 ## Why
 [PRD-013](../prds/PRD-013-asset-core-data-fields.md) fixes the asset fields, [PRD-014](../prds/PRD-014-asset-statuses.md) the statuses, [PRD-017](../prds/PRD-017-asset-number-generation.md) the read-only number, [PRD-018](../prds/PRD-018-asset-deletion.md) the hard delete, [PRD-021](../prds/PRD-021-asset-location-requirement.md) the required location, and [PRD-023](../prds/PRD-023-asset-registration-date.md) the automatic date. [ARCH-005](../ARCHITECTURE.md#arch-005) and [ARCH-013](../ARCHITECTURE.md#arch-013) fix the service/repository flow, and [ARCH-016](../ARCHITECTURE.md#arch-016) places proximity SQL in `data-access/`.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) changes the default asset page size from 20 to 10; [TASK-078](TASK-078-assets-ten-row-page-size.md) implements it. The other asset rules in this task stay as recorded.
+
 ## How
 1. Create `backend/src/modules/assets/assets.controller.ts`, `assets.service.ts`, and DTOs for create, update, and list; reuse the entity in `assets/entities/`.
 2. `POST /api/v1/assets` (admin) accepts name, categoryId, status (default `good`), location `{ lat, lng }`, notes, and `photoPath`; the number and dates are never accepted from the client. This task stores the supplied photo path; [TASK-022](TASK-022-asset-photo-storage.md) replaces that input with the multipart upload that produces it.

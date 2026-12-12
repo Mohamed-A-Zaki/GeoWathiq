@@ -67,7 +67,7 @@ export function DeleteAssetDialog({
             {t('delete.description', { name: asset.name })}{' '}
             <span className="mt-1 flex items-center gap-1 text-xs">
               <span>{t('delete.reference')}:</span>
-              <span className="font-mono">
+              <span dir="ltr" className="font-mono">
                 {formatAssetNumber(asset.assetNumber)}
               </span>
             </span>

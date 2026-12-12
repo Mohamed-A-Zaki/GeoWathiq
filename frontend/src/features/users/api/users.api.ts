@@ -4,21 +4,21 @@ import type {
   ResetPasswordPayload,
   UpdateUserPayload,
   User,
+  UserListParams,
+  UserListResult,
 } from '../types'
-
-interface UsersResponse {
-  users: User[]
-}
 
 interface UserResponse {
   user: User
 }
 
-/** Admin-only account list (PRD-002). */
-export async function fetchUsers(): Promise<User[]> {
-  const { data } = await apiClient.get<UsersResponse>('/users')
+/** One page of accounts for the admin users screen (PRD-002, PRD-036). */
+export async function fetchUsers(
+  params: UserListParams = {},
+): Promise<UserListResult> {
+  const { data } = await apiClient.get<UserListResult>('/users', { params })
 
-  return data.users
+  return data
 }
 
 export async function createUser(payload: CreateUserPayload): Promise<User> {

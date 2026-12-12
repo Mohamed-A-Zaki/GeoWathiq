@@ -25,6 +25,20 @@ Map markers are filled with `color.map.marker.*`, carry a glyph in
 `color.map.marker.glyph`, and are always accompanied by the status label in the
 popup/panel — the shape/color is reinforcement, not the only signal.
 
+## Action icons
+
+Action buttons keep their label and add a **leading** icon
+([DS-027](README.md#ds-027)):
+
+| Action | Icon (Lucide) | Notes |
+|---|---|---|
+| Save / submit | `check` | Leading icon with the label; never icon-only |
+| Confirm delete | `trash-2` | Leading icon on the destructive confirm button |
+| Back | `arrow-left` | Icon-only back control in the page header; mirrors to `arrow-right` in RTL |
+
+Row-menu actions (`pencil`, `trash-2`, `key-round`) keep their existing icons.
+Cancel stays text-only to avoid icon clutter in dialogs.
+
 ## RTL mirroring
 
 Mirror **directional** icons in RTL; never mirror objects or symbols.
@@ -57,7 +71,8 @@ Add new icons only from Lucide; keep the same stroke style.
 
 ## Do / Don't
 
-- **Do** pair an icon with a label wherever space allows.
+- **Do** pair an icon with a label wherever space allows; give save, delete, and
+  back controls the icons above.
 - **Do** mirror only the directional set in RTL.
 - **Don't** use filled and outline icons in the same context.
 - **Don't** use an icon as the only way to show asset status.

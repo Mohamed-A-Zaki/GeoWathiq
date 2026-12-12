@@ -96,6 +96,11 @@ default).
 | <a id="ds-022"></a>[DS-022](components.md) | Dashboard charts use shadcn/ui Charts (Recharts) with the chart tokens | Open | Approved | A ⭐✅ shadcn/ui Charts (Recharts); B custom SVG; C Not decided yet | [PRD-029](../prds/PRD-029-dashboard-indicators.md)–[PRD-031](../prds/PRD-031-dashboard-total-scope.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [DS-007](#ds-007) | 2026-12-11 |
 | <a id="ds-023"></a>[DS-023](rtl-and-i18n.md) | Editable text inputs (including email) follow the page direction; only non-input LTR tokens (asset numbers, coordinates, emails/URLs shown as data) are bidi-isolated | Open | Approved | A ⭐✅ All email inputs in the app follow the page direction; B Only the login email field; C Not decided yet | [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [DS-016](#ds-016), [DS-018](#ds-018) | 2026-12-11 |
 | <a id="ds-024"></a>[DS-024](accessibility.md) | Focus indicator is a border/inset highlight, never an external halo; the visible-focus requirement of [DS-017](#ds-017) still holds | Open | Approved | A ⭐✅ Inset/border emphasis (no external halo), keeps focus visible; B Remove all focus feedback; C Keep the external halo | [DS-013](#ds-013), [DS-016](#ds-016), [DS-017](#ds-017) | 2026-12-12 |
+| <a id="ds-025"></a>[DS-025](spacing-and-layout.md) | Header and sidebar stay fixed; only the main region scrolls, with a thin neutral custom scrollbar | Open | Approved | A ⭐✅ Thin neutral (8px, thumb `color.border.strong`, hover `color.neutral.700`); B Thin brand green; C Not decided yet | [PRD-005](../prds/PRD-005-responsive-web-access.md), [DS-008](#ds-008) | 2026-12-12 |
+| <a id="ds-026"></a>[DS-026](components.md) | A shared page header carries an icon-only back control (inline-start), title/subtitle, and the primary action (inline-end); used on detail/form pages that have a parent | Open | Approved | A ⭐✅ Page header; B Text link above the title; C Global app header; D Not decided yet | [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-022](../prds/PRD-022-asset-search-and-filtering.md) | 2026-12-12 |
+| <a id="ds-027"></a>[DS-027](iconography.md) | Action buttons keep their label and add a leading icon: save `check`, destructive confirm `trash-2`, back a directional arrow that mirrors | Open | Approved | A ⭐✅ Save + Delete + Back; B Delete + Back only; C Icon-only primary actions; D Not decided yet | [DS-005](#ds-005), [DS-016](#ds-016) | 2026-12-12 |
+| <a id="ds-028"></a>[DS-028](components.md) | The dashboard breakdown shows the top N categories (default 8) plus "Other", and a collapsible exact-count table scrolls inside a fixed-height card | Open | Approved | A Fixed-height card + internal scroll; B ⭐✅ Top N + full table; C Compact row list; D Not decided yet | [PRD-029](../prds/PRD-029-dashboard-indicators.md), [PRD-030](../prds/PRD-030-dashboard-zero-count-display.md), [DS-022](#ds-022) | 2026-12-12 |
+| <a id="ds-029"></a>[DS-029](components.md) | Dashboard KPI tiles stay four but compact (`dashboard.kpi.padding`, `dashboard.kpi.value.font`) in one non-stretching row | Open | Approved | A ⭐✅ Four compact tiles; B Single summary strip; C Not decided yet | [PRD-029](../prds/PRD-029-dashboard-indicators.md) | 2026-12-12 |
 
 ## Not approved (pending)
 
@@ -107,9 +112,10 @@ None.
 
 ## Unconfirmed defaults
 
-None. Font delivery was confirmed as [DS-021](#ds-021); the data-table engine
-(TanStack Table) is an implementation choice recorded in the task plan, not a
-design decision.
+None. Font delivery was confirmed as [DS-021](#ds-021); the dashboard top-N
+(default 8) and the fixed breakdown height are recorded inside
+[DS-028](#ds-028); the data-table engine (TanStack Table) is an implementation
+choice recorded in the task plan, not a design decision.
 
 ## Governance
 

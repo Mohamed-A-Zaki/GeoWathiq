@@ -19,6 +19,8 @@ A browser e2e spec proves an admin can create, edit, and delete a category, that
 ## Why
 [PRD-015](../prds/PRD-015-asset-category-management.md) requires admin category management, [PRD-016](../prds/PRD-016-asset-category-fields-and-uniqueness.md) requires a unique name, and [PRD-019](../prds/PRD-019-asset-category-deletion-when-in-use.md) refuses deleting a category that still has assets. The backend and Vitest suites cover these rules, but no browser spec proves the dialogs show the duplicate-name and in-use errors without closing.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) adds pagination and sorting to the categories list; [TASK-075](TASK-075-category-options-feed.md) moves the e2e category helper to the complete options feed, and [TASK-079](TASK-079-categories-list-pagination-e2e.md) adds the pagination browser spec. The CRUD coverage here stays as recorded.
+
 ## How
 1. Create `e2e/categories.spec.ts` with `useEnglish(page)` in `test.beforeEach` and `const cleanup = createCleanup()` per test.
 2. Sign in as the admin and open `/categories`. Create a category through `Add category` with a unique name and a description; submit `Create category` and expect the row with the name and description.

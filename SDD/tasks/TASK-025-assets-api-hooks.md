@@ -19,6 +19,8 @@ The assets feature exposes typed TanStack Query hooks for listing, reading, crea
 ## Why
 [TDR-006](../tdrs/TDR-006-tanstack-query.md) requires server state through TanStack Query, [ARCH-030](../ARCHITECTURE.md#arch-030) places the Axios calls and per-feature query keys in the feature API folder, and [ARCH-019](../ARCHITECTURE.md#arch-019) duplicates the request/response types per app. Without this layer the screens would call Axios directly and invalidate inconsistently.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) changes the default asset page size in the assets query keys from 20 to 10; [TASK-078](TASK-078-assets-ten-row-page-size.md) implements it.
+
 ## How
 1. Add `frontend/src/features/assets/types.ts` for asset summaries, details, list params/result, create/update payloads, map points, and nearby results.
 2. Add `features/assets/api/assets.keys.ts` with a stable key factory for lists (including params), details, map feeds, and nearby results.

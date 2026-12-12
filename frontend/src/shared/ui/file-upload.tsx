@@ -195,6 +195,7 @@ export function FileUpload({
 
           {value ? (
             <p
+              dir="ltr"
               className="truncate text-xs text-muted-foreground"
               title={value.name}
             >

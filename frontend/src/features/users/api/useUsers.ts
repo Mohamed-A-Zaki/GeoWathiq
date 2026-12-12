@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import type { UserListParams } from '../types'
 import { fetchUsers } from './users.api'
 import { usersKeys } from './users.keys'
 
-/** Server list of accounts for the users screen (TDR-006, ARCH-032). */
-export function useUsers() {
+/** One page of accounts for the users screen (TDR-006, ARCH-032). */
+export function useUsers(params: UserListParams = {}) {
   return useQuery({
-    queryKey: usersKeys.list(),
-    queryFn: fetchUsers,
+    queryKey: usersKeys.list(params),
+    queryFn: () => fetchUsers(params),
   })
 }

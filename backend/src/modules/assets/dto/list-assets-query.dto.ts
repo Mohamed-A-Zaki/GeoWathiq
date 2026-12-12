@@ -15,7 +15,7 @@ export type AssetSortOrder = (typeof ASSET_SORT_ORDERS)[number];
 
 /**
  * The asset list query: the shared search/filters plus pagination and sorting.
- * Defaults are page 1, page size 20, newest first (PRD-022, TASK-023).
+ * Defaults are page 1, page size 10, newest first (PRD-022, PRD-036).
  */
 export class ListAssetsQueryDto extends AssetFilterQueryDto {
   @ApiPropertyOptional({ default: 1, minimum: 1 })
@@ -25,13 +25,13 @@ export class ListAssetsQueryDto extends AssetFilterQueryDto {
   @Min(1)
   page: number = 1;
 
-  @ApiPropertyOptional({ default: 20, minimum: 1, maximum: 100 })
+  @ApiPropertyOptional({ default: 10, minimum: 1, maximum: 100 })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(100)
-  pageSize: number = 20;
+  pageSize: number = 10;
 
   @ApiPropertyOptional({ enum: ASSET_SORT_FIELDS, default: 'createdAt' })
   @IsOptional()

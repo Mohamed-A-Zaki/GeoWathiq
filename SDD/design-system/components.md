@@ -22,8 +22,10 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **A11y:** real `<button>`; visible focus; `aria-disabled` while loading; label
   text in the active locale.
 - **RTL:** leading icon sits on the start side automatically; no manual flip.
-- **Do:** one primary button per view. **Don't:** use a button for navigation —
-  use a link.
+- **Do:** one primary button per view; give a save/submit button a leading
+  `check` icon and a destructive confirm a leading `trash-2` icon, with the label
+  always kept ([DS-027](README.md#ds-027), `button.icon.gap`). **Don't:** use a
+  button for navigation — use a link; don't drop the label for an icon.
 
 ## Icon button
 
@@ -104,6 +106,9 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **Library:** shadcn `Card`.
 - **Parts:** title, value, optional delta/caption, optional icon.
 - **Tokens:** `card.*`, `space.4` inner padding, `space.6` gap between cards.
+- **Dashboard KPI (compact):** four tiles in one row use `dashboard.kpi.padding`
+  and `dashboard.kpi.value.font`; they share a row height and never stretch to
+  fill a taller neighbour ([DS-029](README.md#ds-029)).
 - **States:** static; interactive cards get hover + focus like a link.
 - **A11y:** the value and its label are one readable unit.
 - **RTL:** icon on the start side; numbers LTR.
@@ -120,6 +125,13 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
   the tooltip; zero values render a visible 0 label.
 - **Tokens:** `color.chart.*`, `card.*`, axis/legend text `color.text.muted`,
   `font.size.sm`.
+- **Many categories:** show the top N categories by count (`dashboard.category.topN`,
+  default 8) and aggregate the rest into a single "Other" bar; the exact-count
+  table still lists every category, including zeros
+  ([DS-028](README.md#ds-028)).
+- **Container:** the breakdown region is fixed height `dashboard.breakdown.height`
+  with an internal scroll for the list/table, so the card and the page never grow
+  with the category count. The table alternative is collapsible.
 - **A11y:** every chart has a title and a table/list alternative with the same
   numbers; never rely on hue alone.
 - **RTL:** bars grow from the inline-start; category labels follow `dir`;
@@ -135,6 +147,8 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **A11y:** focus trap, Escape closes (except during destructive confirm),
   labelled title, focus returns to trigger.
 - **RTL:** close button on the end side; slide-in from the start.
+- **Destructive confirm:** the confirm button carries a leading `trash-2` icon
+  with its label ([DS-027](README.md#ds-027)); Cancel stays text-only.
 - **Do:** confirm every delete with the asset/category/account name shown.
   **Don't:** close a confirm automatically on backdrop click.
 
@@ -163,10 +177,33 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **Parts:** header (`layout.header.height`) with brand, language switch, account
   menu; sidebar (`layout.sidebar.width`) with role-filtered links.
 - **Tokens:** `color.surface.default`, `color.border.default`, `z.sticky`.
+- **Scroll:** the header and sidebar are fixed; only the main region scrolls,
+  with the thin neutral `scrollbar.*` styling ([DS-025](README.md#ds-025)). The
+  `<main>` element is the scroll container and remains the landmark.
 - **A11y:** `nav` landmark; current page marked `aria-current`; skip link.
 - **RTL:** sidebar on the inline-start edge; collapses to a drawer on mobile.
 - **Do:** hide admin-only links for Viewers. **Don't:** rely on hidden links for
   security (server enforces — [PRD-007](../prds/PRD-007-unauthorized-access-handling.md)).
+
+## Page header
+
+- **Library:** composed layout using shadcn `Button` (icon) and Tailwind; one
+  shared header per page.
+- **Parts:** optional back button (icon-only, inline-start), title (`h1`),
+  subtitle, and an optional primary action on the inline-end.
+- **Back control:** `Button` `variant="ghost"` `size="icon-sm"` with a localized
+  `aria-label`; the icon is the directional back arrow that mirrors in RTL
+  ([iconography.md](iconography.md)). Shown only on detail/form pages that have a
+  parent (e.g. asset create/edit); top-level list pages omit it
+  ([DS-026](README.md#ds-026)).
+- **Tokens:** `space.1`–`space.3` gaps, `icon.size.md`, `color.text.muted` for the
+  subtitle, `button.icon.gap` for any icon-label pair.
+- **A11y:** exactly one `h1` per page; the back control is a real button named in
+  the active locale; only one primary action per view.
+- **RTL:** back button on the inline-start, action on the inline-end; the arrow
+  mirrors; no physical left/right.
+- **Do:** keep back, title, and the page action on one row that wraps on mobile.
+  **Don't:** put a back button on a top-level list page.
 
 ## Language switch
 

@@ -7,6 +7,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { KeyRound, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { SortableHeader } from '@/shared/components/sortable-header'
 import { formatDate } from '@/shared/i18n/formatters'
 import {
   Table,
@@ -26,11 +27,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import { roleLabelKey, type User, type UserRole } from '../types'
+import {
+  roleLabelKey,
+  type User,
+  type UserRole,
+  type UserSortField,
+  type UserSortOrder,
+} from '../types'
 import { getCurrentLanguage } from '@/shared/i18n'
+
+const SORT_FIELDS: readonly UserSortField[] = ['name', 'createdAt']
 
 interface UsersTableProps {
   users: User[]
+  sort: UserSortField
+  order: UserSortOrder
+  onSort: (field: UserSortField) => void
   onEdit: (user: User) => void
   onResetPassword: (user: User) => void
   onDelete: (user: User) => void
@@ -50,6 +62,9 @@ export function UsersTableSkeleton() {
 /** Read-only account table with per-row actions (PRD-012). */
 export function UsersTable({
   users,
+  sort,
+  order,
+  onSort,
   onEdit,
   onResetPassword,
   onDelete,
@@ -60,7 +75,17 @@ export function UsersTable({
     () => [
       {
         accessorKey: 'name',
-        header: () => t('users.columns.name'),
+        header: () => (
+          <SortableHeader
+            label={t('users.columns.name')}
+            ariaLabel={t('users.sort.label', {
+              column: t('users.columns.name'),
+            })}
+            active={sort === 'name'}
+            order={order}
+            onSort={() => onSort('name')}
+          />
+        ),
       },
       {
         accessorKey: 'email',
@@ -80,7 +105,17 @@ export function UsersTable({
       },
       {
         accessorKey: 'createdAt',
-        header: () => t('users.columns.createdAt'),
+        header: () => (
+          <SortableHeader
+            label={t('users.columns.createdAt')}
+            ariaLabel={t('users.sort.label', {
+              column: t('users.columns.createdAt'),
+            })}
+            active={sort === 'createdAt'}
+            order={order}
+            onSort={() => onSort('createdAt')}
+          />
+        ),
         cell: ({ getValue }) => (
           <span className="text-muted-foreground">
             {formatDate(getValue<string>(), undefined, i18n.language)}
@@ -102,7 +137,7 @@ export function UsersTable({
         ),
       },
     ],
-    [t, i18n.language, onEdit, onResetPassword, onDelete],
+    [t, i18n.language, onEdit, onResetPassword, onDelete, onSort, order, sort],
   )
 
   // TanStack Table opts out of React Compiler memoization by design; its
@@ -120,16 +155,27 @@ export function UsersTable({
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                </TableHead>
-              ))}
+              {headerGroup.headers.map((header) => {
+                const sortField = sortFieldForColumn(header.column.id)
+                const ariaSort = sortField
+                  ? sortField === sort
+                    ? order === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                  : undefined
+
+                return (
+                  <TableHead key={header.id} aria-sort={ariaSort}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                  </TableHead>
+                )
+              })}
             </TableRow>
           ))}
         </TableHeader>
@@ -147,6 +193,12 @@ export function UsersTable({
       </Table>
     </div>
   )
+}
+
+function sortFieldForColumn(columnId: string): UserSortField | null {
+  return SORT_FIELDS.includes(columnId as UserSortField)
+    ? (columnId as UserSortField)
+    : null
 }
 
 interface UserRowActionsProps {

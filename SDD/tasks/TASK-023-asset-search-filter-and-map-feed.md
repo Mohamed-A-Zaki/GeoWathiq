@@ -19,6 +19,8 @@ The asset API supports the shared search, category/status filters, page/pageSize
 ## Why
 [PRD-022](../prds/PRD-022-asset-search-and-filtering.md) requires search by number/name/category and filter by category/status; [PRD-026](../prds/PRD-026-map-search-and-filtering.md) applies the same filters to map markers. [TDR-012](../tdrs/TDR-012-rest-api-openapi.md) requires pagination on list endpoints, and [DB-011](../DATABASE.md#db-011) supplies the trigram and btree indexes.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) changes the default asset page size from 20 to 10; [TASK-078](TASK-078-assets-ten-row-page-size.md) implements it. The search, filter, sort, and map rules in this task stay as recorded.
+
 ## How
 1. Extend `GET /api/v1/assets` with `search`, `categoryId`, `status`, `page`, `pageSize`, `sort`, and `order`; default `page=1`, `pageSize=20`, `sort=createdAt`, `order=desc`, and cap `pageSize` at 100.
 2. Search with a case-insensitive partial match on `asset_number`, `name`, and the joined category name; combine filters with AND; validate the status enum and UUID; return `{ items, total, page, pageSize }` with category name and `photoUrl`.

@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiCookieAuth,
@@ -17,8 +18,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { CategoriesService, type CategoryResponse } from './categories.service';
+import {
+  CategoriesService,
+  type CategoryListResponse,
+  type CategoryResponse,
+} from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
+import { ListCategoriesQueryDto } from './dto/list-categories-query.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 
 /**
@@ -33,8 +39,18 @@ export class CategoriesController {
   constructor(private readonly categories: CategoriesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List every category sorted by name' })
-  async findAll(): Promise<{ categories: CategoryResponse[] }> {
+  @ApiOperation({
+    summary: 'List one page of categories with sorting',
+  })
+  findAll(
+    @Query() query: ListCategoriesQueryDto,
+  ): Promise<CategoryListResponse> {
+    return this.categories.findPage(query);
+  }
+
+  @Get('options')
+  @ApiOperation({ summary: 'List every category option sorted by name' })
+  async findOptions(): Promise<{ categories: CategoryResponse[] }> {
     return { categories: await this.categories.findAll() };
   }
 

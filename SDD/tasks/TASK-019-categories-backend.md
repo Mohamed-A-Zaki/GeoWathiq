@@ -19,6 +19,8 @@ The backend exposes admin-only category create, edit, and delete plus an authent
 ## Why
 [PRD-015](../prds/PRD-015-asset-category-management.md) requires exactly one category per asset and admin-managed categories; [PRD-016](../prds/PRD-016-asset-category-fields-and-uniqueness.md) fixes the name/description fields and uniqueness; [PRD-019](../prds/PRD-019-asset-category-deletion-when-in-use.md) blocks deleting a category with assets. [ARCH-011](../ARCHITECTURE.md#arch-011) keeps the module surface to its service.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) changes this full-list contract; [TASK-075](TASK-075-category-options-feed.md) adds the complete options feed and [TASK-076](TASK-076-categories-list-pagination-backend.md) paginates the management list. The CRUD and in-use rules in this task stay as recorded.
+
 ## How
 1. Create `backend/src/modules/categories/categories.controller.ts`, `categories.service.ts`, and DTOs; reuse the entity from `categories/entities/asset-category.entity.ts`.
 2. `GET /api/v1/asset-categories` returns categories sorted by name for any authenticated user; `POST`, `PATCH /:id`, and `DELETE /:id` require the `system_admin` role.

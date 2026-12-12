@@ -6,6 +6,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CreateCategoryDto } from './dto/create-category.dto';
+import {
+  ListCategoriesQueryDto,
+  type CategorySortField,
+} from './dto/list-categories-query.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { AssetCategory } from './entities/asset-category.entity';
 
@@ -17,6 +21,20 @@ export interface CategoryResponse {
   createdAt: Date;
   updatedAt: Date;
 }
+
+/** One page of categories with its total (PRD-036). */
+export interface CategoryListResponse {
+  items: CategoryResponse[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Maps an allowed sort field to its safe category column (PRD-036). */
+const SORT_COLUMNS: Record<CategorySortField, 'name' | 'createdAt'> = {
+  name: 'name',
+  createdAt: 'createdAt',
+};
 
 /** The PostgreSQL driver error fields the service maps to API errors. */
 interface PgError {
@@ -110,6 +128,28 @@ export class CategoriesService {
     });
 
     return categories.map(toCategoryResponse);
+  }
+
+  /**
+   * Returns one page of categories ordered by the requested safe field
+   * (PRD-036).
+   */
+  async findPage(query: ListCategoriesQueryDto): Promise<CategoryListResponse> {
+    const { page, pageSize, sort, order } = query;
+    const [categories, total] = await this.categories.findAndCount({
+      order: {
+        [SORT_COLUMNS[sort]]: order === 'asc' ? 'ASC' : 'DESC',
+      },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    });
+
+    return {
+      items: categories.map(toCategoryResponse),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   /**

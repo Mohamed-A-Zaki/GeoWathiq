@@ -19,6 +19,8 @@ The assets list shows a paginated, sortable, searchable table with admin-only ed
 ## Why
 [PRD-022](../prds/PRD-022-asset-search-and-filtering.md) requires search and filtering, [PRD-018](../prds/PRD-018-asset-deletion.md) requires a confirmation before the permanent delete, and [PRD-023](../prds/PRD-023-asset-registration-date.md) makes the registration date visible. The design system's table guidance (sort indicators, empty/loading states, trailing actions) and [ARCH-023](../ARCHITECTURE.md#arch-023) place the components in the feature.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) changes the asset list from 20-row pages to 10-row pages; [TASK-078](TASK-078-assets-ten-row-page-size.md) implements it. The rest of the list behavior stays as recorded.
+
 ## How
 1. Build `features/assets/pages/AssetListPage.tsx` with a TanStack Table of asset number (mono), name, category, status badge, registration date, and a trailing actions menu; use the compact table tokens.
 2. Read `page`, `search`, `categoryId`, `status`, `sort`, and `order` from the URL search params, pass them to `useAssets`, and write changes back to the URL; request 20 rows per page by default.

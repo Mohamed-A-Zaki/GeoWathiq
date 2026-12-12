@@ -7,10 +7,21 @@
   "empty": "لا توجد تصنيفات بعد. أضف أول تصنيف للبدء.",
   "errorTitle": "تعذّر تحميل التصنيفات",
   "errorMessage": "حدث خطأ أثناء تحميل التصنيفات.",
+  "range": "عرض {{from}}–{{to}} من {{total}}",
   "columns": {
     "name": "الاسم",
     "description": "الوصف",
+    "createdAt": "تاريخ الإنشاء",
     "actions": "الإجراءات"
+  },
+  "sort": {
+    "label": "ترتيب حسب {{column}}"
+  },
+  "pagination": {
+    "label": "صفحات قائمة التصنيفات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "goToPage": "الانتقال إلى الصفحة {{page}}"
   },
   "actions": {
     "edit": "تعديل",

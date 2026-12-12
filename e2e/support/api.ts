@@ -190,8 +190,31 @@ export function api(page: Page) {
       request<T>(page, path, options),
 
     async listUsers(): Promise<UserResponse[]> {
-      const body = await request<{ users: UserResponse[] }>(page, '/users');
-      return body.users;
+      const users: UserResponse[] = [];
+      let pageNumber = 1;
+
+      while (true) {
+        const query = new URLSearchParams({
+          page: String(pageNumber),
+          pageSize: '100',
+          sort: 'name',
+          order: 'asc',
+        });
+        const body = await request<{
+          items: UserResponse[];
+          total: number;
+          page: number;
+          pageSize: number;
+        }>(page, `/users?${query.toString()}`);
+
+        users.push(...body.items);
+
+        if (body.items.length === 0 || users.length >= body.total) {
+          return users;
+        }
+
+        pageNumber += 1;
+      }
     },
 
     async createUser(input: CreateUserInput): Promise<UserResponse> {
@@ -230,7 +253,7 @@ export function api(page: Page) {
     async getCategories(): Promise<CategoryResponse[]> {
       const body = await request<{ categories: CategoryResponse[] }>(
         page,
-        '/asset-categories',
+        '/asset-categories/options',
       );
       return body.categories;
     },

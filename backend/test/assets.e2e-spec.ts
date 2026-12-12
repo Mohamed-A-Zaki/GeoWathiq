@@ -451,7 +451,7 @@ describe('Asset core (e2e)', () => {
       expect(pagedBody.total).toBe(body.total);
     });
 
-    it('defaults to page 1 and pageSize 20', async () => {
+    it('defaults to page 1 and pageSize 10', async () => {
       const response = await request(server())
         .get('/api/v1/assets')
         .set('Cookie', viewerCookie)
@@ -459,7 +459,7 @@ describe('Asset core (e2e)', () => {
 
       const body = response.body as AssetListResponse;
       expect(body.page).toBe(1);
-      expect(body.pageSize).toBe(20);
+      expect(body.pageSize).toBe(10);
     });
 
     it('rejects a pageSize above 100 with 400', async () => {
@@ -776,7 +776,7 @@ describe('Asset core (e2e)', () => {
       }
     });
 
-    it('returns 20 items and total=45 on page 1, 5 on page 3, and none over-range', async () => {
+    it('returns 10 items on page 1, 10 on page 4, 5 on page 5, and none over-range', async () => {
       const search = encodeURIComponent(searchTerm);
 
       const first = await request(server())
@@ -787,25 +787,48 @@ describe('Asset core (e2e)', () => {
       const firstBody = first.body as AssetListResponse;
       expect(firstBody.total).toBe(SEED_COUNT);
       expect(firstBody.page).toBe(1);
-      expect(firstBody.pageSize).toBe(20);
-      expect(firstBody.items).toHaveLength(20);
+      expect(firstBody.pageSize).toBe(10);
+      expect(firstBody.items).toHaveLength(10);
 
-      const third = await request(server())
-        .get(`/api/v1/assets?search=${search}&page=3`)
-        .set('Cookie', viewerCookie)
-        .expect(200);
-
-      const thirdBody = third.body as AssetListResponse;
-      expect(thirdBody.page).toBe(3);
-      expect(thirdBody.total).toBe(SEED_COUNT);
-      expect(thirdBody.items).toHaveLength(5);
-
-      const overRange = await request(server())
+      const fourth = await request(server())
         .get(`/api/v1/assets?search=${search}&page=4`)
         .set('Cookie', viewerCookie)
         .expect(200);
 
-      expect((overRange.body as AssetListResponse).items).toHaveLength(0);
+      const fourthBody = fourth.body as AssetListResponse;
+      expect(fourthBody.page).toBe(4);
+      expect(fourthBody.total).toBe(SEED_COUNT);
+      expect(fourthBody.pageSize).toBe(10);
+      expect(fourthBody.items).toHaveLength(10);
+
+      const fifth = await request(server())
+        .get(`/api/v1/assets?search=${search}&page=5`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const fifthBody = fifth.body as AssetListResponse;
+      expect(fifthBody.page).toBe(5);
+      expect(fifthBody.total).toBe(SEED_COUNT);
+      expect(fifthBody.pageSize).toBe(10);
+      expect(fifthBody.items).toHaveLength(5);
+
+      const overRange = await request(server())
+        .get(`/api/v1/assets?search=${search}&page=6`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const overRangeBody = overRange.body as AssetListResponse;
+      expect(overRangeBody.total).toBe(SEED_COUNT);
+      expect(overRangeBody.items).toHaveLength(0);
+
+      const explicit = await request(server())
+        .get(`/api/v1/assets?search=${search}&pageSize=20`)
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const explicitBody = explicit.body as AssetListResponse;
+      expect(explicitBody.pageSize).toBe(20);
+      expect(explicitBody.items).toHaveLength(20);
     });
 
     it('includes the category name and photoUrl on list rows', async () => {

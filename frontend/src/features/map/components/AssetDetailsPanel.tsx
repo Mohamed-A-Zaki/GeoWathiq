@@ -146,7 +146,7 @@ export function AssetDetailsPanel({
               />
 
               <dl className="grid gap-3 sm:grid-cols-2">
-                <DetailField label={t('details.fields.assetNumber')} ltr>
+                <DetailField label={t('details.fields.assetNumber')}>
                   <span className="font-mono">
                     {formatAssetNumber(asset.assetNumber)}
                   </span>

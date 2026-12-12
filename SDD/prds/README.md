@@ -41,6 +41,7 @@ Product requirement decisions for GeoWathiq (جيو واثق). Each PRD records 
 | [PRD-033](PRD-033-map-location-capture.md) | Map location capture via pin | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | Supersedes [PRD-027](PRD-027-map-location-capture.md); location is set by a pin in the asset form. |
 | [PRD-034](PRD-034-nearby-asset-duplicate-warning.md) | Nearby-asset duplicate warning | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | Supersedes [PRD-028](PRD-028-nearby-asset-duplicate-warning.md); warn within 50 m but allow saving. |
 | [PRD-035](PRD-035-forced-initial-password-change.md) | Forced initial password change for the seeded admin | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | The seeded admin must set a new password before any other function. |
+| [PRD-036](PRD-036-registry-list-pagination-and-sorting.md) | Registry list pagination and sorting | Approved | None (project-wide) | Fixed 10 rows per page, newest-first default, and column sorting for the asset, account, and category lists. |
 
 ## Not approved (pending)
 

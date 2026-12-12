@@ -34,7 +34,10 @@ interface UserResponse {
 }
 
 interface UsersResponse {
-  users: UserBody[];
+  items: UserBody[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 jest.setTimeout(30000);
@@ -218,9 +221,12 @@ describe('User account management (e2e)', () => {
         .expect(200);
 
       const body = response.body as UsersResponse;
-      expect(Array.isArray(body.users)).toBe(true);
+      expect(Array.isArray(body.items)).toBe(true);
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(10);
+      expect(body.total).toBeGreaterThanOrEqual(1);
 
-      const listed = body.users.find((user) => user.id === created.id);
+      const listed = body.items.find((user) => user.id === created.id);
       expect(listed).toMatchObject({
         id: created.id,
         name: 'API Created User',
@@ -230,11 +236,167 @@ describe('User account management (e2e)', () => {
       expect(typeof listed?.createdAt).toBe('string');
       expect(typeof listed?.updatedAt).toBe('string');
 
+      const createdAt = body.items.map((user) =>
+        new Date(user.createdAt).getTime(),
+      );
+      expect(createdAt).toEqual([...createdAt].sort((a, b) => b - a));
+
       const serialized = JSON.stringify(body);
       expect(serialized).not.toContain('passwordHash');
       expect(serialized).not.toContain('password_hash');
       expect(serialized).not.toContain('mustChangePassword');
       expect(serialized).not.toContain(PASSWORD);
+    });
+  });
+
+  describe('GET /api/v1/users pagination and sorting', () => {
+    const listCreatedAt = Date.now();
+    let listUsers: User[] = [];
+    let nameSortUsers: User[] = [];
+    let oldestUsers: User[] = [];
+
+    async function createListUsers(
+      count: number,
+      namePrefix: string,
+      createdAtFor: (index: number) => Date,
+    ): Promise<User[]> {
+      const repository = users();
+      const passwordHash = await hash(PASSWORD);
+      const entities = Array.from({ length: count }, (_, index) => {
+        const email = uniqueEmail(
+          `list-${namePrefix.replace(/\s+/g, '-').toLowerCase()}-${index}`,
+        );
+        createdEmails.push(email);
+
+        return repository.create({
+          name: `${namePrefix} ${String(index + 1).padStart(2, '0')}`,
+          email,
+          passwordHash,
+          role: UserRole.Viewer,
+          mustChangePassword: false,
+        });
+      });
+
+      await repository.save(entities);
+
+      for (const [index, user] of entities.entries()) {
+        await repository.update(
+          { id: user.id },
+          { createdAt: createdAtFor(index) },
+        );
+      }
+
+      return entities;
+    }
+
+    function listPage(page: number) {
+      return request(server())
+        .get(`/api/v1/users?page=${page}&pageSize=10`)
+        .set('Cookie', adminCookie)
+        .expect(200);
+    }
+
+    beforeAll(async () => {
+      listUsers = await createListUsers(
+        25,
+        'List User',
+        (index) => new Date(listCreatedAt - index * 1000),
+      );
+      nameSortUsers = await createListUsers(
+        3,
+        '000 Name Sort',
+        (index) => new Date(Date.UTC(2010, 0, 1 + index)),
+      );
+      oldestUsers = await createListUsers(
+        3,
+        'Oldest User',
+        (index) => new Date(Date.UTC(2000, 0, 1 + index)),
+      );
+    });
+
+    it('returns the default page with the newest accounts first', async () => {
+      const response = await listPage(1);
+      const body = response.body as UsersResponse;
+
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(10);
+      expect(body.items).toHaveLength(Math.min(10, body.total));
+      expect(body.total).toBeGreaterThanOrEqual(listUsers.length);
+
+      const timestamps = body.items.map((user) =>
+        new Date(user.createdAt).getTime(),
+      );
+      expect(timestamps).toEqual([...timestamps].sort((a, b) => b - a));
+    });
+
+    it('returns the expected rows on page 3 without duplicating or skipping them', async () => {
+      const first = await listPage(1);
+      const second = await listPage(2);
+      const third = await listPage(3);
+      const firstBody = first.body as UsersResponse;
+      const thirdBody = third.body as UsersResponse;
+
+      expect(thirdBody.page).toBe(3);
+      expect(thirdBody.pageSize).toBe(10);
+      expect(thirdBody.items).toHaveLength(
+        Math.max(0, Math.min(10, firstBody.total - 20)),
+      );
+
+      const listIds = new Set(listUsers.map((user) => user.id));
+      const returnedIds = [firstBody, second.body, thirdBody]
+        .flatMap((body) => (body as UsersResponse).items)
+        .map((user) => user.id)
+        .filter((id) => listIds.has(id));
+
+      expect(returnedIds).toEqual(listUsers.map((user) => user.id));
+    });
+
+    it('sorts by name ascending and keeps the requested envelope', async () => {
+      const response = await request(server())
+        .get('/api/v1/users?sort=name&order=asc&pageSize=100')
+        .set('Cookie', adminCookie)
+        .expect(200);
+      const body = response.body as UsersResponse;
+      const names = body.items.map((user) => user.name);
+      const indices = nameSortUsers.map((user) => names.indexOf(user.name));
+
+      expect(body.page).toBe(1);
+      expect(body.pageSize).toBe(100);
+      expect(indices.every((index) => index >= 0)).toBe(true);
+      expect(indices).toEqual([...indices].sort((a, b) => a - b));
+    });
+
+    it('sorts by created date ascending with the oldest account first', async () => {
+      const response = await request(server())
+        .get('/api/v1/users?sort=createdAt&order=asc&pageSize=100')
+        .set('Cookie', adminCookie)
+        .expect(200);
+      const body = response.body as UsersResponse;
+      const timestamps = body.items.map((user) =>
+        new Date(user.createdAt).getTime(),
+      );
+      const ids = body.items.map((user) => user.id);
+
+      expect(timestamps).toEqual([...timestamps].sort((a, b) => a - b));
+      expect(oldestUsers.map((user) => ids.indexOf(user.id))).toEqual([
+        0, 1, 2,
+      ]);
+    });
+
+    it.each([
+      ['page=0', 'page'],
+      ['pageSize=101', 'pageSize'],
+      ['sort=email', 'sort'],
+      ['order=sideways', 'order'],
+    ])('rejects invalid %s with 400', async (query) => {
+      const response = await request(server())
+        .get(`/api/v1/users?${query}`)
+        .set('Cookie', adminCookie)
+        .expect(400);
+
+      expect((response.body as ErrorEnvelope).error.code).toBe(
+        'VALIDATION_ERROR',
+      );
     });
   });
 
@@ -520,6 +682,7 @@ describe('User account management (e2e)', () => {
         .set('Cookie', viewerCookie)
         .expect(403);
       expect((list.body as ErrorEnvelope).error.code).toBe('NOT_AUTHORIZED');
+      expect((list.body as { items?: unknown }).items).toBeUndefined();
       expect((list.body as { users?: unknown }).users).toBeUndefined();
 
       const create = await request(server())

@@ -11,6 +11,27 @@ export interface User {
   updatedAt: string
 }
 
+/** Sortable account columns (PRD-036). */
+export type UserSortField = 'name' | 'createdAt'
+
+export type UserSortOrder = 'asc' | 'desc'
+
+/** Query parameters for one page of accounts (PRD-036). */
+export interface UserListParams {
+  page?: number
+  pageSize?: number
+  sort?: UserSortField
+  order?: UserSortOrder
+}
+
+/** One page of accounts (PRD-036). */
+export interface UserListResult {
+  items: User[]
+  total: number
+  page: number
+  pageSize: number
+}
+
 export interface CreateUserPayload {
   name: string
   email: string

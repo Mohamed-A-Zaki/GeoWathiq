@@ -145,7 +145,7 @@ function NearbyAssetsWarning({ excludeId, point }: NearbyAssetsWarningProps) {
               key={asset.id}
               className="flex flex-wrap items-baseline gap-x-2"
             >
-              <span className="font-mono">
+              <span dir="ltr" className="font-mono">
                 {formatAssetNumber(asset.assetNumber)}
               </span>
               <span>{asset.name}</span>

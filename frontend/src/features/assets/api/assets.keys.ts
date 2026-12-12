@@ -14,7 +14,7 @@ function listKeyParams(params: AssetListParams) {
     categoryId: params.categoryId ?? '',
     status: params.status ?? '',
     page: params.page ?? 1,
-    pageSize: params.pageSize ?? 20,
+    pageSize: params.pageSize ?? 10,
     sort: params.sort ?? 'createdAt',
     order: params.order ?? 'desc',
   }

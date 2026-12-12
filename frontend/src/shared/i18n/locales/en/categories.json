@@ -7,10 +7,21 @@
   "empty": "No categories yet. Add the first category to get started.",
   "errorTitle": "Could not load categories",
   "errorMessage": "Something went wrong while loading the categories.",
+  "range": "Showing {{from}}–{{to}} of {{total}}",
   "columns": {
     "name": "Name",
     "description": "Description",
+    "createdAt": "Created",
     "actions": "Actions"
+  },
+  "sort": {
+    "label": "Sort by {{column}}"
+  },
+  "pagination": {
+    "label": "Category list pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "goToPage": "Go to page {{page}}"
   },
   "actions": {
     "edit": "Edit",

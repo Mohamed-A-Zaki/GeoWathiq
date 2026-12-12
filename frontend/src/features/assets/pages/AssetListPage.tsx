@@ -7,13 +7,13 @@ import {
   AssetFilterBar,
   type AssetFilterValues,
 } from '@/shared/components/asset-filter-bar'
+import { ListPagination } from '@/shared/components/list-pagination'
 import { formatNumber } from '@/shared/i18n/formatters'
 import { ASSET_STATUS_VALUES } from '@/shared/lib/asset-status'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useAssets } from '../api/useAssets'
-import { AssetsPagination } from '../components/AssetsPagination'
 import { AssetsTable, AssetsTableSkeleton } from '../components/AssetsTable'
 import { DeleteAssetDialog } from '../components/DeleteAssetDialog'
 import type {
@@ -25,7 +25,7 @@ import type {
 } from '../types'
 
 const DEFAULT_PAGE = 1
-const DEFAULT_PAGE_SIZE = 20
+const DEFAULT_PAGE_SIZE = 10
 const DEFAULT_SORT: AssetSortField = 'createdAt'
 const DEFAULT_ORDER: AssetSortOrder = 'desc'
 const SORT_FIELDS: readonly AssetSortField[] = [
@@ -265,10 +265,16 @@ export function AssetListPage() {
             onSort={handleSort}
             onDelete={setDeleteAsset}
           />
-          <AssetsPagination
+          <ListPagination
             page={data.page}
             pageCount={pageCount}
             onPageChange={handlePageChange}
+            labels={{
+              label: t('pagination.label'),
+              previous: t('pagination.previous'),
+              next: t('pagination.next'),
+              goToPage: (page) => t('pagination.goToPage', { page }),
+            }}
           />
         </div>
       ) : null}

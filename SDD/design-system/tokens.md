@@ -109,6 +109,9 @@ Info uses the secondary scale (`color.secondary.50` / `color.secondary.600`).
 | `color.border.strong` | `color.neutral.600` |
 | `color.focus.ring` | `color.secondary.600` |
 | `color.focus.offset` | `color.neutral.0` |
+| `color.scrollbar.track` | `color.surface.subtle` |
+| `color.scrollbar.thumb` | `color.border.strong` |
+| `color.scrollbar.thumb.hover` | `color.neutral.700` |
 
 ## 8. Semantic color — status and map
 
@@ -282,3 +285,13 @@ Base unit: **4px** (Tailwind v4 default, derived from [TDR-003](../tdrs/TDR-003-
 | `dialog.shadow` | `shadow.lg` |
 | `focus.width` | `border.width.emphasis` |
 | `focus.offset` | `space.1` |
+| `button.icon.gap` | `space.2` |
+| `scrollbar.size` | `8px` |
+| `scrollbar.radius` | `radius.full` |
+| `scrollbar.track` | `color.scrollbar.track` |
+| `scrollbar.thumb` | `color.scrollbar.thumb` |
+| `scrollbar.thumb.hover` | `color.scrollbar.thumb.hover` |
+| `dashboard.breakdown.height` | `360px` |
+| `dashboard.kpi.padding` | `space.3` |
+| `dashboard.kpi.value.font` | `font.size.2xl` |
+| `dashboard.category.topN` | `8` |

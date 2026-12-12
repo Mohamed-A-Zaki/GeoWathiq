@@ -19,6 +19,8 @@ The categories screen lists categories and lets a System Admin create, rename, d
 ## Why
 [PRD-015](../prds/PRD-015-asset-category-management.md)/[PRD-016](../prds/PRD-016-asset-category-fields-and-uniqueness.md) define the fields and uniqueness, and [PRD-019](../prds/PRD-019-asset-category-deletion-when-in-use.md) defines the refusal. The categories feature path is fixed by [ARCH-023](../ARCHITECTURE.md#arch-023); without a screen, admins cannot maintain the taxonomy the asset form depends on.
 
+**Follow-up:** [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) changes this screen from a full alphabetical list to a 10-row newest-first page with name and created-date sorting; [TASK-077](TASK-077-categories-list-pagination-frontend.md) implements it. The management rules in this task stay as recorded.
+
 ## How
 1. Create `frontend/src/features/categories/` with a public `index.ts`, `api/` hooks (`useCategories`, `useCreateCategory`, `useUpdateCategory`, `useDeleteCategory`), and types.
 2. Build `pages/CategoriesPage.tsx` with a TanStack Table of name, description, and a trailing actions menu; include loading, empty, and error states.

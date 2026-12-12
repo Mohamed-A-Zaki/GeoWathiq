@@ -243,7 +243,7 @@ export function AssetForm({ asset }: AssetFormProps) {
               <dt className="text-sm text-muted-foreground">
                 {t('form.readOnly.assetNumber')}
               </dt>
-              <dd className="font-mono text-sm">
+              <dd dir="ltr" className="font-mono text-sm">
                 {formatAssetNumber(asset.assetNumber)}
               </dd>
             </div>

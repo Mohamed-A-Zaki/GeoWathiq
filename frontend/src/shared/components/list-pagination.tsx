@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import { getCurrentLanguage } from '@/shared/i18n'
 import { Button } from '@/shared/ui/button'
 import {
@@ -9,22 +8,30 @@ import {
   PaginationItem,
 } from '@/shared/ui/pagination'
 
-interface AssetsPaginationProps {
+export interface ListPaginationLabels {
+  label: string
+  previous: string
+  next: string
+  goToPage: (page: number) => string
+}
+
+interface ListPaginationProps {
   page: number
   pageCount: number
   onPageChange: (page: number) => void
+  labels: ListPaginationLabels
 }
 
 /**
- * Compact shadcn pagination for the asset list. Previous/next arrows mirror
+ * Compact shadcn pagination for registry lists. Previous/next arrows mirror
  * with the page direction (DS-016, DS-018) and the current page is marked.
  */
-export function AssetsPagination({
+export function ListPagination({
   page,
   pageCount,
   onPageChange,
-}: AssetsPaginationProps) {
-  const { t } = useTranslation('assets')
+  labels,
+}: ListPaginationProps) {
   const isRtl = getCurrentLanguage() === 'ar'
   const PreviousIcon = isRtl ? ChevronRight : ChevronLeft
   const NextIcon = isRtl ? ChevronLeft : ChevronRight
@@ -34,14 +41,14 @@ export function AssetsPagination({
   }
 
   return (
-    <Pagination aria-label={t('pagination.label')}>
+    <Pagination aria-label={labels.label}>
       <PaginationContent>
         <PaginationItem>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={t('pagination.previous')}
+            aria-label={labels.previous}
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
           >
@@ -61,7 +68,7 @@ export function AssetsPagination({
                 variant={item === page ? 'outline' : 'ghost'}
                 size="icon"
                 aria-current={item === page ? 'page' : undefined}
-                aria-label={t('pagination.goToPage', { page: item })}
+                aria-label={labels.goToPage(item)}
                 onClick={() => onPageChange(item)}
               >
                 {item}
@@ -75,7 +82,7 @@ export function AssetsPagination({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={t('pagination.next')}
+            aria-label={labels.next}
             disabled={page >= pageCount}
             onClick={() => onPageChange(page + 1)}
           >

@@ -27,7 +27,14 @@ responsive ([PRD-005](../prds/PRD-005-responsive-web-access.md)).
 
 - Fixed header `layout.header.height` for brand, language switch, account menu.
 - Sidebar `layout.sidebar.width`, collapsible to `layout.sidebar.width.collapsed`.
-- Main region scrolls independently; page title row then content.
+- Header and sidebar stay fixed; the **main region scrolls independently** inside
+  a single scroll container ([DS-025](README.md#ds-025)). The document body does
+  not scroll the app shell.
+- The scroll container is the `<main>` landmark; each page renders a
+  [Page header](components.md#page-header) (optional back control, title,
+  subtitle, primary action) then its content.
+- The main region uses the thin neutral custom scrollbar (`scrollbar.*`); the
+  track and thumb are always visible, hover only increases thumb contrast.
 - Navigation is hidden or disabled by role: Viewers do not see admin-only items
   (accounts, dashboard — [PRD-008](../prds/PRD-008-dashboard-visibility-admin-only.md)).
 
@@ -39,7 +46,7 @@ responsive ([PRD-005](../prds/PRD-005-responsive-web-access.md)).
 | **Form** (asset, account, category) | Single column, `layout.content.max`; grouped fields; sticky action bar on mobile. |
 | **Map** | Full-bleed map region + collapsible filter panel; marker detail as a side panel/drawer. |
 | **Auth** | Centered card on `color.surface.subtle`, max one column. |
-| **Dashboard** | KPI row (total + by-status) above a by-category breakdown; cards use `space.6` gaps. |
+| **Dashboard** | Compact KPI row (total + by-status, four tiles) above a fixed-height by-category breakdown with an internal scroll; the chart shows the top N (default 8) with the rest in "Other", and a collapsible exact-count table lists every category. Gaps are `space.4` and cards never stretch ([DS-028](README.md#ds-028), [DS-029](README.md#ds-029)). |
 
 ## Density and touch
 
@@ -57,6 +64,9 @@ responsive ([PRD-005](../prds/PRD-005-responsive-web-access.md)).
 - Vertical section gap: `space.6`; card inner padding: `space.4`.
 - Form field gap: `space.4`; label-to-input gap: `space.1`.
 - Sticky headers/sidebars use `z.sticky`.
+- Only the main content region scrolls; the header and sidebar never move. Long
+  lists inside a dashboard card scroll within the card
+  (`dashboard.breakdown.height`), never the whole page.
 
 ## Do / Don't
 

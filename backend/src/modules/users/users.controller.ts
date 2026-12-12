@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import {
   ApiCookieAuth,
@@ -18,9 +19,14 @@ import {
 } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CreateUserDto } from './dto/create-user.dto';
+import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { UsersService, type UserResponse } from './users.service';
+import {
+  UsersService,
+  type UserListResponse,
+  type UserResponse,
+} from './users.service';
 
 /**
  * Admin-only account management (PRD-002). Every route requires a System
@@ -34,9 +40,11 @@ export class UsersController {
   constructor(private readonly users: UsersService) {}
 
   @Get()
-  @ApiOperation({ summary: 'List every account without credential fields' })
-  async findAll(): Promise<{ users: UserResponse[] }> {
-    return { users: await this.users.findAll() };
+  @ApiOperation({
+    summary: 'List one page of accounts with sorting and no credential fields',
+  })
+  findAll(@Query() query: ListUsersQueryDto): Promise<UserListResponse> {
+    return this.users.findAll(query);
   }
 
   @Post()

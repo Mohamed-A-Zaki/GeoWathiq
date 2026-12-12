@@ -67,7 +67,4 @@ export function handleResponseError(error: AxiosError): Promise<never> {
   return Promise.reject(toApiError(error))
 }
 
-apiClient.interceptors.response.use(
-  (response) => response,
-  handleResponseError,
-)
+apiClient.interceptors.response.use((response) => response, handleResponseError)

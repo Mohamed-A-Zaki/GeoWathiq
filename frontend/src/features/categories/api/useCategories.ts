@@ -1,11 +1,20 @@
 import { useQuery } from '@tanstack/react-query'
-import { fetchCategories } from './categories.api'
+import type { CategoryListParams } from '../types'
+import { fetchCategoriesPage, fetchCategoryOptions } from './categories.api'
 import { categoriesKeys } from './categories.keys'
 
-/** Server list of categories for the categories screen (TDR-006, ARCH-032). */
+/** Complete category options for asset pickers (TDR-006, ARCH-032). */
 export function useCategories() {
   return useQuery({
-    queryKey: categoriesKeys.list(),
-    queryFn: fetchCategories,
+    queryKey: categoriesKeys.options(),
+    queryFn: fetchCategoryOptions,
+  })
+}
+
+/** One page of categories for the management screen (TDR-006, ARCH-032). */
+export function useCategoriesPage(params: CategoryListParams = {}) {
+  return useQuery({
+    queryKey: categoriesKeys.list(params),
+    queryFn: () => fetchCategoriesPage(params),
   })
 }

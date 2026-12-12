@@ -44,6 +44,20 @@ look alike.
 | `color.action.secondary` / `.hover` | Secondary/outline actions |
 | `color.action.destructive` / `.hover` | Delete actions (always paired with a confirm dialog) |
 
+## Scrollbar
+
+The custom scrollbar applies only to the independently scrolling main region
+([DS-025](README.md#ds-025)); values live in [tokens.md](tokens.md).
+
+| Semantic token | Use |
+|---|---|
+| `color.scrollbar.track` | Scrollbar track; blends with `color.surface.subtle` |
+| `color.scrollbar.thumb` | Scrollbar thumb at rest (`color.border.strong`, ≥3:1 on the track) |
+| `color.scrollbar.thumb.hover` | Thumb on hover |
+
+The thumb is always visible; hovering only increases contrast, so the control is
+never hidden behind hover or interaction.
+
 ## Status colors
 
 Used by badges, table status cells, map markers, and dashboard charts.
@@ -88,6 +102,7 @@ the map), not just a colored dot.
 | `color.map.marker.glyph` on `color.map.marker.maintenance` | 5.02:1 | AA (UI) |
 | `color.map.marker.glyph` on `color.map.marker.out` | 6.47:1 | AA+ (UI) |
 | `color.focus.ring` on `color.surface.default` | 7.73:1 | AAA |
+| `color.scrollbar.thumb` on `color.scrollbar.track` | 4.13:1 | ≥3:1 (UI) |
 
 `color.border.default` is a decorative divider, not a control boundary; input and
 focusable boundaries use `color.border.strong` (≥3:1).

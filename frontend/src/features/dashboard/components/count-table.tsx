@@ -51,7 +51,9 @@ export function CountTable({
           <TableRow key={row.key}>
             <TableCell>{row.label}</TableCell>
             <TableCell className="text-end tabular-nums">
-              <span>{formatNumber(row.count, undefined, i18n.language)}</span>
+              <span dir="ltr">
+                {formatNumber(row.count, undefined, i18n.language)}
+              </span>
             </TableCell>
           </TableRow>
         ))}

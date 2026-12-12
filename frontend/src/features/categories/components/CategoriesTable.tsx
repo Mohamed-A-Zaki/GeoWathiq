@@ -7,6 +7,8 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { SortableHeader } from '@/shared/components/sortable-header'
+import { formatDate } from '@/shared/i18n/formatters'
 import {
   Table,
   TableBody,
@@ -24,10 +26,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import type { Category } from '../types'
+import type { Category, CategorySortField, CategorySortOrder } from '../types'
+
+const SORT_FIELDS: readonly CategorySortField[] = ['name', 'createdAt']
 
 interface CategoriesTableProps {
   categories: Category[]
+  sort: CategorySortField
+  order: CategorySortOrder
+  onSort: (field: CategorySortField) => void
   onEdit: (category: Category) => void
   onDelete: (category: Category) => void
 }
@@ -43,19 +50,30 @@ export function CategoriesTableSkeleton() {
   )
 }
 
-/** Read-only category table with per-row actions (PRD-015, PRD-016). */
+/** Read-only category table with per-row actions (PRD-015, PRD-016, PRD-036). */
 export function CategoriesTable({
   categories,
+  sort,
+  order,
+  onSort,
   onEdit,
   onDelete,
 }: CategoriesTableProps) {
-  const { t } = useTranslation('categories')
+  const { t, i18n } = useTranslation('categories')
 
   const columns = useMemo<ColumnDef<Category>[]>(
     () => [
       {
         accessorKey: 'name',
-        header: () => t('columns.name'),
+        header: () => (
+          <SortableHeader
+            label={t('columns.name')}
+            ariaLabel={t('sort.label', { column: t('columns.name') })}
+            active={sort === 'name'}
+            order={order}
+            onSort={() => onSort('name')}
+          />
+        ),
       },
       {
         accessorKey: 'description',
@@ -69,6 +87,23 @@ export function CategoriesTable({
         },
       },
       {
+        accessorKey: 'createdAt',
+        header: () => (
+          <SortableHeader
+            label={t('columns.createdAt')}
+            ariaLabel={t('sort.label', { column: t('columns.createdAt') })}
+            active={sort === 'createdAt'}
+            order={order}
+            onSort={() => onSort('createdAt')}
+          />
+        ),
+        cell: ({ getValue }) => (
+          <span className="text-muted-foreground">
+            {formatDate(getValue<string>(), undefined, i18n.language)}
+          </span>
+        ),
+      },
+      {
         id: 'actions',
         header: () => <span className="sr-only">{t('columns.actions')}</span>,
         cell: ({ row }) => (
@@ -80,7 +115,7 @@ export function CategoriesTable({
         ),
       },
     ],
-    [t, onEdit, onDelete],
+    [t, i18n.language, onEdit, onDelete, onSort, order, sort],
   )
 
   // TanStack Table opts out of React Compiler memoization by design; its
@@ -98,16 +133,27 @@ export function CategoriesTable({
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => (
-                <TableHead key={header.id}>
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                </TableHead>
-              ))}
+              {headerGroup.headers.map((header) => {
+                const sortField = sortFieldForColumn(header.column.id)
+                const ariaSort = sortField
+                  ? sortField === sort
+                    ? order === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                  : undefined
+
+                return (
+                  <TableHead key={header.id} aria-sort={ariaSort}>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                  </TableHead>
+                )
+              })}
             </TableRow>
           ))}
         </TableHeader>
@@ -125,6 +171,12 @@ export function CategoriesTable({
       </Table>
     </div>
   )
+}
+
+function sortFieldForColumn(columnId: string): CategorySortField | null {
+  return SORT_FIELDS.includes(columnId as CategorySortField)
+    ? (columnId as CategorySortField)
+    : null
 }
 
 interface CategoryRowActionsProps {

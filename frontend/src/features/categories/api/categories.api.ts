@@ -1,6 +1,8 @@
 import { apiClient } from '@/shared/lib/api/client'
 import type {
   Category,
+  CategoryListParams,
+  CategoryListResult,
   CreateCategoryPayload,
   UpdateCategoryPayload,
 } from '../types'
@@ -13,9 +15,25 @@ interface CategoryResponse {
   category: Category
 }
 
-/** Authenticated category list, already sorted by name (PRD-015). */
-export async function fetchCategories(): Promise<Category[]> {
-  const { data } = await apiClient.get<CategoriesResponse>('/asset-categories')
+/** One page of categories for the management screen (PRD-036). */
+export async function fetchCategoriesPage(
+  params: CategoryListParams = {},
+): Promise<CategoryListResult> {
+  const { data } = await apiClient.get<CategoryListResult>(
+    '/asset-categories',
+    {
+      params,
+    },
+  )
+
+  return data
+}
+
+/** Authenticated complete category options, independent of the list page. */
+export async function fetchCategoryOptions(): Promise<Category[]> {
+  const { data } = await apiClient.get<CategoriesResponse>(
+    '/asset-categories/options',
+  )
 
   return data.categories
 }

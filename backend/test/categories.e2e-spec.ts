@@ -33,8 +33,15 @@ interface CategoryResponse {
   category: CategoryBody;
 }
 
-interface CategoriesResponse {
+interface CategoryOptionsResponse {
   categories: CategoryBody[];
+}
+
+interface CategoryListResponse {
+  items: CategoryBody[];
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 jest.setTimeout(30000);
@@ -166,6 +173,162 @@ describe('Asset category management (e2e)', () => {
     await app?.close();
   });
 
+  describe('GET /api/v1/asset-categories', () => {
+    const TOTAL = 25;
+
+    beforeAll(async () => {
+      const existing = await categories().count();
+      const missing = TOTAL - existing;
+
+      for (let index = 0; index < missing; index += 1) {
+        await createCategoryViaApi({
+          name: uniqueName(`page-${String(index).padStart(2, '0')}`),
+        });
+      }
+
+      expect(await categories().count()).toBe(TOTAL);
+    });
+
+    it('returns 10 newest-first rows with the total by default', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories')
+        .set('Cookie', adminCookie)
+        .expect(200);
+
+      const body = response.body as CategoryListResponse;
+      const [newest] = await categories().find({
+        order: { createdAt: 'DESC' },
+        take: 1,
+      });
+
+      expect(body).toMatchObject({ total: TOTAL, page: 1, pageSize: 10 });
+      expect(body.items).toHaveLength(10);
+      expect(body.items[0].id).toBe(newest?.id);
+    });
+
+    it('returns the remaining 5 rows on page 3', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories?page=3')
+        .set('Cookie', adminCookie)
+        .expect(200);
+
+      const body = response.body as CategoryListResponse;
+
+      expect(body).toMatchObject({ total: TOTAL, page: 3, pageSize: 10 });
+      expect(body.items).toHaveLength(5);
+    });
+
+    it('sorts by name ascending', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories?pageSize=100&sort=name&order=asc')
+        .set('Cookie', adminCookie)
+        .expect(200);
+
+      const body = response.body as CategoryListResponse;
+      const stored = await categories().find({ order: { name: 'ASC' } });
+
+      expect(body.items.map((category) => category.name)).toEqual(
+        stored.map((category) => category.name),
+      );
+    });
+
+    it('sorts by created date ascending', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories?pageSize=100&sort=createdAt&order=asc')
+        .set('Cookie', adminCookie)
+        .expect(200);
+
+      const body = response.body as CategoryListResponse;
+      const [oldest] = await categories().find({
+        order: { createdAt: 'ASC' },
+        take: 1,
+      });
+
+      expect(body.items[0].id).toBe(oldest?.id);
+    });
+
+    it('returns an empty page beyond the last page with the same total', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories?page=4')
+        .set('Cookie', adminCookie)
+        .expect(200);
+
+      const body = response.body as CategoryListResponse;
+
+      expect(body).toMatchObject({ total: TOTAL, page: 4, pageSize: 10 });
+      expect(body.items).toHaveLength(0);
+    });
+
+    it('rejects invalid pagination and sorting values with 400 VALIDATION_ERROR', async () => {
+      const queries = [
+        'page=0',
+        'pageSize=101',
+        'sort=email',
+        'order=sideways',
+      ];
+
+      for (const query of queries) {
+        const response = await request(server())
+          .get(`/api/v1/asset-categories?${query}`)
+          .set('Cookie', adminCookie)
+          .expect(400);
+
+        expect((response.body as ErrorEnvelope).error.code).toBe(
+          'VALIDATION_ERROR',
+        );
+      }
+    });
+
+    it('allows a Viewer to read the paginated list', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories')
+        .set('Cookie', viewerCookie)
+        .expect(200);
+
+      const body = response.body as CategoryListResponse;
+
+      expect(body.total).toBe(TOTAL);
+      expect(body.items).toHaveLength(10);
+    });
+
+    it('returns 401 without a session cookie', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories')
+        .expect(401);
+
+      expect((response.body as ErrorEnvelope).error.code).toBe('UNAUTHORIZED');
+    });
+  });
+
+  describe('GET /api/v1/asset-categories/options', () => {
+    it('still returns every category sorted by name for admins and viewers', async () => {
+      const stored = await categories().find({ order: { name: 'ASC' } });
+      const expectedNames = stored.map((category) => category.name);
+
+      for (const cookie of [adminCookie, viewerCookie]) {
+        const response = await request(server())
+          .get('/api/v1/asset-categories/options')
+          .set('Cookie', cookie)
+          .expect(200);
+
+        const body = response.body as CategoryOptionsResponse;
+        const names = body.categories.map((category) => category.name);
+
+        expect(Object.keys(body)).toEqual(['categories']);
+        expect(names).toEqual(expectedNames);
+        expect(names).toHaveLength(25);
+      }
+    });
+
+    it('returns 401 without a session cookie', async () => {
+      const response = await request(server())
+        .get('/api/v1/asset-categories/options')
+        .expect(401);
+
+      expect((response.body as ErrorEnvelope).error.code).toBe('UNAUTHORIZED');
+    });
+  });
+
   describe('POST /api/v1/asset-categories', () => {
     it('creates a category with the trimmed name and optional description', async () => {
       const name = uniqueName('create');
@@ -225,38 +388,6 @@ describe('Asset category management (e2e)', () => {
       expect((response.body as ErrorEnvelope).error.code).toBe(
         'VALIDATION_ERROR',
       );
-    });
-  });
-
-  describe('GET /api/v1/asset-categories', () => {
-    it('lists categories sorted by name for any authenticated user', async () => {
-      const firstName = uniqueName('sort-a');
-      const secondName = uniqueName('sort-b');
-      await createCategoryViaApi({ name: firstName });
-      await createCategoryViaApi({ name: secondName });
-
-      for (const cookie of [adminCookie, viewerCookie]) {
-        const response = await request(server())
-          .get('/api/v1/asset-categories')
-          .set('Cookie', cookie)
-          .expect(200);
-
-        const names = (response.body as CategoriesResponse).categories.map(
-          (category) => category.name,
-        );
-        expect(names.indexOf(firstName)).toBeGreaterThanOrEqual(0);
-        expect(names.indexOf(secondName)).toBeGreaterThan(
-          names.indexOf(firstName),
-        );
-      }
-    });
-
-    it('returns 401 without a session cookie', async () => {
-      const response = await request(server())
-        .get('/api/v1/asset-categories')
-        .expect(401);
-
-      expect((response.body as ErrorEnvelope).error.code).toBe('UNAUTHORIZED');
     });
   });
 

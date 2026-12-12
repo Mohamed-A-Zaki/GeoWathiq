@@ -70,6 +70,7 @@
     "empty": "No accounts yet. Add the first user to get started.",
     "errorTitle": "Could not load accounts",
     "errorMessage": "Something went wrong while loading the accounts.",
+    "range": "Showing {{from}}–{{to}} of {{total}}",
     "columns": {
       "name": "Name",
       "email": "Email",
@@ -77,10 +78,19 @@
       "createdAt": "Created",
       "actions": "Actions"
     },
+    "sort": {
+      "label": "Sort by {{column}}"
+    },
     "actions": {
       "edit": "Edit",
       "resetPassword": "Reset password",
       "delete": "Delete"
+    },
+    "pagination": {
+      "label": "Account list pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "goToPage": "Go to page {{page}}"
     },
     "fields": {
       "name": "Full name",

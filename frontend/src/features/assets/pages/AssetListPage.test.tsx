@@ -97,7 +97,7 @@ function mockAssetsResult(
     items: [],
     total: 0,
     page: 1,
-    pageSize: 20,
+    pageSize: 10,
     ...result,
   }
 
@@ -120,7 +120,7 @@ function mockAssetsFiltered() {
       items: filtered ? [ASSETS[0]] : ASSETS,
       total: filtered ? 1 : 45,
       page: params.page ?? 1,
-      pageSize: 20,
+      pageSize: 10,
     }
 
     return {
@@ -247,42 +247,42 @@ describe('AssetListPage', () => {
     vi.useRealTimers()
   })
 
-  it('shows 20 rows on the first page of 45 with three pages', () => {
-    mockAssetsResult({ items: makeAssets(20, 1), total: 45, page: 1 })
+  it('shows 10 rows on the first page of 45 with five pages', () => {
+    mockAssetsResult({ items: makeAssets(10, 1), total: 45, page: 1 })
 
     renderPage()
 
     expect(lastAssetsParams()).toEqual({
       page: 1,
-      pageSize: 20,
+      pageSize: 10,
       sort: 'createdAt',
       order: 'desc',
     })
-    expect(screen.getByText('Showing 1–20 of 45')).toBeInTheDocument()
-    expect(screen.getAllByRole('row')).toHaveLength(21)
-    expect(screen.getByText('Asset 20')).toBeInTheDocument()
+    expect(screen.getByText('Showing 1–10 of 45')).toBeInTheDocument()
+    expect(screen.getAllByRole('row')).toHaveLength(11)
+    expect(screen.getByText('Asset 10')).toBeInTheDocument()
     expect(screen.getByText('AST-000001')).toHaveAttribute('dir', 'ltr')
-    expect(screen.getAllByText('Good')).toHaveLength(20)
+    expect(screen.getAllByText('Good')).toHaveLength(10)
     expect(
       screen.getByRole('button', { name: 'Go to page 1' }),
     ).toHaveAttribute('aria-current', 'page')
     expect(
-      screen.getByRole('button', { name: 'Go to page 3' }),
+      screen.getByRole('button', { name: 'Go to page 5' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled()
   })
 
   it('shows the remaining five rows on the last page', () => {
-    mockAssetsResult({ items: makeAssets(5, 41), total: 45, page: 3 })
+    mockAssetsResult({ items: makeAssets(5, 41), total: 45, page: 5 })
 
-    renderPage('/assets?page=3')
+    renderPage('/assets?page=5')
 
-    expect(lastAssetsParams()).toMatchObject({ page: 3, pageSize: 20 })
+    expect(lastAssetsParams()).toMatchObject({ page: 5, pageSize: 10 })
     expect(screen.getByText('Showing 41–45 of 45')).toBeInTheDocument()
     expect(screen.getAllByRole('row')).toHaveLength(6)
     expect(
-      screen.getByRole('button', { name: 'Go to page 3' }),
+      screen.getByRole('button', { name: 'Go to page 5' }),
     ).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
   })
@@ -317,7 +317,7 @@ describe('AssetListPage', () => {
     })
     expect(lastAssetsParams()).toMatchObject({
       page: 1,
-      pageSize: 20,
+      pageSize: 10,
       sort: 'createdAt',
       order: 'desc',
       search: 'pump',
@@ -458,7 +458,7 @@ describe('AssetListPage', () => {
     })
     expect(lastAssetsParams()).toEqual({
       page: 1,
-      pageSize: 20,
+      pageSize: 10,
       sort: 'createdAt',
       order: 'desc',
     })

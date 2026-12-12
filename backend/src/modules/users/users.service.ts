@@ -7,6 +7,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import argon2 from 'argon2';
 import { DataSource, Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
+import {
+  ListUsersQueryDto,
+  type UserSortField,
+} from './dto/list-users-query.dto';
 import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { User, UserRole } from './entities/user.entity';
@@ -20,6 +24,20 @@ export interface UserResponse {
   createdAt: Date;
   updatedAt: Date;
 }
+
+/** One page of accounts with its total (PRD-036). */
+export interface UserListResponse {
+  items: UserResponse[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** Maps an allowed sort field to its safe user column (PRD-036). */
+const SORT_COLUMNS: Record<UserSortField, 'name' | 'createdAt'> = {
+  name: 'name',
+  createdAt: 'createdAt',
+};
 
 /** The PostgreSQL driver error fields the service maps to API errors. */
 interface PgError {
@@ -133,9 +151,13 @@ export class UsersService {
     return this.users.findOne({ where: { id } });
   }
 
-  /** Lists every account without credential or forced-change fields. */
-  async findAll(): Promise<UserResponse[]> {
-    const users = await this.users.find({
+  /**
+   * Returns one page of accounts without credential or forced-change fields,
+   * ordered by the requested safe field (PRD-036).
+   */
+  async findAll(query: ListUsersQueryDto): Promise<UserListResponse> {
+    const { page, pageSize, sort, order } = query;
+    const [users, total] = await this.users.findAndCount({
       select: {
         id: true,
         name: true,
@@ -144,10 +166,19 @@ export class UsersService {
         createdAt: true,
         updatedAt: true,
       },
-      order: { name: 'ASC' },
+      order: {
+        [SORT_COLUMNS[sort]]: order === 'asc' ? 'ASC' : 'DESC',
+      },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
     });
 
-    return users.map(toUserResponse);
+    return {
+      items: users.map(toUserResponse),
+      total,
+      page,
+      pageSize,
+    };
   }
 
   /**

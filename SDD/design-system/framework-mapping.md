@@ -37,6 +37,7 @@ tiers.
 | `motion.duration.*` / `motion.easing.*` | `--duration-*` / `--ease-*` | `duration-*`, `ease-*` |
 | `icon.size.*` | `--icon-size-*` (or size utilities) | icon sizing |
 | `layout.*`, `z.*` | utility scales / CSS vars where supported | layout/z utilities |
+| `color.scrollbar.*`, `scrollbar.*`, `dashboard.*`, `button.icon.gap` | component CSS variables (`--scrollbar-*`, `--dashboard-*`) | component styles |
 
 ## shadcn/ui CSS variable mapping
 
@@ -83,6 +84,8 @@ token (do not introduce new values).
 | Map marker fills (Leaflet DOM, not React) | Set marker styles from the `color.map.marker.*` CSS variables in the Leaflet layer. |
 | Arabic line-height per size | Use the `font.size.*` Arabic line-height values via `leading-*` or a locale-aware text class. |
 | Overlay alpha color | `color.surface.overlay` is a value token; use it as a background, not a Tailwind palette step. |
+| Custom scrollbar styling | No Tailwind v4 utility; style `::-webkit-scrollbar*` plus `scrollbar-width`/`scrollbar-color` in global CSS using the `scrollbar.*` tokens. |
+| Inner-scroll layout | Fixed header/sidebar and a single scrolling `<main>` are composed with flex/grid height rules, not a Tailwind helper. |
 
 ## Version notes
 

@@ -13,6 +13,9 @@ listed in [colors.md](colors.md) (calculated, not approximate). Rules:
 - Decorative dividers (`color.border.default`) are not control boundaries and are
   exempt; input/focus boundaries use `color.border.strong` / `color.focus.ring`.
 - Status is never color-only: always text, and an icon on the map.
+- The custom scrollbar thumb (`color.scrollbar.thumb`) is ≥3:1 against its track
+  (`color.scrollbar.track`); the thumb is always visible, and hover only raises
+  its contrast — it is never hidden.
 
 ## Focus
 
@@ -37,6 +40,8 @@ listed in [colors.md](colors.md) (calculated, not approximate). Rules:
 - Menus, selects, dialogs, and drawers follow the standard keyboard model
   (arrows, Enter/Space, Escape, Tab traps in modals, focus returns on close).
 - A "skip to content" link is the first focusable element.
+- The main content region is the scroll container and is keyboard-scrollable; it
+  keeps the `main` landmark and never traps focus.
 - No keyboard traps outside intentional modal containment.
 
 ## Forms
@@ -69,6 +74,8 @@ listed in [colors.md](colors.md) (calculated, not approximate). Rules:
   results are announced politely.
 - The map has a keyboard-focusable container, an announced status legend, and a
   text list alternative (asset list) so map-only information is never lost.
+- Icon-only controls (page-header back, row-action menu) expose a localized
+  `aria-label`; icons that decorate a labelled action are `aria-hidden`.
 - Images: the asset photo has meaningful alt text; decorative images are hidden.
 
 ## Language and direction
