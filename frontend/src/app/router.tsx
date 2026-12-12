@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
 import { AssetFormPage, AssetListPage } from '@/features/assets'
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
@@ -9,6 +10,31 @@ import { AppShell } from './layouts/AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
 import { HomePage } from './pages/HomePage'
 import { UnauthorizedPage } from './pages/UnauthorizedPage'
+
+// Keep the map page out of the initial bundle and load it on demand.
+const MapPage = lazy(() =>
+  import('@/features/map').then((module) => ({ default: module.MapPage })),
+)
+
+/** Suspense fallback while the lazy map route loads (How step 1). */
+function MapRoute() {
+  const { t } = useTranslation('map')
+
+  return (
+    <Suspense
+      fallback={
+        <div
+          role="status"
+          className="flex min-h-[24rem] items-center justify-center text-sm text-muted-foreground"
+        >
+          {t('loading')}
+        </div>
+      }
+    >
+      <MapPage />
+    </Suspense>
+  )
+}
 
 /**
  * Keeps `/change-password` for must-change users only; a user without the flag
@@ -54,6 +80,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'assets', element: <AssetListPage /> },
+      { path: 'map', element: <MapRoute /> },
       {
         path: 'assets/new',
         element: (

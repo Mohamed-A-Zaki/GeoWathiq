@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
 import { roleLabelKey, type User, type UserRole } from '../types'
+import { getCurrentLanguage } from '@/shared/i18n'
 
 interface UsersTableProps {
   users: User[]
@@ -65,9 +66,7 @@ export function UsersTable({
         accessorKey: 'email',
         header: () => t('users.columns.email'),
         cell: ({ getValue }) => (
-          <span dir="ltr" className="block text-start">
-            {getValue<string>()}
-          </span>
+          <span className="block text-start">{getValue<string>()}</span>
         ),
       },
       {
@@ -164,9 +163,10 @@ function UserRowActions({
   onDelete,
 }: UserRowActionsProps) {
   const { t } = useTranslation('common')
+  const currentLanguage = getCurrentLanguage()
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"

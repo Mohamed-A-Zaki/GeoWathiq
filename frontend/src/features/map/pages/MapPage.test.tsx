@@ -1,0 +1,368 @@
+import { fireEvent, render, screen } from '@testing-library/react'
+import { forwardRef, type ReactNode } from 'react'
+import { I18nextProvider } from 'react-i18next'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { useMapAssets, type AssetMapPoint } from '@/features/assets'
+import { i18n } from '@/shared/i18n'
+import { useSessionStore } from '@/shared/stores/session.store'
+import { MapPage } from './MapPage'
+
+const TEST_ASSETS: AssetMapPoint[] = [
+  {
+    id: 'asset-1',
+    assetNumber: 'AST-001',
+    name: 'Pump one',
+    status: 'good',
+    lat: 24.71,
+    lng: 46.67,
+  },
+  {
+    id: 'asset-2',
+    assetNumber: 'AST-002',
+    name: 'Pump two',
+    status: 'needs_maintenance',
+    lat: 24.72,
+    lng: 46.68,
+  },
+  {
+    id: 'asset-3',
+    assetNumber: 'AST-003',
+    name: 'Pump three',
+    status: 'out_of_service',
+    lat: 24.73,
+    lng: 46.69,
+  },
+]
+
+vi.mock('@/features/assets', () => ({
+  useMapAssets: vi.fn(),
+}))
+
+vi.mock('react-leaflet-cluster', () => ({
+  default: ({ children }: { children: ReactNode }) => (
+    <div data-testid="marker-cluster-group">{children}</div>
+  ),
+}))
+
+interface MarkerMockProps {
+  position: [number, number]
+  icon?: { options?: { className?: string } }
+  title?: string
+  alt?: string
+  keyboard?: boolean
+  eventHandlers?: { click?: () => void }
+}
+
+vi.mock('react-leaflet', () => ({
+  MapContainer: ({
+    children,
+    className,
+    center,
+    zoom,
+    zoomControl,
+    attributionControl,
+  }: {
+    children?: ReactNode
+    className?: string
+    center?: [number, number]
+    zoom?: number
+    zoomControl?: boolean
+    attributionControl?: boolean
+  }) => (
+    <div
+      data-testid="map"
+      data-center={JSON.stringify(center)}
+      data-zoom={zoom}
+      data-zoom-control={String(zoomControl)}
+      data-attribution-control={String(attributionControl)}
+      className={className}
+    >
+      {children}
+    </div>
+  ),
+  TileLayer: ({
+    url,
+    attribution,
+    eventHandlers,
+  }: {
+    url: string
+    attribution: string
+    eventHandlers?: {
+      load?: () => void
+      tileerror?: () => void
+    }
+  }) => (
+    <div data-testid="tile-layer" data-url={url} data-attribution={attribution}>
+      <button type="button" onClick={() => eventHandlers?.load?.()}>
+        load tiles
+      </button>
+      <button type="button" onClick={() => eventHandlers?.tileerror?.()}>
+        fail tiles
+      </button>
+    </div>
+  ),
+  Marker: forwardRef<HTMLButtonElement, MarkerMockProps>(function MarkerMock(
+    { position, icon, title, alt, keyboard, eventHandlers },
+    ref,
+  ) {
+    return (
+      <button
+        ref={ref}
+        type="button"
+        data-testid="asset-marker"
+        data-position={JSON.stringify(position)}
+        data-icon-class={icon?.options?.className}
+        data-title={title}
+        data-alt={alt}
+        data-keyboard={String(keyboard)}
+        onClick={() => eventHandlers?.click?.()}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            eventHandlers?.click?.()
+          }
+        }}
+      >
+        {title}
+      </button>
+    )
+  }),
+  ZoomControl: ({ position }: { position: string }) => (
+    <div data-testid="zoom-control" data-position={position} />
+  ),
+  AttributionControl: ({ position }: { position: string }) => (
+    <div data-testid="attribution-control" data-position={position} />
+  ),
+  useMap: () => ({
+    getContainer: () =>
+      document.querySelector('[data-testid="map"]') as HTMLElement,
+  }),
+}))
+
+function mockMapAssets({
+  data = TEST_ASSETS,
+  isLoading = false,
+  isError = false,
+  refetch = vi.fn(),
+}: {
+  data?: AssetMapPoint[]
+  isLoading?: boolean
+  isError?: boolean
+  refetch?: () => void
+} = {}) {
+  vi.mocked(useMapAssets).mockReturnValue({
+    data,
+    isLoading,
+    isError,
+    refetch,
+  } as unknown as ReturnType<typeof useMapAssets>)
+  return refetch
+}
+
+function renderPage() {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <MapPage />
+    </I18nextProvider>,
+  )
+}
+
+function setRole(role: 'system_admin' | 'viewer') {
+  useSessionStore.setState({
+    status: 'authenticated',
+    user: {
+      id: 'user-1',
+      name: 'Test user',
+      email: 'user@example.com',
+      role,
+      mustChangePassword: false,
+    },
+  })
+}
+
+describe('MapPage', () => {
+  beforeEach(async () => {
+    await i18n.changeLanguage('en')
+    useSessionStore.setState({ user: null, status: 'loading' })
+    mockMapAssets()
+  })
+
+  it('renders a Riyadh-centered Leaflet map with the OSM tile layer and attribution', () => {
+    renderPage()
+
+    const map = screen.getByTestId('map')
+    const tiles = screen.getByTestId('tile-layer')
+
+    expect(JSON.parse(map.getAttribute('data-center') ?? '')).toEqual([
+      24.7136, 46.6753,
+    ])
+    expect(map).toHaveAttribute('data-zoom', '11')
+    expect(tiles).toHaveAttribute(
+      'data-url',
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    )
+    expect(tiles.getAttribute('data-attribution')).toContain('OpenStreetMap')
+    expect(screen.getByTestId('attribution-control')).toBeInTheDocument()
+  })
+
+  it('renders one clustered marker per asset at its coordinates with its status glyph', () => {
+    renderPage()
+
+    expect(screen.getByTestId('marker-cluster-group')).toBeInTheDocument()
+
+    const markers = screen.getAllByTestId('asset-marker')
+    expect(markers).toHaveLength(3)
+    expect(markers[0].getAttribute('data-position')).toBe('[24.71,46.67]')
+    expect(markers[0].getAttribute('data-icon-class')).toContain(
+      'geo-map-marker--good',
+    )
+    expect(markers[1].getAttribute('data-icon-class')).toContain(
+      'geo-map-marker--maintenance',
+    )
+    expect(markers[2].getAttribute('data-icon-class')).toContain(
+      'geo-map-marker--out',
+    )
+    expect(markers[0]).toHaveAttribute('data-keyboard', 'true')
+    expect(markers[0]).toHaveAttribute('data-title', 'AST-001 — Pump one')
+  })
+
+  it('selects a marker on click and announces its number and name', () => {
+    renderPage()
+
+    fireEvent.click(screen.getAllByTestId('asset-marker')[1])
+
+    const selected = screen.getAllByTestId('asset-marker')[1]
+    expect(selected.getAttribute('data-icon-class')).toContain(
+      'geo-map-marker--selected',
+    )
+    expect(screen.getByText('AST-002 — Pump two selected.')).toBeInTheDocument()
+  })
+
+  it('selects a marker from the keyboard', () => {
+    renderPage()
+
+    fireEvent.keyDown(screen.getAllByTestId('asset-marker')[0], {
+      key: 'Enter',
+    })
+
+    expect(screen.getByText('AST-001 — Pump one selected.')).toBeInTheDocument()
+    expect(
+      screen.getAllByTestId('asset-marker')[0].getAttribute('data-icon-class'),
+    ).toContain('geo-map-marker--selected')
+  })
+
+  it('shows a clear empty message while keeping the map usable', () => {
+    mockMapAssets({ data: [] })
+    renderPage()
+
+    expect(
+      screen.getByText('No assets to show on the map.'),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('map')).toBeInTheDocument()
+    expect(screen.getByTestId('tile-layer')).toBeInTheDocument()
+    expect(screen.queryByTestId('marker-cluster-group')).not.toBeInTheDocument()
+  })
+
+  it('shows a loading message while the asset feed loads', () => {
+    mockMapAssets({ data: undefined, isLoading: true })
+    renderPage()
+
+    expect(screen.getByText('Loading assets')).toBeInTheDocument()
+    expect(screen.getByTestId('map')).toBeInTheDocument()
+  })
+
+  it('shows the feed error and retries when asked', () => {
+    const refetch = mockMapAssets({ data: undefined, isError: true })
+    renderPage()
+
+    expect(screen.getByText('Assets could not be loaded.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+    expect(refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('lists all three statuses in the legend with text and an icon', () => {
+    renderPage()
+
+    expect(
+      screen.getByRole('heading', { name: 'Status legend' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Good')).toBeInTheDocument()
+    expect(screen.getByText('Needs maintenance')).toBeInTheDocument()
+    expect(screen.getByText('Out of service')).toBeInTheDocument()
+
+    const legend = screen
+      .getByRole('heading', { name: 'Status legend' })
+      .closest('section')
+    expect(legend?.querySelectorAll('li')).toHaveLength(3)
+    expect(legend?.querySelectorAll('li svg')).toHaveLength(3)
+  })
+
+  it('makes the map container keyboard-focusable and describes it with the legend', () => {
+    renderPage()
+
+    const map = screen.getByTestId('map')
+
+    expect(map).toHaveAttribute('role', 'application')
+    expect(map).toHaveAttribute('aria-label', 'Asset map')
+    expect(map).toHaveAttribute('tabindex', '0')
+    expect(map).toHaveAttribute('dir', 'ltr')
+
+    const describedBy = map.getAttribute('aria-describedby')
+    expect(describedBy).toBeTruthy()
+    expect(document.getElementById(describedBy as string)).toBeInTheDocument()
+  })
+
+  it('mirrors the Leaflet controls to logical positions in Arabic without mirroring the map', async () => {
+    await i18n.changeLanguage('ar')
+    renderPage()
+
+    expect(screen.getByRole('heading', { name: 'الخريطة' })).toBeInTheDocument()
+    expect(screen.getByTestId('zoom-control')).toHaveAttribute(
+      'data-position',
+      'topright',
+    )
+    expect(screen.getByTestId('attribution-control')).toHaveAttribute(
+      'data-position',
+      'bottomleft',
+    )
+    expect(screen.getByTestId('map')).toHaveAttribute('dir', 'ltr')
+    expect(screen.getByText('بحالة جيدة')).toBeInTheDocument()
+    expect(screen.getByText('يحتاج صيانة')).toBeInTheDocument()
+    expect(screen.getByText('خارج الخدمة')).toBeInTheDocument()
+  })
+
+  it('shows a tile loading state that clears when the tiles load', () => {
+    renderPage()
+
+    expect(screen.getByText('Loading map tiles')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'load tiles' }))
+
+    expect(screen.queryByText('Loading map tiles')).not.toBeInTheDocument()
+  })
+
+  it('shows a tile error state when a tile fails to load', () => {
+    renderPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'fail tiles' }))
+
+    expect(
+      screen.getByText(/Some map tiles could not be loaded/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('Loading map tiles')).not.toBeInTheDocument()
+  })
+
+  it.each(['viewer', 'system_admin'] as const)(
+    'renders read-only for a signed-in %s',
+    (role) => {
+      setRole(role)
+      renderPage()
+
+      expect(screen.getByRole('heading', { name: 'Map' })).toBeInTheDocument()
+      expect(screen.getByTestId('map')).toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /add|edit|delete/i }),
+      ).not.toBeInTheDocument()
+    },
+  )
+})

@@ -1,0 +1,23 @@
+{
+  "title": "Map",
+  "subtitle": "View the assets at their locations on an interactive map.",
+  "loading": "Loading map",
+  "mapLabel": "Asset map",
+  "tiles": {
+    "loading": "Loading map tiles",
+    "error": "Some map tiles could not be loaded. Check your connection and try moving the map."
+  },
+  "assets": {
+    "loading": "Loading assets",
+    "error": "Assets could not be loaded.",
+    "retry": "Try again",
+    "empty": "No assets to show on the map."
+  },
+  "marker": {
+    "title": "{{number}} — {{name}}",
+    "selected": "{{number}} — {{name}} selected."
+  },
+  "legend": {
+    "title": "Status legend"
+  }
+}

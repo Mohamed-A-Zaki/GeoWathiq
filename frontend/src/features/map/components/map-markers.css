@@ -1,0 +1,83 @@
+/*
+ * Leaflet marker and cluster presentation for the asset map. The colors come
+ * from the shared map-marker tokens (DS-007, DS-016) so the legend and the
+ * markers stay in sync.
+ */
+
+.geo-map-marker {
+  background: transparent;
+  border: 0;
+}
+
+.geo-map-marker:focus {
+  outline: none;
+}
+
+.geo-map-marker__dot {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-surface-default);
+  border-radius: var(--radius-full);
+  background-color: var(--geo-marker-color);
+  color: var(--color-map-marker-glyph);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.geo-map-marker__dot svg {
+  width: 18px;
+  height: 18px;
+}
+
+.geo-map-marker--good {
+  --geo-marker-color: var(--color-map-marker-good);
+}
+
+.geo-map-marker--maintenance {
+  --geo-marker-color: var(--color-map-marker-maintenance);
+}
+
+.geo-map-marker--out {
+  --geo-marker-color: var(--color-map-marker-out);
+}
+
+.geo-map-marker--selected .geo-map-marker__dot {
+  transform: scale(1.15);
+  box-shadow:
+    0 0 0 2px var(--color-surface-default),
+    0 0 0 4px var(--geo-marker-color);
+}
+
+.geo-map-marker:focus-visible .geo-map-marker__dot {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.marker-cluster {
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-100);
+  background-clip: padding-box;
+}
+
+.marker-cluster div {
+  width: 30px;
+  height: 30px;
+  margin: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-600);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+}
+
+.marker-cluster span {
+  line-height: 30px;
+}
