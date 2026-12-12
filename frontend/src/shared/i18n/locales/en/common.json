@@ -37,6 +37,30 @@
     "roleTitle": "Your role",
     "sectionsTitle": "Sections you can open"
   },
+  "filters": {
+    "label": "Asset filters",
+    "active": "Active filters",
+    "search": {
+      "label": "Search assets",
+      "placeholder": "Asset number, name, or category"
+    },
+    "category": {
+      "label": "Category",
+      "all": "All categories"
+    },
+    "status": {
+      "label": "Status",
+      "all": "All statuses",
+      "good": "Good",
+      "needsMaintenance": "Needs maintenance",
+      "outOfService": "Out of service"
+    },
+    "clearAll": "Clear all",
+    "remove": "Remove {{filter}} filter",
+    "applied": "Active filters: {{filters}}",
+    "none": "No filters applied",
+    "separator": ", "
+  },
   "users": {
     "title": "Users",
     "subtitle": "Create and manage account access.",

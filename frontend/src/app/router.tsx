@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import { AssetListPage } from '@/features/assets'
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
 import { CategoriesPage } from '@/features/categories'
 import { UsersPage } from '@/features/users'
@@ -52,6 +53,7 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'assets', element: <AssetListPage /> },
       {
         path: 'users',
         element: (

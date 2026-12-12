@@ -1,6 +1,6 @@
 # TASK-041: Eligible account deletion is covered by e2e tests
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
@@ -43,3 +43,29 @@ Fully determined by the Approved specs and the [TASK-013](TASK-013-users-backend
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `backend/test/users.e2e-spec.ts` | Modified | Added an eligible-account hard-delete test under `DELETE /api/v1/users/:id` (How steps 1–6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given two or more active System Admins, when one deletes the other, then the API returns 204 and the row is permanently gone | e2e `DELETE /api/v1/users/:id > hard-deletes an eligible account that can no longer sign in`: a second `SystemAdmin` is created via `createUserViaApi`, `DELETE` with `adminCookie` and the allowed `Origin` returns 204, and `users().findOneBy({ id })` is `null` | Pass |
+| 2 | Given the deleted account's email and password, when it attempts to sign in, then the API returns 401 | Same e2e test: login with the deleted account's email and `PASSWORD` returns 401 | Pass |
+| 3 | Given the whole users e2e suite, when it runs, then all tests pass and the acting admin remains a System Admin | `yarn test:e2e users.e2e-spec`: 1 suite, 11 tests passed; the test asserts the acting `adminId` row still has role `SystemAdmin` | Pass |
+
+Commands run: `yarn typecheck` : pass; `yarn lint` : pass; `yarn test:e2e users.e2e-spec` : 11 tests passed; `yarn test:e2e` : 8 suites / 96 tests passed.
+
+### Deviations
+- None.
+
+### Follow-ups
+- None.

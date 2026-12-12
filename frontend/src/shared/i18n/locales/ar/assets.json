@@ -1,0 +1,65 @@
+{
+  "title": "الأصول",
+  "subtitle": "تصفح وبحث وإدارة سجل الأصول.",
+  "add": "إضافة أصل",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "clearFilters": "مسح عوامل التصفية",
+  "loading": "جارٍ تحميل الأصول",
+  "empty": "لا توجد أصول بعد. أضف أول أصل للبدء.",
+  "emptyViewer": "لم يتم تسجيل أي أصول بعد.",
+  "emptyFiltered": "لا توجد أصول تطابق عوامل التصفية هذه.",
+  "errorTitle": "تعذر تحميل الأصول",
+  "errorMessage": "حدث خطأ أثناء تحميل الأصول.",
+  "range": "عرض {{from}}–{{to}} من {{total}}",
+  "tableCaption": "قائمة الأصول",
+  "columns": {
+    "assetNumber": "رقم الأصل",
+    "name": "الاسم",
+    "category": "التصنيف",
+    "status": "الحالة",
+    "createdAt": "تاريخ التسجيل",
+    "actions": "الإجراءات"
+  },
+  "actions": {
+    "edit": "تعديل",
+    "delete": "حذف"
+  },
+  "sort": {
+    "label": "ترتيب حسب {{column}}"
+  },
+  "pagination": {
+    "label": "صفحات قائمة الأصول",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "goToPage": "الانتقال إلى الصفحة {{page}}"
+  },
+  "delete": {
+    "title": "حذف الأصل؟",
+    "description": "سيتم حذف «{{name}}» نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+    "reference": "رقم الأصل",
+    "confirm": "حذف",
+    "errorTitle": "تعذر حذف الأصل",
+    "errors": {
+      "notFound": "لم يعد الأصل موجودًا.",
+      "generic": "حدث خطأ. حاول مرة أخرى."
+    }
+  },
+  "location": {
+    "label": "الموقع",
+    "required": "الموقع مطلوب.",
+    "invalidCoordinates": "أدخل خط عرض بين -90 و90 وخط طول بين -180 و180.",
+    "help": "اضغط على الخريطة أو اسحب الدبوس لتحديد الموقع، أو أدخل الإحداثيات.",
+    "mapLabel": "خريطة الموقع",
+    "latitude": "خط العرض",
+    "longitude": "خط الطول",
+    "latitudePlaceholder": "24.7136",
+    "longitudePlaceholder": "46.6753",
+    "clear": "مسح الموقع",
+    "nearby": {
+      "title": "الأصول القريبة",
+      "description": "توجد أصول مسجلة ضمن 50 مترًا من الموقع المحدد:",
+      "distance": "{{distance}} م"
+    }
+  }
+}

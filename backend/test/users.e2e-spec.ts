@@ -429,6 +429,27 @@ describe('User account management (e2e)', () => {
       );
       expect(await users().findOneBy({ id: creator.id })).not.toBeNull();
     });
+
+    it('hard-deletes an eligible account that can no longer sign in', async () => {
+      const second = await createUserViaApi(UserRole.SystemAdmin);
+
+      await request(server())
+        .delete(`/api/v1/users/${second.id}`)
+        .set('Cookie', adminCookie)
+        .set('Origin', ALLOWED_ORIGIN)
+        .expect(204);
+
+      expect(await users().findOneBy({ id: second.id })).toBeNull();
+
+      await request(server())
+        .post('/api/v1/auth/login')
+        .set('Origin', ALLOWED_ORIGIN)
+        .send({ email: second.email, password: PASSWORD })
+        .expect(401);
+
+      const actor = await users().findOneByOrFail({ id: adminId });
+      expect(actor.role).toBe(UserRole.SystemAdmin);
+    });
   });
 
   describe('last-admin demotion', () => {

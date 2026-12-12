@@ -1,3 +1,4 @@
+export { AssetListPage } from './pages/AssetListPage'
 export { useAssets } from './api/useAssets'
 export { useAsset } from './api/useAsset'
 export { useCreateAsset } from './api/useCreateAsset'

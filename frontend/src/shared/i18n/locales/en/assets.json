@@ -1,0 +1,65 @@
+{
+  "title": "Assets",
+  "subtitle": "Browse, search, and manage the asset registry.",
+  "add": "Add asset",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "clearFilters": "Clear filters",
+  "loading": "Loading assets",
+  "empty": "No assets yet. Add the first asset to get started.",
+  "emptyViewer": "No assets have been registered yet.",
+  "emptyFiltered": "No assets match these filters.",
+  "errorTitle": "Could not load assets",
+  "errorMessage": "Something went wrong while loading the assets.",
+  "range": "Showing {{from}}–{{to}} of {{total}}",
+  "tableCaption": "Asset list",
+  "columns": {
+    "assetNumber": "Asset number",
+    "name": "Name",
+    "category": "Category",
+    "status": "Status",
+    "createdAt": "Registered",
+    "actions": "Actions"
+  },
+  "actions": {
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "sort": {
+    "label": "Sort by {{column}}"
+  },
+  "pagination": {
+    "label": "Asset list pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "goToPage": "Go to page {{page}}"
+  },
+  "delete": {
+    "title": "Delete asset?",
+    "description": "\"{{name}}\" will be permanently removed. This action cannot be undone.",
+    "reference": "Asset number",
+    "confirm": "Delete",
+    "errorTitle": "Could not delete the asset",
+    "errors": {
+      "notFound": "The asset no longer exists.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "location": {
+    "label": "Location",
+    "required": "Location is required.",
+    "invalidCoordinates": "Enter a latitude between -90 and 90 and a longitude between -180 and 180.",
+    "help": "Click the map or drag the pin to set the location, or enter the coordinates.",
+    "mapLabel": "Location map",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "latitudePlaceholder": "24.7136",
+    "longitudePlaceholder": "46.6753",
+    "clear": "Clear location",
+    "nearby": {
+      "title": "Nearby assets",
+      "description": "These existing assets are within 50 metres of the selected location:",
+      "distance": "{{distance}} m"
+    }
+  }
+}
