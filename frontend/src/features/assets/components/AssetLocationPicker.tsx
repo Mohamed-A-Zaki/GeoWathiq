@@ -1,13 +1,10 @@
 import {
-  Icon,
+  divIcon,
   type LeafletEvent,
   type LeafletMouseEvent,
   type Marker as LeafletMarker,
 } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png'
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
 import { TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
@@ -23,17 +20,20 @@ import { formatAssetNumber, formatNumber } from '@/shared/i18n/formatters'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
+import { RequiredMark } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Label } from '@/shared/ui/label'
 import { useNearbyAssets } from '../api/useNearbyAssets'
 import type { AssetLocation } from '../types'
+import './asset-location-picker.css'
 
-// Leaflet's default icon URLs do not survive bundling, so point them at the
-// imported assets once (TDR-015).
-Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
+// A self-contained pin avoids Leaflet's default marker PNGs, whose URLs do
+// not survive bundling (TDR-015, TASK-059).
+const PICKER_PIN_ICON = divIcon({
+  className: 'geo-asset-pin',
+  html: '<span class="geo-asset-pin__dot"></span>',
+  iconSize: [24, 24],
+  iconAnchor: [12, 12],
 })
 
 const RIYADH_CENTER: [number, number] = [24.7136, 46.6753]
@@ -283,13 +283,7 @@ export function AssetLocationPicker({
     <div role="group" aria-labelledby={labelId} className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p id={labelId} className="text-sm font-medium">
-          {t('location.label')}{' '}
-          <span
-            aria-hidden="true"
-            className="text-[var(--color-status-out-fg)]"
-          >
-            *
-          </span>
+          {t('location.label')} <RequiredMark />
         </p>
         <Button
           type="button"
@@ -318,6 +312,7 @@ export function AssetLocationPicker({
           {value ? (
             <Marker
               position={[value.lat, value.lng]}
+              icon={PICKER_PIN_ICON}
               draggable={!disabled}
               eventHandlers={{ dragend: handleMarkerDragEnd }}
             />

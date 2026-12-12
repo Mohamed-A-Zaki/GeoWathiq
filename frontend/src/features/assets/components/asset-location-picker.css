@@ -1,0 +1,22 @@
+/*
+ * Pin for the asset location picker (TASK-059). It is a plain divIcon so the
+ * marker never depends on Leaflet's default PNG assets.
+ */
+
+.geo-asset-pin.leaflet-div-icon,
+.geo-asset-pin {
+  background: transparent;
+  border: 0;
+}
+
+.geo-asset-pin__dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--color-surface-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-600);
+  box-shadow:
+    0 0 0 2px var(--color-primary-600),
+    var(--shadow-sm);
+}

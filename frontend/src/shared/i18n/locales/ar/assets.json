@@ -90,6 +90,8 @@
       "help": "JPEG أو PNG أو WebP بحجم أقصى 5 ميجابايت.",
       "previewAlt": "صورة الأصل",
       "current": "الصورة الحالية",
+      "choose": "اختيار صورة",
+      "replace": "تغيير الصورة",
       "clear": "إزالة",
       "errors": {
         "type": "يجب أن تكون الصورة من نوع JPEG أو PNG أو WebP.",

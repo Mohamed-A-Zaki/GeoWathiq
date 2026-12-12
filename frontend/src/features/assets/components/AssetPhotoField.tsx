@@ -1,10 +1,6 @@
-import { ImagePlus, X } from 'lucide-react'
-import { useEffect, useId, useMemo, useState } from 'react'
-import type { ChangeEvent } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/shared/ui/button'
-import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
+import { FileUpload } from '@/shared/ui/file-upload'
 
 /** The only photo types the API accepts (ARCH-038). */
 const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
@@ -29,8 +25,9 @@ function isAcceptedPhotoType(type: string): boolean {
 }
 
 /**
- * Single required asset photo field (PRD-020, DS-016): a file input, a local
- * preview, and a type/size check before anything is uploaded (ARCH-038).
+ * Single required asset photo field (PRD-020, DS-016): it keeps the type/size
+ * checks before anything is uploaded (ARCH-038) and delegates the styled
+ * uploader UI to the shared FileUpload component.
  */
 export function AssetPhotoField({
   value,
@@ -41,31 +38,12 @@ export function AssetPhotoField({
   required = false,
 }: AssetPhotoFieldProps) {
   const { t } = useTranslation('assets')
-  const inputId = useId()
-  const helpId = `${inputId}-help`
-  const errorId = `${inputId}-error`
   const [localError, setLocalError] = useState<string | null>(null)
-  const previewUrl = useMemo(
-    () => (value ? URL.createObjectURL(value) : null),
-    [value],
-  )
 
-  useEffect(() => {
-    if (!previewUrl) {
-      return
-    }
-
-    return () => {
-      URL.revokeObjectURL(previewUrl)
-    }
-  }, [previewUrl])
-
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target
-    const file = input.files?.[0] ?? null
-    input.value = ''
-
+  function handleSelect(file: File | null) {
     if (!file) {
+      setLocalError(null)
+      onChange(null)
       return
     }
 
@@ -83,98 +61,22 @@ export function AssetPhotoField({
     onChange(file)
   }
 
-  function handleClear() {
-    setLocalError(null)
-    onChange(null)
-  }
-
-  const message = localError ?? error
-  const previewSrc = value ? previewUrl : existingPhotoUrl
-  const describedBy = message ? `${helpId} ${errorId}` : helpId
-
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Label htmlFor={inputId} className="text-sm font-medium">
-          {t('form.fields.photo')}
-          {required ? (
-            <span
-              aria-hidden="true"
-              className="text-[var(--color-status-out-fg)]"
-            >
-              {' '}
-              *
-            </span>
-          ) : null}
-        </Label>
-        {value ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={disabled}
-            onClick={handleClear}
-          >
-            <X aria-hidden="true" />
-            <span>{t('form.photo.clear')}</span>
-          </Button>
-        ) : null}
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        {previewSrc ? (
-          <img
-            src={previewSrc}
-            alt={t('form.photo.previewAlt')}
-            className="h-32 w-32 rounded-[var(--radius-sm)] border object-cover"
-          />
-        ) : (
-          <div
-            aria-hidden="true"
-            className="flex h-32 w-32 items-center justify-center rounded-[var(--radius-sm)] border border-dashed text-muted-foreground"
-          >
-            <ImagePlus className="size-8" />
-          </div>
-        )}
-
-        <div className="flex min-w-0 flex-col gap-1">
-          <Input
-            id={inputId}
-            type="file"
-            accept={ACCEPT_ATTRIBUTE}
-            disabled={disabled}
-            aria-invalid={message ? true : undefined}
-            aria-describedby={describedBy}
-            onChange={handleChange}
-          />
-          <p id={helpId} className="text-sm text-muted-foreground">
-            {t('form.photo.help')}
-          </p>
-          {value ? (
-            <p
-              dir="ltr"
-              className="truncate text-xs text-muted-foreground"
-              title={value.name}
-            >
-              {value.name}
-            </p>
-          ) : existingPhotoUrl ? (
-            <p className="text-xs text-muted-foreground">
-              {t('form.photo.current')}
-            </p>
-          ) : null}
-        </div>
-      </div>
-
-      {message ? (
-        <p
-          id={errorId}
-          role="alert"
-          className="text-sm text-[var(--color-status-out-fg)]"
-        >
-          {message}
-        </p>
-      ) : null}
-    </div>
+    <FileUpload
+      value={value}
+      onChange={handleSelect}
+      accept={ACCEPT_ATTRIBUTE}
+      disabled={disabled}
+      existingUrl={existingPhotoUrl}
+      label={t('form.fields.photo')}
+      required={required}
+      hint={t('form.photo.help')}
+      error={localError ?? error}
+      chooseText={t('form.photo.choose')}
+      replaceText={t('form.photo.replace')}
+      clearText={t('form.photo.clear')}
+      previewAlt={t('form.photo.previewAlt')}
+      existingText={t('form.photo.current')}
+    />
   )
 }

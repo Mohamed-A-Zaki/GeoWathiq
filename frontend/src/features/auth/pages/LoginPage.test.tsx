@@ -56,8 +56,8 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), 'admin@example.com')
-    await user.type(screen.getByLabelText('Password'), 'secret-password')
+    await user.type(screen.getByLabelText(/^Email/), 'admin@example.com')
+    await user.type(screen.getByLabelText(/^Password/), 'secret-password')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     expect(
@@ -77,8 +77,8 @@ describe('LoginPage', () => {
     const user = userEvent.setup()
     renderLoginPage()
 
-    await user.type(screen.getByLabelText('Email'), 'admin@example.com')
-    await user.type(screen.getByLabelText('Password'), 'wrong-password')
+    await user.type(screen.getByLabelText(/^Email/), 'admin@example.com')
+    await user.type(screen.getByLabelText(/^Password/), 'wrong-password')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
     expect(

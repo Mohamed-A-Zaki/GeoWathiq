@@ -121,7 +121,7 @@ export function CreateUserDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.name')}</FormLabel>
+                  <FormLabel required>{t('users.fields.name')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -138,7 +138,7 @@ export function CreateUserDialog({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.email')}</FormLabel>
+                  <FormLabel required>{t('users.fields.email')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -157,7 +157,7 @@ export function CreateUserDialog({
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.role')}</FormLabel>
+                  <FormLabel required>{t('users.fields.role')}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">
@@ -183,7 +183,7 @@ export function CreateUserDialog({
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.password')}</FormLabel>
+                  <FormLabel required>{t('users.fields.password')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}

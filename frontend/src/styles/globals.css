@@ -74,11 +74,11 @@
 /*
  * Unlayered on purpose: shadcn primitives use outline-none utilities, and this
  * rule must win over the utilities layer so the DS-017 focus indicator is never
- * suppressed.
+ * suppressed. DS-024 draws it inside the element (no external halo).
  */
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus-ring);
-  outline-offset: var(--focus-offset);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 
 @media (prefers-reduced-motion: reduce) {

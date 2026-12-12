@@ -9,8 +9,8 @@ import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
 import { cn } from '@/shared/lib/cn'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
-import { Label } from '@/shared/ui/label'
 import {
   Select,
   SelectContent,
@@ -177,12 +177,12 @@ export function AssetFilterBar({
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <div className="flex min-w-48 flex-1 flex-col gap-1">
-          <Label
+          <FieldLabel
             htmlFor="asset-filter-search"
             className="text-xs text-muted-foreground"
           >
             {t('filters.search.label')}
-          </Label>
+          </FieldLabel>
           <div className="relative">
             <Search
               aria-hidden="true"
@@ -200,12 +200,12 @@ export function AssetFilterBar({
         </div>
 
         <div className="flex min-w-40 flex-col gap-1">
-          <Label
+          <FieldLabel
             htmlFor="asset-filter-category"
             className="text-xs text-muted-foreground"
           >
             {t('filters.category.label')}
-          </Label>
+          </FieldLabel>
           <Select
             value={categoryId || ALL_FILTER_VALUE}
             onValueChange={handleCategoryChange}
@@ -231,12 +231,12 @@ export function AssetFilterBar({
         </div>
 
         <div className="flex min-w-40 flex-col gap-1">
-          <Label
+          <FieldLabel
             htmlFor="asset-filter-status"
             className="text-xs text-muted-foreground"
           >
             {t('filters.status.label')}
-          </Label>
+          </FieldLabel>
           <Select
             value={status || ALL_FILTER_VALUE}
             onValueChange={handleStatusChange}

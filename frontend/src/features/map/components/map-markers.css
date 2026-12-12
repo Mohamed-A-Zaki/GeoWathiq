@@ -5,6 +5,12 @@
  */
 
 .geo-map-marker {
+  --geo-marker-color: var(--color-primary-600);
+  background: transparent;
+  border: 0;
+}
+
+.geo-map-marker.leaflet-div-icon {
   background: transparent;
   border: 0;
 }

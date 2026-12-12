@@ -133,7 +133,7 @@ export function CategoryDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('fields.name')}</FormLabel>
+                  <FormLabel required>{t('fields.name')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}

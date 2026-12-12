@@ -90,6 +90,8 @@
       "help": "JPEG, PNG, or WebP up to 5 MiB.",
       "previewAlt": "Asset photo",
       "current": "Current photo",
+      "choose": "Choose photo",
+      "replace": "Replace photo",
       "clear": "Remove",
       "errors": {
         "type": "The photo must be a JPEG, PNG, or WebP image.",

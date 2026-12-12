@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAsset, type Asset } from '@/features/assets'
+import { resolveAssetPhotoUrl } from '@/features/assets/lib/photo-url'
 import { useCategories } from '@/features/categories'
 import { i18n } from '@/shared/i18n'
 import { formatDate } from '@/shared/i18n/formatters'
@@ -88,7 +89,7 @@ describe('AssetDetailsPanel', () => {
       within(dialog).getByRole('img', {
         name: 'Photo of AST-002 — Pump two',
       }),
-    ).toHaveAttribute('src', ASSET.photoUrl)
+    ).toHaveAttribute('src', resolveAssetPhotoUrl(ASSET.photoUrl))
     expect(
       within(dialog).getByText('Check the valve before inspection.'),
     ).toBeInTheDocument()

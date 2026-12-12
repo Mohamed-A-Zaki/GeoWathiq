@@ -105,7 +105,7 @@ export function LoginPage() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t('login.email')}</FormLabel>
+                      <FormLabel required>{t('login.email')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -124,7 +124,7 @@ export function LoginPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t('login.password')}</FormLabel>
+                      <FormLabel required>{t('login.password')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}

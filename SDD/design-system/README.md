@@ -95,6 +95,7 @@ default).
 | <a id="ds-021"></a>[DS-021](typography.md) | Fonts load from the Google Fonts CDN | Open | Approved | A ⭐✅ Google Fonts CDN; B self-hosted `woff2` subsets; C Not decided yet | [DS-010](#ds-010), [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-11 |
 | <a id="ds-022"></a>[DS-022](components.md) | Dashboard charts use shadcn/ui Charts (Recharts) with the chart tokens | Open | Approved | A ⭐✅ shadcn/ui Charts (Recharts); B custom SVG; C Not decided yet | [PRD-029](../prds/PRD-029-dashboard-indicators.md)–[PRD-031](../prds/PRD-031-dashboard-total-scope.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [DS-007](#ds-007) | 2026-12-11 |
 | <a id="ds-023"></a>[DS-023](rtl-and-i18n.md) | Editable text inputs (including email) follow the page direction; only non-input LTR tokens (asset numbers, coordinates, emails/URLs shown as data) are bidi-isolated | Open | Approved | A ⭐✅ All email inputs in the app follow the page direction; B Only the login email field; C Not decided yet | [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [DS-016](#ds-016), [DS-018](#ds-018) | 2026-12-11 |
+| <a id="ds-024"></a>[DS-024](accessibility.md) | Focus indicator is a border/inset highlight, never an external halo; the visible-focus requirement of [DS-017](#ds-017) still holds | Open | Approved | A ⭐✅ Inset/border emphasis (no external halo), keeps focus visible; B Remove all focus feedback; C Keep the external halo | [DS-013](#ds-013), [DS-016](#ds-016), [DS-017](#ds-017) | 2026-12-12 |
 
 ## Not approved (pending)
 

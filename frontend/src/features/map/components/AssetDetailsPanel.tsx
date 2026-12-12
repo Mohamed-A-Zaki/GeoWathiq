@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAsset, type AssetStatus } from '@/features/assets'
+import { resolveAssetPhotoUrl } from '@/features/assets/lib/photo-url'
 import { useCategories } from '@/features/categories'
 import {
   StatusBadge,
@@ -136,7 +137,7 @@ export function AssetDetailsPanel({
           ) : (
             <>
               <img
-                src={asset.photoUrl}
+                src={resolveAssetPhotoUrl(asset.photoUrl)}
                 alt={t('details.photoAlt', {
                   number: asset.assetNumber,
                   name: asset.name,

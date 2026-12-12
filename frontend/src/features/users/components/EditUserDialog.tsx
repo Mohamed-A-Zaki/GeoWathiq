@@ -126,7 +126,7 @@ export function EditUserDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.name')}</FormLabel>
+                  <FormLabel required>{t('users.fields.name')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -143,7 +143,7 @@ export function EditUserDialog({
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.email')}</FormLabel>
+                  <FormLabel required>{t('users.fields.email')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
@@ -162,7 +162,7 @@ export function EditUserDialog({
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.role')}</FormLabel>
+                  <FormLabel required>{t('users.fields.role')}</FormLabel>
                   <Select value={field.value} onValueChange={field.onChange}>
                     <FormControl>
                       <SelectTrigger className="w-full">

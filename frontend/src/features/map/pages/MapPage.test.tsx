@@ -15,6 +15,7 @@ import {
   type Asset,
   type AssetMapPoint,
 } from '@/features/assets'
+import { resolveAssetPhotoUrl } from '@/features/assets/lib/photo-url'
 import { useCategories } from '@/features/categories'
 import { i18n } from '@/shared/i18n'
 import { formatDate } from '@/shared/i18n/formatters'
@@ -496,7 +497,7 @@ describe('MapPage', () => {
       within(dialog).getByRole('img', {
         name: 'Photo of AST-002 — Pump two',
       }),
-    ).toHaveAttribute('src', TEST_ASSET_DETAIL.photoUrl)
+    ).toHaveAttribute('src', resolveAssetPhotoUrl(TEST_ASSET_DETAIL.photoUrl))
     expect(
       within(dialog).queryByRole('button', { name: /edit|delete/i }),
     ).not.toBeInTheDocument()

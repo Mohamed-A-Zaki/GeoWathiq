@@ -34,6 +34,35 @@ No credentials are committed.
 
 Optional overrides: `E2E_APP_URL`, `E2E_API_URL`, `E2E_APP_ORIGIN`.
 
+## Shared support
+
+`e2e/support/` holds the helpers every spec uses:
+
+- `useEnglish(page)` in `test.beforeEach` pins the saved language so English
+  accessible names are stable.
+- `signIn`, `signInAsAdmin`, and `signOut` drive the real login and account
+  menu; `completeForcedChangeIfShown` handles a freshly seeded admin.
+- `api(page)` calls the backend with the browser session cookie and the
+  required `Origin` header. `createAsset` sends the multipart photo and
+  location; `getAssets(search)` finds a created record.
+- `uniqueName`/`uniqueEmail` and `photoFile()` keep each run's data distinct.
+- `createCleanup()` tracks temporary IDs and `cleanup.run(page)` deletes them
+  in `finally` (assets, then categories, then users), re-authenticating as the
+  admin first so it also works after a Viewer session.
+
+```ts
+test('example', async ({ page }) => {
+  const cleanup = createCleanup();
+
+  try {
+    await useEnglish(page);
+    // ... arrange and assert
+  } finally {
+    await cleanup.run(page);
+  }
+});
+```
+
 ## Running
 
 From the repository root:

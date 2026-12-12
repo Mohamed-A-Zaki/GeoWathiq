@@ -7,6 +7,7 @@ export { useUpdateAsset } from './api/useUpdateAsset'
 export { useDeleteAsset } from './api/useDeleteAsset'
 export { useMapAssets } from './api/useMapAssets'
 export { useNearbyAssets } from './api/useNearbyAssets'
+export { resolveAssetPhotoUrl } from './lib/photo-url'
 export type {
   Asset,
   AssetFilterParams,

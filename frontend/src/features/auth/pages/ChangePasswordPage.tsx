@@ -171,7 +171,9 @@ export function ChangePasswordPage() {
                   name="newPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>{t('changePassword.newPassword')}</FormLabel>
+                      <FormLabel required>
+                        {t('changePassword.newPassword')}
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -191,7 +193,7 @@ export function ChangePasswordPage() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>
+                      <FormLabel required>
                         {t('changePassword.confirmPassword')}
                       </FormLabel>
                       <FormControl>

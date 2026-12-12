@@ -100,7 +100,7 @@ export function ResetPasswordDialog({
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('users.fields.password')}</FormLabel>
+                  <FormLabel required>{t('users.fields.password')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}

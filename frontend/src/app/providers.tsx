@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { I18nextProvider } from 'react-i18next'
+import { I18nextProvider, useTranslation } from 'react-i18next'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { i18n } from '../shared/i18n'
+import { Direction } from 'radix-ui'
+import { i18n, normalizeLanguage } from '../shared/i18n'
 import { queryClient } from '../shared/lib/query/query-client'
 import { Toaster } from '../shared/ui/sonner'
 
@@ -9,13 +10,28 @@ interface AppProvidersProps {
   children: ReactNode
 }
 
+/**
+ * Keeps every Radix primitive (Select, DropdownMenu, Dialog, ...) in the same
+ * direction as the active language (PRD-004, DS-018). Radix does not read the
+ * document `dir`, so the direction must come from this provider and re-render
+ * when the language changes.
+ */
+function AppDirection({ children }: { children: ReactNode }) {
+  const { i18n: activeI18n } = useTranslation()
+  const dir = normalizeLanguage(activeI18n.language) === 'ar' ? 'rtl' : 'ltr'
+
+  return <Direction.DirectionProvider dir={dir}>{children}</Direction.DirectionProvider>
+}
+
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        {children}
-        <Toaster />
-      </QueryClientProvider>
+      <AppDirection>
+        <QueryClientProvider client={queryClient}>
+          {children}
+          <Toaster />
+        </QueryClientProvider>
+      </AppDirection>
     </I18nextProvider>
   )
 }

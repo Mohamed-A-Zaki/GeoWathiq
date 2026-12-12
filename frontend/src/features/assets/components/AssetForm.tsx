@@ -35,6 +35,7 @@ import {
 import { Textarea } from '@/shared/ui/textarea'
 import { useCreateAsset } from '../api/useCreateAsset'
 import { useUpdateAsset } from '../api/useUpdateAsset'
+import { resolveAssetPhotoUrl } from '../lib/photo-url'
 import { AssetLocationPicker } from './AssetLocationPicker'
 import { AssetPhotoField } from './AssetPhotoField'
 import type { Asset, AssetLocation, AssetStatus } from '../types'
@@ -261,10 +262,7 @@ export function AssetForm({ asset }: AssetFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                {t('form.fields.name')}
-                <RequiredMark />
-              </FormLabel>
+              <FormLabel required>{t('form.fields.name')}</FormLabel>
               <FormControl>
                 <Input
                   {...field}
@@ -282,10 +280,7 @@ export function AssetForm({ asset }: AssetFormProps) {
           name="categoryId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                {t('form.fields.category')}
-                <RequiredMark />
-              </FormLabel>
+              <FormLabel required>{t('form.fields.category')}</FormLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger
@@ -331,10 +326,7 @@ export function AssetForm({ asset }: AssetFormProps) {
           name="status"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                {t('form.fields.status')}
-                <RequiredMark />
-              </FormLabel>
+              <FormLabel required>{t('form.fields.status')}</FormLabel>
               <Select value={field.value} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger
@@ -379,7 +371,9 @@ export function AssetForm({ asset }: AssetFormProps) {
             <AssetPhotoField
               value={field.value}
               onChange={field.onChange}
-              existingPhotoUrl={asset?.photoUrl}
+              existingPhotoUrl={
+                asset ? resolveAssetPhotoUrl(asset.photoUrl) : undefined
+              }
               error={fieldState.error?.message}
               disabled={mutation.isPending}
               required={!isEdit}
@@ -424,15 +418,5 @@ export function AssetForm({ asset }: AssetFormProps) {
         </div>
       </form>
     </Form>
-  )
-}
-
-/** The required-field marker shared by the labels (DS-016). */
-function RequiredMark() {
-  return (
-    <span aria-hidden="true" className="text-[var(--color-status-out-fg)]">
-      {' '}
-      *
-    </span>
   )
 }
