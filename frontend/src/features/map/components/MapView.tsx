@@ -74,14 +74,16 @@ export interface MapViewProps {
   assetsLoading: boolean
   assetsError: boolean
   onRetryAssets: () => void
+  hasActiveFilters: boolean
+  onClearFilters: () => void
   selectedAssetId: string | null
   onSelectAsset: (asset: AssetMapPoint) => void
 }
 
 /**
  * Read-only Leaflet + OpenStreetMap viewport for the map page (TDR-015,
- * PRD-024). It renders the clustered status markers and leaves the details
- * panel and filters to later tasks.
+ * PRD-024, PRD-026). It renders the clustered status markers for the filtered
+ * feed and keeps the tile layer usable when the filters match nothing.
  */
 export function MapView({
   describedBy,
@@ -89,6 +91,8 @@ export function MapView({
   assetsLoading,
   assetsError,
   onRetryAssets,
+  hasActiveFilters,
+  onClearFilters,
   selectedAssetId,
   onSelectAsset,
 }: MapViewProps) {
@@ -153,8 +157,23 @@ export function MapView({
           <p role="status">{t('assets.loading')}</p>
         </MapMessage>
       ) : assets.length === 0 ? (
-        <MapMessage>
-          <p role="status">{t('assets.empty')}</p>
+        <MapMessage interactive={hasActiveFilters}>
+          {hasActiveFilters ? (
+            <>
+              <p role="status">{t('filters.empty')}</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="mt-3"
+                onClick={onClearFilters}
+              >
+                {t('filters.clearFilters')}
+              </Button>
+            </>
+          ) : (
+            <p role="status">{t('assets.empty')}</p>
+          )}
         </MapMessage>
       ) : null}
 

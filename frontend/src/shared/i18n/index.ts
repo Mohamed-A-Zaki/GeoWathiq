@@ -4,11 +4,13 @@ import arAssets from './locales/ar/assets.json'
 import arAuth from './locales/ar/auth.json'
 import arCategories from './locales/ar/categories.json'
 import arCommon from './locales/ar/common.json'
+import arDashboard from './locales/ar/dashboard.json'
 import arMap from './locales/ar/map.json'
 import enAssets from './locales/en/assets.json'
 import enAuth from './locales/en/auth.json'
 import enCategories from './locales/en/categories.json'
 import enCommon from './locales/en/common.json'
+import enDashboard from './locales/en/dashboard.json'
 import enMap from './locales/en/map.json'
 
 /**
@@ -29,6 +31,7 @@ export const resources = {
     categories: arCategories,
     assets: arAssets,
     map: arMap,
+    dashboard: arDashboard,
   },
   en: {
     common: enCommon,
@@ -36,6 +39,7 @@ export const resources = {
     categories: enCategories,
     assets: enAssets,
     map: enMap,
+    dashboard: enDashboard,
   },
 } as const
 
@@ -117,7 +121,7 @@ void i18n.use(initReactI18next).init({
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: [...SUPPORTED_LANGUAGES],
   defaultNS: DEFAULT_NAMESPACE,
-  ns: [DEFAULT_NAMESPACE, 'auth', 'categories', 'assets', 'map'],
+  ns: [DEFAULT_NAMESPACE, 'auth', 'categories', 'assets', 'map', 'dashboard'],
   interpolation: { escapeValue: false },
   // Bundled resources: initialize synchronously so the first render and the
   // document direction already use the saved/default language.

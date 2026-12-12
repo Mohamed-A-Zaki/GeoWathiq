@@ -1,7 +1,7 @@
 # TASK-033: The map search and filters update the visible markers
 
-- **Status:** Ready
-- **Date:** 2026-12-11
+- **Status:** Done
+- **Date:** 2026-12-12
 - **Feature:** [FEAT-003](../features/FEAT-003-geo-map.md)
 - **Kind:** Build
 - **Depends on:** [TASK-026](TASK-026-shared-asset-filter-bar.md), [TASK-031](TASK-031-map-markers-status-and-clustering.md)
@@ -44,3 +44,43 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `frontend/src/features/map/pages/MapPage.tsx` | Modified | Holds search/category/status state, loads categories from `useCategories`, passes the shared filter params to `useMapAssets`, renders the compact `AssetFilterBar`, and shows the visible marker count (How steps 1, 2, 3, 5) |
+| `frontend/src/features/map/components/MapView.tsx` | Modified | Shows a filter-specific empty message with a clear-filters action while keeping the tile layer usable (How steps 3, 5) |
+| `frontend/src/shared/i18n/locales/en/map.json` | Modified | Adds the map filter result-count, filtered-empty, and clear-filters strings (How step 5) |
+| `frontend/src/shared/i18n/locales/ar/map.json` | Modified | Adds the Arabic map filter strings (How step 5) |
+| `frontend/src/features/map/pages/MapPage.test.tsx` | Modified | Covers status, category, search (number/name/category), filtered-empty, clear-all, count, and Arabic filter layout (acceptance criteria 1–5) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given the map with all assets, When a status is selected, Then only markers with that status remain and the legend/count reflect it | `MapPage.test.tsx > filters the markers by status and keeps the count and full legend` (asserts `{ status: 'good' }`, one remaining marker, `Assets shown: 1`, and all three legend entries) | Pass |
+| 2 | Given a category filter, When it is applied, Then only assets in that category remain on the map | `MapPage.test.tsx > filters the markers by category` (asserts `{ categoryId: 'cat-1' }`, one remaining Pumps marker, and `Assets shown: 1`) | Pass |
+| 3 | Given a search term matching an asset number, name, or category, When it is applied, Then only matching markers remain | `MapPage.test.tsx > filters the markers with the search term …` (three cases: `AST-003`, `Pump two`, `Valves`; each asserts the debounced `{ search }` parameter and the single matching marker) | Pass |
+| 4 | Given filters that match nothing, When the map updates, Then an empty message appears and the map remains usable | `MapPage.test.tsx > shows a filtered empty message and returns all assets when cleared` (asserts the filtered-empty text, zero markers, `Assets shown: 0`, and the map plus tile layer still rendered) | Pass |
+| 5 | Given clear-all, When it is used, Then all assets return to the map | `MapPage.test.tsx > restores every marker after clear-all` (filter-bar clear-all restores `{}` and all three markers) and the filtered-empty test's Clear filters action | Pass |
+
+Commands run:
+- `yarn typecheck` (frontend): exit 0
+- `yarn lint` (frontend): exit 0, no findings
+- `yarn format:check` (frontend): all matched files pass
+- `yarn test` (frontend): 15 test files, 95 tests passed
+- `$env:VITE_API_URL='http://localhost:3000/api/v1'; yarn build` (frontend): exit 0 (only the existing chunk-size warning)
+
+### Deviations
+- The filtered-empty overlay carries its own "Clear filters" action in addition to the filter bar's clear-all (How step 5); this keeps the empty-state recovery next to the message while the map stays usable.
+- The colocated `MapPage.test.tsx` was updated even though only `MapPage.tsx` is named under **Touches**; colocated tests are required by [ARCH-033](../ARCHITECTURE.md#arch-033).
+
+### Follow-ups
+- Search matching by asset number, name, and category is executed by the backend map feed ([TASK-023](TASK-023-asset-search-filter-and-map-feed.md)); the map now forwards the same `search`, `categoryId`, and `status` parameters as the list.
+- The visible count is the total filtered marker count; per-status counts in the legend were not requested.
+- Selecting a marker then changing a filter closes the details panel while the new feed loads, because the selected asset is absent from the in-flight result; revisit only if the flicker becomes undesirable.

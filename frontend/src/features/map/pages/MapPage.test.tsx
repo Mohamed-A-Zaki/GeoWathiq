@@ -1,4 +1,11 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { forwardRef, type ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -186,6 +193,44 @@ function mockMapAssets({
   return refetch
 }
 
+const ASSET_CATEGORY_NAMES: Record<string, string> = {
+  'asset-1': 'Pumps',
+  'asset-2': 'Valves',
+  'asset-3': 'Signs',
+}
+
+/**
+ * Emulates the server-side search/filter for the map feed (TASK-023) so the
+ * page tests prove that a filter change produces the matching marker set.
+ */
+function mockMapAssetsFiltered() {
+  vi.mocked(useMapAssets).mockImplementation((params = {}) => {
+    const search = params.search?.trim().toLowerCase() ?? ''
+    const items = TEST_ASSETS.filter((asset) => {
+      const categoryName = ASSET_CATEGORY_NAMES[asset.id] ?? ''
+      const matchesSearch =
+        !search ||
+        asset.assetNumber.toLowerCase().includes(search) ||
+        asset.name.toLowerCase().includes(search) ||
+        categoryName.toLowerCase().includes(search)
+      const matchesCategory =
+        !params.categoryId ||
+        (params.categoryId === 'cat-1' && asset.id === 'asset-1') ||
+        (params.categoryId === 'cat-2' && asset.id === 'asset-2')
+      const matchesStatus = !params.status || asset.status === params.status
+
+      return matchesSearch && matchesCategory && matchesStatus
+    })
+
+    return {
+      data: items,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useMapAssets>
+  })
+}
+
 function mockAssetDetails({
   data = TEST_ASSET_DETAIL,
   isLoading = false,
@@ -207,7 +252,10 @@ function mockAssetDetails({
 
 function mockCategories() {
   vi.mocked(useCategories).mockReturnValue({
-    data: [{ id: 'cat-1', name: 'Pumps', description: null }],
+    data: [
+      { id: 'cat-1', name: 'Pumps', description: null },
+      { id: 'cat-2', name: 'Valves', description: null },
+    ],
   } as unknown as ReturnType<typeof useCategories>)
 }
 
@@ -284,6 +332,121 @@ describe('MapPage', () => {
     )
     expect(markers[0]).toHaveAttribute('data-keyboard', 'true')
     expect(markers[0]).toHaveAttribute('data-title', 'AST-001 — Pump one')
+  })
+
+  it('filters the markers by status and keeps the count and full legend', async () => {
+    const user = userEvent.setup()
+    mockMapAssetsFiltered()
+    renderPage()
+
+    expect(screen.getAllByTestId('asset-marker')).toHaveLength(3)
+    expect(screen.getByText('Assets shown: 3')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('combobox', { name: 'Status' }))
+    await user.click(await screen.findByRole('option', { name: 'Good' }))
+
+    await waitFor(() => {
+      expect(useMapAssets).toHaveBeenLastCalledWith({ status: 'good' })
+    })
+
+    const markers = screen.getAllByTestId('asset-marker')
+    expect(markers).toHaveLength(1)
+    expect(markers[0]).toHaveAttribute('data-title', 'AST-001 — Pump one')
+    expect(screen.getByText('Assets shown: 1')).toBeInTheDocument()
+
+    const legend = screen
+      .getByRole('heading', { name: 'Status legend' })
+      .closest('section')
+    expect(legend?.querySelectorAll('li')).toHaveLength(3)
+  })
+
+  it('filters the markers by category', async () => {
+    const user = userEvent.setup()
+    mockMapAssetsFiltered()
+    renderPage()
+
+    await user.click(screen.getByRole('combobox', { name: 'Category' }))
+    await user.click(await screen.findByRole('option', { name: 'Pumps' }))
+
+    await waitFor(() => {
+      expect(useMapAssets).toHaveBeenLastCalledWith({ categoryId: 'cat-1' })
+    })
+
+    const markers = screen.getAllByTestId('asset-marker')
+    expect(markers).toHaveLength(1)
+    expect(markers[0]).toHaveAttribute('data-title', 'AST-001 — Pump one')
+    expect(screen.getByText('Assets shown: 1')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['AST-003', 'AST-003 — Pump three'],
+    ['Pump two', 'AST-002 — Pump two'],
+    ['Valves', 'AST-002 — Pump two'],
+  ])('filters the markers with the search term %s', async (term, title) => {
+    const user = userEvent.setup()
+    mockMapAssetsFiltered()
+    renderPage()
+
+    await user.type(screen.getByLabelText('Search assets'), term)
+
+    await waitFor(() => {
+      expect(useMapAssets).toHaveBeenLastCalledWith({ search: term })
+    })
+
+    const markers = screen.getAllByTestId('asset-marker')
+    expect(markers).toHaveLength(1)
+    expect(markers[0]).toHaveAttribute('data-title', title)
+    expect(screen.getByText('Assets shown: 1')).toBeInTheDocument()
+  })
+
+  it('shows a filtered empty message and returns all assets when cleared', async () => {
+    const user = userEvent.setup()
+    mockMapAssetsFiltered()
+    renderPage()
+
+    await user.type(screen.getByLabelText('Search assets'), 'no-such-asset')
+
+    expect(
+      await screen.findByText('No assets match these filters.'),
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('map')).toBeInTheDocument()
+    expect(screen.getByTestId('tile-layer')).toBeInTheDocument()
+    expect(screen.queryAllByTestId('asset-marker')).toHaveLength(0)
+    expect(screen.getByText('Assets shown: 0')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+
+    await waitFor(() => {
+      expect(useMapAssets).toHaveBeenLastCalledWith({})
+    })
+    expect(screen.getAllByTestId('asset-marker')).toHaveLength(3)
+    expect(screen.getByText('Assets shown: 3')).toBeInTheDocument()
+    expect(
+      screen.queryByText('No assets match these filters.'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('restores every marker after clear-all', async () => {
+    const user = userEvent.setup()
+    mockMapAssetsFiltered()
+    renderPage()
+
+    await user.click(screen.getByRole('combobox', { name: 'Status' }))
+    await user.click(
+      await screen.findByRole('option', { name: 'Out of service' }),
+    )
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('asset-marker')).toHaveLength(1)
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Clear all' }))
+
+    await waitFor(() => {
+      expect(useMapAssets).toHaveBeenLastCalledWith({})
+    })
+    expect(screen.getAllByTestId('asset-marker')).toHaveLength(3)
+    expect(screen.getByText('Assets shown: 3')).toBeInTheDocument()
   })
 
   it('selects a marker on click and announces its number and name', () => {
@@ -484,6 +647,8 @@ describe('MapPage', () => {
     expect(screen.getByText('بحالة جيدة')).toBeInTheDocument()
     expect(screen.getByText('يحتاج صيانة')).toBeInTheDocument()
     expect(screen.getByText('خارج الخدمة')).toBeInTheDocument()
+    expect(screen.getByLabelText('البحث في الأصول')).toHaveClass('ps-9')
+    expect(screen.getByText('الأصول المعروضة: 3')).toBeInTheDocument()
   })
 
   it('shows a tile loading state that clears when the tiles load', () => {

@@ -16,6 +16,13 @@ const MapPage = lazy(() =>
   import('@/features/map').then((module) => ({ default: module.MapPage })),
 )
 
+// Keep the chart-heavy dashboard out of the initial bundle (DS-022).
+const DashboardPage = lazy(() =>
+  import('@/features/dashboard').then((module) => ({
+    default: module.DashboardPage,
+  })),
+)
+
 /** Suspense fallback while the lazy map route loads (How step 1). */
 function MapRoute() {
   const { t } = useTranslation('map')
@@ -32,6 +39,26 @@ function MapRoute() {
       }
     >
       <MapPage />
+    </Suspense>
+  )
+}
+
+/** Suspense fallback while the lazy dashboard route loads. */
+function DashboardRoute() {
+  const { t } = useTranslation('dashboard')
+
+  return (
+    <Suspense
+      fallback={
+        <div
+          role="status"
+          className="flex min-h-[24rem] items-center justify-center text-sm text-muted-foreground"
+        >
+          {t('loading')}
+        </div>
+      }
+    >
+      <DashboardPage />
     </Suspense>
   )
 }
@@ -81,6 +108,14 @@ const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'assets', element: <AssetListPage /> },
       { path: 'map', element: <MapRoute /> },
+      {
+        path: 'dashboard',
+        element: (
+          <SystemAdminRoute>
+            <DashboardRoute />
+          </SystemAdminRoute>
+        ),
+      },
       {
         path: 'assets/new',
         element: (

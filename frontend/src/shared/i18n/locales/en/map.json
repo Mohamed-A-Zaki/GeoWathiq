@@ -13,6 +13,11 @@
     "retry": "Try again",
     "empty": "No assets to show on the map."
   },
+  "filters": {
+    "resultCount": "Assets shown: {{count}}",
+    "empty": "No assets match these filters.",
+    "clearFilters": "Clear filters"
+  },
   "marker": {
     "title": "{{number}} — {{name}}",
     "selected": "{{number}} — {{name}} selected."

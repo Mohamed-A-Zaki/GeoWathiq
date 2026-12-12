@@ -1,0 +1,177 @@
+import { useTranslation } from 'react-i18next'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { Button } from '@/shared/ui/button'
+import { Card, CardContent, CardHeader } from '@/shared/ui/card'
+import { Skeleton } from '@/shared/ui/skeleton'
+import { useDashboardSummary } from '../api/useDashboardSummary'
+import {
+  CountBarChart,
+  type CountBarDatum,
+} from '../components/count-bar-chart'
+import { CountTable } from '../components/count-table'
+import { DashboardKpiCards } from '../components/dashboard-kpi-cards'
+import { statusLabelKey } from '../status'
+import type { DashboardAssetStatus, DashboardSummary } from '../types'
+
+const STATUS_CHART_COLORS: Record<DashboardAssetStatus, string> = {
+  good: 'var(--color-chart-4)',
+  needs_maintenance: 'var(--color-chart-5)',
+  out_of_service: 'var(--color-chart-6)',
+}
+
+const CATEGORY_CHART_COLORS = [
+  'var(--color-chart-1)',
+  'var(--color-chart-2)',
+  'var(--color-chart-3)',
+] as const
+
+function statusChartData(
+  summary: DashboardSummary,
+  label: (status: DashboardAssetStatus) => string,
+): CountBarDatum[] {
+  return summary.byStatus.map(({ status, count }) => ({
+    key: status,
+    label: label(status),
+    value: count,
+    color: STATUS_CHART_COLORS[status],
+  }))
+}
+
+function categoryChartData(summary: DashboardSummary): CountBarDatum[] {
+  return summary.byCategory.map((category, index) => ({
+    key: category.id,
+    label: category.name,
+    value: category.count,
+    color: CATEGORY_CHART_COLORS[index % CATEGORY_CHART_COLORS.length],
+  }))
+}
+
+/**
+ * The System Admin dashboard: total, by-status, and by-category indicators as
+ * KPI cards, bar charts, and exact-count tables (PRD-029, PRD-030, PRD-031,
+ * DS-016, DS-022).
+ */
+export function DashboardPage() {
+  const { t } = useTranslation('dashboard')
+  const { t: commonT } = useTranslation('common')
+  const summaryQuery = useDashboardSummary()
+  const summary = summaryQuery.data
+
+  const statusChart = summary
+    ? statusChartData(summary, (status) => commonT(statusLabelKey(status)))
+    : []
+  const categoryChart = summary ? categoryChartData(summary) : []
+  const statusRows = statusChart.map(({ key, label, value }) => ({
+    key,
+    label,
+    count: value,
+  }))
+  const categoryRows = categoryChart.map(({ key, label, value }) => ({
+    key,
+    label,
+    count: value,
+  }))
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="text-muted-foreground">{t('subtitle')}</p>
+      </header>
+
+      {summaryQuery.isError ? (
+        <Alert variant="error">
+          <AlertTitle>{t('errorTitle')}</AlertTitle>
+          <AlertDescription>
+            <span>{t('errorMessage')}</span>
+            <Button
+              type="button"
+              variant="link"
+              className="h-auto p-0"
+              onClick={() => void summaryQuery.refetch()}
+            >
+              {t('retry')}
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {summaryQuery.isLoading ? <DashboardSkeleton /> : null}
+
+      {!summaryQuery.isLoading && !summaryQuery.isError && summary ? (
+        <>
+          {summary.total === 0 ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {t('empty')}
+            </p>
+          ) : null}
+
+          <DashboardKpiCards summary={summary} />
+
+          <div className="grid gap-4 xl:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <h2 className="text-lg font-semibold">{t('byStatus.title')}</h2>
+                <p className="text-sm text-muted-foreground">
+                  {t('byStatus.description')}
+                </p>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <CountBarChart data={statusChart} testId="status-chart" />
+                <CountTable
+                  testId="status-table"
+                  caption={t('byStatus.tableCaption')}
+                  labelHeader={t('byStatus.labelColumn')}
+                  countHeader={t('byStatus.countColumn')}
+                  rows={statusRows}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <h2 className="text-lg font-semibold">
+                  {t('byCategory.title')}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {t('byCategory.description')}
+                </p>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <CountBarChart data={categoryChart} testId="category-chart" />
+                <CountTable
+                  testId="category-table"
+                  caption={t('byCategory.tableCaption')}
+                  labelHeader={t('byCategory.labelColumn')}
+                  countHeader={t('byCategory.countColumn')}
+                  rows={categoryRows}
+                />
+              </CardContent>
+            </Card>
+          </div>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
+function DashboardSkeleton() {
+  const { t } = useTranslation('dashboard')
+
+  return (
+    <div className="flex flex-col gap-6">
+      <span role="status" className="sr-only">
+        {t('loading')}
+      </span>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <Skeleton key={index} className="h-28" />
+        ))}
+      </div>
+      <div className="grid gap-4 xl:grid-cols-2">
+        <Skeleton className="h-72" />
+        <Skeleton className="h-72" />
+      </div>
+    </div>
+  )
+}

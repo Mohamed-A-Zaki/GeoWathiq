@@ -13,6 +13,11 @@
     "retry": "إعادة المحاولة",
     "empty": "لا توجد أصول لعرضها على الخريطة."
   },
+  "filters": {
+    "resultCount": "الأصول المعروضة: {{count}}",
+    "empty": "لا توجد أصول تطابق عوامل التصفية هذه.",
+    "clearFilters": "مسح عوامل التصفية"
+  },
   "marker": {
     "title": "{{number}} — {{name}}",
     "selected": "تم اختيار {{number}} — {{name}}."

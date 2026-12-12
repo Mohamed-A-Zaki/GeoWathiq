@@ -1,0 +1,24 @@
+{
+  "title": "Dashboard",
+  "subtitle": "Asset inventory indicators at a glance.",
+  "loading": "Loading dashboard",
+  "empty": "No assets are registered yet. Every category and status is shown with 0.",
+  "errorTitle": "Could not load the dashboard",
+  "errorMessage": "Something went wrong while loading the indicators.",
+  "retry": "Try again",
+  "total": "Total assets",
+  "byStatus": {
+    "title": "Assets by status",
+    "description": "Every status is listed, including statuses with no assets.",
+    "tableCaption": "Exact asset counts by status",
+    "labelColumn": "Status",
+    "countColumn": "Assets"
+  },
+  "byCategory": {
+    "title": "Assets by category",
+    "description": "Every category is listed, including categories with no assets.",
+    "tableCaption": "Exact asset counts by category",
+    "labelColumn": "Category",
+    "countColumn": "Assets"
+  }
+}
