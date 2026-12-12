@@ -145,7 +145,10 @@ function NearbyAssetsWarning({ excludeId, point }: NearbyAssetsWarningProps) {
               key={asset.id}
               className="flex flex-wrap items-baseline gap-x-2"
             >
-              <span dir="ltr" className="font-mono">
+              <span
+                // dir="ltr"
+                className="font-mono"
+              >
                 {formatAssetNumber(asset.assetNumber)}
               </span>
               <span>{asset.name}</span>
@@ -301,7 +304,7 @@ export function AssetLocationPicker({
           center={center}
           zoom={DEFAULT_ZOOM}
           scrollWheelZoom
-          className={`h-72 w-full ${disabled ? 'pointer-events-none opacity-60' : ''}`}
+          className={`isolate h-72 w-full ${disabled ? 'pointer-events-none opacity-60' : ''}`}
         >
           <TileLayer attribution={OSM_ATTRIBUTION} url={OSM_TILE_URL} />
           <MapClickHandler disabled={disabled} onPick={handleMapPick} />

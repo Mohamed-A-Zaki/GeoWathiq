@@ -113,7 +113,7 @@ export function MapView({
         zoomControl={false}
         attributionControl={false}
         scrollWheelZoom
-        className="h-full w-full bg-[var(--color-surface-muted)]"
+        className="isolate h-full w-full bg-[var(--color-surface-muted)]"
       >
         <TileLayer
           attribution={OSM_ATTRIBUTION}

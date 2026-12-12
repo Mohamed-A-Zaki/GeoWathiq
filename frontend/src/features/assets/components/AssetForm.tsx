@@ -212,7 +212,14 @@ export function AssetForm({ asset }: AssetFormProps) {
     }
 
     if (isEdit) {
-      updateAsset.mutate({ id: asset.id, ...payload }, options)
+      updateAsset.mutate(
+        {
+          id: asset.id,
+          ...payload,
+          ...(values.photo ? { photo: values.photo } : {}),
+        },
+        options,
+      )
       return
     }
 
@@ -236,7 +243,10 @@ export function AssetForm({ asset }: AssetFormProps) {
               <dt className="text-sm text-muted-foreground">
                 {t('form.readOnly.assetNumber')}
               </dt>
-              <dd dir="ltr" className="font-mono text-sm">
+              <dd
+                // dir="ltr"
+                className="font-mono text-sm"
+              >
                 {formatAssetNumber(asset.assetNumber)}
               </dd>
             </div>
@@ -372,7 +382,9 @@ export function AssetForm({ asset }: AssetFormProps) {
               value={field.value}
               onChange={field.onChange}
               existingPhotoUrl={
-                asset ? resolveAssetPhotoUrl(asset.photoUrl) : undefined
+                asset
+                  ? resolveAssetPhotoUrl(asset.photoUrl, asset.updatedAt)
+                  : undefined
               }
               error={fieldState.error?.message}
               disabled={mutation.isPending}

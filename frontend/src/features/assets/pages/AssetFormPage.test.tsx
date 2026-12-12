@@ -295,8 +295,31 @@ describe('AssetFormPage', () => {
     })
     expect(variables).not.toHaveProperty('assetNumber')
     expect(variables).not.toHaveProperty('createdAt')
+    expect(variables).not.toHaveProperty('photo')
     expect(toast.success).toHaveBeenCalledWith('Asset updated.')
     expect(await screen.findByText('Asset list')).toBeInTheDocument()
+  })
+
+  it('sends a replaced photo when editing an asset', async () => {
+    vi.mocked(useAsset).mockReturnValue({
+      data: ASSET,
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useAsset>)
+    const user = userEvent.setup()
+    renderForm(`/assets/${ASSET.id}/edit`)
+
+    const file = new File(['new photo'], 'light-new.jpg', {
+      type: 'image/jpeg',
+    })
+    await user.upload(screen.getByLabelText(/^Photo/), file)
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(updateMutate).toHaveBeenCalledTimes(1)
+    const variables = updateMutate.mock.calls[0][0] as Record<string, unknown>
+    expect(variables).toMatchObject({ id: ASSET.id, photo: file })
   })
 
   it('maps a server validation error to the matching field', async () => {

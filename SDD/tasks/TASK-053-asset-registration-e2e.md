@@ -1,6 +1,6 @@
 # TASK-053: Browser e2e for asset registration, editing, and deletion
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-12
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
@@ -48,3 +48,34 @@ Derived from the approved e2e coverage decision recorded in [TASK-048](TASK-048-
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| e2e/assets.spec.ts | Created | One browser scenario covering empty-form validation, multipart creation with coordinates and photo, edit, read-only metadata, and confirmed deletion (How steps 1-8) |
+| SDD/tasks/TASK-053-asset-registration-e2e.md | Updated | Status and this record |
+| SDD/tasks/README.md | Updated | Task status |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given an empty create form, when the admin submits it, then the name, category, location, and photo validation messages appear and no asset is created | `npm run test:e2e -- e2e/assets.spec.ts` -> two `This field is required.` messages, `Location is required.`, `A photo is required.`, URL stays `/assets/new` | Pass |
+| 2 | Given valid name, category, status, coordinates, and a PNG photo, when the admin saves, then the API creates the asset, a generated asset number is present, and the list shows the new row | Same spec -> select category and `Needs maintenance`, enter coordinates, attach `photoFile()`, `Save asset`, toast and list row visible; `getAssets(name)` returns a generated `assetNumber` | Pass |
+| 3 | Given an existing asset, when the edit screen opens, then the asset number and registration date are read-only and the number is not editable | Same spec -> edit route shows `Asset number`, the generated number, `Registration date`, and no textbox named `Asset number` | Pass |
+| 4 | Given the admin edits the name, notes, and status, when they save, then the updated values appear in the list | Same spec -> `Save changes`, `Asset updated.`, list row shows the new name and `Good`; `getAsset(id)` confirms the notes and status | Pass |
+| 5 | Given the admin confirms deletion, when the dialog closes, then the asset row is gone and the API no longer returns the asset | Same spec -> row `Actions` -> `Delete` -> confirm, dialog and row disappear; `getAssets(updatedName)` no longer contains the asset | Pass |
+| 6 | Given the spec finishes or fails, when cleanup runs, then the temporary asset, photo, and category are removed | `cleanup.run(page)` in `finally`; the post-run API check confirms the category and asset are absent (the already-deleted asset returns an expected 404 during cleanup) | Pass |
+
+Commands run: `npm run test:e2e -- e2e/assets.spec.ts` -> 1 passed; `npm run test:e2e` -> 10 passed.
+
+### Deviations
+- `npx playwright ...` remains unusable in this environment; `npm run test:e2e -- <spec>` is the working equivalent and loads the env files.
+
+### Follow-ups
+- None.

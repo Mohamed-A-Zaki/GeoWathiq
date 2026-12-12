@@ -8,6 +8,7 @@ import { env } from '@/shared/config/env'
  */
 export function resolveAssetPhotoUrl(
   photoUrl?: string | null,
+  version?: string | null,
 ): string | undefined {
   if (!photoUrl) {
     return undefined
@@ -23,6 +24,9 @@ export function resolveAssetPhotoUrl(
 
   const base = env.apiUrl.replace(/\/+$/, '')
   const path = photoUrl.startsWith('/') ? photoUrl : `/${photoUrl}`
+  const resolved = `${base}${path}`
 
-  return `${base}${path}`
+  // The photo endpoint returns no cache headers, so a changed asset would keep
+  // showing the previous image at the same URL. The version busts that cache.
+  return version ? `${resolved}?v=${encodeURIComponent(version)}` : resolved
 }

@@ -137,7 +137,7 @@ export function AssetDetailsPanel({
           ) : (
             <>
               <img
-                src={resolveAssetPhotoUrl(asset.photoUrl)}
+                src={resolveAssetPhotoUrl(asset.photoUrl, asset.updatedAt)}
                 alt={t('details.photoAlt', {
                   number: asset.assetNumber,
                   name: asset.name,

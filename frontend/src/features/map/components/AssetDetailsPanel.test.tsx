@@ -89,7 +89,10 @@ describe('AssetDetailsPanel', () => {
       within(dialog).getByRole('img', {
         name: 'Photo of AST-002 — Pump two',
       }),
-    ).toHaveAttribute('src', resolveAssetPhotoUrl(ASSET.photoUrl))
+    ).toHaveAttribute(
+      'src',
+      resolveAssetPhotoUrl(ASSET.photoUrl, ASSET.updatedAt),
+    )
     expect(
       within(dialog).getByText('Check the valve before inspection.'),
     ).toBeInTheDocument()

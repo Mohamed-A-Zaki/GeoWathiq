@@ -1,6 +1,6 @@
 # TASK-051: Browser e2e for user management and protected deletions
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-12
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
@@ -57,3 +57,35 @@ A browser e2e spec proves an admin can create, edit, reset, and delete accounts,
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| e2e/users.spec.ts | Created | Two browser scenarios: last-admin refusal and full create/edit/reset/delete plus asset-creator protection (How steps 1-8) |
+| SDD/tasks/TASK-051-user-management-e2e.md | Updated | Status and this record |
+| SDD/tasks/README.md | Updated | Task status |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given the signed-in admin is the only System Admin, when they confirm deleting that account, then the dialog shows `At least one active System Admin is required.` and the row remains | `npm run test:e2e -- e2e/users.spec.ts` -> last-admin test filters `GET /users`, skips when more than one admin exists, otherwise confirms delete, sees the error, cancels, and finds the row again | Pass |
+| 2 | Given the admin creates a Viewer through the dialog, when they edit the account, then the updated full name appears in the users table | Same spec -> `Add user` dialog creates a unique Viewer with role `Viewer`, `Actions` -> `Edit`, `Save changes`, then the updated name is visible | Pass |
+| 3 | Given the admin resets the Viewer password, when the Viewer signs in with the new password, then the main navigation appears | Same spec -> `Actions` -> `Reset password`, sign out, sign in with the reset password, `Main navigation` visible | Pass |
+| 4 | Given an eligible Viewer, when the admin confirms deletion, then the row disappears and the deleted credentials no longer sign in | Same spec -> `Actions` -> `Delete` -> confirm, row count 0, sign-out then a sign-in attempt returns `failed` | Pass |
+| 5 | Given a second admin who created an asset, when the original admin confirms deletion, then the dialog shows `This user created assets and cannot be deleted.` and the row remains | Same spec -> second admin created through `api(page)`, category and asset created, delete error shown, dialog cancelled, row still present | Pass |
+| 6 | Given the spec finishes or fails, when cleanup runs, then the temporary asset, photo, category, admin, and Viewer are removed | Both tests call `cleanup.run(page)` in `finally`; the main test then confirms the asset, category, second admin, and Viewer are absent through the API | Pass |
+
+Commands run: `npm run test:e2e -- e2e/users.spec.ts` -> 2 passed; `npm run test:e2e` -> 8 passed. The first run failed only because an open Radix AlertDialog hides background rows from the accessibility tree; the tests now cancel the dialog before re-checking the row. Cleanup logs an expected 404 for the Viewer already deleted through the UI.
+
+### Deviations
+- The last-admin case is a separate test so it can skip cleanly when the local database has more than one System Admin; the main scenario still covers all normal and protected flows.
+- `npx playwright ...` remains unusable in this environment; `npm run test:e2e -- <spec>` is the working equivalent and loads the env files.
+
+### Follow-ups
+- None.

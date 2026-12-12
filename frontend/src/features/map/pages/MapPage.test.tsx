@@ -497,7 +497,13 @@ describe('MapPage', () => {
       within(dialog).getByRole('img', {
         name: 'Photo of AST-002 — Pump two',
       }),
-    ).toHaveAttribute('src', resolveAssetPhotoUrl(TEST_ASSET_DETAIL.photoUrl))
+    ).toHaveAttribute(
+      'src',
+      resolveAssetPhotoUrl(
+        TEST_ASSET_DETAIL.photoUrl,
+        TEST_ASSET_DETAIL.updatedAt,
+      ),
+    )
     expect(
       within(dialog).queryByRole('button', { name: /edit|delete/i }),
     ).not.toBeInTheDocument()

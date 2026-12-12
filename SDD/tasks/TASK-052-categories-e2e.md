@@ -1,6 +1,6 @@
 # TASK-052: Browser e2e for category create, edit, uniqueness, and in-use deletion
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-12
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
@@ -47,3 +47,34 @@ Derived from the approved e2e coverage decision recorded in [TASK-048](TASK-048-
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| e2e/categories.spec.ts | Created | One browser scenario covering create, duplicate name, edit, in-use deletion refusal, asset deletion, and successful category deletion (How steps 1-7) |
+| SDD/tasks/TASK-052-categories-e2e.md | Updated | Status and this record |
+| SDD/tasks/README.md | Updated | Task status |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given an admin creates a category with a name and description, when the dialog is submitted, then the category row appears with those values | `npm run test:e2e -- e2e/categories.spec.ts` -> `Add category` submitted, row and description visible | Pass |
+| 2 | Given a category name already exists, when the admin submits the same name, then the dialog shows `A category with this name already exists.` and stays open | Same spec -> second create attempt shows the duplicate message and remains open before `Cancel` | Pass |
+| 3 | Given an existing category, when the admin edits its name and description, then the row shows the updated values | Same spec -> `Actions` -> `Edit`, `Save changes`, updated name and description visible | Pass |
+| 4 | Given a category still has an asset, when the admin confirms deletion, then the dialog shows `This category still has assets and cannot be deleted.` and the row remains | Same spec -> asset created through `api(page)` with `photoFile()`, delete refused, `Cancel`, row still present | Pass |
+| 5 | Given the category has no assets, when the admin confirms deletion, then the row disappears | Same spec -> asset deleted through `api(page)`, confirmed delete, row count 0 | Pass |
+| 6 | Given the spec finishes or fails, when cleanup runs, then the temporary asset, photo, and category are removed | `cleanup.run(page)` in `finally`; the post-run API check confirms the category and asset are absent (the already-deleted records return expected 404s during cleanup) | Pass |
+
+Commands run: `npm run test:e2e -- e2e/categories.spec.ts` -> 1 passed; `npm run test:e2e` -> 9 passed.
+
+### Deviations
+- `npx playwright ...` remains unusable in this environment; `npm run test:e2e -- <spec>` is the working equivalent and loads the env files.
+
+### Follow-ups
+- None.
