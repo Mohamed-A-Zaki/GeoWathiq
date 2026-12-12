@@ -1,6 +1,6 @@
 # FEAT-002: Asset registry
 
-- **Status:** Building
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Epic:** None
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)

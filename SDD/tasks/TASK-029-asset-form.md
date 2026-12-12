@@ -1,6 +1,6 @@
 # TASK-029: System Admins can create and edit an asset with all required fields and photo
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-11
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
@@ -44,3 +44,53 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 
 ## Spec changes
 None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+
+| File | Action | What and why |
+| --- | --- | --- |
+| `frontend/src/features/assets/components/AssetPhotoField.tsx` | Created | File input with local preview, JPEG/PNG/WebP and 5 MiB checks before upload, and the stored photo in edit mode (How step 3, [ARCH-038](../ARCHITECTURE.md#arch-038)). |
+| `frontend/src/features/assets/components/AssetForm.tsx` | Created | Schema and shadcn form with name, category, status (default `good`), location picker, photo, and notes; read-only number/date on edit; submit through the mutation hooks with success toast, redirect, and server-error mapping (How steps 1-4). |
+| `frontend/src/features/assets/pages/AssetFormPage.tsx` | Created | Chooses create vs edit, loads the asset for edit with loading/error/retry states, and lays out the page (How steps 1-2, 5). |
+| `frontend/src/features/assets/index.ts` | Changed | Exports `AssetFormPage` for the router (How step 5). |
+| `frontend/src/app/router.tsx` | Changed | Adds `/assets/new` and `/assets/:id/edit` behind `SystemAdminRoute` and exports the guard for the route test (How step 5). |
+| `frontend/src/app/providers.tsx` | Changed | Mounts the Sonner `Toaster` once so the success toast is visible (How step 4). |
+| `frontend/src/shared/i18n/locales/en/assets.json`, `.../ar/assets.json` | Changed | Adds the `form.*` keys for labels, hints, errors, buttons, loading/load error, and success toasts. |
+| `frontend/src/features/assets/pages/AssetFormPage.test.tsx` | Created | Covers create, required fields, wrong photo type/size, edit with unchanged number/date, and server validation mapping. |
+| `frontend/src/app/router.test.tsx` | Created | Proves a Viewer is redirected to `/403` while a System Admin sees the form. |
+
+### Verification
+
+| Criterion | Check | Result |
+| --- | --- | --- |
+| 1. Valid create saves and the list shows the number and date | `AssetFormPage.test.tsx > creates an asset with the required fields and returns to the list` asserts the multipart payload, the success toast, and the redirect; the number/date columns are [TASK-027](TASK-027-assets-list-page.md)'s unchanged list rendering. | Pass |
+| 2. Missing name, category, location, or photo blocks submit | `AssetFormPage.test.tsx > marks the required fields and sends nothing when they are missing` (`mutate` not called, both required messages plus the location and photo messages). | Pass |
+| 3. Wrong photo type or over 5 MiB shows an error and is not uploaded | `AssetFormPage.test.tsx > rejects a wrong photo type or a file over 5 MiB before upload` (no preview object URL created). | Pass |
+| 4. Editing persists while number/date stay unchanged | `AssetFormPage.test.tsx > edits an asset, keeping the number and registration date unchanged` asserts the update variables leave `assetNumber`/`createdAt` out and the read-only values are shown. | Pass |
+| 5. Viewer cannot open the form and the API rejects the change | `router.test.tsx > sends a Viewer to the 403 page instead of the form`; the API rejection is the unchanged role guard covered by the existing `backend/test/assets.e2e-spec.ts` Viewer 403 cases for POST and PATCH (not re-run here because it needs a live database). | Pass (frontend) |
+
+Commands run in `frontend/`:
+
+| Command | Result |
+| --- | --- |
+| `npm run typecheck` | Pass |
+| `npm run lint` | Pass |
+| `npm run format:check` | Pass |
+| `npm test` | 54 tests in 12 files pass |
+| `npm run build` | Pass (the existing >500 kB chunk-size warning is unrelated) |
+
+### Deviations
+
+- Mounted the Sonner `Toaster` in `frontend/src/app/providers.tsx`, outside the task's listed `Touches`: no toaster was mounted anywhere and How step 4 requires a success toast, so this is the minimal global mount.
+- Exported `SystemAdminRoute` from `router.tsx` and added `frontend/src/app/router.test.tsx`: the guard test renders the page component and cannot live under [`features/`](../features/README.md) because the import-boundary rule forbids `features/*` importing `app/*`.
+- A `VALIDATION_ERROR` response is mapped by parsing its detail prefixes (`name`, `location.lat`, ...); field messages reuse the localized form errors, and unknown codes show the top-level alert.
+
+### Follow-ups
+
+- None.

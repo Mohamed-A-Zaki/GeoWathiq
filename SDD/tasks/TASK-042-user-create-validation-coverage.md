@@ -1,7 +1,7 @@
 # TASK-042: User creation rejects missing required fields in e2e tests
 
-- **Status:** Ready
-- **Date:** 2026-12-11
+- **Status:** Done
+- **Date:** 2026-12-12
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
 - **Depends on:** [TASK-013](TASK-013-users-backend-and-admin-guards.md)
@@ -41,4 +41,30 @@ The users e2e suite rejects every create request that omits a required account f
 Fully determined by the Approved specs and the [TASK-013](TASK-013-users-backend-and-admin-guards.md) review finding listed in Sources; no options were offered.
 
 ## Spec changes
+None.
+
+## Implementation record
+
+- **Started:** 2026-12-12
+- **Finished:** 2026-12-12
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/test/users.e2e-spec.ts | Modified | Added table-driven create tests for each missing required field (How steps 1-4); existing create/duplicate tests kept (How step 5) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a create request missing name, email, role, or password, When a System Admin submits it, Then the API returns 400 `VALIDATION_ERROR`, names the missing field in `details`, and creates no account | `users.e2e-spec.ts > POST /api/v1/users > rejects a create request missing <field> with 400 VALIDATION_ERROR` (name, email, role, password) | Pass |
+| 2 | Given a complete create request, When the admin submits it, Then the existing 201 test still passes | `users.e2e-spec.ts > POST /api/v1/users > creates an Argon2id account that can sign in` | Pass |
+| 3 | Given the whole users e2e suite, When it runs, Then all tests pass | `npm run test:e2e -- users.e2e-spec.ts` | Pass (15/15) |
+
+Commands run: `npm run typecheck` : pass; `eslint test/users.e2e-spec.ts` : pass; `prettier --check test/users.e2e-spec.ts` : pass; `npm run test:e2e` (all 8 suites) : pass (100/100).
+
+### Deviations
+None.
+
+### Follow-ups
 None.

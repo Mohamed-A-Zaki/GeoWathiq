@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
-import { AssetListPage } from '@/features/assets'
+import { AssetFormPage, AssetListPage } from '@/features/assets'
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
 import { CategoriesPage } from '@/features/categories'
 import { UsersPage } from '@/features/users'
@@ -29,7 +29,7 @@ function ChangePasswordRoute() {
 /**
  * Admin-only area guard: a Viewer is sent to the 403 page (PRD-002, How step 2).
  */
-function SystemAdminRoute({ children }: { children: ReactNode }) {
+export function SystemAdminRoute({ children }: { children: ReactNode }) {
   const role = useSessionStore((state) => state.user?.role)
 
   if (role !== 'system_admin') {
@@ -54,6 +54,22 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: 'assets', element: <AssetListPage /> },
+      {
+        path: 'assets/new',
+        element: (
+          <SystemAdminRoute>
+            <AssetFormPage />
+          </SystemAdminRoute>
+        ),
+      },
+      {
+        path: 'assets/:id/edit',
+        element: (
+          <SystemAdminRoute>
+            <AssetFormPage />
+          </SystemAdminRoute>
+        ),
+      },
       {
         path: 'users',
         element: (

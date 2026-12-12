@@ -61,5 +61,66 @@
       "description": "These existing assets are within 50 metres of the selected location:",
       "distance": "{{distance}} m"
     }
+  },
+  "form": {
+    "back": "Back to assets",
+    "create": {
+      "title": "Add asset",
+      "subtitle": "Register a new asset with its photo and location."
+    },
+    "edit": {
+      "title": "Edit asset",
+      "subtitle": "Update the asset details, location, or photo."
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "Asset name",
+      "category": "Category",
+      "categoryPlaceholder": "Select a category",
+      "status": "Status",
+      "photo": "Photo",
+      "notes": "Notes",
+      "notesPlaceholder": "Optional details about the asset"
+    },
+    "readOnly": {
+      "assetNumber": "Asset number",
+      "registrationDate": "Registration date"
+    },
+    "photo": {
+      "help": "JPEG, PNG, or WebP up to 5 MiB.",
+      "previewAlt": "Asset photo",
+      "current": "Current photo",
+      "clear": "Remove",
+      "errors": {
+        "type": "The photo must be a JPEG, PNG, or WebP image.",
+        "size": "The photo must be 5 MiB or smaller."
+      }
+    },
+    "errors": {
+      "required": "This field is required.",
+      "invalidField": "This value is not valid.",
+      "categories": "Could not load the categories.",
+      "categoryInvalid": "The selected category no longer exists.",
+      "photoRequired": "A photo is required.",
+      "photoType": "The photo must be a JPEG, PNG, or WebP image.",
+      "photoTooLarge": "The photo must be 5 MiB or smaller.",
+      "notFound": "The asset no longer exists.",
+      "generic": "Something went wrong. Try again."
+    },
+    "submit": {
+      "create": "Save asset",
+      "edit": "Save changes"
+    },
+    "cancel": "Cancel",
+    "loading": "Loading asset",
+    "loadError": {
+      "title": "Could not load the asset",
+      "message": "Something went wrong while loading the asset.",
+      "retry": "Try again"
+    },
+    "toast": {
+      "created": "Asset created.",
+      "updated": "Asset updated."
+    }
   }
 }

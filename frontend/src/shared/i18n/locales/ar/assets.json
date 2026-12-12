@@ -61,5 +61,66 @@
       "description": "توجد أصول مسجلة ضمن 50 مترًا من الموقع المحدد:",
       "distance": "{{distance}} م"
     }
+  },
+  "form": {
+    "back": "العودة إلى الأصول",
+    "create": {
+      "title": "إضافة أصل",
+      "subtitle": "سجّل أصلًا جديدًا مع صورته وموقعه."
+    },
+    "edit": {
+      "title": "تعديل الأصل",
+      "subtitle": "حدّث بيانات الأصل أو موقعه أو صورته."
+    },
+    "fields": {
+      "name": "الاسم",
+      "namePlaceholder": "اسم الأصل",
+      "category": "التصنيف",
+      "categoryPlaceholder": "اختر تصنيفًا",
+      "status": "الحالة",
+      "photo": "الصورة",
+      "notes": "الملاحظات",
+      "notesPlaceholder": "تفاصيل اختيارية عن الأصل"
+    },
+    "readOnly": {
+      "assetNumber": "رقم الأصل",
+      "registrationDate": "تاريخ التسجيل"
+    },
+    "photo": {
+      "help": "JPEG أو PNG أو WebP بحجم أقصى 5 ميجابايت.",
+      "previewAlt": "صورة الأصل",
+      "current": "الصورة الحالية",
+      "clear": "إزالة",
+      "errors": {
+        "type": "يجب أن تكون الصورة من نوع JPEG أو PNG أو WebP.",
+        "size": "يجب ألا يتجاوز حجم الصورة 5 ميجابايت."
+      }
+    },
+    "errors": {
+      "required": "هذا الحقل مطلوب.",
+      "invalidField": "هذه القيمة غير صالحة.",
+      "categories": "تعذر تحميل التصنيفات.",
+      "categoryInvalid": "التصنيف المحدد لم يعد موجودًا.",
+      "photoRequired": "الصورة مطلوبة.",
+      "photoType": "يجب أن تكون الصورة من نوع JPEG أو PNG أو WebP.",
+      "photoTooLarge": "يجب ألا يتجاوز حجم الصورة 5 ميجابايت.",
+      "notFound": "لم يعد الأصل موجودًا.",
+      "generic": "حدث خطأ. حاول مرة أخرى."
+    },
+    "submit": {
+      "create": "حفظ الأصل",
+      "edit": "حفظ التغييرات"
+    },
+    "cancel": "إلغاء",
+    "loading": "جارٍ تحميل الأصل",
+    "loadError": {
+      "title": "تعذر تحميل الأصل",
+      "message": "حدث خطأ أثناء تحميل الأصل.",
+      "retry": "إعادة المحاولة"
+    },
+    "toast": {
+      "created": "تم إنشاء الأصل.",
+      "updated": "تم تحديث الأصل."
+    }
   }
 }

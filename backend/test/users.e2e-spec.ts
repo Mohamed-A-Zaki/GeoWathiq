@@ -300,6 +300,42 @@ describe('User account management (e2e)', () => {
       );
       expect(await users().count({ where: { email: created.email } })).toBe(1);
     });
+
+    const requiredFields = ['name', 'email', 'role', 'password'] as const;
+
+    it.each(requiredFields)(
+      'rejects a create request missing %s with 400 VALIDATION_ERROR',
+      async (missingField) => {
+        const email = uniqueEmail(`missing-${missingField}`);
+        createdEmails.push(email);
+
+        const payload: Record<string, string> = {
+          name: 'Missing Field User',
+          email,
+          role: UserRole.Viewer,
+          password: PASSWORD,
+        };
+        delete payload[missingField];
+
+        const countBefore = await users().count();
+
+        const response = await request(server())
+          .post('/api/v1/users')
+          .set('Cookie', adminCookie)
+          .set('Origin', ALLOWED_ORIGIN)
+          .send(payload)
+          .expect(400);
+
+        const body = response.body as ErrorEnvelope;
+        expect(body.error.code).toBe('VALIDATION_ERROR');
+        expect((body.error.details ?? []).join(' ')).toContain(missingField);
+
+        expect(await users().count()).toBe(countBefore);
+        if (missingField !== 'email') {
+          expect(await users().count({ where: { email } })).toBe(0);
+        }
+      },
+    );
   });
 
   describe('PATCH /api/v1/users/:id', () => {
