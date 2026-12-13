@@ -6,7 +6,7 @@
 - **Kind:** Fix
 - **Depends on:** [TASK-064](TASK-064-restore-bidi-isolation-for-data-tokens.md), [TASK-065](TASK-065-format-providers-and-file-upload.md)
 - **Blocked by:** None
-- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [DS-018](../design-system/README.md#ds-018), [DS-023](../design-system/README.md#ds-023), [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md)
+- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [DS-018](../design-system/README.md#ds-018), [DS-023](../design-system/README.md#ds-023) (superseded by [DS-031](../design-system/README.md#ds-031)), [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md)
 - **Touches:** `frontend/src/features/assets/components/AssetForm.tsx`, `frontend/src/features/assets/components/AssetsTable.tsx`, `frontend/src/features/assets/components/AssetLocationPicker.tsx`, `frontend/src/features/assets/components/DeleteAssetDialog.tsx`, `frontend/src/features/dashboard/components/dashboard-kpi-cards.tsx`, `frontend/src/features/dashboard/components/count-table.tsx`, `frontend/src/shared/ui/file-upload.tsx`, `frontend/src/shared/lib/api/client.ts`
 - **Thread:** None
 - **Issue:** [#80](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/80)

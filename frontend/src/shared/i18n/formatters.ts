@@ -50,7 +50,7 @@ export function formatDateTime(
 /**
  * Converts Arabic-Indic digits to Western digits. The API owns the asset
  * number format (DB-002); the UI only guarantees that it always displays
- * 0-9 and that the caller renders it as an isolated LTR token (DS-020).
+ * 0-9 (DS-020).
  */
 export function toWesternDigits(value: string): string {
   return value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (digit) => {

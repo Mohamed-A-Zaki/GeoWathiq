@@ -134,6 +134,12 @@
       "createdAssets": "This user created assets and cannot be deleted.",
       "notFound": "The account no longer exists.",
       "generic": "Something went wrong. Try again."
+    },
+    "toast": {
+      "created": "User created.",
+      "updated": "User updated.",
+      "passwordReset": "Password reset.",
+      "deleted": "User deleted."
     }
   },
   "placeholder": {

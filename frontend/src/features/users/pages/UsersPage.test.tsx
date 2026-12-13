@@ -3,9 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/shared/i18n'
 import { useCreateUser } from '../api/useCreateUser'
+import { useDeleteUser } from '../api/useDeleteUser'
+import { useResetPassword } from '../api/useResetPassword'
+import { useUpdateUser } from '../api/useUpdateUser'
 import { useUsers } from '../api/useUsers'
 import type { User, UserListParams, UserListResult } from '../types'
 import { UsersPage } from './UsersPage'
@@ -16,6 +20,22 @@ vi.mock('../api/useUsers', () => ({
 
 vi.mock('../api/useCreateUser', () => ({
   useCreateUser: vi.fn(),
+}))
+
+vi.mock('../api/useUpdateUser', () => ({
+  useUpdateUser: vi.fn(),
+}))
+
+vi.mock('../api/useResetPassword', () => ({
+  useResetPassword: vi.fn(),
+}))
+
+vi.mock('../api/useDeleteUser', () => ({
+  useDeleteUser: vi.fn(),
+}))
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function makeUsers(count: number, start: number): User[] {
@@ -136,6 +156,21 @@ describe('UsersPage', () => {
       error: null,
       mutate: vi.fn(),
     } as unknown as ReturnType<typeof useCreateUser>)
+    vi.mocked(useUpdateUser).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof useUpdateUser>)
+    vi.mocked(useResetPassword).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof useResetPassword>)
+    vi.mocked(useDeleteUser).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof useDeleteUser>)
     await i18n.changeLanguage('en')
   })
 
@@ -347,6 +382,153 @@ describe('UsersPage', () => {
     expect(submit).toHaveTextContent('Create user')
     expect(submit.querySelector('svg.lucide-check')).toBeNull()
     expect(submit.querySelector('svg.animate-spin')).not.toBeNull()
+  })
+
+  it('shows a success toast after creating an account', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_values: unknown, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useCreateUser).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate,
+    } as unknown as ReturnType<typeof useCreateUser>)
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add user' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(
+      within(dialog).getByPlaceholderText('e.g. Field Inspector'),
+      'New User',
+    )
+    await user.type(
+      within(dialog).getByPlaceholderText('Enter your email'),
+      'new@example.com',
+    )
+    await user.type(
+      within(dialog).getByPlaceholderText('Enter a password'),
+      'secret',
+    )
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Create user' }),
+    )
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('User created.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows a success toast after editing an account', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_values: unknown, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useUpdateUser).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate,
+    } as unknown as ReturnType<typeof useUpdateUser>)
+
+    renderPage()
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(screen.getByRole('menuitem', { name: 'Edit' }))
+    const dialog = screen.getByRole('dialog')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Save changes' }),
+    )
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('User updated.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows a success toast after resetting a password', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_values: unknown, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useResetPassword).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate,
+    } as unknown as ReturnType<typeof useResetPassword>)
+
+    renderPage()
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(screen.getByRole('menuitem', { name: 'Reset password' }))
+    const dialog = screen.getByRole('dialog')
+    await user.type(
+      within(dialog).getByPlaceholderText('Enter a password'),
+      'new-secret',
+    )
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Reset password' }),
+    )
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('Password reset.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows a success toast after deleting an account', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_id: string, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useDeleteUser).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate,
+    } as unknown as ReturnType<typeof useDeleteUser>)
+
+    renderPage()
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
+    const alert = screen.getByRole('alertdialog')
+    await user.click(within(alert).getByRole('button', { name: 'Delete' }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('User deleted.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('keeps the inline error and shows no success toast when create fails', async () => {
+    const user = userEvent.setup()
+    vi.mocked(useCreateUser).mockReturnValue({
+      isPending: false,
+      error: new Error('boom'),
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof useCreateUser>)
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add user' }))
+    const dialog = screen.getByRole('dialog')
+
+    expect(
+      within(dialog).getByText('Something went wrong. Try again.'),
+    ).toBeInTheDocument()
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('mirrors the previous and next arrows in Arabic', async () => {

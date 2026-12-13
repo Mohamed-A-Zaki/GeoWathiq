@@ -56,5 +56,10 @@
     "inUse": "This category still has assets and cannot be deleted.",
     "notFound": "The category no longer exists.",
     "generic": "Something went wrong. Try again."
+  },
+  "toast": {
+    "created": "Category created.",
+    "updated": "Category updated.",
+    "deleted": "Category deleted."
   }
 }

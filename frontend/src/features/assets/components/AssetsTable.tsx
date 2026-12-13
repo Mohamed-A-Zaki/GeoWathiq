@@ -97,7 +97,7 @@ export function AssetsTable({
           />
         ),
         cell: ({ getValue }) => (
-          <span dir="ltr" className="font-mono">
+          <span className="font-mono">
             {formatAssetNumber(getValue<string>())}
           </span>
         ),

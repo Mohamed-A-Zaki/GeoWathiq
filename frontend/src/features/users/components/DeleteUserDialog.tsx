@@ -1,5 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
   AlertDialog,
@@ -38,6 +39,7 @@ export function DeleteUserDialog({
   function confirm() {
     deleteUser.mutate(user.id, {
       onSuccess: () => {
+        toast.success(t('users.toast.deleted'))
         onOpenChange(false)
       },
     })

@@ -630,7 +630,7 @@ describe('MapPage', () => {
     expect(map).toHaveAttribute('role', 'application')
     expect(map).toHaveAttribute('aria-label', 'Asset map')
     expect(map).toHaveAttribute('tabindex', '0')
-    expect(map).toHaveAttribute('dir', 'ltr')
+    expect(map).not.toHaveAttribute('dir')
 
     const describedBy = map.getAttribute('aria-describedby')
     expect(describedBy).toBeTruthy()
@@ -650,7 +650,7 @@ describe('MapPage', () => {
       'data-position',
       'bottomleft',
     )
-    expect(screen.getByTestId('map')).toHaveAttribute('dir', 'ltr')
+    expect(screen.getByTestId('map')).not.toHaveAttribute('dir')
     expect(screen.getByText('بحالة جيدة')).toBeInTheDocument()
     expect(screen.getByText('يحتاج صيانة')).toBeInTheDocument()
     expect(screen.getByText('خارج الخدمة')).toBeInTheDocument()

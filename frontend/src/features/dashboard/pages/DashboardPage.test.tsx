@@ -163,13 +163,13 @@ describe('DashboardPage', () => {
 
     expect(
       within(screen.getByTestId('kpi-total')).getByText('7'),
-    ).toHaveAttribute('dir', 'ltr')
+    ).not.toHaveAttribute('dir')
     expect(
       within(screen.getByTestId('kpi-good')).getByText('4'),
-    ).toHaveAttribute('dir', 'ltr')
+    ).not.toHaveAttribute('dir')
     expect(
       within(screen.getByTestId('kpi-out_of_service')).getByText('2'),
-    ).toHaveAttribute('dir', 'ltr')
+    ).not.toHaveAttribute('dir')
 
     expect(screen.getByTestId('status-chart')).toBeInTheDocument()
     expect(screen.getByTestId('category-chart')).toBeInTheDocument()
@@ -180,7 +180,7 @@ describe('DashboardPage', () => {
       within(statusTable).getByText('Needs maintenance'),
     ).toBeInTheDocument()
     expect(within(statusTable).getByText('Out of service')).toBeInTheDocument()
-    expect(within(statusTable).getByText('4')).toHaveAttribute('dir', 'ltr')
+    expect(within(statusTable).getByText('4')).not.toHaveAttribute('dir')
     expect(within(statusTable).getAllByText('4')).toHaveLength(1)
 
     const categoryTable = screen.getByTestId('category-table')
@@ -189,7 +189,7 @@ describe('DashboardPage', () => {
     expect(
       within(categoryTable).getByText('Empty category'),
     ).toBeInTheDocument()
-    expect(within(categoryTable).getByText('5')).toHaveAttribute('dir', 'ltr')
+    expect(within(categoryTable).getByText('5')).not.toHaveAttribute('dir')
   })
 
   it('shows 0 for the total and for every status and category on an empty registry', () => {

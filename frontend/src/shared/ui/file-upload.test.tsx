@@ -37,7 +37,7 @@ describe('FileUpload', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('keeps the selected filename LTR-isolated', async () => {
+  it('keeps the selected filename in the page direction', async () => {
     const user = userEvent.setup()
     render(<Harness />)
 
@@ -46,9 +46,6 @@ describe('FileUpload', () => {
       new File(['photo'], 'light-new.jpg', { type: 'image/jpeg' }),
     )
 
-    expect(await screen.findByText('light-new.jpg')).toHaveAttribute(
-      'dir',
-      'ltr',
-    )
+    expect(await screen.findByText('light-new.jpg')).not.toHaveAttribute('dir')
   })
 })

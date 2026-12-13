@@ -6,7 +6,7 @@
 - **Kind:** Build
 - **Depends on:** [TASK-014](TASK-014-login-session-and-route-guard.md), [TASK-017](TASK-017-users-frontend.md)
 - **Blocked by:** None
-- **Sources:** [DS-023](../design-system/README.md#ds-023), [DS-016](../design-system/README.md#ds-016), [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)
+- **Sources:** [DS-023](../design-system/README.md#ds-023) (superseded by [DS-031](../design-system/README.md#ds-031)), [DS-016](../design-system/README.md#ds-016), [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)
 - **Touches:** `frontend/src/features/auth/pages/LoginPage.tsx`, `frontend/src/features/users/components/CreateUserDialog.tsx`, `frontend/src/features/users/components/EditUserDialog.tsx`
 - **Thread:** None
 - **Issue:** [#52](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/52)

@@ -28,8 +28,9 @@ interface MapAccessibilityProps {
 }
 
 /**
- * Makes the Leaflet container keyboard-focusable and announced, and keeps the
- * geographic content LTR so tiles never mirror in RTL (DS-016, DS-018).
+ * Makes the Leaflet container keyboard-focusable and announced. The container
+ * follows the page direction and does not force geographic content LTR
+ * (DS-016, DS-018, DS-031).
  */
 function MapAccessibility({ describedBy, label }: MapAccessibilityProps) {
   const map = useMap()
@@ -40,7 +41,6 @@ function MapAccessibility({ describedBy, label }: MapAccessibilityProps) {
     container.setAttribute('aria-label', label)
     container.setAttribute('aria-describedby', describedBy)
     container.setAttribute('tabindex', '0')
-    container.setAttribute('dir', 'ltr')
   }, [describedBy, label, map])
 
   return null

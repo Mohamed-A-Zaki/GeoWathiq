@@ -6,7 +6,7 @@
 - **Kind:** Fix
 - **Depends on:** [TASK-060](TASK-060-reusable-form-controls-and-focus.md), [TASK-061](TASK-061-reusable-file-upload.md)
 - **Blocked by:** None
-- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [DS-018](../design-system/README.md#ds-018), [DS-023](../design-system/README.md#ds-023)
+- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [DS-018](../design-system/README.md#ds-018), [DS-023](../design-system/README.md#ds-023) (superseded by [DS-031](../design-system/README.md#ds-031))
 - **Touches:** `frontend/src/features/assets/components/AssetForm.tsx`, `frontend/src/features/assets/components/AssetsTable.tsx`, `frontend/src/features/assets/components/AssetLocationPicker.tsx`, `frontend/src/features/assets/components/DeleteAssetDialog.tsx`, `frontend/src/features/dashboard/components/dashboard-kpi-cards.tsx`, `frontend/src/features/dashboard/components/count-table.tsx`, `frontend/src/shared/ui/file-upload.tsx`, `frontend/src/features/assets/pages/AssetFormPage.test.tsx`, `frontend/src/features/assets/pages/AssetListPage.test.tsx`, `frontend/src/features/assets/components/AssetLocationPicker.test.tsx`, `frontend/src/features/dashboard/pages/DashboardPage.test.tsx`, `frontend/src/shared/ui/file-upload.test.tsx`
 - **Thread:** None
 - **Issue:** [#70](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/70)

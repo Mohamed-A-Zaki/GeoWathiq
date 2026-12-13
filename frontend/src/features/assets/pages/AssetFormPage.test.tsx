@@ -291,7 +291,7 @@ describe('AssetFormPage', () => {
       screen.getByText('Update the asset details, location, or photo.'),
     ).toBeInTheDocument()
     expect(screen.getByLabelText(/^Name/)).toHaveValue('Street light 12')
-    expect(screen.getByText('AST-000001')).toHaveAttribute('dir', 'ltr')
+    expect(screen.getByText('AST-000001')).not.toHaveAttribute('dir')
     expect(
       screen.getByText(formatDate(ASSET.createdAt, undefined, 'en')),
     ).toBeInTheDocument()

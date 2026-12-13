@@ -40,23 +40,24 @@ itself is direction-neutral.
 
 - **Numerals:** Western digits (`0–9`) by default, to match asset numbers and keep
   numeric columns aligned.
-- **Asset numbers** (`AST-000123`) are **LTR tokens**: wrap them so they never
-  reorder inside RTL text (e.g. `dir="ltr"` / bidi isolation), and render them in
+- **Asset numbers** (`AST-000123`) follow the page direction; never hard-code
+  `dir="ltr"` on them ([DS-031](README.md#ds-031)). Render them in
   `font.family.mono` with tabular figures.
 - **Dates:** localized display per locale; store/format as ISO in the API. Show
   dates in the user's locale; keep the numeric format unambiguous.
-- **Coordinates** (map, pin): always `lat, lng` in LTR with a fixed decimal
+- **Coordinates** (map, pin) are written `lat, lng` with a fixed decimal
   separator; never localize the decimal point in a copyable value.
 
 ## Bidirectional text
 
-- Isolate mixed-direction runs (asset numbers, emails, coordinates) with unicode
-  bidi isolation (or `dir` attributes) so punctuation stays on the correct side.
-- **Editable inputs follow the page direction** ([DS-023](README.md#ds-023)):
+- All text, data, and map content follow the page direction set on `<html>`;
+  never force a direction on an element with `dir="ltr"`
+  ([DS-031](README.md#ds-031)).
+- **Editable inputs follow the page direction** ([DS-031](README.md#ds-031)):
   do not force `dir="ltr"` on an input, including email fields, so the label,
   placeholder, and typed text share the page's direction.
-- Emails and URLs **shown as read-only data** inside RTL text still stay
-  LTR-isolated; the isolation applies to the value, not to an editable field.
+- The map container inherits the page direction too; geographic content is not
+  mirrored by forcing the container LTR.
 - Placeholder and error text follow the field's direction, which is the page's
   direction for editable inputs.
 
@@ -70,6 +71,7 @@ itself is direction-neutral.
 ## Do / Don't
 
 - **Do** switch direction at the document root, then rely on logical utilities.
-- **Do** keep asset numbers and coordinates LTR and isolated.
+- **Do** let text, data, and map content inherit the page direction.
+- **Don't** hard-code `dir="ltr"` on any element ([DS-031](README.md#ds-031)).
 - **Don't** hard-code `left`/`right` or flip images/map tiles.
 - **Don't** assume Arabic is always shorter than English.

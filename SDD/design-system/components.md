@@ -46,8 +46,8 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **A11y:** always paired with a `<label>`; placeholders are hints, not labels;
   errors use `aria-describedby` and `aria-invalid`.
 - **RTL:** inputs inherit the page direction and must not force `dir="ltr"`
-  (including email fields); text alignment follows `dir`; numbers stay LTR inside
-  RTL text ([DS-023](README.md#ds-023)).
+  (including email fields); text alignment follows `dir`; values follow the page
+  direction ([DS-031](README.md#ds-031)).
 
 ## Form field
 
@@ -97,7 +97,8 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
   (Skeleton), sorted/filtered indicator.
 - **A11y:** real table semantics; sortable headers are buttons with
   `aria-sort`; status text included.
-- **RTL:** logical column order follows `dir`; numbers/tabular figures stay LTR.
+- **RTL:** logical column order follows `dir`; no cell forces a direction
+  ([DS-031](README.md#ds-031)).
 - **Do:** keep row actions in a trailing menu. **Don't:** hide status color and
   text behind hover only.
 
@@ -111,7 +112,7 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
   fill a taller neighbour ([DS-029](README.md#ds-029)).
 - **States:** static; interactive cards get hover + focus like a link.
 - **A11y:** the value and its label are one readable unit.
-- **RTL:** icon on the start side; numbers LTR.
+- **RTL:** icon on the start side; the value follows the page direction.
 
 ## Chart (dashboard)
 
@@ -134,8 +135,8 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
   with the category count. The table alternative is collapsible.
 - **A11y:** every chart has a title and a table/list alternative with the same
   numbers; never rely on hue alone.
-- **RTL:** bars grow from the inline-start; category labels follow `dir`;
-  numbers stay LTR.
+- **RTL:** bars grow from the inline-start; category labels and numbers follow
+  `dir` ([DS-031](README.md#ds-031)).
 
 ## Dialog and confirm dialog
 

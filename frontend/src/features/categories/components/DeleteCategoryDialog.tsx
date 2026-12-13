@@ -1,5 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
   AlertDialog,
@@ -39,6 +40,7 @@ export function DeleteCategoryDialog({
   function confirm() {
     deleteCategory.mutate(category.id, {
       onSuccess: () => {
+        toast.success(t('toast.deleted'))
         onOpenChange(false)
       },
     })

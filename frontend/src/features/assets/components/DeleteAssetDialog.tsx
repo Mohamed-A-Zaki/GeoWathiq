@@ -1,5 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { formatAssetNumber } from '@/shared/i18n/formatters'
 import { ApiError } from '@/shared/types/api'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -53,6 +54,7 @@ export function DeleteAssetDialog({
   function confirm() {
     deleteAsset.mutate(asset.id, {
       onSuccess: () => {
+        toast.success(t('toast.deleted'))
         onOpenChange(false)
       },
     })
@@ -67,7 +69,7 @@ export function DeleteAssetDialog({
             {t('delete.description', { name: asset.name })}{' '}
             <span className="mt-1 flex items-center gap-1 text-xs">
               <span>{t('delete.reference')}:</span>
-              <span dir="ltr" className="font-mono">
+              <span className="font-mono">
                 {formatAssetNumber(asset.assetNumber)}
               </span>
             </span>

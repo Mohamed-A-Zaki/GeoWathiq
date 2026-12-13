@@ -68,7 +68,8 @@ line height below its paired size.
 ## Asset numbers
 
 Render with `font.family.mono` and tabular figures, `font.size.sm`, so `AST-000123`
-strings align in lists and never wrap mid-token.
+strings align in lists and never wrap mid-token. They follow the page direction;
+never force `dir="ltr"` ([DS-031](README.md#ds-031)).
 
 ## Do / Don't
 

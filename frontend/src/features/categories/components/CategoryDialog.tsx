@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
 import { z } from 'zod'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -85,6 +86,7 @@ export function CategoryDialog({
     }
 
     const onSuccess = () => {
+      toast.success(isEdit ? t('toast.updated') : t('toast.created'))
       onOpenChange(false)
     }
 

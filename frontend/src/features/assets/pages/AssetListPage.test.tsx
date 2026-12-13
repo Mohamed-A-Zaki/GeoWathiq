@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { toast } from 'sonner'
 import {
   afterEach,
   beforeAll,
@@ -31,6 +32,10 @@ vi.mock('../api/useAssets', () => ({
 
 vi.mock('../api/useDeleteAsset', () => ({
   useDeleteAsset: vi.fn(),
+}))
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 const CATEGORIES = [
@@ -261,7 +266,7 @@ describe('AssetListPage', () => {
     expect(screen.getByText('Showing 1–10 of 45')).toBeInTheDocument()
     expect(screen.getAllByRole('row')).toHaveLength(11)
     expect(screen.getByText('Asset 10')).toBeInTheDocument()
-    expect(screen.getByText('AST-000001')).toHaveAttribute('dir', 'ltr')
+    expect(screen.getByText('AST-000001')).not.toHaveAttribute('dir')
     expect(screen.getAllByText('Good')).toHaveLength(10)
     expect(
       screen.getByRole('button', { name: 'Go to page 1' }),
@@ -378,7 +383,7 @@ describe('AssetListPage', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(within(dialog).getByText('Delete asset?')).toBeInTheDocument()
     expect(within(dialog).getByText(/Street light 12/)).toBeInTheDocument()
-    expect(within(dialog).getByText('AST-000041')).toHaveAttribute('dir', 'ltr')
+    expect(within(dialog).getByText('AST-000041')).not.toHaveAttribute('dir')
 
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
 
@@ -386,6 +391,7 @@ describe('AssetListPage', () => {
       ASSETS[0].id,
       expect.objectContaining({ onSuccess: expect.any(Function) }),
     )
+    expect(toast.success).toHaveBeenCalledWith('Asset deleted.')
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     })
@@ -425,6 +431,7 @@ describe('AssetListPage', () => {
     expect(
       within(dialog).getByText('The asset no longer exists.'),
     ).toBeInTheDocument()
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('hides admin actions for a viewer', () => {

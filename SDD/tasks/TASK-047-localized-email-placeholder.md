@@ -6,7 +6,7 @@
 - **Kind:** Build
 - **Depends on:** [TASK-014](TASK-014-login-session-and-route-guard.md), [TASK-017](TASK-017-users-frontend.md)
 - **Blocked by:** None
-- **Sources:** [PRD-006](../prds/PRD-006-login-identifier-and-authentication.md), [DS-016](../design-system/README.md#ds-016), [DS-023](../design-system/README.md#ds-023)
+- **Sources:** [PRD-006](../prds/PRD-006-login-identifier-and-authentication.md), [DS-016](../design-system/README.md#ds-016), [DS-023](../design-system/README.md#ds-023) (superseded by [DS-031](../design-system/README.md#ds-031))
 - **Touches:** `frontend/src/shared/i18n/locales/ar/auth.json`, `frontend/src/shared/i18n/locales/en/auth.json`, `frontend/src/shared/i18n/locales/ar/common.json`, `frontend/src/shared/i18n/locales/en/common.json`
 - **Thread:** None
 - **Issue:** [#53](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/53)

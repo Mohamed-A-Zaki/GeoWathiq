@@ -3,10 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/shared/i18n'
 import { useCategoriesPage } from '../api/useCategories'
 import { useCreateCategory } from '../api/useCreateCategory'
+import { useDeleteCategory } from '../api/useDeleteCategory'
+import { useUpdateCategory } from '../api/useUpdateCategory'
 import type { Category, CategoryListParams, CategoryListResult } from '../types'
 import { CategoriesPage } from './CategoriesPage'
 
@@ -16,6 +19,18 @@ vi.mock('../api/useCategories', () => ({
 
 vi.mock('../api/useCreateCategory', () => ({
   useCreateCategory: vi.fn(),
+}))
+
+vi.mock('../api/useUpdateCategory', () => ({
+  useUpdateCategory: vi.fn(),
+}))
+
+vi.mock('../api/useDeleteCategory', () => ({
+  useDeleteCategory: vi.fn(),
+}))
+
+vi.mock('sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
 }))
 
 function makeCategories(count: number, start: number): Category[] {
@@ -138,6 +153,16 @@ describe('CategoriesPage', () => {
       isPending: false,
       error: null,
     } as unknown as ReturnType<typeof useCreateCategory>)
+    vi.mocked(useUpdateCategory).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useUpdateCategory>)
+    vi.mocked(useDeleteCategory).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useDeleteCategory>)
     await i18n.changeLanguage('en')
   })
 
@@ -354,6 +379,112 @@ describe('CategoriesPage', () => {
     expect(submit).toHaveTextContent('Create category')
     expect(submit.querySelector('svg.lucide-check')).toBeNull()
     expect(submit.querySelector('svg.animate-spin')).not.toBeNull()
+  })
+
+  it('shows a success toast after creating a category', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_values: unknown, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useCreateCategory).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useCreateCategory>)
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add category' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(
+      within(dialog).getByPlaceholderText('e.g. Light poles'),
+      'New category',
+    )
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Create category' }),
+    )
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('Category created.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows a success toast after editing a category', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_values: unknown, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useUpdateCategory).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useUpdateCategory>)
+
+    renderPage()
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Save changes' }),
+    )
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('Category updated.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows a success toast after deleting a category', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn(
+      (_id: string, options?: { onSuccess?: () => void }) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useDeleteCategory).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useDeleteCategory>)
+
+    renderPage()
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    const alert = await screen.findByRole('alertdialog')
+    await user.click(within(alert).getByRole('button', { name: 'Delete' }))
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledWith('Category deleted.')
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('keeps the inline error and shows no success toast when create fails', async () => {
+    const user = userEvent.setup()
+    vi.mocked(useCreateCategory).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+      error: new Error('boom'),
+    } as unknown as ReturnType<typeof useCreateCategory>)
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add category' }))
+    const dialog = await screen.findByRole('dialog')
+
+    expect(
+      within(dialog).getByText('Something went wrong. Try again.'),
+    ).toBeInTheDocument()
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('mirrors the previous and next arrows in Arabic', async () => {
