@@ -1,16 +1,21 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/shared/i18n'
+import { useCreateUser } from '../api/useCreateUser'
 import { useUsers } from '../api/useUsers'
 import type { User, UserListParams, UserListResult } from '../types'
 import { UsersPage } from './UsersPage'
 
 vi.mock('../api/useUsers', () => ({
   useUsers: vi.fn(),
+}))
+
+vi.mock('../api/useCreateUser', () => ({
+  useCreateUser: vi.fn(),
 }))
 
 function makeUsers(count: number, start: number): User[] {
@@ -126,6 +131,11 @@ describe('UsersPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     mockUsersPage()
+    vi.mocked(useCreateUser).mockReturnValue({
+      isPending: false,
+      error: null,
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof useCreateUser>)
     await i18n.changeLanguage('en')
   })
 
@@ -262,6 +272,81 @@ describe('UsersPage', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows a leading check on the create action and no icon on Cancel', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add user' }))
+
+    const dialog = screen.getByRole('dialog')
+    const submit = within(dialog).getByRole('button', { name: 'Create user' })
+    const cancel = within(dialog).getByRole('button', { name: 'Cancel' })
+
+    expect(submit.querySelector('svg.lucide-check')).not.toBeNull()
+    expect(cancel.querySelector('svg')).toBeNull()
+  })
+
+  it('shows the leading icons in the edit, reset-password, and delete dialogs', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(screen.getByRole('menuitem', { name: 'Edit' }))
+    let dialog = screen.getByRole('dialog')
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Save changes' })
+        .querySelector('svg.lucide-check'),
+    ).not.toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(screen.getByRole('menuitem', { name: 'Reset password' }))
+    dialog = screen.getByRole('dialog')
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Reset password' })
+        .querySelector('svg.lucide-check'),
+    ).not.toBeNull()
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    })
+
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(screen.getByRole('menuitem', { name: 'Delete' }))
+    const alert = screen.getByRole('alertdialog')
+    const confirm = within(alert).getByRole('button', { name: 'Delete' })
+    const cancel = within(alert).getByRole('button', { name: 'Cancel' })
+
+    expect(confirm.querySelector('svg.lucide-trash-2')).not.toBeNull()
+    expect(cancel.querySelector('svg')).toBeNull()
+  })
+
+  it('replaces the create check with the spinner while pending', async () => {
+    vi.mocked(useCreateUser).mockReturnValue({
+      isPending: true,
+      error: null,
+      mutate: vi.fn(),
+    } as unknown as ReturnType<typeof useCreateUser>)
+    const user = userEvent.setup()
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add user' }))
+
+    const dialog = screen.getByRole('dialog')
+    const submit = within(dialog).getByRole('button', { name: 'Create user' })
+
+    expect(submit).toHaveAttribute('aria-busy', 'true')
+    expect(submit).toHaveTextContent('Create user')
+    expect(submit.querySelector('svg.lucide-check')).toBeNull()
+    expect(submit.querySelector('svg.animate-spin')).not.toBeNull()
   })
 
   it('mirrors the previous and next arrows in Arabic', async () => {

@@ -179,7 +179,9 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **Tokens:** `color.surface.default`, `color.border.default`, `z.sticky`.
 - **Scroll:** the header and sidebar are fixed; only the main region scrolls,
   with the thin neutral `scrollbar.*` styling ([DS-025](README.md#ds-025)). The
-  `<main>` element is the scroll container and remains the landmark.
+  `<main>` element is the scroll container and remains the landmark. It is also
+  the containing block and clipping boundary for its content, so the document
+  never scrolls on shell routes ([DS-030](README.md#ds-030)).
 - **A11y:** `nav` landmark; current page marked `aria-current`; skip link.
 - **RTL:** sidebar on the inline-start edge; collapses to a drawer on mobile.
 - **Do:** hide admin-only links for Viewers. **Don't:** rely on hidden links for

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import { Check, Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
@@ -419,7 +419,9 @@ export function AssetForm({ asset }: AssetFormProps) {
           >
             {mutation.isPending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            ) : (
+              <Check className="size-4" aria-hidden="true" />
+            )}
             <span>
               {isEdit ? t('form.submit.edit') : t('form.submit.create')}
             </span>

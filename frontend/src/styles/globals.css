@@ -27,7 +27,8 @@
   }
 
   body {
-    min-height: 100vh;
+    /* Match the shell's dynamic viewport height so only <main> scrolls (DS-025). */
+    min-height: 100dvh;
     margin: 0;
     background-color: var(--color-surface-subtle);
     color: var(--color-text-primary);
@@ -68,6 +69,41 @@
 
   p {
     margin-block: 0;
+  }
+}
+
+/*
+ * DS-025: the thin neutral scrollbar for the inner main region. The values come
+ * from the --scrollbar-* tokens in theme.css; only the element that scrolls the
+ * app content carries this class.
+ */
+@layer components {
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track);
+    border-radius: var(--scrollbar-radius);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: var(--scrollbar-radius);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-corner {
+    background-color: var(--scrollbar-track);
   }
 }
 

@@ -1,16 +1,21 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/shared/i18n'
 import { useCategoriesPage } from '../api/useCategories'
+import { useCreateCategory } from '../api/useCreateCategory'
 import type { Category, CategoryListParams, CategoryListResult } from '../types'
 import { CategoriesPage } from './CategoriesPage'
 
 vi.mock('../api/useCategories', () => ({
   useCategoriesPage: vi.fn(),
+}))
+
+vi.mock('../api/useCreateCategory', () => ({
+  useCreateCategory: vi.fn(),
 }))
 
 function makeCategories(count: number, start: number): Category[] {
@@ -128,6 +133,11 @@ describe('CategoriesPage', () => {
   beforeEach(async () => {
     vi.clearAllMocks()
     mockCategoriesPage()
+    vi.mocked(useCreateCategory).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useCreateCategory>)
     await i18n.changeLanguage('en')
   })
 
@@ -266,6 +276,84 @@ describe('CategoriesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(refetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows a leading check on the category create action and no icon on Cancel', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'Add category' }))
+
+    const dialog = await screen.findByRole('dialog')
+    const submit = within(dialog).getByRole('button', {
+      name: 'Create category',
+    })
+
+    expect(submit.querySelector('svg.lucide-check')).not.toBeNull()
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Cancel' })
+        .querySelector('svg'),
+    ).toBeNull()
+  })
+
+  it('shows a leading check on the category edit action', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+
+    const dialog = await screen.findByRole('dialog')
+    const submit = within(dialog).getByRole('button', {
+      name: 'Save changes',
+    })
+
+    expect(submit.querySelector('svg.lucide-check')).not.toBeNull()
+  })
+
+  it('shows a leading trash icon on the category delete confirm', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+
+    const alert = await screen.findByRole('alertdialog')
+    const confirm = within(alert).getByRole('button', { name: 'Delete' })
+
+    expect(confirm.querySelector('svg.lucide-trash-2')).not.toBeNull()
+    expect(
+      within(alert)
+        .getByRole('button', { name: 'Cancel' })
+        .querySelector('svg'),
+    ).toBeNull()
+  })
+
+  it('replaces the category check with the spinner while pending', async () => {
+    vi.mocked(useCreateCategory).mockReturnValue({
+      mutate: vi.fn(),
+      isPending: true,
+      error: null,
+    } as unknown as ReturnType<typeof useCreateCategory>)
+    const user = userEvent.setup()
+
+    renderPage()
+    await user.click(screen.getByRole('button', { name: 'Add category' }))
+
+    const dialog = await screen.findByRole('dialog')
+    const submit = within(dialog).getByRole('button', {
+      name: 'Create category',
+    })
+
+    expect(submit).toBeDisabled()
+    expect(submit).toHaveAttribute('aria-busy', 'true')
+    expect(submit).toHaveTextContent('Create category')
+    expect(submit.querySelector('svg.lucide-check')).toBeNull()
+    expect(submit.querySelector('svg.animate-spin')).not.toBeNull()
   })
 
   it('mirrors the previous and next arrows in Arabic', async () => {

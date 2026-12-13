@@ -122,7 +122,7 @@ export function AppShell() {
   const isRtl = getCurrentLanguage() === 'ar'
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[var(--z-toast)] focus:rounded-[var(--radius-sm)] focus:bg-[var(--color-surface-default)] focus:px-3 focus:py-2 focus:text-sm focus:font-medium"
@@ -130,7 +130,7 @@ export function AppShell() {
         {t('shell.skipToContent')}
       </a>
 
-      <header className="sticky top-0 z-[var(--z-sticky)] flex h-[var(--layout-header-height)] items-center gap-2 border-b bg-[var(--color-surface-default)] px-3 sm:px-4">
+      <header className="z-[var(--z-sticky)] flex h-[var(--layout-header-height)] shrink-0 items-center gap-2 border-b bg-[var(--color-surface-default)] px-3 sm:px-4">
         <Button
           type="button"
           variant="ghost"
@@ -157,14 +157,14 @@ export function AppShell() {
         </div>
       </header>
 
-      <div className="flex flex-1">
+      <div className="flex min-h-0 flex-1">
         <aside className="hidden w-[var(--layout-sidebar-width)] shrink-0 border-e bg-[var(--color-surface-default)] lg:block">
           <SidebarNav items={items} />
         </aside>
         <main
           id="main-content"
-          className="min-w-0 flex-1 p-4 sm:p-6"
-          tabIndex={-1}
+          className="custom-scrollbar relative min-w-0 flex-1 overflow-y-auto p-4 sm:p-6"
+          tabIndex={0}
         >
           <div className="mx-auto w-full max-w-[var(--layout-content-max)]">
             <Outlet />

@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatAssetNumber } from '@/shared/i18n/formatters'
 import { ApiError } from '@/shared/types/api'
@@ -94,7 +94,9 @@ export function DeleteAssetDialog({
           >
             {deleteAsset.isPending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            ) : (
+              <Trash2 className="size-4" aria-hidden="true" />
+            )}
             <span>{t('delete.confirm')}</span>
           </Button>
         </AlertDialogFooter>

@@ -19,6 +19,9 @@
     "description": "Every category is listed, including categories with no assets.",
     "tableCaption": "Exact asset counts by category",
     "labelColumn": "Category",
-    "countColumn": "Assets"
+    "countColumn": "Assets",
+    "other": "Other",
+    "showTable": "Show exact counts",
+    "hideTable": "Hide exact counts"
   }
 }

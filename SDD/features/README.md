@@ -1,4 +1,4 @@
-# Features
+﻿# Features
 
 | ID | Feature | Status | Depends on | Summary | Issue |
 |---|---|---|---|---|---|

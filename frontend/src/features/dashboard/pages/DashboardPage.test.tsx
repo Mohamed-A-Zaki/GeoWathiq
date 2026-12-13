@@ -9,8 +9,8 @@ import { SystemAdminRoute } from '@/app/router'
 import { i18n } from '@/shared/i18n'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useDashboardSummary } from '../api/useDashboardSummary'
-import type { DashboardSummary } from '../types'
-import { DashboardPage } from './DashboardPage'
+import type { DashboardCategoryCount, DashboardSummary } from '../types'
+import { DashboardPage, buildCategoryChartData } from './DashboardPage'
 
 vi.mock('../api/useDashboardSummary', () => ({
   useDashboardSummary: vi.fn(),
@@ -41,6 +41,18 @@ const EMPTY: DashboardSummary = {
     { id: 'cat-light', name: 'Light poles', count: 0 },
     { id: 'cat-sign', name: 'Signs', count: 0 },
   ],
+}
+
+// Ten categories in the API's name order, so the exact table must keep all ten
+// while the chart only charts the eight largest and aggregates the rest.
+const MANY: DashboardSummary = {
+  total: 55,
+  byStatus: SUMMARY.byStatus,
+  byCategory: Array.from({ length: 10 }, (_, index) => ({
+    id: `cat-${index + 1}`,
+    name: `Category ${index + 1}`,
+    count: 10 - index,
+  })),
 }
 
 function mockSummary(data: DashboardSummary) {
@@ -262,6 +274,36 @@ describe('DashboardPage', () => {
     }
   })
 
+  it('lists every category and toggles the exact table', async () => {
+    mockSummary(MANY)
+    const user = userEvent.setup()
+    renderPage()
+
+    const table = screen.getByTestId('category-table')
+    expect(table).toBeVisible()
+    expect(within(table).getByText('Category 10')).toBeInTheDocument()
+
+    const hide = screen.getByRole('button', { name: 'Hide exact counts' })
+    const region = document.getElementById('category-count-table')
+
+    expect(hide).toHaveAttribute('aria-expanded', 'true')
+    expect(hide).toHaveAttribute('aria-controls', 'category-count-table')
+    expect(region?.contains(table)).toBe(true)
+
+    await user.click(hide)
+
+    const show = screen.getByRole('button', { name: 'Show exact counts' })
+    expect(show).toHaveAttribute('aria-expanded', 'false')
+    expect(table).not.toBeVisible()
+
+    await user.click(show)
+
+    expect(
+      screen.getByRole('button', { name: 'Hide exact counts' }),
+    ).toHaveAttribute('aria-expanded', 'true')
+    expect(table).toBeVisible()
+  })
+
   it('shows a loading status while the summary is pending', () => {
     mockLoading()
     renderPage()
@@ -279,5 +321,62 @@ describe('DashboardPage', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(refetch).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('buildCategoryChartData', () => {
+  const TEN_CATEGORIES: DashboardCategoryCount[] = [
+    { id: 'c1', name: 'Alpha', count: 90 },
+    { id: 'c2', name: 'Bravo', count: 80 },
+    { id: 'c3', name: 'Charlie', count: 70 },
+    { id: 'c4', name: 'Delta', count: 60 },
+    { id: 'c5', name: 'Echo', count: 50 },
+    { id: 'c6', name: 'Foxtrot', count: 40 },
+    { id: 'c7', name: 'Golf', count: 30 },
+    { id: 'c8', name: 'Hotel', count: 20 },
+    { id: 'c9', name: 'India', count: 7 },
+    { id: 'c10', name: 'Juliett', count: 3 },
+  ]
+
+  it('charts the top eight and aggregates the rest into one Other bar', () => {
+    const data = buildCategoryChartData(TEN_CATEGORIES, 'Other')
+
+    expect(data).toHaveLength(9)
+    expect(data.slice(0, 8).map((datum) => datum.label)).toEqual([
+      'Alpha',
+      'Bravo',
+      'Charlie',
+      'Delta',
+      'Echo',
+      'Foxtrot',
+      'Golf',
+      'Hotel',
+    ])
+    expect(data.at(-1)).toMatchObject({
+      key: 'other',
+      label: 'Other',
+      value: 10,
+      color: 'var(--color-chart-3)',
+    })
+  })
+
+  it('does not add Other when there are eight or fewer categories', () => {
+    const data = buildCategoryChartData(TEN_CATEGORIES.slice(0, 8), 'Other')
+
+    expect(data).toHaveLength(8)
+    expect(data.some((datum) => datum.key === 'other')).toBe(false)
+  })
+
+  it('breaks count ties by name ascending', () => {
+    const data = buildCategoryChartData(
+      [
+        { id: 'beta', name: 'Beta', count: 5 },
+        { id: 'alpha', name: 'Alpha', count: 5 },
+        { id: 'gamma', name: 'Gamma', count: 9 },
+      ],
+      'Other',
+    )
+
+    expect(data.map((datum) => datum.label)).toEqual(['Gamma', 'Alpha', 'Beta'])
   })
 })

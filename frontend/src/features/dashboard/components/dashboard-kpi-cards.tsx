@@ -16,20 +16,24 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
   const { t, i18n } = useTranslation('dashboard')
   const { t: commonT } = useTranslation('common')
 
-  const valueClass = 'text-3xl font-semibold tabular-nums'
+  const valueClass =
+    'text-[length:var(--dashboard-kpi-value-font)] font-semibold tabular-nums'
 
   return (
     <div
       data-testid="kpi-cards"
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
-      <Card data-testid="kpi-total">
-        <CardHeader>
+      <Card
+        data-testid="kpi-total"
+        className="gap-1 py-[var(--dashboard-kpi-padding)]"
+      >
+        <CardHeader className="px-[var(--dashboard-kpi-padding)]">
           <CardTitle className="text-sm font-medium text-muted-foreground">
             {t('total')}
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="px-[var(--dashboard-kpi-padding)]">
           <p className={valueClass}>
             <span dir="ltr">
               {formatNumber(summary.total, undefined, i18n.language)}
@@ -39,13 +43,17 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
       </Card>
 
       {summary.byStatus.map(({ status, count }) => (
-        <Card key={status} data-testid={`kpi-${status}`}>
-          <CardHeader>
+        <Card
+          key={status}
+          data-testid={`kpi-${status}`}
+          className="gap-1 py-[var(--dashboard-kpi-padding)]"
+        >
+          <CardHeader className="px-[var(--dashboard-kpi-padding)]">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               {commonT(statusLabelKey(status))}
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-[var(--dashboard-kpi-padding)]">
             <p className={valueClass}>
               <span dir="ltr">
                 {formatNumber(count, undefined, i18n.language)}

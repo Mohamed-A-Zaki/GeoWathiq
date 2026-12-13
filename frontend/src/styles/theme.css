@@ -255,6 +255,18 @@
 
   --focus-width: var(--border-width-emphasis);
   --focus-offset: var(--spacing-1);
+
+  /* Component tokens - shell scrollbar (DS-025) */
+  --scrollbar-size: 8px;
+  --scrollbar-radius: var(--radius-full);
+  --scrollbar-track: var(--color-surface-subtle);
+  --scrollbar-thumb: var(--color-border-strong);
+  --scrollbar-thumb-hover: var(--color-neutral-700);
+
+  /* Component tokens - dashboard layout (DS-028, DS-029) */
+  --dashboard-kpi-padding: var(--spacing-3);
+  --dashboard-kpi-value-font: var(--text-2xl);
+  --dashboard-breakdown-height: 360px;
 }
 
 /*

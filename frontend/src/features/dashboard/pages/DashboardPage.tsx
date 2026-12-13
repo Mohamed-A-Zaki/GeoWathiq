@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -11,7 +12,11 @@ import {
 import { CountTable } from '../components/count-table'
 import { DashboardKpiCards } from '../components/dashboard-kpi-cards'
 import { statusLabelKey } from '../status'
-import type { DashboardAssetStatus, DashboardSummary } from '../types'
+import type {
+  DashboardAssetStatus,
+  DashboardCategoryCount,
+  DashboardSummary,
+} from '../types'
 
 const STATUS_CHART_COLORS: Record<DashboardAssetStatus, string> = {
   good: 'var(--color-chart-4)',
@@ -37,13 +42,42 @@ function statusChartData(
   }))
 }
 
-function categoryChartData(summary: DashboardSummary): CountBarDatum[] {
-  return summary.byCategory.map((category, index) => ({
+/**
+ * Ranks categories for the chart: count descending, then name ascending. Only
+ * the top N are charted; any remaining counts are aggregated into one "Other"
+ * bar (DS-028). The exact table keeps using the API's full name order.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- TASK-085 exports the pure chart builder beside its only component.
+export function buildCategoryChartData(
+  categories: readonly DashboardCategoryCount[],
+  otherLabel: string,
+  topN = 8,
+): CountBarDatum[] {
+  const ranked = [...categories].sort(
+    (left, right) =>
+      right.count - left.count || left.name.localeCompare(right.name),
+  )
+  const top = ranked.slice(0, topN).map((category, index) => ({
     key: category.id,
     label: category.name,
     value: category.count,
     color: CATEGORY_CHART_COLORS[index % CATEGORY_CHART_COLORS.length],
   }))
+  const remaining = ranked.slice(topN)
+
+  if (remaining.length === 0) {
+    return top
+  }
+
+  return [
+    ...top,
+    {
+      key: 'other',
+      label: otherLabel,
+      value: remaining.reduce((sum, category) => sum + category.count, 0),
+      color: 'var(--color-chart-3)',
+    },
+  ]
 }
 
 /**
@@ -56,20 +90,23 @@ export function DashboardPage() {
   const { t: commonT } = useTranslation('common')
   const summaryQuery = useDashboardSummary()
   const summary = summaryQuery.data
+  const [showCategoryTable, setShowCategoryTable] = useState(true)
 
   const statusChart = summary
     ? statusChartData(summary, (status) => commonT(statusLabelKey(status)))
     : []
-  const categoryChart = summary ? categoryChartData(summary) : []
+  const categoryChart = summary
+    ? buildCategoryChartData(summary.byCategory, t('byCategory.other'))
+    : []
   const statusRows = statusChart.map(({ key, label, value }) => ({
     key,
     label,
     count: value,
   }))
-  const categoryRows = categoryChart.map(({ key, label, value }) => ({
-    key,
-    label,
-    count: value,
+  const categoryRows = (summary?.byCategory ?? []).map((category) => ({
+    key: category.id,
+    label: category.name,
+    count: category.count,
   }))
 
   return (
@@ -139,13 +176,32 @@ export function DashboardPage() {
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
                 <CountBarChart data={categoryChart} testId="category-chart" />
-                <CountTable
-                  testId="category-table"
-                  caption={t('byCategory.tableCaption')}
-                  labelHeader={t('byCategory.labelColumn')}
-                  countHeader={t('byCategory.countColumn')}
-                  rows={categoryRows}
-                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="self-start"
+                  aria-expanded={showCategoryTable}
+                  aria-controls="category-count-table"
+                  onClick={() => setShowCategoryTable((visible) => !visible)}
+                >
+                  {showCategoryTable
+                    ? t('byCategory.hideTable')
+                    : t('byCategory.showTable')}
+                </Button>
+                <div
+                  id="category-count-table"
+                  hidden={!showCategoryTable}
+                  className="max-h-[var(--dashboard-breakdown-height)] overflow-y-auto"
+                >
+                  <CountTable
+                    testId="category-table"
+                    caption={t('byCategory.tableCaption')}
+                    labelHeader={t('byCategory.labelColumn')}
+                    countHeader={t('byCategory.countColumn')}
+                    rows={categoryRows}
+                  />
+                </div>
               </CardContent>
             </Card>
           </div>

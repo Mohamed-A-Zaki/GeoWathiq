@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2, LogOut } from 'lucide-react'
+import { Check, Loader2, LogOut } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
@@ -222,7 +222,9 @@ export function ChangePasswordPage() {
                       className="size-4 animate-spin"
                       aria-hidden="true"
                     />
-                  ) : null}
+                  ) : (
+                    <Check className="size-4" aria-hidden="true" />
+                  )}
                   <span>{t('changePassword.submit')}</span>
                 </Button>
               </form>

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
+import { Check, Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -178,7 +178,9 @@ export function CategoryDialog({
               >
                 {mutation.isPending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                ) : null}
+                ) : (
+                  <Check className="size-4" aria-hidden="true" />
+                )}
                 <span>{isEdit ? t('edit.submit') : t('create.submit')}</span>
               </Button>
             </DialogFooter>

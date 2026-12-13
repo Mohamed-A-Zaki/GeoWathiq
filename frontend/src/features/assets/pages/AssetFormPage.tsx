@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { PageHeader, PageHeaderBack } from '@/shared/components/page-header'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useAsset } from '../api/useAsset'
@@ -28,16 +29,12 @@ function AssetFormLayout({ title, subtitle, children }: AssetFormLayoutProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-1">
-        <Link
-          to="/assets"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {t('form.back')}
-        </Link>
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <p className="text-muted-foreground">{subtitle}</p>
-      </header>
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        backTo="/assets"
+        backLabel={t('form.back')}
+      />
       {children}
     </div>
   )
@@ -76,6 +73,7 @@ function EditAssetPage({ id }: { id: string }) {
   if (query.isError || !query.data) {
     return (
       <div className="flex flex-col gap-4">
+        <PageHeaderBack to="/assets" label={t('form.back')} />
         <Alert variant="error">
           <AlertTitle>{t('form.loadError.title')}</AlertTitle>
           <AlertDescription>
@@ -90,12 +88,6 @@ function EditAssetPage({ id }: { id: string }) {
             </Button>
           </AlertDescription>
         </Alert>
-        <Link
-          to="/assets"
-          className="text-sm text-muted-foreground underline-offset-4 hover:underline"
-        >
-          {t('form.back')}
-        </Link>
       </div>
     )
   }

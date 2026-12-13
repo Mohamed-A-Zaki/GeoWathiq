@@ -190,9 +190,33 @@ describe('AssetFormPage', () => {
     await i18n.changeLanguage('en')
   })
 
+  it('shows the page header with an icon-only back control on create', () => {
+    renderForm()
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Add asset',
+    )
+    expect(
+      screen.getByText('Register a new asset with its photo and location.'),
+    ).toBeInTheDocument()
+
+    const back = screen.getByRole('link', { name: 'Back to assets' })
+
+    expect(back).toHaveAttribute('href', '/assets')
+    expect(back.querySelector('svg')).not.toBeNull()
+    expect(back.textContent).toBe('')
+    expect(screen.queryByText('Back to assets')).not.toBeInTheDocument()
+  })
+
   it('creates an asset with the required fields and returns to the list', async () => {
     const user = userEvent.setup()
     renderForm()
+
+    expect(
+      screen
+        .getByRole('button', { name: 'Save asset' })
+        .querySelector('svg.lucide-check'),
+    ).not.toBeNull()
 
     const file = await fillRequiredFields(user)
 
@@ -260,11 +284,22 @@ describe('AssetFormPage', () => {
     const user = userEvent.setup()
     renderForm(`/assets/${ASSET.id}/edit`)
 
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Edit asset',
+    )
+    expect(
+      screen.getByText('Update the asset details, location, or photo.'),
+    ).toBeInTheDocument()
     expect(screen.getByLabelText(/^Name/)).toHaveValue('Street light 12')
     expect(screen.getByText('AST-000001')).toHaveAttribute('dir', 'ltr')
     expect(
       screen.getByText(formatDate(ASSET.createdAt, undefined, 'en')),
     ).toBeInTheDocument()
+    expect(
+      screen
+        .getByRole('button', { name: 'Save changes' })
+        .querySelector('svg.lucide-check'),
+    ).not.toBeNull()
 
     const name = screen.getByLabelText(/^Name/)
     await user.clear(name)
@@ -300,6 +335,22 @@ describe('AssetFormPage', () => {
     expect(await screen.findByText('Asset list')).toBeInTheDocument()
   })
 
+  it('keeps the icon-only back control on the edit load error', () => {
+    vi.mocked(useAsset).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useAsset>)
+    renderForm(`/assets/${ASSET.id}/edit`)
+
+    const back = screen.getByRole('link', { name: 'Back to assets' })
+
+    expect(back).toHaveAttribute('href', '/assets')
+    expect(back.querySelector('svg')).not.toBeNull()
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(0)
+  })
+
   it('sends a replaced photo when editing an asset', async () => {
     vi.mocked(useAsset).mockReturnValue({
       data: ASSET,
@@ -320,6 +371,22 @@ describe('AssetFormPage', () => {
     expect(updateMutate).toHaveBeenCalledTimes(1)
     const variables = updateMutate.mock.calls[0][0] as Record<string, unknown>
     expect(variables).toMatchObject({ id: ASSET.id, photo: file })
+  })
+
+  it('replaces the save check with the spinner while pending', () => {
+    vi.mocked(useCreateAsset).mockReturnValue({
+      mutate: createMutate,
+      isPending: true,
+    } as unknown as ReturnType<typeof useCreateAsset>)
+    renderForm()
+
+    const submit = screen.getByRole('button', { name: 'Save asset' })
+
+    expect(submit).toBeDisabled()
+    expect(submit).toHaveAttribute('aria-busy', 'true')
+    expect(submit).toHaveTextContent('Save asset')
+    expect(submit.querySelector('svg.lucide-check')).toBeNull()
+    expect(submit.querySelector('svg.animate-spin')).not.toBeNull()
   })
 
   it('maps a server validation error to the matching field', async () => {

@@ -33,6 +33,12 @@ responsive ([PRD-005](../prds/PRD-005-responsive-web-access.md)).
 - The scroll container is the `<main>` landmark; each page renders a
   [Page header](components.md#page-header) (optional back control, title,
   subtitle, primary action) then its content.
+- `<main>` is also the containing block and clipping boundary for its content,
+  including absolutely positioned descendants such as visually hidden labels
+  ([DS-030](README.md#ds-030)). No descendant may extend the document scroll
+  area: on shell routes the document scroll height equals the viewport height.
+  This keeps the document body from scrolling the app shell even when a page's
+  content, pagination, or overlays are taller than the viewport.
 - The main region uses the thin neutral custom scrollbar (`scrollbar.*`); the
   track and thumb are always visible, hover only increases thumb contrast.
 - Navigation is hidden or disabled by role: Viewers do not see admin-only items

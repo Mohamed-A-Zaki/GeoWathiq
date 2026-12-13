@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
@@ -70,7 +70,9 @@ export function DeleteUserDialog({
           >
             {deleteUser.isPending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : null}
+            ) : (
+              <Trash2 className="size-4" aria-hidden="true" />
+            )}
             <span>{t('users.delete.confirm')}</span>
           </Button>
         </AlertDialogFooter>
