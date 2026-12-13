@@ -515,16 +515,44 @@ describe('UsersPage', () => {
 
   it('keeps the inline error and shows no success toast when create fails', async () => {
     const user = userEvent.setup()
+    const error = new Error('boom')
+    const mutate = vi.fn(
+      (
+        _values: unknown,
+        options?: {
+          onSuccess?: () => void
+          onError?: (error: unknown) => void
+        },
+      ) => {
+        options?.onError?.(error)
+      },
+    )
     vi.mocked(useCreateUser).mockReturnValue({
       isPending: false,
-      error: new Error('boom'),
-      mutate: vi.fn(),
+      error,
+      mutate,
     } as unknown as ReturnType<typeof useCreateUser>)
 
     renderPage()
     await user.click(screen.getByRole('button', { name: 'Add user' }))
     const dialog = screen.getByRole('dialog')
+    await user.type(
+      within(dialog).getByPlaceholderText('e.g. Field Inspector'),
+      'New User',
+    )
+    await user.type(
+      within(dialog).getByPlaceholderText('Enter your email'),
+      'new@example.com',
+    )
+    await user.type(
+      within(dialog).getByPlaceholderText('Enter a password'),
+      'secret',
+    )
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Create user' }),
+    )
 
+    expect(mutate).toHaveBeenCalledTimes(1)
     expect(
       within(dialog).getByText('Something went wrong. Try again.'),
     ).toBeInTheDocument()

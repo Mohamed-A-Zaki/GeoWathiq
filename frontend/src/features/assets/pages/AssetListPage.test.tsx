@@ -419,6 +419,7 @@ describe('AssetListPage', () => {
     mockDeleteMutation(
       new ApiError('ASSET_NOT_FOUND', 'Asset not found', undefined, 404),
     )
+    deleteMutate.mockImplementation(() => {})
     const user = userEvent.setup()
     mockAssetsResult({ items: ASSETS, total: 45, page: 1 })
 
@@ -428,6 +429,9 @@ describe('AssetListPage', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
 
     const dialog = await screen.findByRole('alertdialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Delete' }))
+
+    expect(deleteMutate).toHaveBeenCalledTimes(1)
     expect(
       within(dialog).getByText('The asset no longer exists.'),
     ).toBeInTheDocument()

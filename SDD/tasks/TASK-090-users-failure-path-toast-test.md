@@ -1,6 +1,6 @@
 # TASK-090: Users failure-path toast test
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-13
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Fix
@@ -50,3 +50,29 @@ The review of [TASK-087](TASK-087-users-action-success-toasts.md) found that `ke
 
 ## Spec changes
 None. This is a test-only fix for the review of [TASK-087](TASK-087-users-action-success-toasts.md).
+
+## Implementation record
+
+- **Started:** 2026-12-13
+- **Finished:** 2026-12-13
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| frontend/src/features/users/pages/UsersPage.test.tsx | Modified | The create-failure test now fills and submits the form with a failing mutation that calls `onError` and never `onSuccess`, then asserts the inline Alert stays and no success toast is shown (How steps 1-3). |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a create attempt fails, When the dialog submits, Then the mocked mutation runs, no success toast is shown, and the inline error Alert remains. | `UsersPage.test.tsx > keeps the inline error and shows no success toast when create fails` | Pass |
+| 2 | Given a success toast is moved onto the submit or error path, When this test runs, Then it fails. | Temporarily added `toast.success('x')` to the dialog's `onError`; the test failed with `expected "vi.fn()" to not be called at all, but actually been called 1 times`; reverted the temporary change. | Pass |
+| 3 | Given the change is complete, When type check, lint, format check, and tests run in `frontend/`, Then all pass. | `yarn typecheck`, `yarn lint`, `yarn format:check`, `yarn test` | Pass |
+
+Commands run: `yarn test src/features/users/pages/UsersPage.test.tsx` : 16 passed; `yarn typecheck` : passed; `yarn lint` : passed; `yarn format:check` : passed; `yarn test` : 21 files, 143 tests passed.
+
+### Deviations
+- None.
+
+### Follow-ups
+- None.

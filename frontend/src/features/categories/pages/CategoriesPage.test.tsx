@@ -471,16 +471,36 @@ describe('CategoriesPage', () => {
 
   it('keeps the inline error and shows no success toast when create fails', async () => {
     const user = userEvent.setup()
+    const error = new Error('boom')
+    const mutate = vi.fn(
+      (
+        _values: unknown,
+        options?: {
+          onSuccess?: () => void
+          onError?: (error: unknown) => void
+        },
+      ) => {
+        options?.onError?.(error)
+      },
+    )
     vi.mocked(useCreateCategory).mockReturnValue({
-      mutate: vi.fn(),
+      mutate,
       isPending: false,
-      error: new Error('boom'),
+      error,
     } as unknown as ReturnType<typeof useCreateCategory>)
 
     renderPage()
     await user.click(screen.getByRole('button', { name: 'Add category' }))
     const dialog = await screen.findByRole('dialog')
+    await user.type(
+      within(dialog).getByPlaceholderText('e.g. Light poles'),
+      'New category',
+    )
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Create category' }),
+    )
 
+    expect(mutate).toHaveBeenCalledTimes(1)
     expect(
       within(dialog).getByText('Something went wrong. Try again.'),
     ).toBeInTheDocument()
