@@ -200,3 +200,7 @@ This project is built from approved specs, one feature at a time, under
 
 `SDD/` holds specifications and the plan only; application code lives at the
 project root.
+
+## License
+
+Released under the [MIT License](LICENSE).
