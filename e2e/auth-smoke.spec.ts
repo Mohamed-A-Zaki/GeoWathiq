@@ -108,6 +108,7 @@ test.describe('sign-in and role denial smoke', () => {
         page.getByRole('navigation', { name: 'Main navigation' }),
       ).toBeVisible()
     }
+    await page.waitForURL((url) => url.pathname === '/')
 
     const adminCookie = (await page.context().cookies()).find(
       (cookie) => cookie.name === 'gw_session',
@@ -147,9 +148,11 @@ test.describe('sign-in and role denial smoke', () => {
       await expect(
         page.getByRole('navigation', { name: 'Main navigation' }),
       ).toBeVisible()
+      await expect(page).toHaveURL(/\/assets$/)
 
       // Admin-only navigation is filtered out for a Viewer (PRD-002, PRD-008).
       await expect(page.getByRole('link', { name: 'Users' })).toHaveCount(0)
+      await expect(page.getByRole('link', { name: 'Home' })).toHaveCount(0)
 
       // A direct visit is denied with the 403 page, not the users screen.
       await page.goto('/users')
@@ -158,15 +161,14 @@ test.describe('sign-in and role denial smoke', () => {
         page.getByRole('heading', { name: 'Not authorized' }),
       ).toBeVisible()
 
-      // Assets stays available to the Viewer. The assets page itself arrives
-      // with FEAT-002, so this proves the link and the shell remain reachable.
+      // Opening `/` redirects the Viewer to the assets page (PRD-037).
       await page.goto('/')
-      const assetsLink = page
-        .getByRole('navigation', { name: 'Main navigation' })
-        .getByRole('link', { name: 'Assets' })
-      await expect(assetsLink).toBeVisible()
-      await assetsLink.click()
-      await expect(page).not.toHaveURL(/\/403$/)
+      await expect(page).toHaveURL(/\/assets$/)
+      await expect(
+        page
+          .getByRole('navigation', { name: 'Main navigation' })
+          .getByRole('link', { name: 'Assets' }),
+      ).toBeVisible()
     } finally {
       if (viewerId && adminCookie) {
         const deletion = await request.delete(`${API_URL}/users/${viewerId}`, {

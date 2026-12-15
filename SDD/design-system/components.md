@@ -208,6 +208,33 @@ Card, Dialog, Toast, Empty state. Feature screens below add their specifics.
 - **Do:** keep back, title, and the page action on one row that wraps on mobile.
   **Don't:** put a back button on a top-level list page.
 
+## Dashboard home
+
+- **Library:** composed layout using the page header pattern, shadcn `Badge`
+  and existing `Card`, plus the dashboard KPI tiles, [charts](README.md#ds-022),
+  and breakdown cards.
+- **Order:** page header → quick-access cards → KPI tiles → by-status and
+  by-category cards ([DS-032](README.md#ds-032)).
+- **Header:** one `h1` with the Dashboard title, a welcome line that includes the
+  signed-in user's name, and the user's role as a `Badge` (`variant="secondary"`).
+- **Quick-access cards:** a section with a heading and a responsive card-link
+  grid for Assets, Map, Users, and Categories only; never a card for the current
+  Dashboard page. Each card repeats the old home card-link pattern: icon in a
+  muted square on the inline-start, localized section name, and a directional
+  arrow on the inline-end that mirrors in RTL. Cards use the existing border,
+  card background, muted surface, `radius.md`, hover tokens, and
+  `layout.touch.target.min`.
+- **Tokens:** reuse existing tokens only; no new colors, fonts, spacing values,
+  or component tokens.
+- **A11y:** the quick-access section is labelled by its heading; every card is a
+  real link named by its section label; the decorative icon and arrow are
+  `aria-hidden`; the role badge exposes the localized role text.
+- **RTL:** use logical properties (`ms-auto`, `start`/`end`); the arrow mirrors;
+  no physical left/right values.
+- **Do:** keep the indicator loading, error/retry, empty, and zero-count states
+  intact below the quick-access section. **Don't:** add a card for Dashboard
+  itself or stretch the compact KPI tiles.
+
 ## Language switch
 
 - **Library:** shadcn `DropdownMenu` or a two-item segmented control.

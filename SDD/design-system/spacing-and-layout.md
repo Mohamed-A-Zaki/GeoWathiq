@@ -52,7 +52,7 @@ responsive ([PRD-005](../prds/PRD-005-responsive-web-access.md)).
 | **Form** (asset, account, category) | Single column, `layout.content.max`; grouped fields; sticky action bar on mobile. |
 | **Map** | Full-bleed map region + collapsible filter panel; marker detail as a side panel/drawer. |
 | **Auth** | Centered card on `color.surface.subtle`, max one column. |
-| **Dashboard** | Compact KPI row (total + by-status, four tiles) above a fixed-height by-category breakdown with an internal scroll; the chart shows the top N (default 8) with the rest in "Other", and a collapsible exact-count table lists every category. Gaps are `space.4` and cards never stretch ([DS-028](README.md#ds-028), [DS-029](README.md#ds-029)). |
+| **Dashboard** | Welcome + role page header, then a responsive quick-access card grid (Assets, Map, Users, Categories), then a compact KPI row (total + by-status, four tiles) above a fixed-height by-category breakdown with an internal scroll; the chart shows the top N (default 8) with the rest in "Other", and a collapsible exact-count table lists every category. Gaps are `space.4` and cards never stretch ([DS-028](README.md#ds-028), [DS-029](README.md#ds-029), [DS-032](README.md#ds-032)). |
 
 ## Density and touch
 

@@ -19,7 +19,6 @@
     },
     "nav": {
       "label": "Main navigation",
-      "home": "Home",
       "assets": "Assets",
       "map": "Map",
       "users": "Users",
@@ -30,12 +29,6 @@
       "label": "Account menu",
       "signOut": "Sign out"
     }
-  },
-  "home": {
-    "title": "Home",
-    "welcome": "Welcome, {{name}}.",
-    "roleTitle": "Your role",
-    "sectionsTitle": "Sections you can open"
   },
   "filters": {
     "label": "Asset filters",

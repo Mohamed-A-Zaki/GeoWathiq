@@ -11,7 +11,7 @@ section of the TDRs in this folder. For each question it lists:
 
 Legend: ✅ = marked in the source TDR in that column, — = not marked.
 
-Source generated on 2026-12-15 from the TDRs in [`SDD/tdrs/`](README.md).
+Source generated on 2026-12-15 from the TDRs in [`SDD/tdrs/`](../tdrs/README.md).
 
 ---
 
@@ -19,13 +19,13 @@ Source generated on 2026-12-15 from the TDRs in [`SDD/tdrs/`](README.md).
 
 | TDR | Topic | Recommended | Your choice |
 |---|---|---|---|
-| [TDR-012](TDR-012-rest-api-openapi.md) | API style between frontend and backend | A | **A** |
-| [TDR-013](TDR-013-typeorm-migrations.md) | Data modeling and migrations | A | **A** |
-| [TDR-014](TDR-014-stateless-jwt-cookie.md) Q1 | Where session state is kept | A | **B** |
-| [TDR-014](TDR-014-stateless-jwt-cookie.md) Q2 | Reconciling persistent session with stateless JWT | A | **A** |
-| [TDR-015](TDR-015-leaflet-openstreetmap.md) | Mapping library and tiles | A | **A** |
-| [TDR-016](TDR-016-photo-storage-local-disk.md) | Where asset photos are stored | A | **A** |
-| [TDR-017](TDR-017-local-only-deferred-hosting.md) | Hosting/deployment target | A | **C** (local only for now) |
+| [TDR-012](../tdrs/TDR-012-rest-api-openapi.md) | API style between frontend and backend | A | **A** |
+| [TDR-013](../tdrs/TDR-013-typeorm-migrations.md) | Data modeling and migrations | A | **A** |
+| [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md) Q1 | Where session state is kept | A | **B** |
+| [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md) Q2 | Reconciling persistent session with stateless JWT | A | **A** |
+| [TDR-015](../tdrs/TDR-015-leaflet-openstreetmap.md) | Mapping library and tiles | A | **A** |
+| [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md) | Where asset photos are stored | A | **A** |
+| [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md) | Hosting/deployment target | A | **C** (local only for now) |
 
 Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in total.
 
@@ -33,7 +33,7 @@ Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in 
 
 ## Technical decisions
 
-### [TDR-012](TDR-012-rest-api-openapi.md) — REST API with OpenAPI documentation
+### [TDR-012](../tdrs/TDR-012-rest-api-openapi.md) — REST API with OpenAPI documentation
 
 **Status:** Approved · **Date:** 2026-12-11
 
@@ -48,7 +48,7 @@ Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in 
 
 **Outcome:** Approved: option A chosen.
 
-### [TDR-013](TDR-013-typeorm-migrations.md) — Data modeling and migrations with TypeORM
+### [TDR-013](../tdrs/TDR-013-typeorm-migrations.md) — Data modeling and migrations with TypeORM
 
 **Status:** Approved · **Date:** 2026-12-11
 
@@ -63,7 +63,7 @@ Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in 
 
 **Outcome:** Approved: option A chosen.
 
-### [TDR-014](TDR-014-stateless-jwt-cookie.md) — Stateless JWT in an HTTP-only cookie with a user-existence check
+### [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md) — Stateless JWT in an HTTP-only cookie with a user-existence check
 
 **Status:** Approved · **Date:** 2026-12-11
 
@@ -89,7 +89,7 @@ Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in 
 
 **Outcome:** Approved: Q1 option B (Stateless JWT cookie) and Q2 option A (user-existence check).
 
-### [TDR-015](TDR-015-leaflet-openstreetmap.md) — Interactive map with Leaflet and OpenStreetMap
+### [TDR-015](../tdrs/TDR-015-leaflet-openstreetmap.md) — Interactive map with Leaflet and OpenStreetMap
 
 **Status:** Approved · **Date:** 2026-12-11
 
@@ -104,7 +104,7 @@ Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in 
 
 **Outcome:** Approved: option A chosen.
 
-### [TDR-016](TDR-016-photo-storage-local-disk.md) — Asset photo storage on local disk with a storage abstraction
+### [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md) — Asset photo storage on local disk with a storage abstraction
 
 **Status:** Approved · **Date:** 2026-12-11
 
@@ -118,7 +118,7 @@ Totals: **21 TDRs**, **6 TDRs with option-based questions**, **7 questions** in 
 
 **Outcome:** Approved: option A chosen.
 
-### [TDR-017](TDR-017-local-only-deferred-hosting.md) — Local-only runtime for now (production hosting deferred)
+### [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md) — Local-only runtime for now (production hosting deferred)
 
 **Status:** Approved · **Date:** 2026-12-11
 
@@ -141,18 +141,18 @@ business/technical description or was an assumed default confirmed by you.
 
 | TDR | Title | Notes |
 |---|---|---|
-| [TDR-001](TDR-001-typescript.md) | Use TypeScript across frontend and backend | Provided by the user; no options were offered. |
-| [TDR-002](TDR-002-react-vite-spa.md) | Frontend is a React SPA built with Vite | Provided by the user; no options were offered. |
-| [TDR-003](TDR-003-tailwind-v4.md) | Styling with Tailwind CSS v4 | Provided by the user; no options were offered. |
-| [TDR-004](TDR-004-shadcn-ui.md) | UI components from shadcn/ui | Provided by the user; no options were offered. |
-| [TDR-005](TDR-005-zustand.md) | Client state with Zustand | Provided by the user; no options were offered. |
-| [TDR-006](TDR-006-tanstack-query.md) | Server state and data fetching with TanStack Query | Provided by the user; no options were offered. |
-| [TDR-007](TDR-007-nestjs-v12.md) | Backend on NestJS v12 | Provided by the user; no options were offered. |
-| [TDR-008](TDR-008-postgres-postgis.md) | PostgreSQL with PostGIS | Provided by the user; no options were offered. |
-| [TDR-009](TDR-009-http-only-cookie-auth.md) | Authentication carried in an HTTP-only cookie | Provided by the user; no options were offered. |
-| [TDR-010](TDR-010-repo-layout-separate-folders.md) | Separate frontend and backend folders in one repository | Provided by the user; no options were offered. |
-| [TDR-011](TDR-011-scaffolding-clis.md) | Scaffold projects with the official Vite and NestJS CLIs | Provided by the user; no options were offered. |
-| [TDR-018](TDR-018-password-hashing-argon2id.md) | Password hashing with Argon2id | Assumed default, confirmed by the user in the summary. |
-| [TDR-019](TDR-019-i18n-react-i18next.md) | Internationalization with react-i18next (Arabic-first, RTL/LTR) | Assumed default, confirmed by the user in the summary. |
-| [TDR-020](TDR-020-testing-strategy.md) | Testing with Vitest, Jest/Supertest, and Playwright | Assumed default, confirmed by the user in the summary. |
-| [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Linting and formatting with ESLint and Prettier | Assumed default, confirmed by the user in the summary. |
+| [TDR-001](../tdrs/TDR-001-typescript.md) | Use TypeScript across frontend and backend | Provided by the user; no options were offered. |
+| [TDR-002](../tdrs/TDR-002-react-vite-spa.md) | Frontend is a React SPA built with Vite | Provided by the user; no options were offered. |
+| [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | Styling with Tailwind CSS v4 | Provided by the user; no options were offered. |
+| [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | UI components from shadcn/ui | Provided by the user; no options were offered. |
+| [TDR-005](../tdrs/TDR-005-zustand.md) | Client state with Zustand | Provided by the user; no options were offered. |
+| [TDR-006](../tdrs/TDR-006-tanstack-query.md) | Server state and data fetching with TanStack Query | Provided by the user; no options were offered. |
+| [TDR-007](../tdrs/TDR-007-nestjs-v12.md) | Backend on NestJS v12 | Provided by the user; no options were offered. |
+| [TDR-008](../tdrs/TDR-008-postgres-postgis.md) | PostgreSQL with PostGIS | Provided by the user; no options were offered. |
+| [TDR-009](../tdrs/TDR-009-http-only-cookie-auth.md) | Authentication carried in an HTTP-only cookie | Provided by the user; no options were offered. |
+| [TDR-010](../tdrs/TDR-010-repo-layout-separate-folders.md) | Separate frontend and backend folders in one repository | Provided by the user; no options were offered. |
+| [TDR-011](../tdrs/TDR-011-scaffolding-clis.md) | Scaffold projects with the official Vite and NestJS CLIs | Provided by the user; no options were offered. |
+| [TDR-018](../tdrs/TDR-018-password-hashing-argon2id.md) | Password hashing with Argon2id | Assumed default, confirmed by the user in the summary. |
+| [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md) | Internationalization with react-i18next (Arabic-first, RTL/LTR) | Assumed default, confirmed by the user in the summary. |
+| [TDR-020](../tdrs/TDR-020-testing-strategy.md) | Testing with Vitest, Jest/Supertest, and Playwright | Assumed default, confirmed by the user in the summary. |
+| [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md) | Linting and formatting with ESLint and Prettier | Assumed default, confirmed by the user in the summary. |

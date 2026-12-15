@@ -65,9 +65,24 @@ test.describe("dashboard", () => {
       outId = cleanup.asset(out.id);
 
       await page.goto("/dashboard");
+      await page.waitForURL((url) => url.pathname === "/");
       await expect(
         page.getByRole("heading", { name: "Dashboard" }),
       ).toBeVisible();
+      await expect(page.getByText(/^Welcome, .+\.$/)).toBeVisible();
+      await expect(
+        page.getByText("System Admin", { exact: true }),
+      ).toBeVisible();
+      const quickLinks = page.getByRole("region", { name: "Quick access" });
+      await expect(quickLinks.getByRole("link", { name: "Assets" })).toBeVisible();
+      await expect(quickLinks.getByRole("link", { name: "Map" })).toBeVisible();
+      await expect(quickLinks.getByRole("link", { name: "Users" })).toBeVisible();
+      await expect(
+        quickLinks.getByRole("link", { name: "Categories" }),
+      ).toBeVisible();
+      await expect(
+        quickLinks.getByRole("link", { name: "Dashboard" }),
+      ).toHaveCount(0);
 
       const totalCard = page.getByTestId("kpi-total");
       await expect(totalCard).toBeVisible();

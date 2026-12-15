@@ -5,10 +5,10 @@ import { AssetFormPage, AssetListPage } from '@/features/assets'
 import { ChangePasswordPage, LoginPage } from '@/features/auth'
 import { CategoriesPage } from '@/features/categories'
 import { UsersPage } from '@/features/users'
+import { isSystemAdmin } from '@/shared/lib/roles'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { AppShell } from './layouts/AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
-import { HomePage } from './pages/HomePage'
 import { UnauthorizedPage } from './pages/UnauthorizedPage'
 
 // Keep the map page out of the initial bundle and load it on demand.
@@ -80,12 +80,26 @@ function ChangePasswordRoute() {
 }
 
 /**
+ * Role-based landing at `/`: a System Admin renders the lazy dashboard home and
+ * a Viewer is sent to the asset registry (PRD-037, ARCH-039).
+ */
+export function LandingRoute() {
+  const role = useSessionStore((state) => state.user?.role)
+
+  if (isSystemAdmin(role)) {
+    return <DashboardRoute />
+  }
+
+  return <Navigate to="/assets" replace />
+}
+
+/**
  * Admin-only area guard: a Viewer is sent to the 403 page (PRD-002, How step 2).
  */
 export function SystemAdminRoute({ children }: { children: ReactNode }) {
   const role = useSessionStore((state) => state.user?.role)
 
-  if (role !== 'system_admin') {
+  if (!isSystemAdmin(role)) {
     return <Navigate to="/403" replace />
   }
 
@@ -105,14 +119,14 @@ const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <LandingRoute /> },
       { path: 'assets', element: <AssetListPage /> },
       { path: 'map', element: <MapRoute /> },
       {
         path: 'dashboard',
         element: (
           <SystemAdminRoute>
-            <DashboardRoute />
+            <Navigate to="/" replace />
           </SystemAdminRoute>
         ),
       },
