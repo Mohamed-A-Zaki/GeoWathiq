@@ -1,6 +1,6 @@
 # Client confirmation register (v2 baseline)
 
-- **Status:** Draft for project-owner review; not sent
+- **Status:** Partially answered; the first answers are recorded, and the remaining questions await the owner
 - **Date:** 2026-12-15
 - **Business owner:** To be confirmed (client/business owner)
 - **Technical owner:** To be confirmed (delivery team)
@@ -9,19 +9,25 @@
 - **Process:** [PROCESS.md](../PROCESS.md)
 - **Client-facing Arabic version:** [CLIENT-CONFIRMATION.ar.md](CLIENT-CONFIRMATION.ar.md)
 
-> A recommendation is not a decision. A question is `Approved` only when the owner's written answer is recorded below: who answered, the date, the channel, and the answer itself.
+> A recommendation is not a decision. A question is `Approved` only when the owner's written answer is recorded: who answered, the date, the channel, and the answer itself.
+
+## Answer record
+
+**Send-ready sheet (Arabic, for forwarding to the client):** [CLIENT-QUESTIONS-2026-12-15.ar.md](CLIENT-QUESTIONS-2026-12-15.ar.md) — the 22 open questions with options, recommendations, and answer lines.
+
+The first round of answers was received on **2026-12-15** and is recorded in [ANSWERS-2026-12-15.md](ANSWERS-2026-12-15.md). The question blocks below remain the original offer; the answer log records the owner's decisions and the v2 PRD that carries each one. Answered: BQ-003, BQ-004, BQ-005, BQ-007, BQ-008, BQ-009, BQ-011, BQ-012, BQ-014, BQ-015, BQ-016, BQ-017, BQ-022, BQ-026, BQ-027, BQ-030, and the [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) pagination questions. BQ-035 to BQ-038 are new questions from the v2 review and are also open. Everything else in this register is still open.
 
 ## 0. How to answer
 
 1. Read each question and choose one option by its letter. If none fits, write your own answer.
 2. Write the answer in the **Answer** line, with the name/role of the person answering, the date, and the channel (meeting, email, letter).
-3. Round 1 (BQ-001 to BQ-020) blocks the PRDs. Round 2 (BQ-021 to BQ-034) blocks the design and planning. TQ questions are for the technical owner and can be answered in parallel.
+3. Round 1 (BQ-001 to BQ-020) blocks the PRDs. Round 2 (BQ-021 to BQ-034) blocks the design and planning. BQ-035 to BQ-038 were added in the v2 review and are answered with Round 2. TQ questions are for the technical owner and can be answered in parallel.
 4. If a question is not decided yet, say so; it stays `Not approved` and nothing is built on it.
 5. Sign the sign-off at the end. The signed register is the source of truth for the new PRDs.
 
 The register was built from the client brief and the archived v1 baseline. The v1 decisions are **candidates**, not confirmations.
 
-**At a glance:** 34 business questions (20 blocking the PRDs, 14 blocking design and planning), 12 technical questions, and 15 assumptions.
+**At a glance:** 38 business questions (20 blocking the PRDs, 14 before design and planning, 4 added in the v2 review), 12 technical questions, and 15 assumptions.
 
 ## 1. Gap analysis
 
@@ -688,6 +694,74 @@ These questions can wait until Round 1 is answered; they block the design and pl
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
+### BQ-035: Landing page after sign-in
+
+**Question:** Where does each role land after sign-in now that the dashboard is visible to both roles?
+
+**Why it matters:** v1 sent the System Admin to the dashboard and the Viewer to the asset list; the shared dashboard makes the old routing inconsistent.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Both roles land on the dashboard; the dashboard is the home page and no separate home page remains | ✅ |
+| B | System Admin lands on the dashboard; Viewer lands on the asset list | |
+| C | Both roles land on a separate home page with links to the sections | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-036: Permissions model
+
+**Question:** Does "permissions" mean the two roles in the brief, or per-user granular permissions?
+
+**Why it matters:** The brief names two user types. Granular permissions change the account screens, the data model, and the test scope.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | The two roles only, as in the brief | ✅ |
+| B | The two roles plus per-user permissions | |
+| C | Role templates with per-user overrides | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-037: Account contact email
+
+**Question:** Is an email address needed as contact data even though sign-in is by username?
+
+**Why it matters:** v1 used email as the sign-in identifier. In v2 the username is the identifier; an email field would be optional contact data and affects the account fields and privacy.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | No email in the current scope | ✅ |
+| B | An optional email on each account | |
+| C | A required email on each account, not used for sign-in | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-038: Status of a new asset
+
+**Question:** Does a new asset start with a default status, or must the System Admin choose one before saving?
+
+**Why it matters:** The status vocabulary is fixed, but the entry point into it is not. A default speeds registration; a required choice forces a deliberate classification.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Defaults to Good; the System Admin may choose another status before saving | ✅ |
+| B | The System Admin must choose one of the three statuses; there is no default | |
+| C | Another default (write it) | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
 ## 4. Assumptions we will use unless you object
 
 These are safe defaults, not client decisions. They are listed so the client can object before the PRDs are written.
@@ -696,11 +770,11 @@ These are safe defaults, not client decisions. They are listed so the client can
 |---|---|---|
 | A-01 | The app is a responsive web application for desktop and mobile browsers | v1 PRD 005 |
 | A-02 | Arabic and English are both supported, with RTL/LTR layout; the preference is saved per user | v1 PRD 004 |
-| A-03 | The three statuses are fixed as in the brief; a new asset defaults to Good | v1 PRD 014 |
+| A-03 | The three statuses are fixed as in the brief; the default status and the allowed changes are open in [PRD-038](../prds/PRD-038-asset-status-assignment-and-changes.md) | v1 PRD 014 |
 | A-04 | An asset name is not unique; the asset number is the identity | v1 PRD 013 |
 | A-05 | Search is partial, case-insensitive, and Arabic-normalized (alef/hamza/taa marbuta variants) | v1 PRD 022 |
 | A-06 | Lists paginate at 10 rows, newest first, with sortable columns | v1 PRD 036 |
-| A-07 | The admin lands on a simple home/dashboard; the viewer lands on the asset list | v1 PRD 037 |
+| A-07 | Each role lands on a page it can access; the exact landing page is open in BQ-035 | v1 PRD 037 |
 | A-08 | Modern evergreen browsers (Chrome, Edge, Safari, Firefox); no Internet Explorer | - |
 | A-09 | WCAG 2.2 AA is the accessibility target | - |
 | A-10 | The time zone is Asia/Riyadh; dates are Gregorian unless BQ-031 changes it | - |
