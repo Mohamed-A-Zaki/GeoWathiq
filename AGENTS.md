@@ -8,6 +8,13 @@ A big project is organized as epics -> features -> tasks (optionally mirrored to
 
 Everything the process produces lives in `SDD/` (specs and plan only). Application code lives at the project root, laid out as `SDD/ARCHITECTURE.md` says.
 
+## Business confirmation gate (v2 baseline reset)
+
+- No spec decision is `Approved` without a recorded written answer from its owner: the client/business owner for business decisions, the technical owner for technical decisions. Record who answered, the date, the channel, and the answer itself.
+- An agent recommendation, a chat summary, or silence is not a decision.
+- Open questions are recorded with an ID (`BQ-NNN` for business, `TQ-NNN` for technical), their options, recommendation, owner, and status. Nothing is implemented on an unconfirmed decision.
+- The v1 baseline is archived at tag `v1-baseline`; the current work is on `baseline/v2`. The prototype is frozen until the new specs are confirmed. See `SDD/PROCESS.md`.
+
 ## How to work
 
 - Start with the `spec-driven-development` skill (in `.agents/skills`). It detects where the project is, runs the next step with the right skill, stops between steps to confirm, and asks only at decision points.
