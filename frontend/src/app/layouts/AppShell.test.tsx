@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -55,5 +55,59 @@ describe('AppShell', () => {
 
     expect(header).not.toHaveClass('sticky')
     expect(header).toHaveClass('shrink-0')
+  })
+
+  it('shows Dashboard at / plus the other admin sections and no Home item', () => {
+    renderShell()
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation',
+    })
+    const links = within(navigation).getAllByRole('link')
+
+    expect(
+      links.map((link) => ({
+        name: link.textContent,
+        href: link.getAttribute('href'),
+      })),
+    ).toEqual([
+      { name: 'Dashboard', href: '/' },
+      { name: 'Assets', href: '/assets' },
+      { name: 'Map', href: '/map' },
+      { name: 'Users', href: '/users' },
+      { name: 'Categories', href: '/categories' },
+    ])
+    expect(
+      within(navigation).queryByRole('link', { name: 'Home' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows only Assets and Map for a Viewer', () => {
+    useSessionStore.setState({
+      user: {
+        id: 'user-1',
+        name: 'Test Viewer',
+        email: 'viewer@example.com',
+        role: 'viewer',
+        mustChangePassword: false,
+      },
+      status: 'authenticated',
+    })
+    renderShell()
+
+    const navigation = screen.getByRole('navigation', {
+      name: 'Main navigation',
+    })
+    const links = within(navigation).getAllByRole('link')
+
+    expect(
+      links.map((link) => ({
+        name: link.textContent,
+        href: link.getAttribute('href'),
+      })),
+    ).toEqual([
+      { name: 'Assets', href: '/assets' },
+      { name: 'Map', href: '/map' },
+    ])
   })
 })

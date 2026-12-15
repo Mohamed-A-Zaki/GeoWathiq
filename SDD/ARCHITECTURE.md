@@ -5,9 +5,9 @@
 This is the single architecture record for GeoWathiq (جيو واثق): where every kind
 of file lives, how it is named, and which layer may depend on which. It follows
 the Approved specs: [TDR-001](tdrs/TDR-001-typescript.md)–[TDR-021](tdrs/TDR-021-lint-format-eslint-prettier.md),
-[PRD-001](prds/PRD-001-user-roles-and-permissions.md)–[PRD-035](prds/PRD-035-forced-initial-password-change.md),
-[SDD/DATABASE.md](DATABASE.md) ([DB-001](DATABASE.md#db-001)–[DB-013](DATABASE.md#db-013)), and the
-[design system](design-system/README.md) ([DS-001](design-system/README.md#ds-001)–[DS-022](design-system/README.md#ds-022)). All inputs were
+[PRD-001](prds/PRD-001-user-roles-and-permissions.md)–[PRD-037](prds/PRD-037-role-based-landing-dashboard-home.md),
+[SDD/DATABASE.md](DATABASE.md) ([DB-001](DATABASE.md#db-001)–[DB-014](DATABASE.md#db-014)), and the
+[design system](design-system/README.md) ([DS-001](design-system/README.md#ds-001)–[DS-032](design-system/README.md#ds-032)). All inputs were
 present. No section is omitted. Names of tables/modules/components match their
 specs; the one naming difference (`accounts` vs `users`) is resolved by
 [ARCH-036](#decision-log).
@@ -90,7 +90,7 @@ GeoWathiq/
 | categories | [PRD-015](prds/PRD-015-asset-category-management.md), [PRD-016](prds/PRD-016-asset-category-fields-and-uniqueness.md), [PRD-019](prds/PRD-019-asset-category-deletion-when-in-use.md) | `asset_categories` ([DB-009](DATABASE.md#db-009), [DB-010](DATABASE.md#db-010), [DB-012](DATABASE.md#db-012)) | `frontend/src/features/categories/`, `backend/src/modules/categories/` | Table, Dialog, Form field | [ARCH-003](#decision-log) |
 | assets | [PRD-013](prds/PRD-013-asset-core-data-fields.md), [PRD-014](prds/PRD-014-asset-statuses.md), [PRD-017](prds/PRD-017-asset-number-generation.md), [PRD-018](prds/PRD-018-asset-deletion.md), [PRD-020](prds/PRD-020-asset-photo.md), [PRD-021](prds/PRD-021-asset-location-requirement.md), [PRD-022](prds/PRD-022-asset-search-and-filtering.md), [PRD-023](prds/PRD-023-asset-registration-date.md), [PRD-033](prds/PRD-033-map-location-capture.md), [PRD-034](prds/PRD-034-nearby-asset-duplicate-warning.md) | `assets` ([DB-002](DATABASE.md#db-002), [DB-006](DATABASE.md#db-006)–[DB-011](DATABASE.md#db-011), [DB-013](DATABASE.md#db-013)) | `frontend/src/features/assets/`, `backend/src/modules/assets/` | Table, Filter bar, Asset form, Photo upload, pin capture, nearby Alert | [ARCH-003](#decision-log) |
 | map | [PRD-024](prds/PRD-024-map-assets-by-status.md), [PRD-025](prds/PRD-025-map-asset-details.md), [PRD-026](prds/PRD-026-map-search-and-filtering.md) | `assets` geography ([DB-006](DATABASE.md#db-006)) | `frontend/src/features/map/`, `backend/src/modules/assets/` (proximity) | Map, marker, popup | [ARCH-003](#decision-log) |
-| dashboard | [PRD-008](prds/PRD-008-dashboard-visibility-admin-only.md), [PRD-029](prds/PRD-029-dashboard-indicators.md), [PRD-030](prds/PRD-030-dashboard-zero-count-display.md), [PRD-031](prds/PRD-031-dashboard-total-scope.md) | `assets` + `asset_categories` ([DB-010](DATABASE.md#db-010)) | `frontend/src/features/dashboard/`, `backend/src/modules/dashboard/` | KPI card, chart, Table | [ARCH-003](#decision-log) |
+| dashboard | [PRD-008](prds/PRD-008-dashboard-visibility-admin-only.md), [PRD-029](prds/PRD-029-dashboard-indicators.md), [PRD-030](prds/PRD-030-dashboard-zero-count-display.md), [PRD-031](prds/PRD-031-dashboard-total-scope.md), [PRD-037](prds/PRD-037-role-based-landing-dashboard-home.md) | `assets` + `asset_categories` ([DB-010](DATABASE.md#db-010)) | `frontend/src/features/dashboard/`, `backend/src/modules/dashboard/` | KPI card, chart, Table, quick-access cards | [ARCH-003](#decision-log) |
 
 The `map` feature reads assets through the assets API; there is no separate
 backend `map` module. Proximity (50 m) lives in the assets module. [[ARCH-003](#arch-003)]
@@ -124,7 +124,10 @@ flowchart TD
 - A feature MUST expose a public `index.ts`; other code imports the feature only
   through it. [[ARCH-006](#arch-006)]
 - Routing is defined in `frontend/src/app/router.tsx` with React Router; admin
-  routes are wrapped by the auth guard. [[ARCH-031](#arch-031)]
+  routes are wrapped by the auth guard. The index route `/` is the role landing:
+  a System Admin renders the lazy dashboard home and a Viewer is redirected to
+  `/assets`; `/dashboard` redirects a System Admin to `/` and stays
+  admin-guarded. [[ARCH-031](#arch-031)] [[ARCH-039](#arch-039)]
 - `shared/*` MUST NOT import any feature. [[ARCH-008](#arch-008)]
 - No dependency cycles. [[ARCH-007](#arch-007)]
 
@@ -355,6 +358,7 @@ Token values and component specs are owned by the
 | <a id="arch-036"></a>ARCH-036 | The account domain is named `users` in code | Open | Approved | A ⭐✅ users in code; B accounts FE / users BE; C Not decided yet | [PRD-012](prds/PRD-012-account-core-fields.md), DATABASE.md | 2026-12-11 |
 | <a id="arch-037"></a>ARCH-037 | Mutating requests require a `SameSite=Lax` session cookie and an Origin/Referer allowlist check | Open | Approved | A ⭐✅ `SameSite=Lax` + Origin/Referer allowlist; B CSRF token per request; C Not decided yet | [TDR-009](tdrs/TDR-009-http-only-cookie-auth.md), [TDR-014](tdrs/TDR-014-stateless-jwt-cookie.md), [PRD-007](prds/PRD-007-unauthorized-access-handling.md) | 2026-12-11 |
 | <a id="arch-038"></a>ARCH-038 | Asset photos are JPEG/PNG/WebP up to 5 MiB, stored per asset, and cleaned up on replace/delete | Open | Approved | A ⭐✅ JPEG/PNG/WebP ≤ 5 MiB + cleanup; B any image type ≤ 10 MiB, keep old files; C Not decided yet | [PRD-020](prds/PRD-020-asset-photo.md), [TDR-016](tdrs/TDR-016-photo-storage-local-disk.md), [DB-013](DATABASE.md#db-013) | 2026-12-11 |
+| <a id="arch-039"></a>ARCH-039 | `/` is the role landing route (System Admin dashboard home, Viewer redirect to `/assets`), `/dashboard` redirects System Admin to `/` under the admin guard, and navigation omits Home | Derived | Approved | Derived from [PRD-037](prds/PRD-037-role-based-landing-dashboard-home.md), [PRD-008](prds/PRD-008-dashboard-visibility-admin-only.md), [DS-032](design-system/README.md#ds-032); no options were offered | [PRD-037](prds/PRD-037-role-based-landing-dashboard-home.md), [DS-032](design-system/README.md#ds-032) | 2026-12-15 |
 
 ## Pending (Not approved / Blocked)
 

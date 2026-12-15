@@ -104,7 +104,9 @@ function renderPage() {
   return render(
     <I18nextProvider i18n={i18n}>
       <QueryClientProvider client={queryClient}>
-        <DashboardPage />
+        <MemoryRouter>
+          <DashboardPage />
+        </MemoryRouter>
       </QueryClientProvider>
     </I18nextProvider>,
   )
@@ -156,6 +158,80 @@ describe('DashboardPage', () => {
     setRole('system_admin')
     await i18n.changeLanguage('en')
     mockSummary(SUMMARY)
+  })
+
+  it('shows the welcome header, role badge, and quick-access cards before the indicators', () => {
+    renderPage()
+
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: 'Dashboard',
+    })
+    const header = heading.closest('header')
+
+    expect(header).not.toBeNull()
+    expect(within(header!).getByText('Welcome, Test user.')).toBeInTheDocument()
+    const roleBadge = within(header!).getByText('System Admin')
+    expect(roleBadge).toBeInTheDocument()
+    expect(roleBadge).toHaveAttribute('data-slot', 'badge')
+
+    const quickLinks = screen.getByRole('region', { name: 'Quick access' })
+    const links = within(quickLinks).getAllByRole('link')
+    expect(
+      links.map((link) => ({
+        name: link.textContent,
+        href: link.getAttribute('href'),
+      })),
+    ).toEqual([
+      { name: 'Assets', href: '/assets' },
+      { name: 'Map', href: '/map' },
+      { name: 'Users', href: '/users' },
+      { name: 'Categories', href: '/categories' },
+    ])
+    expect(
+      within(quickLinks).queryByRole('link', { name: 'Dashboard' }),
+    ).not.toBeInTheDocument()
+
+    const kpiCards = screen.getByTestId('kpi-cards')
+    const statusChart = screen.getByTestId('status-chart')
+    const categoryChart = screen.getByTestId('category-chart')
+
+    function appearsBefore(first: Node, second: Node) {
+      expect(
+        first.compareDocumentPosition(second) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+
+    appearsBefore(header!, quickLinks)
+    appearsBefore(quickLinks, kpiCards)
+    appearsBefore(kpiCards, statusChart)
+    appearsBefore(statusChart, categoryChart)
+  })
+
+  it('follows the active locale and mirrors the quick-access arrows in Arabic', async () => {
+    await i18n.changeLanguage('ar')
+    renderPage()
+
+    const heading = screen.getByRole('heading', {
+      level: 1,
+      name: 'لوحة المؤشرات',
+    })
+    const header = heading.closest('header')
+    expect(within(header!).getByText('مرحبًا، Test user.')).toBeInTheDocument()
+    expect(within(header!).getByText('مدير النظام')).toBeInTheDocument()
+
+    const quickLinks = screen.getByRole('region', { name: 'وصول سريع' })
+    expect(
+      within(quickLinks)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['الأصول', 'الخريطة', 'المستخدمون', 'التصنيفات'])
+    for (const link of within(quickLinks).getAllByRole('link')) {
+      expect(
+        link.querySelector('svg.lucide-arrow-right')?.getAttribute('class'),
+      ).toContain('rtl:-scale-x-100')
+    }
   })
 
   it('shows the total, by-status, and by-category indicators as cards, charts, and tables', () => {
@@ -230,14 +306,21 @@ describe('DashboardPage', () => {
   })
 
   it('denies a Viewer the route and keeps the nav link hidden', () => {
+    expect(visibleNavigation('viewer').map((item) => item.key)).toEqual([
+      'assets',
+      'map',
+    ])
+    expect(visibleNavigation('system_admin').map((item) => item.key)).toEqual([
+      'dashboard',
+      'assets',
+      'map',
+      'users',
+      'categories',
+    ])
     expect(
-      visibleNavigation('viewer').some((item) => item.key === 'dashboard'),
-    ).toBe(false)
-    expect(
-      visibleNavigation('system_admin').some(
-        (item) => item.key === 'dashboard',
-      ),
-    ).toBe(true)
+      visibleNavigation('system_admin').find((item) => item.key === 'dashboard')
+        ?.to,
+    ).toBe('/')
 
     renderDashboardRoute('viewer')
 

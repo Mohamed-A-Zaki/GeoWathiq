@@ -42,6 +42,7 @@ Product requirement decisions for GeoWathiq (جيو واثق). Each PRD records 
 | [PRD-034](PRD-034-nearby-asset-duplicate-warning.md) | Nearby-asset duplicate warning | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | Supersedes [PRD-028](PRD-028-nearby-asset-duplicate-warning.md); warn within 50 m but allow saving. |
 | [PRD-035](PRD-035-forced-initial-password-change.md) | Forced initial password change for the seeded admin | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | The seeded admin must set a new password before any other function. |
 | [PRD-036](PRD-036-registry-list-pagination-and-sorting.md) | Registry list pagination and sorting | Approved | None (project-wide) | Fixed 10 rows per page, newest-first default, and column sorting for the asset, account, and category lists. |
+| [PRD-037](PRD-037-role-based-landing-dashboard-home.md) | Role-based landing page and the dashboard as the admin home | Approved | [FEAT-004](../features/FEAT-004-dashboard.md) | System Admin lands on `/` as the Dashboard with welcome, role, quick-access cards, KPIs, and charts; Viewer lands on `/assets`; `/dashboard` redirects to `/`; Home nav item is removed. |
 
 ## Not approved (pending)
 

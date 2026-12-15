@@ -1,6 +1,8 @@
 {
   "title": "Dashboard",
   "subtitle": "Asset inventory indicators at a glance.",
+  "welcome": "Welcome, {{name}}.",
+  "quickLinksTitle": "Quick access",
   "loading": "Loading dashboard",
   "empty": "No assets are registered yet. Every category and status is shown with 0.",
   "errorTitle": "Could not load the dashboard",

@@ -61,12 +61,14 @@ test.describe('Viewer access', () => {
       await signOut(page);
       const outcome = await signIn(page, viewerEmail, viewerPassword);
       expect(outcome).toBe('signed-in');
+      await expect(page).toHaveURL(/\/assets$/);
 
       const navigation = page.getByRole('navigation', {
         name: 'Main navigation',
       });
       await expect(navigation.getByRole('link', { name: 'Assets' })).toBeVisible();
       await expect(navigation.getByRole('link', { name: 'Map' })).toBeVisible();
+      await expect(navigation.getByRole('link', { name: 'Home' })).toHaveCount(0);
       await expect(navigation.getByRole('link', { name: 'Users' })).toHaveCount(0);
       await expect(
         navigation.getByRole('link', { name: 'Categories' }),
@@ -75,7 +77,6 @@ test.describe('Viewer access', () => {
         navigation.getByRole('link', { name: 'Dashboard' }),
       ).toHaveCount(0);
 
-      await page.goto('/assets');
       await expect(page.getByText(assetName, { exact: true })).toBeVisible();
       await expect(
         page.getByRole('link', { name: 'Add asset' }),
@@ -89,6 +90,10 @@ test.describe('Viewer access', () => {
       await expect(
         page.getByRole('menuitem', { name: 'Delete' }),
       ).toHaveCount(0);
+
+      await page.goto('/');
+      await expect(page).toHaveURL(/\/assets$/);
+      await expect(page.getByText(assetName, { exact: true })).toBeVisible();
 
       for (const path of [
         '/users',
