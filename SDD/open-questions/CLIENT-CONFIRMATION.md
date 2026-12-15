@@ -1,0 +1,907 @@
+# Client confirmation register (v2 baseline)
+
+- **Status:** Draft for project-owner review; not sent
+- **Date:** 2026-12-15
+- **Business owner:** To be confirmed (client/business owner)
+- **Technical owner:** To be confirmed (delivery team)
+- **Source:** [BUSINESS-BRIEF.md](../BUSINESS-BRIEF.md)
+- **Archived baseline:** tag [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline)
+- **Process:** [PROCESS.md](../PROCESS.md)
+- **Client-facing Arabic version:** [CLIENT-CONFIRMATION.ar.md](CLIENT-CONFIRMATION.ar.md)
+
+> A recommendation is not a decision. A question is `Approved` only when the owner's written answer is recorded below: who answered, the date, the channel, and the answer itself.
+
+## 0. How to answer
+
+1. Read each question and choose one option by its letter. If none fits, write your own answer.
+2. Write the answer in the **Answer** line, with the name/role of the person answering, the date, and the channel (meeting, email, letter).
+3. Round 1 (BQ-001 to BQ-020) blocks the PRDs. Round 2 (BQ-021 to BQ-034) blocks the design and planning. TQ questions are for the technical owner and can be answered in parallel.
+4. If a question is not decided yet, say so; it stays `Not approved` and nothing is built on it.
+5. Sign the sign-off at the end. The signed register is the source of truth for the new PRDs.
+
+The register was built from the client brief and the archived v1 baseline. The v1 decisions are **candidates**, not confirmations.
+
+**At a glance:** 34 business questions (20 blocking the PRDs, 14 blocking design and planning), 12 technical questions, and 15 assumptions.
+
+## 1. Gap analysis
+
+### 1.1 What the brief states, and what is still open
+
+| Brief area | What the brief states | Archived v1 records | What is still open |
+|---|---|---|---|
+| Roles | Two roles: System Admin and Viewer; the admin manages assets/categories and views all data and indicators; the viewer views, searches, and explores the map without modifying | v1 PRD 001, v1 PRD 007 | Exact permissions, dashboard visibility, account management |
+| Accounts | Only "data protection and user permissions" | v1 PRD 002, v1 PRD 006, v1 PRD 010, v1 PRD 011, v1 PRD 012, v1 PRD 032, v1 PRD 035 | Who creates accounts, sign-in identifier, SSO, session, password, lifecycle |
+| Assets | Eight data items, three statuses, admin add/edit/delete | v1 PRD 013 to v1 PRD 023 | Asset number source, required fields, photo, delete semantics, status workflow, registration date, search |
+| Categories | Manage categories; examples: light poles, trees, guide signs | v1 PRD 015, v1 PRD 016, v1 PRD 019 | Fields, uniqueness, deletion, initial list |
+| Map | Set location at registration, show all assets, distinguish by status, details on selection, search/filter, identify nearby assets | v1 PRD 024 to v1 PRD 028, v1 PRD 033, v1 PRD 034 | Capture method, distance, behavior, provider, address, default view |
+| Dashboard | Total assets, by category, by status | v1 PRD 029, v1 PRD 030, v1 PRD 031, v1 PRD 037 | Visibility, total scope, zero counts, format, filters |
+| General | Web, Arabic/English, desktop/mobile, Saudi Arabia, 50 users and 10,000 assets, simple UX, data protection and permissions | v1 PRD 004, v1 PRD 005, v1 PRD 008, v1 PRD 036 | Default language, dates, branding, hosting, retention, accessibility, acceptance |
+
+### 1.2 What the brief leaves open (business)
+
+| Area | Gap | Question |
+|---|---|---|
+| Scope | Export, import, audit, maintenance workflow, notifications are not mentioned | BQ-001, BQ-002, BQ-019, BQ-021, BQ-023 |
+| Accounts | The brief does not describe registration, sign-in, session, or account lifecycle | BQ-004 to BQ-008, BQ-022 |
+| Assets | The brief lists the fields but not which are required, how the number is assigned, or what deletion means | BQ-009 to BQ-012, BQ-024 |
+| Categories | Fields, uniqueness, deletion rules, and the initial list are not specified | BQ-013, BQ-026, BQ-027 |
+| Map | The capture method, duplicate distance, duplicate behavior, address, and default view are not specified | BQ-014 to BQ-016, BQ-028 |
+| Dashboard | Who sees it, whether the total includes out-of-service assets, zero counts, format, and filters are not specified | BQ-003, BQ-029, BQ-030 |
+| Language | The brief requires both languages but not the default, the date calendar, or the terminology | BQ-017, BQ-031 |
+| Operations | Hosting, data residency, retention, backup, UAT, and training are not specified | BQ-018, BQ-033, BQ-020, BQ-034 |
+
+### 1.3 What v1 added beyond the brief (confirm or remove)
+
+| Archived v1 record | What it added beyond the brief | Question |
+|---|---|---|
+| v1 PRD 002, v1 PRD 006, v1 PRD 010, v1 PRD 011, v1 PRD 012, v1 PRD 032, v1 PRD 035 | Full account management, email sign-in, session until logout, forced initial password change, creator protection | BQ-004 to BQ-008, BQ-022 |
+| v1 PRD 017 | Auto-generated asset number | BQ-009 |
+| v1 PRD 018 | Permanent hard delete of assets | BQ-012 |
+| v1 PRD 020 | Required, single asset photo | BQ-011 |
+| v1 PRD 034 | 50 m nearby-asset warning | BQ-015, BQ-016 |
+| v1 PRD 036 | Fixed 10-row pagination and column sorting | Assumption (UX) |
+| v1 PRD 037 | Role-based landing page and dashboard home | Assumption (UX) |
+| v1 PRD 008 | Dashboard visible to System Admin only | BQ-003 |
+| v1 PRD 030, v1 PRD 031 | Zero-count entries and total scope | BQ-030 |
+| v1 PRD 016, v1 PRD 019 | Category description/uniqueness and in-use delete block | BQ-026, BQ-027 |
+| v1 PRD 021, v1 PRD 023 | Required location and automatic registration date | BQ-010, BQ-024 |
+| v1 PRD 022 | Exact search fields | BQ-025 |
+| v1 PRD 009, v1 PRD 032 | Last-admin and asset-creator protection | BQ-008 |
+
+### 1.4 What may be missing from both
+
+| Area | Gap | Question |
+|---|---|---|
+| Existing data | Import of the current asset register (Excel/CSV) | BQ-002 |
+| Reporting | Export to Excel/PDF | BQ-021 |
+| Accountability | Audit trail of asset/account changes | BQ-019 |
+| Identity | Entity SSO or Nafath | BQ-006 |
+| Hosting | On-premises/cloud and Saudi data residency | BQ-018 |
+| Retention | Deleted records and photo retention; backups | BQ-033 |
+| Branding | Logo, colors, fonts, and government identity | BQ-032 |
+| Acceptance | UAT and sign-off; training and documentation | BQ-020, BQ-034 |
+| Maintenance | Status workflow, notes, and any work-order behavior | BQ-023 |
+
+### 1.5 Technical gaps
+
+| Area | Gap | Question |
+|---|---|---|
+| Stack | Keep or change the v1 stack | TQ-001 |
+| Hosting | Deployment target and operations | TQ-002 |
+| Map | Leaflet/OSM, Google Maps, or Mapbox; tiles and geocoding | TQ-003 |
+| Auth | JWT cookie, server-side session, or SSO | TQ-004 |
+| Photos | Local disk or object storage | TQ-005 |
+| Backup | Database and photo backup and retention | TQ-006 |
+| API | REST/OpenAPI or GraphQL | TQ-007 |
+| Testing | Unit, API, browser, and CI | TQ-008 |
+| Operations | Monitoring, logging, and alerts | TQ-009 |
+| Performance | Map clustering and database indexes at 10,000 assets | TQ-010 |
+| Import | Import approach, if required | TQ-011 |
+| Accessibility | WCAG target and browser support | TQ-012 |
+
+## 2. Round 1: blocking business questions
+
+These questions block the new PRDs. Each answer changes the product behavior or scope.
+
+### BQ-001: First-release scope
+
+**Question:** Is the first release limited to the four areas in the business brief, or does it include additional areas?
+
+**Why it matters:** The brief describes assets, categories, the map, and the dashboard. v1 also built account management and other areas. Confirming the scope prevents unrequested work.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Limited to the brief: assets, categories, map, dashboard, plus sign-in and roles | ✅ |
+| B | Brief plus Excel export of assets and the dashboard | |
+| C | Brief plus Excel export and import of existing assets | |
+| D | Other (write it) | |
+| E | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-002: Import of existing assets
+
+**Question:** Does the client need to import existing asset data (Excel/CSV) in the first release?
+
+**Why it matters:** With 10,000 assets, manual entry is impractical. If an existing register exists, import is a first-release requirement.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | No, assets are entered manually | ✅ |
+| B | Yes, a one-time import of the existing register | |
+| C | Yes, recurring imports | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-003: Dashboard visibility
+
+**Question:** Who can see the dashboard?
+
+**Why it matters:** The brief says the System Admin views the indicators; it does not say the Viewer can. This affects permissions and navigation.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | System Admin only (v1) | ✅ |
+| B | Both roles | |
+| C | Viewer sees a limited read-only dashboard | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-004: Who creates user accounts
+
+**Question:** Who creates user accounts?
+
+**Why it matters:** The brief mentions permissions but not account provisioning. This decides the account lifecycle and the sign-in flow.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | System Admin creates and manages accounts; no self-registration (v1) | ✅ |
+| B | Users self-register and an admin approves | |
+| C | Accounts come from an external identity provider/SSO | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-005: Sign-in identifier
+
+**Question:** What identifier does a user sign in with?
+
+**Why it matters:** The identifier is a required unique field and drives validation, invitations, and support.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Email address (v1) | ✅ |
+| B | Username chosen by the admin | |
+| C | Employee/national ID | |
+| D | Mobile number | |
+| E | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-006: SSO or Nafath
+
+**Question:** Must sign-in go through the entity's SSO or Nafath, or are local accounts enough?
+
+**Why it matters:** SSO/Nafath changes the architecture, the account model, and the security requirements.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Local accounts only | ✅ |
+| B | Entity SSO | |
+| C | Nafath | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-007: Session duration
+
+**Question:** How long does a signed-in session last?
+
+**Why it matters:** A session that never expires is a security risk on shared field devices; the choice affects security and daily use.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | 30 minutes of inactivity, with manual sign-out | ✅ |
+| B | 8 hours or manual sign-out (work-day session) | |
+| C | Until the user signs out manually (v1) | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-008: Account lifecycle
+
+**Question:** What can an admin do with an account after creation?
+
+**Why it matters:** Government records need traceability. Disabling an account preserves history; deleting it does not.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Edit and disable/enable; no hard delete | ✅ |
+| B | Edit and hard delete, with last-admin and asset-creator guards (v1) | |
+| C | Create only; no later management | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-009: Asset number source
+
+**Question:** How is the asset number assigned?
+
+**Why it matters:** If the entity already labels assets in the field, the system must use that number; auto-generation would create a second identity.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Auto-generated by the system, unique, not editable (v1) | |
+| B | Entered by the admin, unique | ✅ |
+| C | Entered by the admin, may repeat | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-010: Required asset fields
+
+**Question:** Which asset fields are required when an asset is registered?
+
+**Why it matters:** Required fields determine data quality and how fast field staff can register an asset.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | All eight fields (v1 required the photo; notes optional) | |
+| B | Number, name, category, status, and location required; photo and notes optional | ✅ |
+| C | Only number and name required | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-011: Asset photo policy
+
+**Question:** Is the asset photo required or optional, and how many photos per asset?
+
+**Why it matters:** The brief lists a photo but does not say it is mandatory; requiring it can block registration when a photo cannot be taken.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Optional, one photo | ✅ |
+| B | Required, one photo (v1) | |
+| C | Optional, multiple photos | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-012: Asset deletion
+
+**Question:** What happens when an admin deletes an asset?
+
+**Why it matters:** The brief says delete but not how. Permanent deletion of a government asset record may be unacceptable.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Soft delete/archive; hidden but restorable | ✅ |
+| B | Permanent hard delete, with confirmation (v1) | |
+| C | Only the admin can hard delete, with an audit entry | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-013: Initial asset categories
+
+**Question:** Where do the initial asset categories come from?
+
+**Why it matters:** Every asset needs a category; the launch data must be ready.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Seed the three examples in the brief; the admin adds more (v1) | ✅ |
+| B | The client provides the full category list before launch | |
+| C | Start empty; the admin creates all categories | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-014: Location capture
+
+**Question:** How does the admin set an asset's location?
+
+**Why it matters:** Field staff may need GPS; office staff may need a pin. The choice affects the map UI and permissions.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Pin on the map (v1) | |
+| B | Device GPS, when available | |
+| C | Both pin and GPS | ✅ |
+| D | Address search | |
+| E | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-015: Nearby-asset distance
+
+**Question:** At what distance should the system warn about a nearby existing asset?
+
+**Why it matters:** The brief asks to avoid duplicate registration but gives no distance. Too small misses duplicates; too large creates false alarms.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | 10 metres | |
+| B | 25 metres | |
+| C | 50 metres (v1) | ✅ |
+| D | Other (write it) | |
+| E | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-016: Nearby-asset behavior
+
+**Question:** When a nearby asset is found, should the system warn or block?
+
+**Why it matters:** Blocking can prevent legitimate nearby assets (for example, a row of light poles); a warning preserves data quality without stopping work.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Warn but allow saving (v1) | ✅ |
+| B | Block saving until the admin confirms | |
+| C | Warn only when the category is the same | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-017: Default language
+
+**Question:** What is the default interface language?
+
+**Why it matters:** The brief requires both languages but not the default; this affects first-use experience and training.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Arabic (v1) | ✅ |
+| B | English | |
+| C | The browser's language | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-018: Hosting and data residency
+
+**Question:** Where will the system run, and must the data stay inside Saudi Arabia?
+
+**Why it matters:** Government data may be subject to data-residency and PDPL requirements; hosting changes security, backup, and operations.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | On-premises at the entity, inside Saudi Arabia | ✅ |
+| B | A Saudi cloud region | |
+| C | Local development only for now (v1) | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-019: Audit trail
+
+**Question:** Does the client need an audit trail of who created, changed, or deleted assets and accounts?
+
+**Why it matters:** Accountability for public assets; also needed to investigate mistakes and disputes.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Yes, for assets and accounts | ✅ |
+| B | Yes, for assets only | |
+| C | No audit trail | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-020: Acceptance and sign-off
+
+**Question:** How will the client accept the first release?
+
+**Why it matters:** The confirmation gate applies to delivery too; acceptance criteria must be agreed before building.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | User acceptance testing on a staging environment, with a written sign-off | ✅ |
+| B | A demo and written sign-off | |
+| C | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+## 3. Round 2: business questions before design
+
+These questions can wait until Round 1 is answered; they block the design and planning.
+
+### BQ-021: Export and reporting
+
+**Question:** Does the client need to export assets or dashboard figures?
+
+**Why it matters:** Government reporting often needs Excel or PDF; it is not in the brief.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | No export in the first release | |
+| B | Excel export of the asset list and dashboard | ✅ |
+| C | Excel and PDF export | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-022: Initial password and forced change
+
+**Question:** How is a new account's first password handled?
+
+**Why it matters:** The v1 forced a password change at first sign-in; the brief does not mention it.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Admin sets a temporary password; the user must change it at first sign-in (v1) | ✅ |
+| B | Admin sets a permanent password; no forced change | |
+| C | The user receives a one-time invitation link | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-023: Status workflow
+
+**Question:** Can an admin change an asset's status freely, or is there a workflow?
+
+**Why it matters:** The brief lists three statuses but not the transitions; a maintenance workflow may be needed.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Any status to any status, by the admin (v1) | ✅ |
+| B | A workflow (Good to Needs maintenance to Out of service) with notes | |
+| C | Status is read-only after creation | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-024: Registration date
+
+**Question:** Is the registration date set automatically or entered by the admin?
+
+**Why it matters:** Backdated records may be needed when migrating existing assets.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Automatic, not editable (v1) | ✅ |
+| B | Automatic but editable by the admin | |
+| C | Entered by the admin | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-025: Search fields
+
+**Question:** Which asset fields should search cover?
+
+**Why it matters:** The brief requires search but not its fields; this affects the search index and the UI.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Asset number, name, category, and status (v1) | ✅ |
+| B | Add registration date range and notes | |
+| C | Full-text search across all fields | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-026: Category fields
+
+**Question:** What fields does an asset category have?
+
+**Why it matters:** Category fields drive the management screen and the data model.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Unique name and optional description (v1) | ✅ |
+| B | Name only | |
+| C | Name, code, and description | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-027: Deleting a category in use
+
+**Question:** What happens when an admin deletes a category that still has assets?
+
+**Why it matters:** Deleting it can orphan assets; blocking it can frustrate the admin.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Block deletion until no asset uses it (v1) | ✅ |
+| B | Delete it and move affected assets to "Uncategorized" | |
+| C | Never allow category deletion | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-028: Address and geocoding
+
+**Question:** Does an asset need a written address, or are coordinates enough?
+
+**Why it matters:** The brief lists a geographic location but not an address; geocoding adds a map provider and data cost.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Coordinates only (v1) | ✅ |
+| B | Coordinates and a written address | |
+| C | Address search, then coordinates | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-029: Dashboard content and format
+
+**Question:** What should the dashboard show?
+
+**Why it matters:** The brief asks for a simple indicators dashboard; v1 added cards, charts, and tables.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Total, by category, and by status as KPI cards and tables (v1) | ✅ |
+| B | Add charts | |
+| C | Numbers only | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-030: Dashboard total and zero counts
+
+**Question:** Does the total include out-of-service assets, and should empty categories/statuses appear with zero?
+
+**Why it matters:** The numbers must match the client's reporting definition.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Include out-of-service; show zero-count entries (v1) | ✅ |
+| B | Exclude out-of-service from the total | |
+| C | Show both totals | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-031: Date calendar
+
+**Question:** Should dates be shown in the Gregorian or Hijri calendar?
+
+**Why it matters:** Government users may work with Hijri dates; the choice affects every date field and report.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Gregorian | ✅ |
+| B | Hijri | |
+| C | Both | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-032: Branding and identity
+
+**Question:** Does the client have a logo, color palette, font, or design guide?
+
+**Why it matters:** The design system depends on the brand; v1 invented a "Saudi Government Minimalism" identity.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | The client provides brand assets | ✅ |
+| B | Use the v1 identity | |
+| C | A neutral government style | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-033: Deleted-record retention and backups
+
+**Question:** How long should deleted assets and photos be kept, and how often is data backed up?
+
+**Why it matters:** Retention and backups are operational requirements for government records.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Soft-deleted records kept 30 days; daily backups | ✅ |
+| B | No retention; permanent deletion | |
+| C | The client's records policy (write it) | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### BQ-034: Training and documentation
+
+**Question:** Does the client need a user guide or training for the first release?
+
+**Why it matters:** Adoption depends on training, especially for field staff.
+
+| # | Option | Recommended |
+|---|---|---|
+| A | An Arabic user guide and admin training | ✅ |
+| B | An Arabic user guide only | |
+| C | No training or documentation | |
+| D | Not decided yet | |
+
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+## 4. Assumptions we will use unless you object
+
+These are safe defaults, not client decisions. They are listed so the client can object before the PRDs are written.
+
+| # | Assumption | v1 baseline |
+|---|---|---|
+| A-01 | The app is a responsive web application for desktop and mobile browsers | v1 PRD 005 |
+| A-02 | Arabic and English are both supported, with RTL/LTR layout; the preference is saved per user | v1 PRD 004 |
+| A-03 | The three statuses are fixed as in the brief; a new asset defaults to Good | v1 PRD 014 |
+| A-04 | An asset name is not unique; the asset number is the identity | v1 PRD 013 |
+| A-05 | Search is partial, case-insensitive, and Arabic-normalized (alef/hamza/taa marbuta variants) | v1 PRD 022 |
+| A-06 | Lists paginate at 10 rows, newest first, with sortable columns | v1 PRD 036 |
+| A-07 | The admin lands on a simple home/dashboard; the viewer lands on the asset list | v1 PRD 037 |
+| A-08 | Modern evergreen browsers (Chrome, Edge, Safari, Firefox); no Internet Explorer | - |
+| A-09 | WCAG 2.2 AA is the accessibility target | - |
+| A-10 | The time zone is Asia/Riyadh; dates are Gregorian unless BQ-031 changes it | - |
+| A-11 | The security baseline is HTTPS, hashed passwords, role checks, CSRF protection, and the audit trail from BQ-019 | - |
+| A-12 | The initial scale is 50 users and 10,000 assets; the design leaves room for growth | Brief |
+| A-13 | The map clusters markers at scale so 10,000 assets remain usable | - |
+| A-14 | Photos are compressed and stored per asset; the size limit is a technical decision (TQ-005) | v1 PRD 020 |
+| A-15 | No email/SMS notifications and no maintenance work orders in the first release | - |
+
+## 5. Technical questions (technical owner)
+
+These are for the delivery team, not the client. They can be answered in parallel with Round 1.
+
+### TQ-001: Stack
+
+**Question:** Do we keep the v1 stack or change it?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Keep it: React/Vite/TypeScript/Tailwind/shadcn, NestJS/TypeORM, PostgreSQL/PostGIS | ✅ |
+| B | Change the frontend stack | |
+| C | Change the backend stack | |
+| D | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P1 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-002: Hosting and deployment
+
+**Question:** Where will the system be deployed and operated?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | On-premises with Docker Compose | ✅ |
+| B | A Saudi cloud environment | |
+| C | Local development only for now | |
+| D | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P1 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-003: Map provider
+
+**Question:** Which map provider and tiles do we use?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Leaflet + OpenStreetMap (v1) | ✅ |
+| B | Google Maps | |
+| C | Mapbox | |
+| D | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P1 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-004: Authentication mechanism
+
+**Question:** How is the session carried and revoked?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | JWT in an HTTP-only cookie with a user-existence check (v1) | |
+| B | Server-side sessions in PostgreSQL | ✅ |
+| C | SSO/OIDC | |
+| D | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P1 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-005: Photo storage
+
+**Question:** Where are asset photos stored?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Local disk (v1) | |
+| B | S3-compatible object storage | ✅ |
+| C | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-006: Backup and retention
+
+**Question:** What is the backup and retention policy for the database and photos?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Daily backups, 30-day retention | ✅ |
+| B | Weekly backups | |
+| C | The client's records policy (write it) | |
+| D | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-007: API style
+
+**Question:** What API style connects the frontend and backend?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | REST + OpenAPI (v1) | ✅ |
+| B | GraphQL | |
+| C | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-008: Testing and CI
+
+**Question:** What level of automated testing and CI do we commit to?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Unit, API, and browser tests with CI (v1) | ✅ |
+| B | Unit tests only | |
+| C | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-009: Monitoring and logging
+
+**Question:** What monitoring, logging, and alerting is required?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Structured logs, health checks, and alerts | ✅ |
+| B | Basic logs only | |
+| C | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-010: Performance at scale
+
+**Question:** How do we keep the map and lists usable at 10,000 assets?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | Map clustering, database indexes, and pagination | ✅ |
+| B | No clustering; simple markers | |
+| C | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-011: Import approach
+
+**Question:** If import is required (BQ-002), how is it done?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | A one-time script with validation | ✅ |
+| B | An admin import screen | |
+| C | An API for an external system | |
+| D | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+### TQ-012: Accessibility and browser support
+
+**Question:** What accessibility and browser support do we commit to?
+
+| # | Option | Recommended |
+|---|---|---|
+| A | WCAG 2.2 AA and modern evergreen browsers | ✅ |
+| B | Basic accessibility and modern browsers | |
+| C | Not decided yet | |
+
+**Owner:** Technical owner · **Priority:** P2 · **Status:** Waiting for technical owner
+
+**Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
+
+## 6. Sign-off
+
+This register is approved when each question has a written answer and the owner signs below.
+
+| Role | Name | Signature | Date |
+|---|---|---|---|
+| Client/business owner | | | |
+| Technical owner | | | |
+| Project owner | | | |
+
+## 7. Next step
+
+1. The project owner reviews this draft and removes or adds questions.
+2. The register is sent to the client/business owner (Arabic version) and the technical owner (TQ section).
+3. Answers are recorded question by question, with who/date/channel.
+4. The new feature map and PRDs are written from the answers, one feature at a time.
+5. The v1 prototype is reconciled against the new PRDs only after they are approved.
