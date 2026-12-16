@@ -2,7 +2,7 @@
 
 This folder holds the v2 product decisions. Each PRD records one decision, the options offered, and the owner's choice. Numbers are permanent and reuse the v1 numbers for traceability; four v1 decisions were replaced and are kept as `Superseded` records.
 
-**Status at a glance:** 38 records — 29 Approved, 5 Not approved, 4 Superseded. The open decisions and the remaining business questions are tracked in the [client confirmation register](../open-questions/CLIENT-CONFIRMATION.md).
+**Status at a glance:** 46 records — 42 Approved, 0 Not approved, 4 Superseded. All 38 business questions are answered; the answers are recorded in [ANSWERS-2026-12-16.md](../open-questions/ANSWERS-2026-12-16.md). [PRD-039](PRD-039-first-release-scope-and-exclusions.md) to [PRD-046](PRD-046-security-requirements-baseline.md) carry the additional decisions from the same answer batch.
 
 | ID | Decision | Status | Feature | Date |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ This folder holds the v2 product decisions. Each PRD records one decision, the o
 | [PRD-010](PRD-010-session-duration.md) | Session duration and expiry | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | 2026-12-15 |
 | [PRD-011](PRD-011-initial-password-and-reset.md) | Initial password and password reset | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | 2026-12-15 |
 | [PRD-012](PRD-012-account-core-fields.md) | Account core fields | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | 2026-12-15 |
-| [PRD-013](PRD-013-asset-core-data-fields.md) | Asset core data fields | Not approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-013](PRD-013-asset-core-data-fields.md) | Asset core data fields | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-014](PRD-014-asset-statuses.md) | Asset statuses | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-015](PRD-015-asset-category-management.md) | Asset category management | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-016](PRD-016-category-fields-and-uniqueness.md) | Category fields and uniqueness | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
@@ -27,8 +27,8 @@ This folder holds the v2 product decisions. Each PRD records one decision, the o
 | [PRD-019](PRD-019-asset-category-deletion-when-in-use.md) | Category deletion when in use | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-020](PRD-020-asset-photo.md) | Asset photo | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-021](PRD-021-asset-location-requirement.md) | Asset location requirement | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
-| [PRD-022](PRD-022-asset-search-and-filtering.md) | Asset search and filtering | Not approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
-| [PRD-023](PRD-023-asset-registration-date.md) | Asset registration date | Not approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-022](PRD-022-asset-search-and-filtering.md) | Asset search and filtering | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-023](PRD-023-asset-registration-date.md) | Asset registration date | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-024](PRD-024-map-assets-by-status.md) | Assets displayed on the map by status | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | 2026-12-15 |
 | [PRD-025](PRD-025-map-asset-details.md) | Asset details on map selection | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | 2026-12-15 |
 | [PRD-026](PRD-026-map-search-and-filtering.md) | Map search and filtering | Approved | [FEAT-003](../features/FEAT-003-geo-map.md) | 2026-12-15 |
@@ -42,11 +42,19 @@ This folder holds the v2 product decisions. Each PRD records one decision, the o
 | [PRD-034](PRD-034-nearby-asset-duplicate-warning.md) | Nearby-asset duplicate warning | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
 | [PRD-035](PRD-035-forced-initial-password-change.md) | Forced initial password change | Superseded by [PRD-011](PRD-011-initial-password-and-reset.md) | [FEAT-001](../features/FEAT-001-foundation-access.md) | 2026-12-15 |
 | [PRD-036](PRD-036-registry-list-pagination-and-sorting.md) | Registry list pagination and sorting | Approved | None (project-wide) | 2026-12-15 |
-| [PRD-037](PRD-037-role-based-landing-and-dashboard-home.md) | Role-based landing and dashboard home | Not approved | [FEAT-004](../features/FEAT-004-dashboard.md) | 2026-12-15 |
-| [PRD-038](PRD-038-asset-status-assignment-and-changes.md) | Asset status assignment and changes | Not approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-037](PRD-037-role-based-landing-and-dashboard-home.md) | Role-based landing and dashboard home | Approved | [FEAT-004](../features/FEAT-004-dashboard.md) | 2026-12-15 |
+| [PRD-038](PRD-038-asset-status-assignment-and-changes.md) | Asset status assignment and changes | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-039](PRD-039-first-release-scope-and-exclusions.md) | First-release scope and exclusions | Approved | None (project-wide) | 2026-12-15 |
+| [PRD-040](PRD-040-performance-and-capacity-targets.md) | Performance and capacity targets | Approved | None (project-wide) | 2026-12-15 |
+| [PRD-041](PRD-041-supported-browsers.md) | Supported browsers | Approved | None (project-wide) | 2026-12-15 |
+| [PRD-042](PRD-042-date-display-and-timezone.md) | Date display and timezone | Approved | None (project-wide) | 2026-12-15 |
+| [PRD-043](PRD-043-initial-category-data.md) | Initial category data | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-044](PRD-044-business-audit-and-technical-logging.md) | Business audit and technical logging | Approved | None (project-wide) | 2026-12-15 |
+| [PRD-045](PRD-045-soft-deleted-asset-retention.md) | Soft-deleted asset retention | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-15 |
+| [PRD-046](PRD-046-security-requirements-baseline.md) | Security requirements baseline | Approved | None (project-wide) | 2026-12-15 |
 
 ## Reading a record
 
-- **Approved** means the owner's written answer is recorded in the [answer log](../open-questions/ANSWERS-2026-12-15.md) or the brief states it directly.
-- **Not approved** means one or more options are offered, a recommendation is recorded, and no decision is made yet. Nothing is built on it.
+- **Approved** means the owner's written answer is recorded in an answer log ([2026-12-15](../open-questions/ANSWERS-2026-12-15.md), [2026-12-16](../open-questions/ANSWERS-2026-12-16.md)), the brief states it directly, or the record is derived from recorded answers ([PRD-046](PRD-046-security-requirements-baseline.md)) without adding a new owner decision.
+- **Not approved** means one or more options are offered, a recommendation is recorded, and no decision is made yet. Nothing is built on it. No PRD is currently in this state.
 - **Superseded by PRD-NNN** means the decision was replaced. The replacing record holds the current rule; this file is kept for traceability and is not edited into the new decision.

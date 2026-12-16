@@ -2,6 +2,7 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-15
+- **Updated:** 2026-12-16 (BQ-028 confirmed coordinates only, with no written address or geocoding)
 - **Baseline:** v2 (current decision; it replaces the archived v1 pin-only record)
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-027](PRD-027-map-location-capture.md) (superseded), [PRD-034](PRD-034-nearby-asset-duplicate-warning.md)
@@ -34,7 +35,7 @@ The location must be inside Saudi Arabia (see [PRD-021](PRD-021-asset-location-r
 - The map pin is the primary and required capture method.
 - A GPS shortcut, if implemented, only helps position the pin; it does not change the stored-location rule.
 - The user can register an asset from the office using a map pin.
-- Address search and geocoding are out of scope unless a later decision adds them.
+- A written address and geocoding are out of scope (BQ-028); coordinates are sufficient, and adding address search later would need a new decision.
 - The exact map provider and coordinate system are Engineering Planning decisions.
 
 ## Acceptance criteria

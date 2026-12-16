@@ -1,7 +1,8 @@
 # Client confirmation register (v2 baseline)
 
-- **Status:** Partially answered; the first answers are recorded, and the remaining questions await the owner
+- **Status:** Answered; all 38 business questions have recorded owner answers. The Business Analysis stage itself awaits the owner's approval.
 - **Date:** 2026-12-15
+- **Updated:** 2026-12-16 (second answer batch recorded)
 - **Business owner:** To be confirmed (client/business owner)
 - **Technical owner:** To be confirmed (delivery team)
 - **Source:** [BUSINESS-BRIEF.md](../BUSINESS-BRIEF.md)
@@ -13,27 +14,31 @@
 
 ## Answer record
 
-**Send-ready sheet (Arabic, for forwarding to the client):** [CLIENT-QUESTIONS-2026-12-15.ar.md](CLIENT-QUESTIONS-2026-12-15.ar.md) — the 22 open questions with options, recommendations, and answer lines.
+**Send-ready sheet (Arabic):** [CLIENT-QUESTIONS-2026-12-15.ar.md](CLIENT-QUESTIONS-2026-12-15.ar.md) — the 22 questions that were sent for the second batch; the sheet is kept as the record of what was sent. All were answered.
 
-The first round of answers was received on **2026-12-15** and is recorded in [ANSWERS-2026-12-15.md](ANSWERS-2026-12-15.md). The question blocks below remain the original offer; the answer log records the owner's decisions and the v2 PRD that carries each one. Answered: BQ-003, BQ-004, BQ-005, BQ-007, BQ-008, BQ-009, BQ-011, BQ-012, BQ-014, BQ-015, BQ-016, BQ-017, BQ-022, BQ-026, BQ-027, BQ-030, and the [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) pagination questions. BQ-035 to BQ-038 are new questions from the v2 review and are also open. Everything else in this register is still open.
+**First batch — 2026-12-15:** recorded in [ANSWERS-2026-12-15.md](ANSWERS-2026-12-15.md). Answered: BQ-003, BQ-004, BQ-005, BQ-007, BQ-008, BQ-009, BQ-011, BQ-012, BQ-014, BQ-015, BQ-016, BQ-017, BQ-022, BQ-026, BQ-027, BQ-030, and the [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) pagination questions.
+
+**Second batch — 2026-12-16:** recorded in [ANSWERS-2026-12-16.md](ANSWERS-2026-12-16.md). Answered the remaining 22 questions: BQ-001, BQ-002, BQ-006, BQ-010, BQ-013, BQ-018, BQ-019, BQ-020, BQ-021, BQ-023, BQ-024, BQ-025, BQ-028, BQ-029, BQ-031, BQ-032, BQ-033, BQ-034, BQ-035, BQ-036, BQ-037, and BQ-038.
+
+The question blocks below remain the original offer; the answer logs record the owner's decisions and the v2 PRDs that carry each one. **No business question remains open.** The second answer batch also recorded owner directions D-01 to D-05 (performance, capacity, browsers, non-functional coverage, and process), which are carried by [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md) to [PRD-046](../prds/PRD-046-security-requirements-baseline.md) and [PROCESS.md](../PROCESS.md).
 
 ## 0. How to answer
 
 1. Read each question and choose one option by its letter. If none fits, write your own answer.
 2. Write the answer in the **Answer** line, with the name/role of the person answering, the date, and the channel (meeting, email, letter).
-3. Round 1 (BQ-001 to BQ-020) blocks the PRDs. Round 2 (BQ-021 to BQ-034) blocks the design and planning. BQ-035 to BQ-038 were added in the v2 review and are answered with Round 2. TQ questions are for the technical owner and can be answered in parallel.
+3. Round 1 (BQ-001 to BQ-020) blocked the PRDs; Round 2 (BQ-021 to BQ-034) and the review questions BQ-035 to BQ-038 blocked design and planning. All of them are now answered. TQ questions remain for the technical owner and are deferred to Engineering Planning.
 4. If a question is not decided yet, say so; it stays `Not approved` and nothing is built on it.
 5. Sign the sign-off at the end. The signed register is the source of truth for the new PRDs.
 
 The register was built from the client brief and the archived v1 baseline. The v1 decisions are **candidates**, not confirmations.
 
-**At a glance:** 38 business questions (20 blocking the PRDs, 14 before design and planning, 4 added in the v2 review), 12 technical questions, and 15 assumptions.
+**At a glance:** 38 business questions (20 Round 1, 14 Round 2, 4 added in the v2 review) — **all answered**; 12 technical questions (deferred to Engineering Planning); 15 assumptions (status noted below).
 
 ## 1. Gap analysis
 
-### 1.1 What the brief states, and what is still open
+### 1.1 What the brief states, and what was open before the answers
 
-| Brief area | What the brief states | Archived v1 records | What is still open |
+| Brief area | What the brief states | Archived v1 records | What was open before the answers |
 |---|---|---|---|
 | Roles | Two roles: System Admin and Viewer; the admin manages assets/categories and views all data and indicators; the viewer views, searches, and explores the map without modifying | v1 PRD 001, v1 PRD 007 | Exact permissions, dashboard visibility, account management |
 | Accounts | Only "data protection and user permissions" | v1 PRD 002, v1 PRD 006, v1 PRD 010, v1 PRD 011, v1 PRD 012, v1 PRD 032, v1 PRD 035 | Who creates accounts, sign-in identifier, SSO, session, password, lifecycle |
@@ -123,7 +128,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | D | Other (write it) | |
 | E | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -140,7 +145,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Yes, recurring imports | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -157,7 +162,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Viewer sees a limited read-only dashboard | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -174,7 +179,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Accounts come from an external identity provider/SSO | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -192,7 +197,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | D | Mobile number | |
 | E | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -209,7 +214,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Nafath | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -226,7 +231,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Until the user signs out manually (v1) | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -243,7 +248,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Create only; no later management | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -260,7 +265,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Entered by the admin, may repeat | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -277,7 +282,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Only number and name required | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -294,7 +299,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Optional, multiple photos | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -311,7 +316,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Only the admin can hard delete, with an audit entry | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -328,7 +333,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Start empty; the admin creates all categories | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -346,7 +351,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | D | Address search | |
 | E | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -364,7 +369,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | D | Other (write it) | |
 | E | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -381,7 +386,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Warn only when the category is the same | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -398,7 +403,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | The browser's language | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -415,7 +420,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | Local development only for now (v1) | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -432,7 +437,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | C | No audit trail | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -448,7 +453,7 @@ These questions block the new PRDs. Each answer changes the product behavior or 
 | B | A demo and written sign-off | |
 | C | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -469,7 +474,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Excel and PDF export | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -486,7 +491,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | The user receives a one-time invitation link | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -503,7 +508,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Status is read-only after creation | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -520,7 +525,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Entered by the admin | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -537,7 +542,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Full-text search across all fields | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -554,7 +559,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Name, code, and description | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -571,7 +576,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Never allow category deletion | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -588,7 +593,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Address search, then coordinates | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -605,7 +610,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Numbers only | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -622,7 +627,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Show both totals | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -639,7 +644,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Both | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -656,7 +661,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | A neutral government style | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -673,7 +678,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | The client's records policy (write it) | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -690,7 +695,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | No training or documentation | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -707,7 +712,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Both roles land on a separate home page with links to the sections | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -724,7 +729,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Role templates with per-user overrides | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -741,7 +746,7 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | A required email on each account, not used for sign-in | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P2 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P2 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
@@ -758,31 +763,31 @@ These questions can wait until Round 1 is answered; they block the design and pl
 | C | Another default (write it) | |
 | D | Not decided yet | |
 
-**Owner:** Client/business owner · **Priority:** P1 · **Status:** Waiting for client
+**Owner:** Client/business owner · **Priority:** P1 · **Status:** Answered (see answer log)
 
 **Answer:** ______ · **Answered by:** ______ · **Date:** ______ · **Channel:** ______
 
-## 4. Assumptions we will use unless you object
+## 4. Assumptions
 
-These are safe defaults, not client decisions. They are listed so the client can object before the PRDs are written.
+These were safe defaults, not client decisions. An assumption confirmed by an owner answer is superseded by the recorded decision; the rest remain defaults for Engineering Planning or design and are not approved business rules.
 
-| # | Assumption | v1 baseline |
+| # | Assumption | Status / source |
 |---|---|---|
-| A-01 | The app is a responsive web application for desktop and mobile browsers | v1 PRD 005 |
-| A-02 | Arabic and English are both supported, with RTL/LTR layout; the preference is saved per user | v1 PRD 004 |
-| A-03 | The three statuses are fixed as in the brief; the default status and the allowed changes are open in [PRD-038](../prds/PRD-038-asset-status-assignment-and-changes.md) | v1 PRD 014 |
-| A-04 | An asset name is not unique; the asset number is the identity | v1 PRD 013 |
-| A-05 | Search is partial, case-insensitive, and Arabic-normalized (alef/hamza/taa marbuta variants) | v1 PRD 022 |
-| A-06 | Lists paginate at 10 rows, newest first, with sortable columns | v1 PRD 036 |
-| A-07 | Each role lands on a page it can access; the exact landing page is open in BQ-035 | v1 PRD 037 |
-| A-08 | Modern evergreen browsers (Chrome, Edge, Safari, Firefox); no Internet Explorer | - |
-| A-09 | WCAG 2.2 AA is the accessibility target | - |
-| A-10 | The time zone is Asia/Riyadh; dates are Gregorian unless BQ-031 changes it | - |
-| A-11 | The security baseline is HTTPS, hashed passwords, role checks, CSRF protection, and the audit trail from BQ-019 | - |
-| A-12 | The initial scale is 50 users and 10,000 assets; the design leaves room for growth | Brief |
-| A-13 | The map clusters markers at scale so 10,000 assets remain usable | - |
-| A-14 | Photos are compressed and stored per asset; the size limit is a technical decision (TQ-005) | v1 PRD 020 |
-| A-15 | No email/SMS notifications and no maintenance work orders in the first release | - |
+| A-01 | The app is a responsive web application for desktop and mobile browsers | Confirmed by [PRD-005](../prds/PRD-005-responsive-web-access.md) |
+| A-02 | Arabic and English are both supported, with RTL/LTR layout; the preference is saved per user | Confirmed by BQ-017 / [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md) |
+| A-03 | The three statuses are fixed; default Good; status can change from any status to any other | Confirmed by BQ-010 / BQ-038 / BQ-023 / [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-038](../prds/PRD-038-asset-status-assignment-and-changes.md) |
+| A-04 | An asset name is not unique; the asset number is the identity | Confirmed by BQ-010 / [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-017](../prds/PRD-017-asset-number-generation.md) |
+| A-05 | Search is partial, case-insensitive, and Arabic-normalized (alef/hamza, taa marbuta, diacritics, tatweel); text search covers name and number; filters cover category, status, and registration-date range | Confirmed by BQ-025 / [PRD-022](../prds/PRD-022-asset-search-and-filtering.md) |
+| A-06 | Lists paginate at 10 rows, newest first, with sortable columns | Confirmed by [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) |
+| A-07 | Both roles land on the dashboard, which is the home page | Confirmed by BQ-035 / [PRD-037](../prds/PRD-037-role-based-landing-and-dashboard-home.md) |
+| A-08 | Current stable Chrome, Edge, Firefox, and Safari; no legacy browser requirement | Confirmed by D-03 / [PRD-041](../prds/PRD-041-supported-browsers.md) |
+| A-09 | WCAG 2.2 AA is the accessibility target | Default for design/Engineering Planning; not an owner decision |
+| A-10 | Dates are Gregorian DD/MM/YYYY and handled in the Riyadh timezone | Confirmed by BQ-031 / [PRD-042](../prds/PRD-042-date-display-and-timezone.md) |
+| A-11 | Security outcomes: HTTPS, secure password storage, backend role checks, expiring sessions, validation; no business audit trail; technical/security logs per engineering design | Confirmed/derived in [PRD-046](../prds/PRD-046-security-requirements-baseline.md), BQ-019 / [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md); mechanisms in Engineering Planning |
+| A-12 | The initial usage volume is 50 accounts and 10,000 assets; it is not a maximum capacity and not a 50-concurrent-user requirement | Clarified by D-02 / [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md) |
+| A-13 | The map clusters markers at scale so 10,000 assets remain usable | Default for Engineering Planning; not an owner decision |
+| A-14 | Photos are compressed and stored per asset; JPG/PNG up to 5 MB; compression/storage are technical | Limit confirmed by [PRD-020](../prds/PRD-020-asset-photo.md); compression/storage in Engineering Planning |
+| A-15 | No email/SMS notifications and no maintenance work orders in the first release | Out of scope under BQ-001 / [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md) |
 
 ## 5. Technical questions (technical owner)
 

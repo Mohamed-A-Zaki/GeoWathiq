@@ -2,11 +2,12 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-15
+- **Updated:** 2026-12-16 (owner direction D-05: stage approvals, Product Design independence, parallel engineering, traceability/reuse, measurement)
 - **ID:** PROC-001 (process record, outside the product ID series)
 - **Owner:** Project owner
 - **Branch:** `baseline/v2`
 - **Archived baseline:** tag [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline) (main at commit `d5ab97a`)
-- **Related:** [BUSINESS-BRIEF.md](BUSINESS-BRIEF.md), [tracker.md](tracker.md)
+- **Related:** [BUSINESS-BRIEF.md](BUSINESS-BRIEF.md), [tracker.md](tracker.md), [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md), [BUSINESS-ANALYSIS.md](BUSINESS-ANALYSIS.md)
 
 ## Context
 
@@ -35,6 +36,18 @@ This record does not claim that every v1 decision is wrong. It claims that **non
 4. Open questions are recorded with an ID (`BQ-NNN` for business, `TQ-NNN` for technical), the question, the options, the recommended option and why, the owner, the status, and the answer once received.
 5. Implementation starts only after every decision the tasks depend on is `Approved` and the business owner has signed off the feature's PRDs.
 
+## Process adjustments — 2026-12-16 (owner direction D-05)
+
+On 2026-12-16 the business owner recorded five process directions in the same message as the second answer batch (see [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md), row D-05):
+
+1. **Stage approvals, not per-question approval.** Do not require a separate approval for every question or routine action. Record the actual decisions as they are given and obtain the owner's approval for the major stages. This keeps the written-answer gate for decisions while avoiding unnecessary ceremony.
+2. **Product Design is an independent stage.** Product Design begins after the business owner approves the Business Analysis stage. The 2026-12-16 answers approve the listed decisions, not the Business Analysis stage itself.
+3. **Parallel engineering.** Engineering studies (TDRs and related technical work) may run in parallel with visual design review, provided the engineering approval required before implementation is not bypassed. No code is written until the required engineering and task gates are passed.
+4. **Traceability and reuse.** Preserve traceability between earlier work and corrective tasks; do not lose history when archiving old tasks. Use impact analysis and reuse healthy components instead of rebuilding all specs or all code unnecessarily.
+5. **Measurement.** Continue measuring actual time, tokens, cost, and rework, and evaluate the framework and skills during the correction cycle.
+
+These directions adjust how the process is run; they do not change any approved product rule. The working method below is read with this section.
+
 ## Working method
 
 | Phase | Work | Gate to the next phase |
@@ -42,11 +55,13 @@ This record does not claim that every v1 decision is wrong. It claims that **non
 | 0. Reset | This record, the archive tag, the branch, the business brief | The project owner confirms the reset record |
 | 1. Business gaps | Read the brief, list gaps and ambiguities, write the client confirmation register | The register is complete and the project owner approves sending it |
 | 2. Client answers | Collect written answers from the client/business owner; record who, when, and what | Every business question is answered or explicitly deferred |
-| 3. New PRDs | Feature map and one PRD per decision, each citing its answer | Every PRD is `Approved` by the business owner |
-| 4. Design | TDRs, database, design system, and architecture re-derived from the approved PRDs; technical questions to the technical owner | Every decision is `Approved` or explicitly deferred |
-| 5. Task reconciliation | Compare the prototype with the new specs; classify each area Reuse, Adjust, Remove, or New; write the tasks | The plan is complete and reviewed |
-| 6. Implementation | Implement only the deltas on the existing code | Every task is done and verified |
+| 3. Business analysis | Feature map, one PRD per decision, and the coverage/completeness analysis; each PRD cites its answer | The business owner approves the Business Analysis stage (stage approval, not per-question approval) |
+| 4. Product Design and engineering | Product Design is an independent stage after Business Analysis approval. Engineering studies (TDRs, database, design system, architecture) may run in parallel with visual review; technical questions go to the technical owner | Visual design approved at its review; every technical decision `Approved` or explicitly deferred; the required engineering approval is passed before implementation |
+| 5. Task reconciliation | Compare the prototype with the new specs; use impact analysis; classify each area Reuse, Adjust, Remove, or New; preserve traceability to earlier work and corrective tasks | The plan is complete and reviewed |
+| 6. Implementation | Implement only the deltas on the existing code, reusing healthy components | Every task is done and verified |
 | 7. Merge | Merge `baseline/v2` into `main`, update the README, re-enable the tracker | The project owner accepts the result |
+
+Time, tokens, cost, and rework are recorded through these phases and used to evaluate the framework and skills during the correction cycle.
 
 ## What is wrong with the v1 process, specifically
 
@@ -60,7 +75,7 @@ This record does not claim that every v1 decision is wrong. It claims that **non
 
 - The v1 specification set and task plan are archived at tag `v1-baseline`; they remain readable and are used as evidence in the gap analysis.
 - The v1 prototype (`backend/`, `frontend/`, `e2e/`) is kept on `main` and on `baseline/v2`. It is a **frozen reference**, not a specification. No new feature work is built on it until the new tasks are approved.
-- Git history, pull requests, and the v1 GitHub issues are not deleted. The issues are archived (see [tracker.md](tracker.md)).
+- Git history, pull requests, and the v1 GitHub issues are not deleted. The issues are archived (see [tracker.md](tracker.md)). Earlier work and corrective tasks stay traceable; history is not discarded when old tasks are archived.
 
 ## What is not allowed anymore
 
@@ -82,3 +97,6 @@ This record does not claim that every v1 decision is wrong. It claims that **non
 - **Given** a new spec record, **When** it is marked `Approved`, **Then** the record or its register line shows the owner, date, channel, and the exact answer.
 - **Given** an unconfirmed question, **When** a task is planned, **Then** the task is `Not approved` or `Blocked`, never `Ready`.
 - **Given** the `v1-baseline` tag, **When** a reader opens it, **Then** the complete v1 specs and prototype state are available.
+- **Given** the Business Analysis stage, **When** the owner approves it, **Then** Product Design starts as an independent stage and engineering studies may run in parallel with visual review without bypassing the engineering approval required before implementation.
+- **Given** the task reconciliation, **When** a component is classified, **Then** impact analysis and traceability to earlier work are recorded and healthy components are reused rather than rebuilt.
+- **Given** a corrective cycle, **When** it closes, **Then** actual time, tokens, cost, and rework are recorded and the framework and skills are evaluated from them.

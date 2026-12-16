@@ -2,9 +2,10 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-15
+- **Updated:** 2026-12-16 (supported browsers recorded in [PRD-041](PRD-041-supported-browsers.md); performance in [PRD-040](PRD-040-performance-and-capacity-targets.md))
 - **Baseline:** v2 (current decision; the archived v1 record is historical)
 - **Feature:** None (project-wide)
-- **Related:** [PRD-004](PRD-004-arabic-first-language-and-switching.md)
+- **Related:** [PRD-004](PRD-004-arabic-first-language-and-switching.md), [PRD-040](PRD-040-performance-and-capacity-targets.md), [PRD-041](PRD-041-supported-browsers.md)
 
 ## Context
 The business requires a web application usable on desktop and mobile devices. The core flows must remain usable on a phone in the field and on a desktop in the office.
@@ -18,7 +19,8 @@ GeoWathiq is a web application accessible through a browser on desktop computers
 ## Consequences
 - The interface must adapt to small screens without removing core functions.
 - The application is browser-based; no native mobile application is required in the current scope.
-- The exact supported browsers and accessibility target are technical decisions for Engineering Planning.
+- The supported browsers are the current stable versions of Chrome, Edge, Firefox, and Safari (see [PRD-041](PRD-041-supported-browsers.md)); the accessibility target remains an Engineering Planning decision.
+- Page-load and search/filter performance targets are defined in [PRD-040](PRD-040-performance-and-capacity-targets.md).
 
 ## Acceptance criteria
 - **Given** a desktop browser, **When** a permitted user signs in and uses the asset list, map, and dashboard, **Then** the flows work without horizontal scrolling of the page.
