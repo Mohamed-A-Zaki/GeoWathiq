@@ -1,11 +1,11 @@
 # TASK-013: Implement asset CRUD APIs with automatic asset number, immutable registration date, status rules, and soft delete
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Blocked
+- **Date:** 2026-12-17
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
 - **Depends on:** [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-012](TASK-012-photo-storage-backend.md)
-- **Blocked by:** Q1 task-planning approval not recorded; dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-012](TASK-012-photo-storage-backend.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-012](TASK-012-photo-storage-backend.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
 - **Sources:** [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-017](../prds/PRD-017-asset-number-generation.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md), [PRD-020](../prds/PRD-020-asset-photo.md), [PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-023](../prds/PRD-023-asset-registration-date.md), [PRD-033](../prds/PRD-033-map-location-capture.md), [PRD-038](../prds/PRD-038-asset-status-assignment-and-changes.md), [PRD-042](../prds/PRD-042-date-display-and-timezone.md), [PRD-045](../prds/PRD-045-soft-deleted-asset-retention.md), [TDR-008](../tdrs/TDR-008-postgres-postgis.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-003](../ARCHITECTURE.md#arch-003), [ARCH-013](../ARCHITECTURE.md#arch-013), [ARCH-016](../ARCHITECTURE.md#arch-016), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-018](../ARCHITECTURE.md#arch-018), [ARCH-041](../ARCHITECTURE.md#arch-041), [ARCH-044](../ARCHITECTURE.md#arch-044), [DB-002](../DATABASE.md#db-002), [DB-006](../DATABASE.md#db-006), [DB-007](../DATABASE.md#db-007), [DB-008](../DATABASE.md#db-008), [DB-010](../DATABASE.md#db-010), [DB-011](../DATABASE.md#db-011), [DB-013](../DATABASE.md#db-013), [DB-015](../DATABASE.md#db-015), [DB-018](../DATABASE.md#db-018)
 - **Touches:** backend/src/modules/assets/assets.module.ts, backend/src/modules/assets/assets.controller.ts, backend/src/modules/assets/assets.service.ts, backend/src/modules/assets/dto, backend/test/assets
 - **Thread:** None
@@ -42,12 +42,11 @@ Create the assets module with create, read, update, soft-delete, and photo attac
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
-- Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-012](TASK-012-photo-storage-backend.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+- Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-012](TASK-012-photo-storage-backend.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
 
 ## Open questions
 
-- Should TASK-013 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -55,11 +54,11 @@ Create the assets module with create, read, update, soft-delete, and photo attac
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

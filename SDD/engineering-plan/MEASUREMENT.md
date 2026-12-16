@@ -29,7 +29,7 @@ The work before this planning baseline was performed in earlier sessions without
 | 2026-12-15 to 2026-12-16 | Business Analysis (38 answers, 47 PRD records, approval record) | Not available (not instrumented; human answers exist in session records) | Not available (not instrumented) | Not available (each session's tooling logs not retained in SDD) | Not available | Not available | Not available | Not separately tracked | [ANSWERS-2026-12-15.md](../open-questions/ANSWERS-2026-12-15.md), [ANSWERS-2026-12-16.md](../open-questions/ANSWERS-2026-12-16.md), [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
 | 2026-12-16 | Product Design package (design system `DS-001`–`DS-039`, impact review, interactive prototype) | Not available (not instrumented) | Not available (session duration/tokens not exposed to this record) | Not available (prototype JS syntax check ran; timing not captured) | Not available | Not available | Not available (no paid tool/service used; any AI plan cost not exposed) | Not separately tracked | [Product Design](../product-design/README.md), [prototype](../product-design/prototype/geo-wathiq-v2-prototype.html) |
 | 2026-12-16 | Engineering Planning package (TDRs, DATABASE, ARCHITECTURE, engineering plan, tasks) | Not available (not instrumented) | Not available (session duration/tokens not exposed to this record) | Not available (checker runs not timed) | Not available | Not available | Not available (no paid tool/service; AI plan cost not exposed) | Not separately tracked (checker/consistency fixes not timed) | [engineering-plan/README.md](README.md), [tasks/README.md](../tasks/README.md) |
-| 2026-12-16 | Stage approvals and review waiting (Business Analysis and Engineering Planning approved 2026-12-16; Product Design visual review pending) | Not available (review time not instrumented) | Not applicable | Not applicable | Not yet available (Product Design review still pending) | Not applicable | Not applicable | Not available (not tracked) | [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
+| 2026-12-16 | Stage approvals and review (Business Analysis, Product Design, and Engineering Planning approved 2026-12-16) | Not available (review time not instrumented) | Not applicable | Not applicable | Not available | Not applicable | Not applicable | Not available (not tracked) | [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
 
 **Entry commitments:**
 
@@ -55,9 +55,9 @@ Roll-up log for implementation (fill as tasks/stages complete; keep `not measure
 
 | Date | Scope (stage/task) | Human time | AI time | Tool time | Total time | Tokens | Cost | Rework (time/count) | Source / evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| Pending | Product Design visual review | Not yet recorded | n/a | n/a | Not yet recorded | n/a | Not yet recorded | Not yet recorded | Owner review not yet recorded |
+| 2026-12-16 | Product Design review (stage approved; review time not instrumented) | Not available (not instrumented) | n/a | n/a | Not available | n/a | Not available | Not available (not tracked) | [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
 | 2026-12-16 | Engineering Planning technical review (stage approved; review time not instrumented) | Not recorded | n/a | n/a | Not recorded | n/a | Not recorded | Not recorded | [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
-| Pending | [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) … [TASK-027](../tasks/TASK-027-dashboard-home-frontend.md) | Not measured | Not measured | Not measured | Not measured | Not measured | Not measured | Not measured | To be recorded per task after approval |
+| Pending | [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) … [TASK-027](../tasks/TASK-027-dashboard-home-frontend.md) | Not measured | Not measured | Not measured | Not measured | Not measured | Not measured | Not measured | To be recorded per task after implementation starts (Q1 approved 2026-12-17; [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)) |
 
 ## 4. Capture procedure
 

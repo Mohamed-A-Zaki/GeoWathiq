@@ -1,6 +1,6 @@
 # Motion
 
-Motion confirms actions and directs attention; it never replaces feedback or delays work. All durations and easings are in [tokens.md](tokens.md). Proposed values are pending approval.
+Motion confirms actions and directs attention; it never replaces feedback or delays work. All durations and easings are in [tokens.md](tokens.md) and were approved with the design system on 2026-12-16.
 
 ## Durations and easing
 

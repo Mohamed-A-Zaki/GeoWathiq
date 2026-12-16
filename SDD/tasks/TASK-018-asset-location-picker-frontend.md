@@ -1,11 +1,11 @@
 # TASK-018: Build the embedded asset location picker with GPS shortcut, KSA boundary validation, and non-blocking nearby warning
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Blocked
+- **Date:** 2026-12-17
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
 - **Depends on:** [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-013](TASK-013-assets-core-backend.md), [TASK-014](TASK-014-nearby-warning-backend.md)
-- **Blocked by:** Q1 task-planning approval not recorded; Product Design / linked DS visual approval not recorded; dependencies not Done: [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-013](TASK-013-assets-core-backend.md), [TASK-014](TASK-014-nearby-warning-backend.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** Dependencies not Done: [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-013](TASK-013-assets-core-backend.md), [TASK-014](TASK-014-nearby-warning-backend.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
 - **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-033](../prds/PRD-033-map-location-capture.md), [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md), [PRD-038](../prds/PRD-038-asset-status-assignment-and-changes.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-042](../prds/PRD-042-date-display-and-timezone.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-002](../tdrs/TDR-002-react-vite-spa.md), [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [TDR-005](../tdrs/TDR-005-zustand.md), [TDR-006](../tdrs/TDR-006-tanstack-query.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-015](../tdrs/TDR-015-leaflet-openstreetmap.md), [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-004](../ARCHITECTURE.md#arch-004), [ARCH-006](../ARCHITECTURE.md#arch-006), [ARCH-008](../ARCHITECTURE.md#arch-008), [ARCH-016](../ARCHITECTURE.md#arch-016), [ARCH-020](../ARCHITECTURE.md#arch-020), [ARCH-022](../ARCHITECTURE.md#arch-022), [ARCH-023](../ARCHITECTURE.md#arch-023), [ARCH-025](../ARCHITECTURE.md#arch-025), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-030](../ARCHITECTURE.md#arch-030), [ARCH-038](../ARCHITECTURE.md#arch-038), [ARCH-042](../ARCHITECTURE.md#arch-042), [ARCH-043](../ARCHITECTURE.md#arch-043), [DS-010](../design-system/README.md#ds-010), [DS-012](../design-system/README.md#ds-012), [DS-017](../design-system/README.md#ds-017), [DS-018](../design-system/README.md#ds-018), [DS-023](../design-system/README.md#ds-023), [DS-026](../design-system/README.md#ds-026), [DS-027](../design-system/README.md#ds-027), [DS-028](../design-system/README.md#ds-028), [DS-032](../design-system/README.md#ds-032), [DS-035](../design-system/README.md#ds-035), [DS-036](../design-system/README.md#ds-036), [DS-038](../design-system/README.md#ds-038)
 - **Touches:** frontend/src/features/assets/components/location, frontend/src/features/assets/api/nearby-assets.ts, frontend/src/shared/i18n/locales/ar/assets-location.json, frontend/src/shared/i18n/locales/en/assets-location.json
 - **Thread:** None
@@ -41,13 +41,11 @@ Create the embedded location picker component that captures a point on an intera
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
-- Product Design visual approval not recorded: the linked design-system decisions remain `Not approved` until the client records written visual approval ([product-design/README.md](../product-design/README.md)).
-- Dependencies not Done: [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-013](TASK-013-assets-core-backend.md), [TASK-014](TASK-014-nearby-warning-backend.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+- Dependencies not Done: [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md), [TASK-011](TASK-011-categories-backend.md), [TASK-013](TASK-013-assets-core-backend.md), [TASK-014](TASK-014-nearby-warning-backend.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
 
 ## Open questions
 
-- Should TASK-018 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -55,11 +53,11 @@ Create the embedded location picker component that captures a point on an intera
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

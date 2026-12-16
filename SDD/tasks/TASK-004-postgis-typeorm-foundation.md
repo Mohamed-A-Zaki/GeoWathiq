@@ -1,11 +1,11 @@
 # TASK-004: Connect the backend to local PostgreSQL with PostGIS through TypeORM and migration tooling
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Blocked
+- **Date:** 2026-12-17
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** [TASK-001](TASK-001-backend-app-foundation-and-security.md)
-- **Blocked by:** Q1 task-planning approval not recorded; dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-008](../tdrs/TDR-008-postgres-postgis.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [ARCH-013](../ARCHITECTURE.md#arch-013), [ARCH-014](../ARCHITECTURE.md#arch-014), [ARCH-027](../ARCHITECTURE.md#arch-027)
 - **Touches:** backend/package.json, backend/src/config/database.config.ts, backend/src/database/typeorm.config.ts, backend/src/database/data-source.ts, backend/src/database/database.module.ts, backend/src/health, backend/test/database
 - **Thread:** None
@@ -38,12 +38,11 @@ Add the typed TypeORM data source and migration commands for local PostgreSQL/Po
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
-- Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+- Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
 
 ## Open questions
 
-- Should TASK-004 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -51,11 +50,11 @@ Add the typed TypeORM data source and migration commands for local PostgreSQL/Po
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

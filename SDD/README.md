@@ -4,13 +4,13 @@ This folder holds the v2 specifications and plan. The baseline reset and written
 
 The v1 baseline (37 PRDs, the full design set, 92 tasks, and the prototype) is archived at tag [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline). Nothing in v1 is deleted.
 
-**Current state (2026-12-16):** the business owner recorded written approval of the **Business Analysis** stage in [open-questions/APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md). All 38 business questions were answered ([first batch 2026-12-15](open-questions/ANSWERS-2026-12-15.md), [second batch 2026-12-16](open-questions/ANSWERS-2026-12-16.md), including directions D-01 to D-05), and [BUSINESS-ANALYSIS.md](BUSINESS-ANALYSIS.md) maps the brief, non-functional requirements, limits, targets, and security to approved records. The product decisions in [`prds/`](prds/README.md) are **47 records: 42 Approved, 0 Not approved, 5 Superseded**; [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md) supersedes [PRD-012](prds/PRD-012-account-core-fields.md) and the other supersessions remain traceable.
+**Current state (updated 2026-12-17):** the business owner recorded written approval of the **Business Analysis** and **Product Design** stages, and the technical owner approved **Engineering Planning & Technical Specifications**, all on 2026-12-16 in [open-questions/APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md). All 38 business questions were answered ([first batch 2026-12-15](open-questions/ANSWERS-2026-12-15.md), [second batch 2026-12-16](open-questions/ANSWERS-2026-12-16.md), including directions D-01 to D-05), and [BUSINESS-ANALYSIS.md](BUSINESS-ANALYSIS.md) maps the brief, non-functional requirements, limits, targets, and security to approved records. The product decisions in [`prds/`](prds/README.md) are **48 records: 43 Approved, 0 Not approved, 5 Superseded**; [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md) supersedes [PRD-012](prds/PRD-012-account-core-fields.md), the other supersessions remain traceable, and [PRD-048](prds/PRD-048-asset-search-relevance-ordering.md) adds approved search relevance ordering from the [2026-12-16 additions answers](open-questions/ANSWERS-2026-12-16-additions.md).
 
 **Stage status (2026-12-16):**
 
-- **Product Design:** independent stage after Business Analysis; the visual language, tokens, component guidance, accessibility/RTL notes, and interactive prototype are in [product-design/README.md](product-design/README.md) and [the prototype](product-design/prototype/geo-wathiq-v2-prototype.html). Status: submitted for visual review; visual approval not yet recorded. Design-system decisions ([design-system/README.md](design-system/README.md), [DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039)) remain `Not approved` pending written client visual approval.
-- **Engineering Planning & Technical Specifications:** approved by the technical owner on 2026-12-16 ([approval record](open-questions/APPROVALS-2026-12-16.md)), using the v1-baseline technical designs and Option A adapted only where approved v2 PRDs require adjustment. The approval covers the 22 technical decisions ([tdrs/README.md](tdrs/README.md), [TDR-001](tdrs/TDR-001-typescript.md) to [TDR-022](tdrs/TDR-022-validation-and-input-limits.md), all `Approved`; [TDR-014](tdrs/TDR-014-stateless-jwt-cookie.md) records Option A: stateless JWT in an HttpOnly cookie with per-request account/role lookup, 30-minute idle timeout and 8-hour absolute lifetime), the database design ([DATABASE.md](DATABASE.md), [DB-001](DATABASE.md#db-001) to [DB-018](DATABASE.md#db-018), all `Approved`), the architecture ([ARCHITECTURE.md](ARCHITECTURE.md), [ARCH-001](ARCHITECTURE.md#arch-001) to [ARCH-044](ARCHITECTURE.md#arch-044), all `Approved`), and the 10-file [engineering plan](engineering-plan/README.md), all `Approved`. It does not approve Product Design or any DS decision and does not make any task Ready.
-- **Tasks and implementation:** all 27 tasks ([tasks/README.md](tasks/README.md)) remain `Not approved` pending each task's own recorded Q1 task-planning answer, Product Design/DS visual approval where linked, and Done dependencies; no task is `Ready`, and no application code changes start before those gates pass. Features remain `Designing` ([FEAT-001](features/FEAT-001-foundation-access.md) to [FEAT-004](features/FEAT-004-dashboard.md)).
+- **Product Design:** independent stage after Business Analysis; the visual language, tokens, component guidance, accessibility/RTL notes, and interactive prototype are in [product-design/README.md](product-design/README.md) and [the prototype](product-design/prototype/geo-wathiq-v2-prototype.html). Approved by the client / business owner on 2026-12-16 through written direction recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md). All 39 design-system decisions ([design-system/README.md](design-system/README.md), [DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039)) are `Approved`.
+- **Engineering Planning & Technical Specifications:** approved by the technical owner on 2026-12-16 ([approval record](open-questions/APPROVALS-2026-12-16.md)), using the v1-baseline technical designs and Option A adapted only where approved v2 PRDs require adjustment. The approval covers the 22 initial technical decisions ([tdrs/README.md](tdrs/README.md), [TDR-001](tdrs/TDR-001-typescript.md) to [TDR-022](tdrs/TDR-022-validation-and-input-limits.md), all `Approved`; [TDR-014](tdrs/TDR-014-stateless-jwt-cookie.md) records Option A: stateless JWT in an HttpOnly cookie with per-request account/role lookup, 30-minute idle timeout and 8-hour absolute lifetime), the database design ([DATABASE.md](DATABASE.md), [DB-001](DATABASE.md#db-001) to [DB-018](DATABASE.md#db-018), all `Approved`), the architecture ([ARCHITECTURE.md](ARCHITECTURE.md), [ARCH-001](ARCHITECTURE.md#arch-001) to [ARCH-044](ARCHITECTURE.md#arch-044), all `Approved`), and the 10-file [engineering plan](engineering-plan/README.md), all `Approved`. The technical owner's [2026-12-16 additions answers](open-questions/ANSWERS-2026-12-16-additions.md) also approve [TDR-023](tdrs/TDR-023-quality-matrix-test-execution.md) (risk-based quality matrix and checkpoint test execution) and [TDR-024](tdrs/TDR-024-search-relevance-sort-contract.md) (asset list `sort=relevance` API contract); all 24 TDRs are `Approved`. Product Design and all DS decisions were approved separately on 2026-12-16 in the Product Design stage recorded there. Task execution decisions were approved separately on 2026-12-17 in [open-questions/ANSWERS-2026-12-17-tasks.md](open-questions/ANSWERS-2026-12-17-tasks.md); task readiness also depends on each task's dependencies and the execution gate in [tasks/README.md](tasks/README.md#6-execution-gate).
+- **Tasks and implementation:** on 2026-12-17 the technical owner answered Q1 for all 27 tasks in writing with option A (proceed as planned), recorded in [open-questions/ANSWERS-2026-12-17-tasks.md](open-questions/ANSWERS-2026-12-17-tasks.md). [TASK-001](tasks/TASK-001-backend-app-foundation-and-security.md) and [TASK-003](tasks/TASK-003-frontend-platform-foundation.md) have no dependencies and are `Ready`; the other 25 tasks ([tasks/README.md](tasks/README.md)) are `Blocked` until their listed dependencies are `Done`. No application code has started; starting a task requires the execution gate, and the four features remain `Planning` ([FEAT-001](features/FEAT-001-foundation-access.md) to [FEAT-004](features/FEAT-004-dashboard.md)) pending the next stage decision.
 - **Measurement:** actual time, tokens, cost, and rework capture is defined in [engineering-plan/MEASUREMENT.md](engineering-plan/MEASUREMENT.md); pre-implementation actuals are honestly marked `Not available`.
 
 ## Project map
@@ -18,22 +18,22 @@ The v1 baseline (37 PRDs, the full design set, 92 tasks, and the prototype) is a
 <!-- sdd:index:start -->
 | # | Step | Output | Items | Approved | Not approved | Blocked | Gate |
 |---|---|---|---|---|---|---|---|
-| 1 | PRDs | [`prds/README.md`](prds/README.md) | 47 | 42 | 0 | 0 | passed |
-| 2 | TDRs | [`tdrs/README.md`](tdrs/README.md) | 22 | 22 | 0 | 0 | passed |
+| 1 | PRDs | [`prds/README.md`](prds/README.md) | 48 | 43 | 0 | 0 | passed |
+| 2 | TDRs | [`tdrs/README.md`](tdrs/README.md) | 24 | 24 | 0 | 0 | passed |
 | 3 | Database Design | [`DATABASE.md`](DATABASE.md) | 18 | 18 | 0 | 0 | passed |
-| 4 | Design System | [`design-system/README.md`](design-system/README.md) | 39 | 0 | 39 | 0 | open (39 pending) |
+| 4 | Design System | [`design-system/README.md`](design-system/README.md) | 39 | 39 | 0 | 0 | passed |
 | 5 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 44 | 44 | 0 | 0 | passed |
-| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 27 | 0 ready / 0 done | 27 | 0 | open (27 pending) |
+| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 27 | 2 ready / 0 done | 0 | 25 | open (25 pending) |
 | 7 | Implementation | code at the project root | - | - | - | - | tracked per task in [`tasks/README.md`](tasks/README.md) |
 
 | Feature | Status | PRDs | Tasks done/total | Next |
 |---|---|---|---|---|
-| FEAT-001 Foundation access | Designing | 9/9 | 0/11 | resolve DS-010, DS-016, DS-018 |
-| FEAT-002 Asset registry | Designing | 16/16 | 0/9 | resolve DS-007, DS-008, DS-016 |
-| FEAT-003 Interactive map | Designing | 3/3 | 0/2 | resolve DS-007, DS-031, DS-032 |
-| FEAT-004 Dashboard | Designing | 5/5 | 0/2 | resolve DS-022, DS-028, DS-029 |
+| FEAT-001 Foundation access | Planning | 9/9 | 0/11 | ready for Building |
+| FEAT-002 Asset registry | Planning | 17/17 | 0/9 | ready for Building |
+| FEAT-003 Interactive map | Planning | 3/3 | 0/2 | ready for Building |
+| FEAT-004 Dashboard | Planning | 5/5 | 0/2 | ready for Building |
 
-Generated by `sdd_check.py index` on 2026-12-16. Do not edit between the markers.
+Generated by `sdd_check.py index` on 2026-12-17. Do not edit between the markers.
 <!-- sdd:index:end -->
 
 ## Where things are
@@ -45,15 +45,17 @@ Generated by `sdd_check.py index` on 2026-12-16. Do not edit between the markers
 | Business analysis (coverage and completeness review) | [BUSINESS-ANALYSIS.md](BUSINESS-ANALYSIS.md) |
 | Client confirmation register (English) | [open-questions/CLIENT-CONFIRMATION.md](open-questions/CLIENT-CONFIRMATION.md) |
 | Client confirmation register (Arabic) | [open-questions/CLIENT-CONFIRMATION.ar.md](open-questions/CLIENT-CONFIRMATION.ar.md) |
-| Features | [features/README.md](features/README.md) ([FEAT-001](features/FEAT-001-foundation-access.md) to [FEAT-004](features/FEAT-004-dashboard.md), `Designing`) |
-| Product decisions | [prds/README.md](prds/README.md) (42 Approved, 5 Superseded) |
-| Technical decisions | [tdrs/README.md](tdrs/README.md) ([TDR-001](tdrs/TDR-001-typescript.md) to [TDR-022](tdrs/TDR-022-validation-and-input-limits.md), Approved) |
+| Features | [features/README.md](features/README.md) ([FEAT-001](features/FEAT-001-foundation-access.md) to [FEAT-004](features/FEAT-004-dashboard.md), `Planning`) |
+| Product decisions | [prds/README.md](prds/README.md) (43 Approved, 5 Superseded) |
+| Technical decisions | [tdrs/README.md](tdrs/README.md) ([TDR-001](tdrs/TDR-001-typescript.md) to [TDR-024](tdrs/TDR-024-search-relevance-sort-contract.md), Approved) |
 | Data model | [DATABASE.md](DATABASE.md) ([DB-001](DATABASE.md#db-001) to [DB-018](DATABASE.md#db-018), Approved) |
-| Visual language and components | [design-system/README.md](design-system/README.md) ([DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039), Not approved pending client visual approval) and [product-design/README.md](product-design/README.md) (submitted for visual review) |
+| Visual language and components | [design-system/README.md](design-system/README.md) ([DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039), Approved 2026-12-16) and [product-design/README.md](product-design/README.md) (Approved 2026-12-16) |
 | Structure and dependency rules | [ARCHITECTURE.md](ARCHITECTURE.md) ([ARCH-001](ARCHITECTURE.md#arch-001) to [ARCH-044](ARCHITECTURE.md#arch-044), Approved) |
 | Engineering plan | [engineering-plan/README.md](engineering-plan/README.md) (10 planning files, Approved) |
-| Task plan | [tasks/README.md](tasks/README.md) (27 tasks, all Not approved; awaiting Q1 answers, linked DS visual approval, and Done dependencies) |
-| Stage approvals and answer log | [open-questions/APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) |
+| Test specification overview | [engineering-plan/TEST-SPEC.md](engineering-plan/TEST-SPEC.md) (derived Option A index; [owner direction](open-questions/ANSWERS-2026-12-16-test-spec.md); approved sources remain authoritative) |
+| Task plan | [tasks/README.md](tasks/README.md) (27 tasks: 2 Ready, 25 Blocked until dependencies are Done; Q1 answered option A on 2026-12-17) |
+| Stage approvals | [open-questions/APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) |
+| Task approval answers | [open-questions/ANSWERS-2026-12-17-tasks.md](open-questions/ANSWERS-2026-12-17-tasks.md) (27 tasks, Q1 option A) |
 | GitHub tracker settings | [tracker.md](tracker.md) (disabled) |
 
 ## The confirmation rule

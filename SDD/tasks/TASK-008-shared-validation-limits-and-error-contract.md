@@ -1,11 +1,11 @@
 # TASK-008: Centralize shared validation limits, localized field error codes, and the Saudi Arabia boundary check
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Blocked
+- **Date:** 2026-12-17
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-003](TASK-003-frontend-platform-foundation.md)
-- **Blocked by:** Q1 task-planning approval not recorded; Product Design / linked DS visual approval not recorded; dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-003](TASK-003-frontend-platform-foundation.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-003](TASK-003-frontend-platform-foundation.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
 - **Sources:** [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-016](../prds/PRD-016-category-fields-and-uniqueness.md), [PRD-020](../prds/PRD-020-asset-photo.md), [PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-033](../prds/PRD-033-map-location-capture.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-018](../tdrs/TDR-018-password-hashing-argon2id.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-016](../ARCHITECTURE.md#arch-016), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028), [DB-006](../DATABASE.md#db-006), [DB-009](../DATABASE.md#db-009), [DB-011](../DATABASE.md#db-011), [DS-023](../design-system/README.md#ds-023), [DS-035](../design-system/README.md#ds-035), [DS-036](../design-system/README.md#ds-036)
 - **Touches:** backend/src/common/validation, backend/src/common/location, backend/test/validation, frontend/src/shared/validation, frontend/src/shared/i18n/locales/ar/validation.json, frontend/src/shared/i18n/locales/en/validation.json
 - **Thread:** None
@@ -40,13 +40,11 @@ Create the shared validation constants, backend DTO decorators and field codes, 
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
-- Product Design visual approval not recorded: the linked design-system decisions remain `Not approved` until the client records written visual approval ([product-design/README.md](../product-design/README.md)).
-- Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-003](TASK-003-frontend-platform-foundation.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+- Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-003](TASK-003-frontend-platform-foundation.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
 
 ## Open questions
 
-- Should TASK-008 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -54,11 +52,11 @@ Create the shared validation constants, backend DTO decorators and field codes, 
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

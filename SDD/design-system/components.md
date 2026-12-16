@@ -28,7 +28,7 @@ Foundational for every screen: Button, Icon button, Input, Textarea, Select, Che
 
 - **Library:** shadcn `Input`, `Textarea`.
 - **States:** default, focus (`input.border.focus` + focus ring), invalid (`color.status.out.fg` border + message), disabled, read-only.
-- **Limits (proposed per [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md)):** username 3–50 (`A-Z a-z 0-9 . _ -`), full name 1–100, password 8–128, category Arabic/English name 1–100, category description 0–500, asset name 1–100, asset notes 0–1000. Fields with a limit show a subtle remaining/total counter near the limit and always enforce `maxLength`; the backend remains authoritative.
+- **Limits (per approved [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md)):** username 3–50 (`A-Z a-z 0-9 . _ -`), full name 1–100, password 8–128, category Arabic/English name 1–100, category description 0–500, asset name 1–100, asset notes 0–1000. Fields with a limit show a subtle remaining/total counter near the limit and always enforce `maxLength`; the backend remains authoritative.
 - **A11y:** always paired with a visible `<label>`; placeholders are hints; errors use `aria-describedby` and `aria-invalid`.
 - **RTL:** inputs inherit page direction and never force `dir="ltr"`; username and English name remain logical text of the page direction ([DS-023](README.md#ds-023), [DS-031](README.md#ds-031)).
 

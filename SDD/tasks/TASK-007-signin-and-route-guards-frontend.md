@@ -1,11 +1,11 @@
 # TASK-007: Implement the sign-in page, session query, protected routing, and localized not-authorized view
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Blocked
+- **Date:** 2026-12-17
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md)
-- **Blocked by:** Q1 task-planning approval not recorded; Product Design / linked DS visual approval not recorded; dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
 - **Sources:** [PRD-001](../prds/PRD-001-user-roles-and-permissions.md), [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-006](../prds/PRD-006-username-and-authentication.md), [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), [PRD-010](../prds/PRD-010-session-duration.md), [PRD-037](../prds/PRD-037-role-based-landing-and-dashboard-home.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [PRD-047](../prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [TDR-006](../tdrs/TDR-006-tanstack-query.md), [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md), [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md), [ARCH-006](../ARCHITECTURE.md#arch-006), [ARCH-008](../ARCHITECTURE.md#arch-008), [ARCH-031](../ARCHITECTURE.md#arch-031), [ARCH-037](../ARCHITECTURE.md#arch-037), [ARCH-039](../ARCHITECTURE.md#arch-039), [DS-025](../design-system/README.md#ds-025), [DS-026](../design-system/README.md#ds-026), [DS-027](../design-system/README.md#ds-027), [DS-038](../design-system/README.md#ds-038), [DS-039](../design-system/README.md#ds-039)
 - **Touches:** frontend/src/features/auth, frontend/src/app/router.tsx, frontend/src/app/guards, frontend/src/shared/i18n/locales/ar/auth.json, frontend/src/shared/i18n/locales/en/auth.json
 - **Thread:** None
@@ -40,13 +40,11 @@ Create the sign-in screen, auth query hooks, route guards, and router skeleton s
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
-- Product Design visual approval not recorded: the linked design-system decisions remain `Not approved` until the client records written visual approval ([product-design/README.md](../product-design/README.md)).
-- Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+- Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
 
 ## Open questions
 
-- Should TASK-007 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -54,11 +52,11 @@ Create the sign-in screen, auth query hooks, route guards, and router skeleton s
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

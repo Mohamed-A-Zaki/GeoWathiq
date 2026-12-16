@@ -1,11 +1,11 @@
 # TASK-001: Bootstrap the NestJS API foundation with validated configuration, shared error handling, and health endpoint
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Ready
+- **Date:** 2026-12-17
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** None
-- **Blocked by:** Q1 task-planning approval not recorded (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** None
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-001](../tdrs/TDR-001-typescript.md), [TDR-007](../tdrs/TDR-007-nestjs-v12.md), [TDR-010](../tdrs/TDR-010-repo-layout-separate-folders.md), [TDR-011](../tdrs/TDR-011-scaffolding-clis.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md), [ARCH-002](../ARCHITECTURE.md#arch-002), [ARCH-003](../ARCHITECTURE.md#arch-003), [ARCH-005](../ARCHITECTURE.md#arch-005), [ARCH-007](../ARCHITECTURE.md#arch-007), [ARCH-009](../ARCHITECTURE.md#arch-009), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-019](../ARCHITECTURE.md#arch-019), [ARCH-026](../ARCHITECTURE.md#arch-026), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-034](../ARCHITECTURE.md#arch-034), [ARCH-037](../ARCHITECTURE.md#arch-037)
 - **Touches:** backend/package.json, backend/tsconfig.json, backend/eslint.config.mjs, backend/src/main.ts, backend/src/app.module.ts, backend/src/config, backend/src/common/errors, backend/src/common/interceptors, backend/src/common/middleware, backend/src/common/csrf, backend/src/health, backend/test/common
 - **Thread:** None
@@ -42,11 +42,11 @@ Create the runnable NestJS API foundation that loads validated environment confi
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
+None
 
 ## Open questions
 
-- Should TASK-001 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -54,11 +54,11 @@ Create the runnable NestJS API foundation that loads validated environment confi
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

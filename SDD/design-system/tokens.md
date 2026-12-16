@@ -1,6 +1,6 @@
 # Design Tokens
 
-All values live here and are owned by the design system. Components reference tokens, never raw hex values or pixel numbers. Tokens exist in three tiers ([DS-015](README.md#ds-015) in the decision log): **primitive** → **semantic** → **component**. All values below are proposed pending visual and technical approval.
+All values live here and are owned by the approved design system. Components reference tokens, never raw hex values or pixel numbers. Tokens exist in three tiers ([DS-015](README.md#ds-015) in the decision log): **primitive** → **semantic** → **component**. All values below are approved (2026-12-16).
 
 ## Primitive colors
 

@@ -4,7 +4,7 @@
 - **Date:** 2026-12-16
 - **Baseline:** v2; v1 architecture archived at tag `v1-baseline` for traceability
 - **Inputs:** approved [PRDs](prds/README.md), approved [TDRs](tdrs/README.md), [DATABASE.md](DATABASE.md) ([DB-001](DATABASE.md#db-001) to [DB-018](DATABASE.md#db-018)), [design system](design-system/README.md) ([DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039)), and the frozen v1 prototype at the repository root.
-- **Stage approval:** recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) (Engineering Planning & Technical Specifications, technical owner, 2026-12-16). Product Design and all DS decisions remain pending client visual approval.
+- **Stage approval:** recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) (Engineering Planning & Technical Specifications, technical owner, 2026-12-16). Product Design and all DS decisions were approved separately in the Product Design stage recorded 2026-12-16 in the same approval record.
 
 ## Purpose
 
@@ -216,7 +216,7 @@ Layers: **controller** → **service** → **data-access / TypeORM repository**;
 
 ## Approval status
 
-All decisions [ARCH-001](#arch-001) to [ARCH-044](#arch-044) are `Approved` by the technical owner on 2026-12-16 in the Engineering Planning & Technical Specifications stage ([approval record](open-questions/APPROVALS-2026-12-16.md)). Product Design and [DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039) remain pending client visual approval. The frozen v1 code at the repository root is reference material only; no application change is made before task gates pass with Ready tasks.
+All decisions [ARCH-001](#arch-001) to [ARCH-044](#arch-044) are `Approved` by the technical owner on 2026-12-16 in the Engineering Planning & Technical Specifications stage ([approval record](open-questions/APPROVALS-2026-12-16.md)). Product Design and [DS-001](design-system/README.md#ds-001) to [DS-039](design-system/README.md#ds-039) were approved separately on 2026-12-16. The frozen v1 code at the repository root is reference material only; no application change is made before task gates pass with Ready tasks.
 
 ## Blocked
 

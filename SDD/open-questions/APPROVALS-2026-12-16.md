@@ -41,23 +41,27 @@ The approval covers:
 |---|---|---|
 | Technical baseline | Use the v1-baseline technical designs and choose Option A, adapted only where the approved v2 PRDs require an adjustment. | [TDR-001](../tdrs/TDR-001-typescript.md) to [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), DATABASE.md, ARCHITECTURE.md, engineering-plan package |
 | [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md) ([PRD-010](../prds/PRD-010-session-duration.md) session duration) | **"الخيار A — جلسة منتهية (موصى به)"** — stateless JWT in an HttpOnly cookie with per-request account/role lookup, 30-minute idle timeout and 8-hour absolute lifetime, configurable by environment. Option B (v1 long-lived JWT until logout) is replaced. | [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md), [ARCHITECTURE.md](../ARCHITECTURE.md) |
-| Stage scope | This approval is for Engineering Planning & Technical Specifications only. Product Design is a separate stage; input limits and other engineering defaults do not approve Product Design or any DS decision. Task execution remains gated by each task's planning decision, visual approval where linked, and its dependencies. | [Product Design](../product-design/README.md), [design system](../design-system/README.md), [Tasks](../tasks/README.md) |
+| Stage scope | This approval is for Engineering Planning & Technical Specifications only. Product Design is a separate stage; input limits and other engineering defaults do not approve Product Design or any DS decision. Task execution remains gated by each task's planning decision and its dependencies; Product Design and the DS decisions were approved separately in the Product Design stage recorded below. | [Product Design](../product-design/README.md), [design system](../design-system/README.md), [Tasks](../tasks/README.md) |
 
-The approval does not mark Product Design or any [DS-001](../design-system/README.md#ds-001) to [DS-039](../design-system/README.md#ds-039) decision `Approved`; those remain pending client visual approval with recorded written confirmation. No application code change is made by this approval. Measurement actuals remain `not available` until real values are captured; no values are fabricated.
+The approval does not mark Product Design or any [DS-001](../design-system/README.md#ds-001) to [DS-039](../design-system/README.md#ds-039) decision `Approved`; those were approved separately in the Product Design stage recorded below. No application code change is made by this approval. Measurement actuals remain `not available` until real values are captured; no values are fabricated.
 
 ## Product Design stage
 
 | Stage | Decision | Approved by | Role | Date | Channel / evidence |
 |---|---|---|---|---|---|
-| Product Design | **Not approved — awaiting client visual review** | — | Client / business owner | — | Pending written client visual approval |
+| Product Design | **Approved** | Client / business owner (delivered by the project owner in the OpenCode session) | Client / business owner | 2026-12-16 | Written chat message in the OpenCode session |
 
-[product-design/README.md](../product-design/README.md) was submitted for independent visual review. All 39 design-system decisions ([DS-001](../design-system/README.md#ds-001) to [DS-039](../design-system/README.md#ds-039)) remain `Not approved`; engineering studies were allowed to run in parallel with that review, but the visual stage is not bypassed. Features remain `Designing` while the linked DS decisions are pending.
+The business owner approved the [Product Design package](../product-design/README.md), its [interactive prototype](../product-design/prototype/geo-wathiq-v2-prototype.html), and all 39 design-system decisions ([design-system/README.md](../design-system/README.md), [DS-001](../design-system/README.md#ds-001) to [DS-039](../design-system/README.md#ds-039)) as proposed. The exact written direction was:
+
+> "الحاجة التانية أنا عايز أعمل أبروف على البرودكت ديزاين وديزاين سيستم."
+
+This approval covers tokens, colors, typography, spacing and layout, shape and elevation, motion, iconography, components, accessibility, RTL/i18n, and framework mapping as recorded in the [design system](../design-system/README.md) and [tokens.md](../design-system/tokens.md). It is the independent visual stage after the [Business Analysis approval](#business-analysis-stage) and is recorded separately from the [Engineering Planning & Technical Specifications approval](#engineering-planning--technical-specifications-stage) above. It does not make any task `Ready` or change application code; every task still requires its own written Q1 task-planning answer and Done dependencies before it can start.
 
 ## Next stage gates
 
 | Stage | Status | Review package |
 |---|---|---|
 | Business Analysis | Approved 2026-12-16 | [BUSINESS-ANALYSIS.md](../BUSINESS-ANALYSIS.md), [prds/README.md](../prds/README.md) |
-| Product Design | Submitted for visual review; approval not yet recorded | [SDD/product-design/README.md](../product-design/README.md), [design-system/README.md](../design-system/README.md) |
+| Product Design | Approved 2026-12-16 | [SDD/product-design/README.md](../product-design/README.md), [design-system/README.md](../design-system/README.md) |
 | Engineering Planning & Technical Specifications | Approved 2026-12-16 | [SDD/engineering-plan/README.md](../engineering-plan/README.md), [tdrs/README.md](../tdrs/README.md), [DATABASE.md](../DATABASE.md), [ARCHITECTURE.md](../ARCHITECTURE.md) |
-| Implementation | Not started; every task is `Not approved` pending its own written planning-decision answer, Product Design/DS approval where linked, and Done dependencies; requires `Ready` tasks | [SDD/tasks/README.md](../tasks/README.md) |
+| Implementation | Not started; every task is `Not approved` pending its own written Q1 task-planning answer and Done dependencies; requires `Ready` tasks | [SDD/tasks/README.md](../tasks/README.md) |

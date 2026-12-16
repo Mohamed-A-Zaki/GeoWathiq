@@ -16,7 +16,7 @@
 
 ## 2. Task estimates
 
-These planning estimates were approved with the Engineering Planning package on 2026-12-16. All tasks remain `Not approved` pending their own planning decisions and gates, so these ranges are provisional until work starts.
+These planning estimates were approved with the Engineering Planning package on 2026-12-16. All 27 tasks' Q1 planning decisions were answered in writing on 2026-12-17 (option A, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)); [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) and [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) are Ready and the other 25 tasks are Blocked until their dependencies are Done, so these ranges are provisional until work starts.
 
 | Task | Title | Feature | AI-assisted active hours (low–high) | Main effort drivers / reuse |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@ Waves are defined in [tasks/README.md §2](../tasks/README.md#2-execution-order)
 - Sequential effort total: **112–166** engineer-hours.
 - Parallel elapsed active effort: **61–88** engineer-hours (roughly 45–53% of sequential), saving about **51–78** engineer-hours through parallel work. This is an arithmetic sum of wave maxima, not a calendar schedule.
 - Wave-level parallelism is available in 11 of 13 waves; the main serial spine is foundations → schema → auth → categories/storage → assets → search → list/map → test harness → delivery. Owner approval turnaround adds calendar time not included.
-- After the recorded stage approval and task readiness gating, at most one task per thread may be claimed; startable parallel batch is computed by `python .agents/skills/spec-driven-development/scripts/sdd_check.py parallel`. The Engineering Planning stage is approved, but all tasks remain `Not approved` pending their own written planning decisions, Product Design/DS approval where linked, and Done dependencies, so that command reports no startable tasks until tasks pass the execution gate.
+- After the recorded stage approval and task readiness gating, at most one task per thread may be claimed; startable parallel batch is computed by `python .agents/skills/spec-driven-development/scripts/sdd_check.py parallel`. The Engineering Planning, Product Design, and Design System stages are approved, and all 27 tasks' Q1 planning decisions were answered in writing on 2026-12-17 (option A, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)); [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) and [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) are Ready, so that command currently reports them as the startable parallel batch, while the other 25 tasks remain Blocked until their dependencies are Done. No task has started yet.
 - Actual elapsed hours may differ from the wave maxima when parallel threads share a single human reviewer; review bottlenecks are recorded as human time, not hidden in AI time.
 
 ## 4. Stage effort view (planning estimates)
@@ -83,8 +83,8 @@ Waves are defined in [tasks/README.md §2](../tasks/README.md#2-execution-order)
 | Stage / package | Status at planning time | Indicative effort (AI-assisted) | Notes |
 |---|---|---|---|
 | Business Analysis | Approved 2026-12-16 | Already completed; actuals not captured in MEASUREMENT | 38 answers and 47 PRD records (42 Approved, 5 Superseded) |
-| Product Design visual package | Submitted for visual review; not approved | Review effort owner-dependent; design-system/prototype work already produced | Visual approval is a separate gate |
-| Engineering Planning package | Approved 2026-12-16 | Already produced; technical owner approval recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) | Includes TDRs, DB, ARCH, engineering plan; DS remains pending visual approval |
+| Product Design visual package | Approved 2026-12-16 | Review effort owner-dependent; design-system/prototype work already produced | Visual approval recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md); all 39 DS decisions Approved |
+| Engineering Planning package | Approved 2026-12-16 | Already produced; technical owner approval recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) | Includes TDRs, DB, ARCH, engineering plan; DS approved separately in the Product Design stage |
 | Implementation (after approvals) | Not started | 61–88 active hours elapsed via waves; 112–166 sequential | Plus review/acceptance overhead and rework |
 | Test/evidence campaign ([TASK-023](../tasks/TASK-023-test-harness-and-measurement.md) within above) | Not started | Included 6–9 h in task total | Actual repeated performance/browser runs may extend elapsed time |
 | Delivery runbook/drill ([TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md)/[TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md) within above) | Not started | Included 6–10 h in task totals | Restore drill on clean machine may include environment setup time |

@@ -4,7 +4,7 @@
 - **Date:** 2026-12-16
 - **Baseline:** v2; v1 archived at tag `v1-baseline`
 - **Inputs:** [PROJECT-TECHNICAL-SPEC.md](PROJECT-TECHNICAL-SPEC.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [DATABASE.md](../DATABASE.md)
-- **Implementing tasks:** [TASK-022-backup-restore-and-log-operations.md](../tasks/TASK-022-backup-restore-and-log-operations.md), [TASK-024-local-trial-delivery-runbook.md](../tasks/TASK-024-local-trial-delivery-runbook.md) (both Not approved)
+- **Implementing tasks:** [TASK-022-backup-restore-and-log-operations.md](../tasks/TASK-022-backup-restore-and-log-operations.md), [TASK-024-local-trial-delivery-runbook.md](../tasks/TASK-024-local-trial-delivery-runbook.md) (both Blocked until their dependencies are Done; Q1 approved 2026-12-17, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md))
 - **Stage gate:** Approved with the Engineering Planning stage (technical owner, 2026-12-16; [approval record](../open-questions/APPROVALS-2026-12-16.md)) and not implemented. No paid service, domain, cloud commitment, or production environment is created by this plan.
 
 ## 1. Delivery scope and constraints
@@ -76,7 +76,7 @@ These are the steps the delivery runbook task ([TASK-024](../tasks/TASK-024-loca
 
 ## 5. Backup and restore
 
-The local trial requires a documented, tested backup/restore procedure covering **both** PostgreSQL/PostGIS data and the uploads directory, because database rows and photo files must stay consistent ([DB-013](../DATABASE.md#db-013), [DB-015](../DATABASE.md#db-015), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md)). Backups are local operator actions; no automated scheduling or cloud storage is part of the trial. Script placement is an open choice recorded on [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) (recommended `scripts/ops/` with runbook `docs/operations/`).
+The local trial requires a documented, tested backup/restore procedure covering **both** PostgreSQL/PostGIS data and the uploads directory, because database rows and photo files must stay consistent ([DB-013](../DATABASE.md#db-013), [DB-015](../DATABASE.md#db-015), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md)). Backups are local operator actions; no automated scheduling or cloud storage is part of the trial. Script placement is recorded in the [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) plan (`backend/scripts/ops/` with runbook `docs/operations/backup-restore-and-logs.md`).
 
 - **Backup:**
   1. Quiesce or pause API writes (stop API process or put trial in maintenance) so the database dump and uploads snapshot are consistent; state the chosen method in the runbook.
@@ -121,5 +121,5 @@ The architecture keeps a path open for future deployment on KSA government serve
 ## 9. Open items
 
 - This delivery and operations plan is Approved with the Engineering Planning stage (technical owner, 2026-12-16; [approval record](../open-questions/APPROVALS-2026-12-16.md)); it is not implemented yet.
-- Approved defaults: ports/paths, 30-min idle / 8-hour absolute session durations, log retention/rotation values, and demo seed photo/soft-delete reference subset counts. Remaining task-level choices: backup script/runbook placement ([TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) Q2) and optional container definitions ([TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md)), plus each task's own planning decision; Product Design/DS remain pending client visual approval.
+- Approved defaults: ports/paths, 30-min idle / 8-hour absolute session durations, log retention/rotation values, and demo seed photo/soft-delete reference subset counts. Task-level details: backup script/runbook placement is recorded in the [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) plan (`backend/scripts/ops/`, `docs/operations/backup-restore-and-logs.md`), and container definitions remain optional and are not required by the local non-container baseline. All 27 tasks' Q1 planning decisions were answered in writing on 2026-12-17 (option A, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)); [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) and [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) are `Ready`, and the other 25 tasks (including [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) and [TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md)) are `Blocked` until their dependencies are `Done`.
 - Local non-container execution remains the baseline.

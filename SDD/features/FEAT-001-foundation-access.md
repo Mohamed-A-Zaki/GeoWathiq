@@ -1,8 +1,8 @@
 # FEAT-001: Foundation access
 
-- **Status:** Designing
+- **Status:** Planning
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis stage approved; moved to Designing pending technical approval of related decisions)
+- **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; moved to Planning)
 - **Epic:** None
 - **Depends on:** None
 

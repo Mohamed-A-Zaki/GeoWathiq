@@ -1,19 +1,19 @@
-# Product Design (v2) — visual review package
+# Product Design (v2) — approved visual package
 
-- **Status:** Submitted for visual review — visual approval not yet recorded
+- **Status:** Approved — client / business owner written approval recorded 2026-12-16
 - **Stage:** Product Design (independent stage after Business Analysis approval)
 - **Date:** 2026-12-16
 - **Baseline:** v2; v1 design archived at tag `v1-baseline`
-- **Business Analysis approval:** recorded 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md); that approval covers the 42 approved PRDs and does not approve this visual stage.
-- **Inputs:** approved [PRDs](../prds/README.md), [Business Analysis](../BUSINESS-ANALYSIS.md), the frozen v1 prototype at the repository root, and the evolved [design system](../design-system/README.md).
+- **Business Analysis approval:** recorded 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md); the independent Product Design approval is recorded there separately.
+- **Inputs:** approved [PRDs](../prds/README.md), [Business Analysis](../BUSINESS-ANALYSIS.md), the frozen v1 prototype at the repository root, and the approved [design system](../design-system/README.md).
 
 ## Purpose
 
-This package is the independent Product Design deliverable for the v2 correction cycle. It reviews the existing visual identity and screens against the approved business rules, keeps what is healthy, updates only the affected parts, and provides an interactive HTML prototype for the owner's visual review. No application code has been changed by this stage.
+This package is the independent Product Design deliverable for the v2 correction cycle. It reviews the existing visual identity and screens against the approved business rules, keeps what is healthy, updates only the affected parts, and provides an interactive HTML prototype for the owner's visual review. The package and prototype are approved as submitted; no application code has been changed by this stage.
 
 ## Design direction
 
-The v1 visual identity is retained and evolved, not redesigned: Deep Saudi Green (`#176B52`) as the single primary action color, Slate Blue (`#36566F`) as secondary/focus, cool slate neutrals, IBM Plex Sans Arabic with IBM Plex Sans, sharp minimal radii, a border-first elevation style, and compact desktop density with comfortable touch targets. Arabic remains the default locale in RTL, English is a first-class LTR second locale, and the selected language persists. Every token value and component rule is recorded in the proposed [design system](../design-system/README.md) (`DS-001` to `DS-039`); those decisions are `Not approved` until visual approval is recorded.
+The v1 visual identity is retained and evolved, not redesigned: Deep Saudi Green (`#176B52`) as the single primary action color, Slate Blue (`#36566F`) as secondary/focus, cool slate neutrals, IBM Plex Sans Arabic with IBM Plex Sans, sharp minimal radii, a border-first elevation style, and compact desktop density with comfortable touch targets. Arabic remains the default locale in RTL, English is a first-class LTR second locale, and the selected language persists. Every token value and component rule is recorded in the approved [design system](../design-system/README.md) (`DS-001` to `DS-039`, all `Approved`).
 
 ## Impact analysis (v1 → v2)
 
@@ -21,7 +21,7 @@ Classification uses the four required categories: **Reuse**, **Adjust**, **Remov
 
 | Area (v1 prototype / design system) | Classification | What changes in v2 | Visual impact |
 |---|---|---|---|
-| Brand identity, palette, typography, spacing, radii, motion, icons | Reuse | Token values retained; status contrast and map-marker tokens confirmed in the proposed design system | None to low |
+| Brand identity, palette, typography, spacing, radii, motion, icons | Reuse | Token values retained; status contrast and map-marker tokens confirmed in the approved design system | None to low |
 | App shell, fixed header/sidebar, `<main>`-only scroll, page header, language switch | Reuse | Same layout; language switch also shown on sign-in | Low |
 | Save/delete button labels with leading `check` / `trash-2` icons, toasts, focus rings | Reuse | Same component behavior, updated token references | Low |
 | Account screens | Adjust | Remove email and forced-password-change states; show full name, username, role, status; edit form has no password field; reset password is a separate dialog; add/edit/disable rules | Medium |
@@ -56,25 +56,27 @@ Open [geo-wathiq-v2-prototype.html](prototype/geo-wathiq-v2-prototype.html) dire
 
 The prototype is a visual-review artifact only: data are local demo samples, controls simulate behavior, and no API or database connection exists.
 
-## Review checklist for visual approval
+## Approved visual review checklist
 
-- [ ] Brand identity and v2 token/typography choices (`DS-001` to `DS-024`).
-- [ ] Shell, RTL/LTR, language switch, and responsive layout (`DS-025`, `DS-030`, `DS-031`).
-- [ ] Dashboard home layout, KPI tiles, zero-count category and status breakdown (`DS-022`, `DS-028`, `DS-029`, `DS-033`).
-- [ ] Account create/edit/reset/status dialogs (`DS-034`) and removal of email/forced-change visuals.
-- [ ] Category form and bilingual validation presentation (`DS-035`).
-- [ ] Asset form, optional photo, map pin capture, nearby warning, soft-delete confirmation (`DS-036`, `DS-038`, `DS-039`).
-- [ ] Map markers, legend, clustering, details panel, and search/filter states (`DS-032`, `DS-037`, `DS-038`).
-- [ ] Shared pagination/sorting and loading/empty/error/read-only states (`DS-037`, `DS-038`).
-- [ ] Accessibility baseline (`DS-017`, `DS-024`, `accessibility.md`).
+The written stage approval covers the package as submitted, including every area below:
+
+- [x] Brand identity and v2 token/typography choices (`DS-001` to `DS-024`).
+- [x] Shell, RTL/LTR, language switch, and responsive layout (`DS-025`, `DS-030`, `DS-031`).
+- [x] Dashboard home layout, KPI tiles, zero-count category and status breakdown (`DS-022`, `DS-028`, `DS-029`, `DS-033`).
+- [x] Account create/edit/reset/status dialogs (`DS-034`) and removal of email/forced-change visuals.
+- [x] Category form and bilingual validation presentation (`DS-035`).
+- [x] Asset form, optional photo, map pin capture, nearby warning, soft-delete confirmation (`DS-036`, `DS-038`, `DS-039`).
+- [x] Map markers, legend, clustering, details panel, and search/filter states (`DS-032`, `DS-037`, `DS-038`).
+- [x] Shared pagination/sorting and loading/empty/error/read-only states (`DS-037`, `DS-038`).
+- [x] Accessibility baseline (`DS-017`, `DS-024`, `accessibility.md`).
 
 ## Approval gate
 
-This Product Design package is **submitted for visual review** and no visual approval has been recorded yet. All design-system decisions `DS-001` to `DS-039` remain `Not approved`. Visual approval is recorded separately in the stage approval record after the owner's written review; visual approval does not replace the technical owner's Engineering Planning approval, and neither approval is bypassed before any application code change.
+This Product Design package is **Approved** by the client / business owner through the written direction recorded on 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). All design-system decisions `DS-001` to `DS-039` are `Approved`. The approval was recorded separately from the technical owner's Engineering Planning approval; both stage approvals are now recorded and are not bypassed before any application code change. All 27 tasks' Q1 planning decisions were answered in writing on 2026-12-17 (option A, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)); [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) and [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) are `Ready` and the other 25 tasks remain `Blocked` until their dependencies are `Done`. No application code has started and the features remain `Planning`.
 
 ## Related deliverables
 
 - [Design system](../design-system/README.md)
-- [Engineering plan package](../engineering-plan/README.md) (parallel engineering studies submitted separately for technical approval)
+- [Engineering plan package](../engineering-plan/README.md) (parallel engineering studies approved separately by the technical owner on 2026-12-16)
 - [Features](../features/README.md) and [PRDs](../prds/README.md)
 - [Business Analysis](../BUSINESS-ANALYSIS.md) and [stage approval record](../open-questions/APPROVALS-2026-12-16.md)

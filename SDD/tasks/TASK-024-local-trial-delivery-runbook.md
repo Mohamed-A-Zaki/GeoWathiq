@@ -1,11 +1,11 @@
 # TASK-024: Create the clean-machine local trial runbook, placeholder environment templates, and verification checklist
 
-- **Status:** Not approved
-- **Date:** 2026-12-16
+- **Status:** Blocked
+- **Date:** 2026-12-17
 - **Feature:** None (project-wide)
 - **Kind:** Build
 - **Depends on:** [TASK-010](TASK-010-bootstrap-and-demo-seeds.md), [TASK-022](TASK-022-backup-restore-and-log-operations.md), [TASK-023](TASK-023-test-harness-and-measurement.md)
-- **Blocked by:** Q1 task-planning approval not recorded; dependencies not Done: [TASK-010](TASK-010-bootstrap-and-demo-seeds.md), [TASK-022](TASK-022-backup-restore-and-log-operations.md), [TASK-023](TASK-023-test-harness-and-measurement.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Blocked by:** Dependencies not Done: [TASK-010](TASK-010-bootstrap-and-demo-seeds.md), [TASK-022](TASK-022-backup-restore-and-log-operations.md), [TASK-023](TASK-023-test-harness-and-measurement.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-043](../prds/PRD-043-initial-category-data.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-038](../ARCHITECTURE.md#arch-038), [DB-012](../DATABASE.md#db-012), [DB-014](../DATABASE.md#db-014), DELIVERY-AND-OPERATIONS, TEST-CONDITIONS
 - **Touches:** docs/operations/local-trial-runbook.md, docs/operations/trial-verification.md, backend/.env.example, frontend/.env.example
 - **Thread:** None
@@ -40,12 +40,11 @@ Produce a verified clean-machine runbook with placeholder environment templates 
 
 ## Blockers
 
-- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
-- Dependencies not Done: [TASK-010](TASK-010-bootstrap-and-demo-seeds.md), [TASK-022](TASK-022-backup-restore-and-log-operations.md), [TASK-023](TASK-023-test-harness-and-measurement.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+- Dependencies not Done: [TASK-010](TASK-010-bootstrap-and-demo-seeds.md), [TASK-022](TASK-022-backup-restore-and-log-operations.md), [TASK-023](TASK-023-test-harness-and-measurement.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
 
 ## Open questions
 
-- Should TASK-024 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -53,11 +52,11 @@ Produce a verified clean-machine runbook with placeholder environment templates 
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
-| C | Not decided yet | | ✅ |
+| C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen ([owner answer](../open-questions/ANSWERS-2026-12-17-tasks.md), 2026-12-17).
 
 ## Spec changes
 

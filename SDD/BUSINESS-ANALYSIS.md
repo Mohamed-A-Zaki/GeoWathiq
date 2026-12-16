@@ -327,7 +327,7 @@ These are technical questions (TQ), not business gaps. The business principle is
 | Map search/filter and list search/filter use one rule set | Pass ([PRD-022](prds/PRD-022-asset-search-and-filtering.md), [PRD-026](prds/PRD-026-map-search-and-filtering.md)) |
 | Account model has no email field | Pass ([PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md)) |
 | Account-data edits do not require a password / password reset is separate | Pass ([PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-011](prds/PRD-011-initial-password-and-reset.md)) |
-| Username and category-name input limits are decided before implementation | Pass at engineering level ([Project Technical Specification](engineering-plan/PROJECT-TECHNICAL-SPEC.md#validation-and-input-limits), [TDR-022](tdrs/TDR-022-validation-and-input-limits.md)); technical approval pending with Engineering Planning |
+| Username and category-name input limits are decided before implementation | Pass at engineering level ([Project Technical Specification](engineering-plan/PROJECT-TECHNICAL-SPEC.md#validation-and-input-limits), [TDR-022](tdrs/TDR-022-validation-and-input-limits.md)); approved 2026-12-16 with Engineering Planning |
 | Dashboard visibility, landing, indicators, and presentation are consistent | Pass ([PRD-008](prds/PRD-008-dashboard-visibility.md), [PRD-029](prds/PRD-029-dashboard-indicators.md), [PRD-037](prds/PRD-037-role-based-landing-and-dashboard-home.md)) |
 | Soft delete, retention, category-in-use, and dashboard/list/map exclusion are consistent | Pass ([PRD-018](prds/PRD-018-asset-soft-deletion.md), [PRD-019](prds/PRD-019-asset-category-deletion-when-in-use.md), [PRD-045](prds/PRD-045-soft-deleted-asset-retention.md)) |
 | Non-functional requirements (validation, limits, performance, browsers, dates, security, logging, retention) are each carried by a record | Pass (§3, [PRD-040](prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](prds/PRD-041-supported-browsers.md), [PRD-042](prds/PRD-042-date-display-and-timezone.md), [PRD-044](prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](prds/PRD-046-security-requirements-baseline.md)) |
@@ -343,8 +343,8 @@ These are technical questions (TQ), not business gaps. The business principle is
 **Stage approval:** **Approved on 2026-12-16** by the business owner (delivered by the project owner in the OpenCode session). The approval is recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) with three implementation notes (N-01 to N-03). The approval covers the Business Analysis package and its 42 approved current PRDs; it does not approve the Engineering Planning package or implementation.
 
 **After approval:**
-- **Product Design** is active as an independent stage and is submitted for visual review ([SDD/product-design/README.md](product-design/README.md)).
-- **Engineering studies** (TDRs and related technical work) run in parallel with visual review and are submitted for technical approval ([SDD/engineering-plan/README.md](engineering-plan/README.md)); the engineering approval gates implementation.
+- **Product Design** was approved on 2026-12-16 ([SDD/product-design/README.md](product-design/README.md), [design system](design-system/README.md), [approval record](open-questions/APPROVALS-2026-12-16.md)).
+- **Engineering Planning** was approved by the technical owner on 2026-12-16 ([SDD/engineering-plan/README.md](engineering-plan/README.md), [approval record](open-questions/APPROVALS-2026-12-16.md)); the engineering approval gates implementation.
 - The **v1 prototype remains frozen** until tasks are approved; no application code has been changed.
 - Implementation requires the approved tasks and their own gates; any scope addition needs a new recorded owner decision.
 

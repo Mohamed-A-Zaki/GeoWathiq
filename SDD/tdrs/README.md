@@ -2,7 +2,7 @@
 
 Technical decision records for GeoWathiq. This is the v2 Engineering Planning package. Each TDR records one technical decision, its options, a recommendation, and the evidence. Product rules live in [../prds/README.md](../prds/README.md) and the coverage analysis in [../BUSINESS-ANALYSIS.md](../BUSINESS-ANALYSIS.md).
 
-**Status at a glance:** 22 records — 22 Approved, 0 Not approved, 0 Blocked. The technical owner approved all 22 TDRs on 2026-12-16 as part of the Engineering Planning & Technical Specifications stage, using the v1-baseline technical designs adjusted only where the approved v2 PRDs require ([approval record](../open-questions/APPROVALS-2026-12-16.md)). Product Design and the design-system records remain pending visual approval; they are not approved by this technical stage.
+**Status at a glance:** 24 records — 24 Approved, 0 Not approved, 0 Blocked. The technical owner approved the 22 TDRs on 2026-12-16 as part of the Engineering Planning & Technical Specifications stage, using the v1-baseline technical designs adjusted only where the approved v2 PRDs require ([approval record](../open-questions/APPROVALS-2026-12-16.md)). [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) were added and approved the same day by the technical owner's written answers ([answers record](../open-questions/ANSWERS-2026-12-16-additions.md)). Product Design and the design-system records were approved separately on 2026-12-16 in the Product Design stage.
 
 ## Index
 
@@ -30,6 +30,8 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 | [TDR-020](TDR-020-testing-strategy.md) | Testing with Vitest, Jest/Supertest, Playwright, and documented performance conditions | Approved | v1 [TDR-020](TDR-020-testing-strategy.md) |
 | [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Linting and formatting with ESLint and Prettier | Approved | v1 [TDR-021](TDR-021-lint-format-eslint-prettier.md) |
 | [TDR-022](TDR-022-validation-and-input-limits.md) | Validation rules and input limits for accounts and categories | Approved | New v2 TDR (N-02) |
+| [TDR-023](TDR-023-quality-matrix-test-execution.md) | Quality matrix for risk-based test execution and checkpoints | Approved | New v2 TDR (addition) |
+| [TDR-024](TDR-024-search-relevance-sort-contract.md) | Search relevance sort contract for the asset list API | Approved | New v2 TDR (addition) |
 
 ## Stack at a glance (approved)
 
@@ -44,6 +46,7 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 | Backend | NestJS v12 — [TDR-007](TDR-007-nestjs-v12.md) | Reuse |
 | Database | PostgreSQL + PostGIS — [TDR-008](TDR-008-postgres-postgis.md) | Reuse/Adjust |
 | API | REST `/api/v1` + OpenAPI — [TDR-012](TDR-012-rest-api-openapi.md) | Reuse/Adjust |
+| Asset list relevance sort | `sort=relevance` on `GET /api/v1/assets` while searching with no chosen column; default `created_at desc`; map feed unchanged — [TDR-024](TDR-024-search-relevance-sort-contract.md) | New |
 | ORM/migrations | TypeORM — [TDR-013](TDR-013-typeorm-migrations.md) | Reuse/Adjust |
 | Auth transport | HTTP-only cookie — [TDR-009](TDR-009-http-only-cookie-auth.md) | Reuse |
 | Session | Expiring stateless JWT + per-request account check, 30-minute idle timeout and 8-hour absolute lifetime — [TDR-014](TDR-014-stateless-jwt-cookie.md) | Adjust |
@@ -51,7 +54,7 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 | Photo storage | Local disk behind storage abstraction — [TDR-016](TDR-016-photo-storage-local-disk.md) | Adjust |
 | Hashing | Argon2id — [TDR-018](TDR-018-password-hashing-argon2id.md) | Reuse/Adjust |
 | i18n | react-i18next, Arabic default, RTL/LTR, Riyadh dates — [TDR-019](TDR-019-i18n-react-i18next.md) | Reuse/Adjust |
-| Testing | Vitest/RTL, Jest/Supertest, Playwright + performance conditions — [TDR-020](TDR-020-testing-strategy.md) | Reuse/Adjust |
+| Testing | Vitest/RTL, Jest/Supertest, Playwright + performance conditions — [TDR-020](TDR-020-testing-strategy.md); risk-based quality matrix — [TDR-023](TDR-023-quality-matrix-test-execution.md) | Reuse/Adjust/New |
 | Lint/format | ESLint + Prettier — [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Reuse |
 | Layout | `frontend/` + `backend/` + `e2e/` + `SDD/` — [TDR-010](TDR-010-repo-layout-separate-folders.md) | Reuse |
 | Scaffolding | Vite/Nest CLIs — [TDR-011](TDR-011-scaffolding-clis.md) | Reuse |
@@ -82,11 +85,11 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 
 ## Approval status
 
-All 22 TDR decisions are `Approved` by the technical owner on 2026-12-16, recorded with date, channel, and written answer in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). The approval uses the v1-baseline technical designs and the selected options, adjusted only where the approved v2 PRDs require. The Product Design visual stage and its design-system decisions remain pending visual approval and are not approved by this technical stage.
+The 22 TDR decisions of the Engineering Planning package are `Approved` by the technical owner on 2026-12-16, recorded with date, channel, and written answer in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). The approval uses the v1-baseline technical designs and the selected options, adjusted only where the approved v2 PRDs require. [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) are `Approved` by the technical owner's written answers recorded in [ANSWERS-2026-12-16-additions.md](../open-questions/ANSWERS-2026-12-16-additions.md). The Product Design visual stage and its design-system decisions were approved separately on 2026-12-16.
 
 ## Approved defaults
 
-The technical approval covers the session defaults in [TDR-014](TDR-014-stateless-jwt-cookie.md) (30 minutes idle timeout and 8 hours absolute lifetime, configurable by environment) and the validation limits in [TDR-022](TDR-022-validation-and-input-limits.md) (username 3–50 ASCII `A-Z a-z 0-9 . _ -`, full name 1–100, password 8–128, category names 1–100, description ≤500, photo threshold 5,242,880 bytes). The design values referenced by [TDR-003](TDR-003-tailwind-v4.md), [TDR-004](TDR-004-shadcn-ui.md), and [TDR-019](TDR-019-i18n-react-i18next.md) remain subject to the separate Product Design visual approval.
+The technical approval covers the session defaults in [TDR-014](TDR-014-stateless-jwt-cookie.md) (30 minutes idle timeout and 8 hours absolute lifetime, configurable by environment) and the validation limits in [TDR-022](TDR-022-validation-and-input-limits.md) (username 3–50 ASCII `A-Z a-z 0-9 . _ -`, full name 1–100, password 8–128, category names 1–100, description ≤500, photo threshold 5,242,880 bytes). The design values referenced by [TDR-003](TDR-003-tailwind-v4.md), [TDR-004](TDR-004-shadcn-ui.md), and [TDR-019](TDR-019-i18n-react-i18next.md) were approved with the Product Design / Design System stage on 2026-12-16.
 
 ## Glossary
 

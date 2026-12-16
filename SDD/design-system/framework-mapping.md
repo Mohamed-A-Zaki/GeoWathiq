@@ -1,6 +1,6 @@
 # Framework Mapping
 
-This file maps the tokens in [tokens.md](tokens.md) to the proposed runtime stack: Tailwind CSS v4 ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)) and shadcn/ui on Radix ([TDR-004](../tdrs/TDR-004-shadcn-ui.md)). **One runtime file** owns the mapping: `frontend/src/styles/theme.css` ([ARCH-020](../ARCHITECTURE.md#arch-020)).
+This file maps the tokens in [tokens.md](tokens.md) to the approved runtime stack: Tailwind CSS v4 ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)) and shadcn/ui on Radix ([TDR-004](../tdrs/TDR-004-shadcn-ui.md)). **One runtime file** owns the mapping: `frontend/src/styles/theme.css` ([ARCH-020](../ARCHITECTURE.md#arch-020)).
 
 ## Tailwind v4 `@theme`
 

@@ -4,7 +4,7 @@
 - **Date:** 2026-12-16
 - **Baseline:** v2; v1 design archived at tag `v1-baseline` for traceability
 - **Sources:** approved [PRDs](prds/README.md), approved [TDRs](tdrs/README.md), and [PROCESS.md](PROCESS.md)
-- **Stage approval:** recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) (Engineering Planning & Technical Specifications, technical owner, 2026-12-16). This approves the database design; it does not approve Product Design or any DS decision and does not implement the schema.
+- **Stage approval:** recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) (Engineering Planning & Technical Specifications, technical owner, 2026-12-16). This approves the database design; Product Design and all DS decisions were approved separately on 2026-12-16, and no schema is implemented by either approval.
 
 ## Purpose and inputs
 This file defines the data model for GeoWathiq (جيو واثق): tables, fields, keys, relationships, constraints, indexes, and where each product rule is enforced. It follows the 42 approved PRDs and the approved TDRs. Every decision row below is `Approved` by the technical owner as recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md); nothing here is implemented yet.
@@ -240,7 +240,7 @@ Indexes:
 
 ## Approval status
 
-All decisions [DB-001](#db-001) to [DB-018](#db-018) are `Approved` by the technical owner on 2026-12-16 in the Engineering Planning & Technical Specifications stage ([approval record](open-questions/APPROVALS-2026-12-16.md)). Product Design and the design-system decisions remain pending client visual approval. No database change is implemented by this approval; implementation waits for `Ready` tasks.
+All decisions [DB-001](#db-001) to [DB-018](#db-018) are `Approved` by the technical owner on 2026-12-16 in the Engineering Planning & Technical Specifications stage ([approval record](open-questions/APPROVALS-2026-12-16.md)). Product Design and the design-system decisions were approved separately on 2026-12-16. No database change is implemented by these approvals; implementation waits for `Ready` tasks.
 
 ## Blocked
 None.

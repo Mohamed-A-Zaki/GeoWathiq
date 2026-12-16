@@ -1,8 +1,8 @@
 # FEAT-002: Asset registry
 
-- **Status:** Designing
+- **Status:** Planning
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis stage approved; moved to Designing pending technical approval of related decisions)
+- **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; search relevance ordering addition [PRD-048](../prds/PRD-048-asset-search-relevance-ordering.md) approved; moved to Planning)
 - **Epic:** None
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)
 
@@ -17,7 +17,7 @@ Provide the core registry for field assets. System Admins can create and maintai
 - Location capture by a map pin, with an optional device-GPS shortcut, inside Saudi Arabia; coordinates are sufficient, with no written address or geocoding.
 - Nearby-asset warning at 10 metres or less, same category only, warning without blocking.
 - Soft deletion of assets; soft-deleted assets are retained without automatic deletion and no restore screen or function exists in the current scope.
-- Viewing, searching, and filtering assets: text search by name or number; filters by category, status, and inclusive registration-date range (one-sided allowed); Arabic/English normalization without changing stored data; same rules on list and map.
+- Viewing, searching, and filtering assets: text search by name or number; filters by category, status, and inclusive registration-date range (one-sided allowed); Arabic/English normalization without changing stored data; same matching rules on list and map. While a search term is active and no column sort is chosen, results are ordered by match relevance (exact name/asset-number match, then prefix, then partial match; same-tier ties newest registration first); an explicit column sort overrides relevance, and clearing the search returns to newest-first default order ([PRD-048](../prds/PRD-048-asset-search-relevance-ordering.md)); map marker order is unchanged.
 - Registration-date display in the Gregorian calendar, DD/MM/YYYY, Riyadh timezone.
 - Search/filter performance target: results within 2 seconds under documented test conditions.
 
