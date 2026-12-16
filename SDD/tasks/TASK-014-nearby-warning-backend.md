@@ -9,6 +9,7 @@
 - **Sources:** [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md), [PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md), [TDR-008](../tdrs/TDR-008-postgres-postgis.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [ARCH-016](../ARCHITECTURE.md#arch-016), [ARCH-043](../ARCHITECTURE.md#arch-043), [DB-006](../DATABASE.md#db-006), [DB-007](../DATABASE.md#db-007), [DB-011](../DATABASE.md#db-011)
 - **Touches:** backend/src/modules/assets/assets.module.ts, backend/src/modules/assets/assets-proximity.controller.ts, backend/src/modules/assets/assets-proximity.service.ts, backend/src/modules/assets/data-access/proximity, backend/src/modules/assets/dto/nearby-query.dto.ts, backend/test/assets/nearby
 - **Thread:** None
+- **Issue:** [#120](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/120)
 
 ## What
 

@@ -3,8 +3,9 @@
 - **Status:** Planning
 - **Date:** 2026-12-15
 - **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; moved to Planning)
-- **Epic:** None
+- **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** None
+- **Issue:** [#103](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/103)
 
 ## Summary
 Establish the foundation for GeoWathiq (جيو واثق): the two roles, account administration, username sign-in, session behavior, and the Arabic-first responsive web shell used by every other feature. It ensures only authorized users can access the system and that an administrator can control who can use it.

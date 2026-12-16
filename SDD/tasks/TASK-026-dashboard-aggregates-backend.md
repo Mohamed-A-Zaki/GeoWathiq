@@ -9,6 +9,7 @@
 - **Sources:** [PRD-001](../prds/PRD-001-user-roles-and-permissions.md), [PRD-008](../prds/PRD-008-dashboard-visibility.md), [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md), [PRD-029](../prds/PRD-029-dashboard-indicators.md), [PRD-030](../prds/PRD-030-dashboard-zero-count-display.md), [PRD-031](../prds/PRD-031-dashboard-total-scope.md), [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md), [PRD-037](../prds/PRD-037-role-based-landing-and-dashboard-home.md), [PRD-045](../prds/PRD-045-soft-deleted-asset-retention.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-008](../tdrs/TDR-008-postgres-postgis.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [ARCH-003](../ARCHITECTURE.md#arch-003), [ARCH-011](../ARCHITECTURE.md#arch-011), [ARCH-013](../ARCHITECTURE.md#arch-013), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-029](../ARCHITECTURE.md#arch-029), [ARCH-041](../ARCHITECTURE.md#arch-041), [ARCH-044](../ARCHITECTURE.md#arch-044), [DB-007](../DATABASE.md#db-007), [DB-010](../DATABASE.md#db-010), [DB-011](../DATABASE.md#db-011), [DB-017](../DATABASE.md#db-017), [DB-018](../DATABASE.md#db-018)
 - **Touches:** backend/src/modules/dashboard, backend/src/app.module.ts, backend/test/dashboard
 - **Thread:** None
+- **Issue:** [#132](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/132)
 
 ## What
 

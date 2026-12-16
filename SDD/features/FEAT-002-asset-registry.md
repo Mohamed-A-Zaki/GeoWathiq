@@ -3,8 +3,9 @@
 - **Status:** Planning
 - **Date:** 2026-12-15
 - **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; search relevance ordering addition [PRD-048](../prds/PRD-048-asset-search-relevance-ordering.md) approved; moved to Planning)
-- **Epic:** None
+- **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)
+- **Issue:** [#104](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/104)
 
 ## Summary
 Provide the core registry for field assets. System Admins can create and maintain assets and their categories, and both roles can find assets through search and filters.

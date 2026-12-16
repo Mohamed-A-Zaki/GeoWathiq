@@ -9,6 +9,7 @@
 - **Sources:** [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-016](../prds/PRD-016-category-fields-and-uniqueness.md), [PRD-020](../prds/PRD-020-asset-photo.md), [PRD-021](../prds/PRD-021-asset-location-requirement.md), [PRD-033](../prds/PRD-033-map-location-capture.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-018](../tdrs/TDR-018-password-hashing-argon2id.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-016](../ARCHITECTURE.md#arch-016), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028), [DB-006](../DATABASE.md#db-006), [DB-009](../DATABASE.md#db-009), [DB-011](../DATABASE.md#db-011), [DS-023](../design-system/README.md#ds-023), [DS-035](../design-system/README.md#ds-035), [DS-036](../design-system/README.md#ds-036)
 - **Touches:** backend/src/common/validation, backend/src/common/location, backend/test/validation, frontend/src/shared/validation, frontend/src/shared/i18n/locales/ar/validation.json, frontend/src/shared/i18n/locales/en/validation.json
 - **Thread:** None
+- **Issue:** [#114](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/114)
 
 ## What
 

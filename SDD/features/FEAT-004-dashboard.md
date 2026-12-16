@@ -3,8 +3,9 @@
 - **Status:** Planning
 - **Date:** 2026-12-15
 - **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; moved to Planning)
-- **Epic:** None
+- **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md)
+- **Issue:** [#106](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/106)
 
 ## Summary
 Provide a simple indicators dashboard that summarizes the asset inventory for decision-making. The dashboard is visible to both the System Admin and the Viewer and is the home page and landing destination for both roles.

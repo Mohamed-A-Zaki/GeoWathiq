@@ -9,6 +9,7 @@
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-043](../prds/PRD-043-initial-category-data.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-038](../ARCHITECTURE.md#arch-038), [DB-012](../DATABASE.md#db-012), [DB-014](../DATABASE.md#db-014), DELIVERY-AND-OPERATIONS, TEST-CONDITIONS
 - **Touches:** docs/operations/local-trial-runbook.md, docs/operations/trial-verification.md, backend/.env.example, frontend/.env.example
 - **Thread:** None
+- **Issue:** [#130](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/130)
 
 ## What
 

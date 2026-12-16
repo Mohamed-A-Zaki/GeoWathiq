@@ -9,6 +9,7 @@
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-008](../tdrs/TDR-008-postgres-postgis.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [ARCH-013](../ARCHITECTURE.md#arch-013), [ARCH-014](../ARCHITECTURE.md#arch-014), [ARCH-027](../ARCHITECTURE.md#arch-027)
 - **Touches:** backend/package.json, backend/src/config/database.config.ts, backend/src/database/typeorm.config.ts, backend/src/database/data-source.ts, backend/src/database/database.module.ts, backend/src/health, backend/test/database
 - **Thread:** None
+- **Issue:** [#110](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/110)
 
 ## What
 

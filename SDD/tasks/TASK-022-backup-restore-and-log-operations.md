@@ -9,6 +9,7 @@
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [ARCH-014](../ARCHITECTURE.md#arch-014), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-038](../ARCHITECTURE.md#arch-038), DELIVERY-AND-OPERATIONS, [DB-015](../DATABASE.md#db-015)
 - **Touches:** backend/scripts/ops, backend/test/ops, docs/operations/backup-restore-and-logs.md
 - **Thread:** None
+- **Issue:** [#128](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/128)
 
 ## What
 

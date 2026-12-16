@@ -9,6 +9,7 @@
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-001](../tdrs/TDR-001-typescript.md), [TDR-007](../tdrs/TDR-007-nestjs-v12.md), [TDR-010](../tdrs/TDR-010-repo-layout-separate-folders.md), [TDR-011](../tdrs/TDR-011-scaffolding-clis.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md), [ARCH-002](../ARCHITECTURE.md#arch-002), [ARCH-003](../ARCHITECTURE.md#arch-003), [ARCH-005](../ARCHITECTURE.md#arch-005), [ARCH-007](../ARCHITECTURE.md#arch-007), [ARCH-009](../ARCHITECTURE.md#arch-009), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-019](../ARCHITECTURE.md#arch-019), [ARCH-026](../ARCHITECTURE.md#arch-026), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-034](../ARCHITECTURE.md#arch-034), [ARCH-037](../ARCHITECTURE.md#arch-037)
 - **Touches:** backend/package.json, backend/tsconfig.json, backend/eslint.config.mjs, backend/src/main.ts, backend/src/app.module.ts, backend/src/config, backend/src/common/errors, backend/src/common/interceptors, backend/src/common/middleware, backend/src/common/csrf, backend/src/health, backend/test/common
 - **Thread:** None
+- **Issue:** [#107](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/107)
 
 ## What
 

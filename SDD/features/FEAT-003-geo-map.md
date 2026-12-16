@@ -3,8 +3,9 @@
 - **Status:** Planning
 - **Date:** 2026-12-15
 - **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; moved to Planning)
-- **Epic:** None
+- **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md)
+- **Issue:** [#105](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/105)
 
 ## Summary
 Provide an interactive map for reviewing assets geographically: display every non-deleted asset distinguished by status, show read-only details, and search/filter markers.
