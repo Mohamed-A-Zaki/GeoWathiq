@@ -4,7 +4,7 @@
 - **Date:** 2026-12-15
 - **Baseline:** v2 (current decision; it replaces the archived v1 email sign-in record)
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
-- **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-002](PRD-002-admin-only-account-provisioning.md), [PRD-003](PRD-003-account-management.md), [PRD-010](PRD-010-session-duration.md), [PRD-012](PRD-012-account-core-fields.md)
+- **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-002](PRD-002-admin-only-account-provisioning.md), [PRD-003](PRD-003-account-management.md), [PRD-010](PRD-010-session-duration.md), [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md)
 
 ## Context
 Users must sign in to access GeoWathiq. The business owner changed the identifier from email to username, so the account model, validation, and support process must use a username consistently.

@@ -26,7 +26,7 @@ Only a System Admin can create user accounts. There is no self-registration and 
 
 ## Consequences
 - The system does not expose a public registration flow.
-- Account creation uses the fields defined in [PRD-012](PRD-012-account-core-fields.md) and assigns a role per [PRD-001](PRD-001-user-roles-and-permissions.md).
+- Account creation uses the fields defined in [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md) and assigns a role per [PRD-001](PRD-001-user-roles-and-permissions.md).
 - Account creation is an administrative action restricted to the System Admin.
 - A person without an account cannot obtain access by themselves.
 

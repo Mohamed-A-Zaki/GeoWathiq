@@ -1,0 +1,83 @@
+# Measurement Log and Capture Method
+
+- **Status:** Approved — technical owner written approval recorded 2026-12-16
+- **Date:** 2026-12-16
+- **Baseline:** v2; v1 archived at tag `v1-baseline`
+- **Inputs:** [PROCESS.md](../PROCESS.md), [PROJECT-TECHNICAL-SPEC.md](PROJECT-TECHNICAL-SPEC.md), [ESTIMATES.md](ESTIMATES.md), [DELIVERY-AND-OPERATIONS.md](DELIVERY-AND-OPERATIONS.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [stage approval record](../open-questions/APPROVALS-2026-12-16.md)
+- **Rule:** record actual values only; never invent or back-fill estimates as actuals. Where tooling did not expose a value, write `not available` and why.
+
+## 1. What is measured
+
+For each stage, deliverable, task, and review/rework cycle, record **separately** when possible:
+
+| Dimension | Definition | How captured |
+|---|---|---|
+| Human time | Active time spent by a person reading, deciding, writing, reviewing, testing manually, or resolving issues (hours or minutes) | Manual timer/start-stop note or session timestamp difference logged by the human; marked as approximate if estimated from timestamps |
+| AI time | Active wall-clock duration of AI agent work on the scope (including tool calls, generation, and self-checks), separated from human thinking/review time where possible | AI session start/end timestamps or tool timing output, recorded per session/task; if no timestamp is available, `not available` |
+| Tool time | Time consumed by automated tools/commands (test runs, builds, linters, checkers, performance harness, restore drills) not counted inside AI or human active work | Command start/end timestamps from terminal/CI logs; summed per run; if not instrumented, `not available` |
+| Total time | Elapsed cycle time for the scope from start to completion, noted separately from sum of active times | Wall-clock timestamps; overlaps between human/AI/tool time stated explicitly (e.g. human reviewing while tool runs) so total is interpretable |
+| Tokens | Input/output/cache token counts for AI activity where the client/provider exposes them | AI client usage report/session summary; if not exposed, `not available` |
+| Cost | Monetary cost = AI usage cost + paid tools/services + other direct costs, separated by human/vendor/tool source where applicable | Provider billing/usage statement or local pricing calculation from exposed tokens; local trial tools assumed no direct cost unless a paid service is actually used; if not exposed, `not available` |
+| Rework | Time, tokens, cost, and count of repeated work caused by review findings, bugs, failed checks, changed decisions, or spec corrections (including human and AI rework separately where possible) | Link to review/failure record plus delta timestamps/tokens/cost; count of rework cycles |
+
+## 2. Current recorded actuals (pre-implementation)
+
+The work before this planning baseline was performed in earlier sessions without a structured measurement capture. To avoid fabricating figures, actual time, tokens, cost, and rework for those stages are recorded as `not available` with the reason; the logging method here starts now and applies to all future work.
+
+| Date | Scope | Human time | AI time | Tool time | Total time | Tokens | Cost | Rework | Source / evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15 to 2026-12-16 | Business Analysis (38 answers, 47 PRD records, approval record) | Not available (not instrumented; human answers exist in session records) | Not available (not instrumented) | Not available (each session's tooling logs not retained in SDD) | Not available | Not available | Not available | Not separately tracked | [ANSWERS-2026-12-15.md](../open-questions/ANSWERS-2026-12-15.md), [ANSWERS-2026-12-16.md](../open-questions/ANSWERS-2026-12-16.md), [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
+| 2026-12-16 | Product Design package (design system `DS-001`–`DS-039`, impact review, interactive prototype) | Not available (not instrumented) | Not available (session duration/tokens not exposed to this record) | Not available (prototype JS syntax check ran; timing not captured) | Not available | Not available | Not available (no paid tool/service used; any AI plan cost not exposed) | Not separately tracked | [Product Design](../product-design/README.md), [prototype](../product-design/prototype/geo-wathiq-v2-prototype.html) |
+| 2026-12-16 | Engineering Planning package (TDRs, DATABASE, ARCHITECTURE, engineering plan, tasks) | Not available (not instrumented) | Not available (session duration/tokens not exposed to this record) | Not available (checker runs not timed) | Not available | Not available | Not available (no paid tool/service; AI plan cost not exposed) | Not separately tracked (checker/consistency fixes not timed) | [engineering-plan/README.md](README.md), [tasks/README.md](../tasks/README.md) |
+| 2026-12-16 | Stage approvals and review waiting (Business Analysis and Engineering Planning approved 2026-12-16; Product Design visual review pending) | Not available (review time not instrumented) | Not applicable | Not applicable | Not yet available (Product Design review still pending) | Not applicable | Not applicable | Not available (not tracked) | [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
+
+**Entry commitments:**
+
+- Do not fill "not available" cells with guesses later unless a contemporaneous source (session export, billing statement, timestamped log) is found; if found, record the source and mark as reconstructed.
+- When implementation starts, capture per-task actuals from the first task so calibration and process review have real data.
+
+## 3. Future capture template (per task and stage)
+
+Copy this block into the task's `Implementation record` (appended by `task-implementer` after completion) and roll the entries up in the table below. Times are hours/minutes; token/cost fields say `not available (reason)` when not exposed.
+
+```text
+### Measurement — TASK-NNN
+| Dimension | Human | AI | Tool | Total / combined | Notes / source |
+|---|---|---|---|---|---|
+| Active time | ___ | ___ | ___ | ___ (overlap: ___) | timer/command/session timestamps |
+| Tokens | n/a | ___ | n/a | ___ | client usage export / not available (reason) |
+| Cost | ___ | ___ | ___ | ___ | provider bill/local calc / not available (reason) |
+| Rework | ___ (count, time) | ___ (count, time) | ___ (count, time) | ___ | link to review finding/failed check |
+Implementation cycle elapsed time: ___ (start timestamp → done timestamp)
+```
+
+Roll-up log for implementation (fill as tasks/stages complete; keep `not measured` until then):
+
+| Date | Scope (stage/task) | Human time | AI time | Tool time | Total time | Tokens | Cost | Rework (time/count) | Source / evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| Pending | Product Design visual review | Not yet recorded | n/a | n/a | Not yet recorded | n/a | Not yet recorded | Not yet recorded | Owner review not yet recorded |
+| 2026-12-16 | Engineering Planning technical review (stage approved; review time not instrumented) | Not recorded | n/a | n/a | Not recorded | n/a | Not recorded | Not recorded | [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) |
+| Pending | [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) … [TASK-027](../tasks/TASK-027-dashboard-home-frontend.md) | Not measured | Not measured | Not measured | Not measured | Not measured | Not measured | Not measured | To be recorded per task after approval |
+
+## 4. Capture procedure
+
+1. **Before a task or stage starts:** record start timestamp (UTC/local with zone) and tool/model/session identifier if available; note whether measurement is manual or timestamp-derived.
+2. **During work:** keep human active time, AI session time, and command/tool time distinguishable; when a human reviews AI output concurrently, record both and state the overlap in the total column so total time is not double-counted.
+3. **Tool runs:** capture start/end and outcome for migrations, tests, lint/type-check, checker, performance harness, and restore drill; tool time is summed separately even when triggered by AI (label actor vs tool duration).
+4. **Tokens/cost:** export or note provider usage per AI session where exposed; if the client has no usage view, record `not available (no usage view)` rather than estimating. For any paid tool/service, attach receipt or pricing calculation; if none used, record 0 direct cost with that basis only after confirming.
+5. **Rework accounting:** every review finding, failed check, bug fix, or spec correction that causes repeated work gets a row/link with time/tokens/cost delta and cycle count; rework is not merged into first-pass time. If the same change spans human and AI, split by actor where possible.
+6. **Stage/approval logging:** owner review time and approval turnaround are human time; record who/when/channel in the approval record and measurement table once provided. Approval waiting time is not AI or tool time.
+7. **Weekly/rollup check:** at each feature completion or stage gate, verify every completed task has measurement entries (or an explicit `not available` with reason), sum totals, and compare to [ESTIMATES.md](ESTIMATES.md) ranges for calibration. Discrepancies are reviewed, not hidden.
+8. **Privacy:** never record secrets, passwords, cookies, tokens, or personal credentials in measurement files; token counts and costs only.
+
+## 5. Reporting and review
+
+- **Task record:** each completed task's `Implementation record` includes the measurement block; missing measurement is noted in review findings.
+- **Feature/stage rollup:** totals by feature and stage are maintained in the table above, separating human/AI/tool/total where possible and reporting rework separately from first-pass effort.
+- **Calibration feed:** actuals feed estimate calibration ([ESTIMATES.md §6](ESTIMATES.md#6-calibration-rules)) and process improvement; they do not retroactively change approved specs.
+- **Known limitation:** the pre-implementation stages are recorded as `not available`; the first measured scope is owner review from 2026-12-16 onward and all implementation tasks. This limitation is acknowledged rather than filled with invented numbers.
+
+## 6. Open items
+
+- This measurement method and template are Approved with the Engineering Planning stage (technical owner, 2026-12-16; [approval record](../open-questions/APPROVALS-2026-12-16.md)). Actual values remain `not available` until captured; no numbers are invented or back-filled from estimates.
+- Whether the AI client can export per-session token/time/cost automatically is unknown at planning time; if not available, the `not available (reason)` convention applies and can be revisited when tooling supports export.

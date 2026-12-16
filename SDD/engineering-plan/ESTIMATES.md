@@ -1,0 +1,108 @@
+# Estimates and Parallel Execution Plan (Planning Estimates)
+
+- **Status:** Approved — technical owner written approval recorded 2026-12-16
+- **Date:** 2026-12-16
+- **Baseline:** v2; v1 archived at tag `v1-baseline`
+- **Inputs:** [tasks/README.md](../tasks/README.md), [PROJECT-TECHNICAL-SPEC.md](PROJECT-TECHNICAL-SPEC.md), [DELIVERY-AND-OPERATIONS.md](DELIVERY-AND-OPERATIONS.md), [IMPACT-ANALYSIS.md](IMPACT-ANALYSIS.md), [MEASUREMENT.md](MEASUREMENT.md), [stage approval record](../open-questions/APPROVALS-2026-12-16.md)
+- **Important:** Every number here is a **planning estimate**, not a measured actual. Actual time, tokens, cost, and rework are captured separately in [MEASUREMENT.md](MEASUREMENT.md) as work happens.
+
+## 1. Estimation basis and AI-leverage assumptions
+
+- **Reuse first:** the frozen v1 prototype and healthy stack are reused where the impact analysis classifies them Reuse or Adjust; tasks only create what is New or Adjust requires ([IMPACT-ANALYSIS.md](IMPACT-ANALYSIS.md)). This assumes no rewrite of the React/Vite/NestJS/PostgreSQL foundation, no new framework, and no paid service setup.
+- **AI-assisted delivery:** ranges assume an AI coding agent generates scaffolding, DTOs, TypeORM entities/migrations, React components/hooks, tests, i18n keys, and documentation under human direction and review. Security-sensitive work (authentication/session/CSRF, admin-safety transactions, photo validation, SQL proximity/normalization, logging redaction) receives explicit human line review and adversarial tests; estimates include that review time.
+- **Human time included:** each range is active engineer/agent-session hours including spec reading, implementation, test authoring/runs, self-review, and task record updates, but not waiting time or owner stage-approval turnaround. If AI assistance is unavailable, multiply ranges by roughly 2.5–4× (planning assumption, to be calibrated from actuals).
+- **Knowledge cutoff assumptions:** local PostgreSQL/PostGIS is available; browsers for Playwright are installable; no flaky external services are required for tests (tile requests are mocked or checked separately). Environment setup/installation time on a fresh machine is included in [TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md), not distributed across feature tasks.
+- **Ranges are uncertainty bands**, not commitments. They should be re-baselined after the first 3–5 completed tasks using actuals in MEASUREMENT.md.
+
+## 2. Task estimates
+
+These planning estimates were approved with the Engineering Planning package on 2026-12-16. All tasks remain `Not approved` pending their own planning decisions and gates, so these ranges are provisional until work starts.
+
+| Task | Title | Feature | AI-assisted active hours (low–high) | Main effort drivers / reuse |
+|---|---|---|---|---|
+| [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) | Backend app foundation and security middleware | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Config validation, global error/validation/logging, CSRF/security headers, health; reuse v1 patterns |
+| [TASK-002](../tasks/TASK-002-auth-and-session-backend.md) | Auth and session backend | [FEAT-001](../features/FEAT-001-foundation-access.md) | 5–7 | Argon2id, stateless JWT cookie, idle/absolute/sliding expiry, per-request account check, CSRF, tests |
+| [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) | Frontend platform foundation | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Vite/TS/Tailwind v4 tokens, shared lib/config, i18n ar/en, date formatters, base test setup |
+| [TASK-004](../tasks/TASK-004-postgis-typeorm-foundation.md) | Local PostGIS/TypeORM foundation | [FEAT-001](../features/FEAT-001-foundation-access.md) | 2–3 | TypeORM datasource, env config, extension/migration commands |
+| [TASK-005](../tasks/TASK-005-initial-schema-entities-and-constraints.md) | Initial schema, entities, and constraints | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Three tables, enums, UUID v7, functional/partial/GiST/GIN indexes, migrations, DB integration tests |
+| [TASK-006](../tasks/TASK-006-bilingual-app-shell-rtl.md) | Bilingual app shell and RTL | [FEAT-001](../features/FEAT-001-foundation-access.md) | 3–5 | Fixed header/sidebar, main-only scroll, language switch/persistence, logical properties |
+| [TASK-007](../tasks/TASK-007-signin-and-route-guards-frontend.md) | Sign-in and route guards frontend | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Username/password form, session query, protected routes, not-authorized view, role nav |
+| [TASK-008](../tasks/TASK-008-shared-validation-limits-and-error-contract.md) | Shared validation limits and error contract | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Shared constants/decorators, localized error codes, KSA boundary helper, paragraph/photo limits, tests |
+| [TASK-009](../tasks/TASK-009-accounts-administration-backend.md) | Accounts administration backend | [FEAT-001](../features/FEAT-001-foundation-access.md) | 5–7 | Users CRUD (no delete), edit/reset separation, self/last-admin transaction, pagination/sort, uniqueness mapping |
+| [TASK-010](../tasks/TASK-010-bootstrap-and-demo-seeds.md) | Bootstrap and demo seeds | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Idempotent first admin + three categories, opt-in 50/10,000 demo seed, seed tests |
+| [TASK-011](../tasks/TASK-011-categories-backend.md) | Categories backend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 4–6 | Bilingual CRUD, uniqueness translation, in-use deletion guard incl. soft-deleted, options endpoint, pagination |
+| [TASK-012](../tasks/TASK-012-photo-storage-backend.md) | Photo storage backend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 4–6 | Storage abstraction + local adapter, magic-byte/size/type validation, private serving, atomic replace tests |
+| [TASK-013](../tasks/TASK-013-assets-core-backend.md) | Assets core backend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 6–8 | CRUD, auto number/date immutability, default status/free changes, KSA location, optional photo hooks, soft delete, tests |
+| [TASK-014](../tasks/TASK-014-nearby-warning-backend.md) | Nearby warning backend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2–4 | PostGIS `ST_DWithin` 10 m query, same category, exclusions, parameterized data access, boundary tests |
+| [TASK-015](../tasks/TASK-015-asset-search-filter-sort-pagination-backend.md) | Asset search/filter/sort/pagination backend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 6–8 | Arabic normalization stored search, trigram/escape, date range Riyadh, shared list rules, map feed, pagination clamp |
+| [TASK-016](../tasks/TASK-016-asset-form-frontend.md) | Asset form frontend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 5–7 | Create/edit forms, read-only number/date, status default, notes counter, optional photo preview, validation integration |
+| [TASK-017](../tasks/TASK-017-map-foundation-markers-clustering.md) | Map foundation, markers, clustering | [FEAT-003](../features/FEAT-003-geo-map.md) | 4–6 | Leaflet/react-leaflet configurable tiles, KSA bounds, status color+glyph markers, legend, clustering layer |
+| [TASK-018](../tasks/TASK-018-asset-location-picker-frontend.md) | Asset location picker frontend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 4–6 | Embedded pin picker, coordinate inputs, GPS shortcut, KSA boundary error, non-blocking nearby warning |
+| [TASK-019](../tasks/TASK-019-map-page-filters-details.md) | Map page, shared filters, details | [FEAT-003](../features/FEAT-003-geo-map.md) | 5–7 | Shared filter bar, map feed query, marker selection, read-only details (photo/notes/date), empty/error/loading |
+| [TASK-020](../tasks/TASK-020-accounts-administration-frontend.md) | Accounts administration frontend | [FEAT-001](../features/FEAT-001-foundation-access.md) | 4–6 | Accounts table, create/edit/reset dialogs (no password on edit), enable/disable, last-admin messages |
+| [TASK-021](../tasks/TASK-021-categories-administration-frontend.md) | Categories administration frontend | [FEAT-002](../features/FEAT-002-asset-registry.md) | 4–6 | Bilingual form/list, per-language duplicate errors, in-use delete block message, pagination/sort |
+| [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) | Backup/restore and log operations | None (project-wide) | 3–5 | Local backup/restore scripts/runbook, restore drill, log rotation/retention/access docs |
+| [TASK-023](../tasks/TASK-023-test-harness-and-measurement.md) | Test harness and measurement | None (project-wide) | 6–9 | Playwright cross-browser config, performance harness/dataset runs, accessibility/zoom checks, evidence records |
+| [TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md) | Local trial delivery runbook | None (project-wide) | 3–5 | Fresh-machine setup/start/seed/smoke runbook, env/secret guidance, production gaps, verification |
+| [TASK-025](../tasks/TASK-025-asset-list-search-ui.md) | Asset list, search UI, delete confirmation | [FEAT-002](../features/FEAT-002-asset-registry.md) | 6–8 | Shared list pagination/sort/filter components, asset table, filters, delete dialog, empty/loading/error, Viewer read-only |
+| [TASK-026](../tasks/TASK-026-dashboard-aggregates-backend.md) | Dashboard aggregates backend | [FEAT-004](../features/FEAT-004-dashboard.md) | 3–5 | Single aggregate endpoint with zero-filled categories/statuses, soft-delete exclusion, tests |
+| [TASK-027](../tasks/TASK-027-dashboard-home-frontend.md) | Dashboard home frontend | [FEAT-004](../features/FEAT-004-dashboard.md) | 4–6 | Shared landing `/` for both roles, KPI tiles, category/status breakdown zero display, loading/empty/error |
+| **Total sequential effort** | | | **112–166** | Sum of task ranges if executed one at a time |
+
+## 3. Parallel execution waves and elapsed estimate
+
+Waves are defined in [tasks/README.md §2](../tasks/README.md#2-execution-order). Tasks in the same wave have disjoint `Touches` and can run concurrently in separate git worktrees/threads once their dependencies are `Done` and the stage gate/`parallel` check allows it. Spec changes are never made in parallel; they stay serial in one thread. Wave elapsed assumption: at least two available worker threads when a wave has two or more tasks, and no dependency waiting inside a wave.
+
+| Wave | Tasks (parallel where listed) | Wave active hours (max of tasks, low–high) | Notes |
+|---|---|---|---|
+| 1 | [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md), [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) | 4–6 | Backend and frontend foundations are independent |
+| 2 | [TASK-004](../tasks/TASK-004-postgis-typeorm-foundation.md), [TASK-006](../tasks/TASK-006-bilingual-app-shell-rtl.md), [TASK-008](../tasks/TASK-008-shared-validation-limits-and-error-contract.md) | 4–6 | DB foundation, shell, validation/error contract |
+| 3 | [TASK-005](../tasks/TASK-005-initial-schema-entities-and-constraints.md), [TASK-017](../tasks/TASK-017-map-foundation-markers-clustering.md) | 4–6 | Schema+migrations in parallel with map foundation (frontend) |
+| 4 | [TASK-002](../tasks/TASK-002-auth-and-session-backend.md) | 5–7 | Auth/session depends on schema and validation |
+| 5 | [TASK-007](../tasks/TASK-007-signin-and-route-guards-frontend.md), [TASK-009](../tasks/TASK-009-accounts-administration-backend.md), [TASK-010](../tasks/TASK-010-bootstrap-and-demo-seeds.md) | 5–7 | Sign-in/guards UI, accounts backend, seeds (disjoint paths) |
+| 6 | [TASK-011](../tasks/TASK-011-categories-backend.md), [TASK-012](../tasks/TASK-012-photo-storage-backend.md) | 4–6 | Categories backend and photo storage backend |
+| 7 | [TASK-013](../tasks/TASK-013-assets-core-backend.md), [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md) | 6–8 | Assets core backend in parallel with backup/log operations |
+| 8 | [TASK-014](../tasks/TASK-014-nearby-warning-backend.md), [TASK-026](../tasks/TASK-026-dashboard-aggregates-backend.md) | 3–5 | Nearby query and dashboard aggregates are independent |
+| 9 | [TASK-015](../tasks/TASK-015-asset-search-filter-sort-pagination-backend.md), [TASK-018](../tasks/TASK-018-asset-location-picker-frontend.md), [TASK-027](../tasks/TASK-027-dashboard-home-frontend.md) | 6–8 | Asset search backend, location picker UI, dashboard UI |
+| 10 | [TASK-016](../tasks/TASK-016-asset-form-frontend.md), [TASK-025](../tasks/TASK-025-asset-list-search-ui.md) | 6–8 | Asset form and asset list/search UI have disjoint touches |
+| 11 | [TASK-019](../tasks/TASK-019-map-page-filters-details.md), [TASK-020](../tasks/TASK-020-accounts-administration-frontend.md), [TASK-021](../tasks/TASK-021-categories-administration-frontend.md) | 5–7 | Map page, accounts UI, categories UI |
+| 12 | [TASK-023](../tasks/TASK-023-test-harness-and-measurement.md) | 6–9 | Harness runs after all feature UIs/APIs exist |
+| 13 | [TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md) | 3–5 | Delivery runbook after operations and test evidence |
+| **Elapsed critical path** | | **61–88** | Sum of wave maxima; assumes parallel workers for multi-task waves |
+
+**Planning interpretation:**
+
+- Sequential effort total: **112–166** engineer-hours.
+- Parallel elapsed active effort: **61–88** engineer-hours (roughly 45–53% of sequential), saving about **51–78** engineer-hours through parallel work. This is an arithmetic sum of wave maxima, not a calendar schedule.
+- Wave-level parallelism is available in 11 of 13 waves; the main serial spine is foundations → schema → auth → categories/storage → assets → search → list/map → test harness → delivery. Owner approval turnaround adds calendar time not included.
+- After the recorded stage approval and task readiness gating, at most one task per thread may be claimed; startable parallel batch is computed by `python .agents/skills/spec-driven-development/scripts/sdd_check.py parallel`. The Engineering Planning stage is approved, but all tasks remain `Not approved` pending their own written planning decisions, Product Design/DS approval where linked, and Done dependencies, so that command reports no startable tasks until tasks pass the execution gate.
+- Actual elapsed hours may differ from the wave maxima when parallel threads share a single human reviewer; review bottlenecks are recorded as human time, not hidden in AI time.
+
+## 4. Stage effort view (planning estimates)
+
+| Stage / package | Status at planning time | Indicative effort (AI-assisted) | Notes |
+|---|---|---|---|
+| Business Analysis | Approved 2026-12-16 | Already completed; actuals not captured in MEASUREMENT | 38 answers and 47 PRD records (42 Approved, 5 Superseded) |
+| Product Design visual package | Submitted for visual review; not approved | Review effort owner-dependent; design-system/prototype work already produced | Visual approval is a separate gate |
+| Engineering Planning package | Approved 2026-12-16 | Already produced; technical owner approval recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md) | Includes TDRs, DB, ARCH, engineering plan; DS remains pending visual approval |
+| Implementation (after approvals) | Not started | 61–88 active hours elapsed via waves; 112–166 sequential | Plus review/acceptance overhead and rework |
+| Test/evidence campaign ([TASK-023](../tasks/TASK-023-test-harness-and-measurement.md) within above) | Not started | Included 6–9 h in task total | Actual repeated performance/browser runs may extend elapsed time |
+| Delivery runbook/drill ([TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md)/[TASK-024](../tasks/TASK-024-local-trial-delivery-runbook.md) within above) | Not started | Included 6–10 h in task totals | Restore drill on clean machine may include environment setup time |
+
+Owner stage-approval review time is human time and is recorded in MEASUREMENT.md when provided; it is not estimated here as AI or tool time.
+
+## 5. Cost and token assumptions
+
+- The local trial requires no paid service, license, domain, or cloud spend ([PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md)). Direct out-of-pocket tool cost is therefore assumed 0 for the local trial, excluding the developer machine and existing internet access.
+- AI token usage and any API fees are **not estimated** in this plan; they are captured as actuals where the tooling exposes them, else recorded as `not available` ([MEASUREMENT.md](MEASUREMENT.md)). No invented token or cost figures are included.
+
+## 6. Calibration rules
+
+- After each completed task, update [MEASUREMENT.md](MEASUREMENT.md) with actual time by human/AI/tool, total, tokens/cost where available, and rework; compare actual to the task range and record variance.
+- When accumulated actuals (at least 3 tasks spanning backend, frontend, and test work) exist, re-baseline remaining task ranges and wave estimates in a new planning revision after approval; never silently alter approved estimates.
+- If a task exceeds its range by more than 50% or reveals a spec gap, stop, record the finding, and route it through the process (fix, refactor, or spec decision) rather than expanding scope silently.
+
+## 7. Open items
+
+- These planning estimates and wave assumptions are approved with the Engineering Planning stage (technical owner, 2026-12-16); they remain planning estimates, not measured actuals.
+- Environment speed, owner review turnaround, and actual performance-run duration are unknown until implementation; ranges will be calibrated with measured actuals.

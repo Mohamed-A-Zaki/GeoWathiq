@@ -1,0 +1,68 @@
+# TASK-027: Build the shared dashboard home page at `/` for both roles with KPI tiles, zero-filled category and status breakdowns, and quick-access links
+
+- **Status:** Not approved
+- **Date:** 2026-12-16
+- **Feature:** [FEAT-004](../features/FEAT-004-dashboard.md)
+- **Kind:** Build
+- **Depends on:** [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md), [TASK-007](TASK-007-signin-and-route-guards-frontend.md), [TASK-026](TASK-026-dashboard-aggregates-backend.md)
+- **Blocked by:** Q1 task-planning approval not recorded; Product Design / linked DS visual approval not recorded; dependencies not Done: [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md), [TASK-007](TASK-007-signin-and-route-guards-frontend.md), [TASK-026](TASK-026-dashboard-aggregates-backend.md) (see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md))
+- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), [PRD-008](../prds/PRD-008-dashboard-visibility.md), [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md), [PRD-029](../prds/PRD-029-dashboard-indicators.md), [PRD-030](../prds/PRD-030-dashboard-zero-count-display.md), [PRD-031](../prds/PRD-031-dashboard-total-scope.md), [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md), [PRD-037](../prds/PRD-037-role-based-landing-and-dashboard-home.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-042](../prds/PRD-042-date-display-and-timezone.md), [PRD-045](../prds/PRD-045-soft-deleted-asset-retention.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-002](../tdrs/TDR-002-react-vite-spa.md), [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [TDR-005](../tdrs/TDR-005-zustand.md), [TDR-006](../tdrs/TDR-006-tanstack-query.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [TDR-021](../tdrs/TDR-021-lint-format-eslint-prettier.md), [ARCH-001](../ARCHITECTURE.md#arch-001), [ARCH-003](../ARCHITECTURE.md#arch-003), [ARCH-004](../ARCHITECTURE.md#arch-004), [ARCH-006](../ARCHITECTURE.md#arch-006), [ARCH-008](../ARCHITECTURE.md#arch-008), [ARCH-010](../ARCHITECTURE.md#arch-010), [ARCH-020](../ARCHITECTURE.md#arch-020), [ARCH-021](../ARCHITECTURE.md#arch-021), [ARCH-022](../ARCHITECTURE.md#arch-022), [ARCH-023](../ARCHITECTURE.md#arch-023), [ARCH-025](../ARCHITECTURE.md#arch-025), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-030](../ARCHITECTURE.md#arch-030), [ARCH-031](../ARCHITECTURE.md#arch-031), [ARCH-032](../ARCHITECTURE.md#arch-032), [ARCH-039](../ARCHITECTURE.md#arch-039), [ARCH-040](../ARCHITECTURE.md#arch-040), [ARCH-044](../ARCHITECTURE.md#arch-044), [DB-007](../DATABASE.md#db-007), [DB-010](../DATABASE.md#db-010), [DB-017](../DATABASE.md#db-017), [DB-018](../DATABASE.md#db-018), [DS-010](../design-system/README.md#ds-010), [DS-012](../design-system/README.md#ds-012), [DS-017](../design-system/README.md#ds-017), [DS-018](../design-system/README.md#ds-018), [DS-022](../design-system/README.md#ds-022), [DS-028](../design-system/README.md#ds-028), [DS-029](../design-system/README.md#ds-029), [DS-030](../design-system/README.md#ds-030), [DS-032](../design-system/README.md#ds-032), [DS-033](../design-system/README.md#ds-033), [DS-035](../design-system/README.md#ds-035), [DS-036](../design-system/README.md#ds-036), [DS-037](../design-system/README.md#ds-037), [DS-038](../design-system/README.md#ds-038), [DS-039](../design-system/README.md#ds-039)
+- **Touches:** frontend/src/features/dashboard, frontend/src/shared/i18n/locales/ar/dashboard.json, frontend/src/shared/i18n/locales/en/dashboard.json
+- **Thread:** None
+
+## What
+
+Create the shared authenticated home page at `/` rendering a role welcome header, quick-access cards, four KPI tiles, every category count including zeros, all three status counts including zeros, and loading/error/zero-asset states for both roles.
+
+**Out of scope:** Backend aggregate endpoint ([TASK-026](TASK-026-dashboard-aggregates-backend.md)), implementation of the linked Assets, Map, Categories, or Accounts pages (their own tasks), and any third-party charting library or cached/denormalized totals.
+
+## Why
+
+[PRD-037](../prds/PRD-037-role-based-landing-and-dashboard-home.md) requires `/` as the shared landing page for both roles with role-appropriate quick access; [PRD-029](../prds/PRD-029-dashboard-indicators.md), [PRD-030](../prds/PRD-030-dashboard-zero-count-display.md), [PRD-031](../prds/PRD-031-dashboard-total-scope.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md), and [PRD-045](../prds/PRD-045-soft-deleted-asset-retention.md) require live total, all-category, and all-status counts with explicit zeros excluding soft-deleted assets. [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)/005/041/042 and [DS-033](../design-system/README.md#ds-033) require bilingual RTL responsive presentation and accessible data summaries.
+
+## How
+
+1. Export an index `/` route manifest under `frontend/src/features/dashboard/routes.ts` for both roles, consumed by the feature-manifest router from [TASK-007](TASK-007-signin-and-route-guards-frontend.md); render inside the shared authenticated shell with no role-based redirect away from `/`.
+2. Add `useDashboardSummary` under `frontend/src/features/dashboard/api/` with TanStack Query key `['dashboard','summary']` calling `GET /api/v1/dashboard/summary`; rely on mutation invalidation from feature tasks rather than polling, and map errors to the shared localized error state with retry.
+3. Build `DashboardPage` per [DS-033](../design-system/README.md#ds-033): welcome header with the signed-in user's name and localized role label; quick-access cards to `/assets` and `/map` for both roles plus `/categories` and `/accounts` only when role is `system_admin`; cards are keyboard-accessible links; no admin cards are rendered for Viewers while the backend still enforces access.
+4. Render four compact KPI tiles in one non-stretching row on desktop using the response: Total assets from `total` and Good / Needs maintenance / Out of service from the fixed `byStatus` entries, each with label, count, and status color+glyph where a status; tiles wrap responsively without overflow at 320 px and 200% zoom.
+5. Render the category breakdown card in a fixed-height scrollable area listing every `byCategory` row (localized name from `nameAr`/`nameEn` by active language and count including 0) with a full HTML table/text summary so any visual bar is never the only representation; render the status breakdown listing all three statuses in fixed order including zeros with `StatusBadge` (color+glyph+localized label) and count.
+6. Show loading skeletons while pending, a localized error alert with retry on failure, and a zero-asset state when `total` is 0 that still displays all categories and statuses with 0 counts rather than hiding them; ensure Arabic RTL and English LTR layouts use logical spacing, numbers remain clear, headings/landmarks are semantic, and long category lists do not stretch the page.
+7. Add localized Arabic/English dashboard strings and Vitest/RTL tests for both roles landing at `/`, Viewer admin cards hidden, System Admin all four cards, KPI values from response, all zero categories and three statuses displayed including zeros, active-language category names, zero-asset state, loading/error retry, query key, role welcome label, accessible table/text summary, and RTL layout.
+
+## Acceptance criteria
+
+- **Given** an authenticated Viewer or System Admin, **When** `/` loads, **Then** the shared dashboard home renders inside the shell with the welcome header showing their name and localized role label, and no role redirects away from `/`.
+- **Given** the dashboard summary, **When** rendered, **Then** four KPI tiles show Total assets and Good, Needs maintenance, and Out of service counts from the response; every `byCategory` row appears with the active-language name and count including zero, and all three statuses appear in fixed order including zero with color and glyph plus text.
+- **Given** a Viewer, **When** quick-access cards render, **Then** only Assets and Map links appear; **Given** a System Admin, **Then** Assets, Map, Categories, and Accounts links appear and are keyboard accessible.
+- **Given** `total` is 0 and all counts are 0, **When** the page renders, **Then** the zero-asset state still lists every category with 0 and all three statuses with 0; **Given** loading or error, **Then** skeletons or a localized retryable error alert appear.
+- **Given** the user switches language while on `/`, **When** the page re-renders, **Then** headings, role label, cards, status labels, and category names switch between Arabic `nameAr` and English `nameEn` while counts stay unchanged.
+- **Given** a long category list or a narrow 375 px viewport at 200% zoom, **When** the dashboard renders, **Then** the category card scrolls within its fixed height, KPI tiles wrap without horizontal clipping, and RTL/LTR logical layout and reading order apply.
+- **Given** the category and status breakdowns, **When** inspected for accessibility, **Then** each has a semantic heading and complete table or text summary readable without relying on color or visual bars.
+- **Given** the dashboard frontend code, **When** type-check, lint, build, and Vitest tests run, **Then** all pass.
+
+## Blockers
+
+- Q1 task-planning approval not recorded: the 2026-12-16 [Engineering Planning & Technical Specifications approval](../open-questions/APPROVALS-2026-12-16.md) covers the technical design package; it does not approve this task's execution decision, so the task remains `Not approved`.
+- Product Design visual approval not recorded: the linked design-system decisions remain `Not approved` until the client records written visual approval ([product-design/README.md](../product-design/README.md)).
+- Dependencies not Done: [TASK-003](TASK-003-frontend-platform-foundation.md), [TASK-006](TASK-006-bilingual-app-shell-rtl.md), [TASK-007](TASK-007-signin-and-route-guards-frontend.md), [TASK-026](TASK-026-dashboard-aggregates-backend.md) (currently `Not approved`); a task starts only after its dependencies are `Done`.
+
+## Open questions
+
+- Should TASK-027 be executed as planned in the approved Engineering Planning package? : recommended: proceed as planned with option A (see Planning decisions)
+
+## Planning decisions
+
+**Q1:** Should TASK-027 be executed as planned in the approved Engineering Planning package?
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Proceed as planned using the approved Engineering Planning package, stack, and scope | ✅ | |
+| B | Request changes to the plan before approval | | |
+| C | Not decided yet | | ✅ |
+
+**Outcome:** Not approved: Not decided yet; recommended option A.
+
+## Spec changes
+
+None

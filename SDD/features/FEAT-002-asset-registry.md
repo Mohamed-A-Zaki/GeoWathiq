@@ -1,8 +1,8 @@
 # FEAT-002: Asset registry
 
-- **Status:** Specifying
+- **Status:** Designing
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (final approved decisions recorded)
+- **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis stage approved; moved to Designing pending technical approval of related decisions)
 - **Epic:** None
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)
 

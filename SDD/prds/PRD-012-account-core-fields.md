@@ -1,11 +1,11 @@
 # PRD-012: Account core fields
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md)
 - **Date:** 2026-12-15
 - **Updated:** 2026-12-16 (BQ-037 answer recorded: no email field)
-- **Baseline:** v2 (current decision; it replaces the archived v1 email-based account fields)
+- **Baseline:** v2 (superseded by [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md); kept for traceability)
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
-- **Related:** [PRD-003](PRD-003-account-management.md), [PRD-006](PRD-006-username-and-authentication.md), [PRD-011](PRD-011-initial-password-and-reset.md), [PRD-039](PRD-039-first-release-scope-and-exclusions.md)
+- **Related:** [PRD-003](PRD-003-account-management.md), [PRD-006](PRD-006-username-and-authentication.md), [PRD-011](PRD-011-initial-password-and-reset.md), [PRD-039](PRD-039-first-release-scope-and-exclusions.md), [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md) (superseding record)
 
 ## Context
 Account records must carry the data needed for sign-in, authorization, administration, and audit attribution. The business owner chose username sign-in and no hard delete, so the account model must reflect a username, a role, and an active/inactive state.

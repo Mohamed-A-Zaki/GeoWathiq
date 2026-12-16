@@ -27,7 +27,9 @@ Everything the process produces lives in `SDD/` (specs and plan only). Applicati
 - Write code only for a task whose status is `Ready` in `SDD/tasks/`, using `task-implementer`. One task at a time. Code goes at the project root, never inside `SDD/`.
 - Never build on anything marked `Not decided yet`, `Not approved`, or `Blocked`. A recommended option is not a decision.
 - Never edit a decided spec. Record a new decision and mark the old one `Superseded by ...`, then update everything that referenced it (use `impact <ID>`), in step order.
-- Stop and ask before moving from one step to the next, and between implemented tasks.
+- Approve **major stages/deliverables** with recorded written approvals (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications); do not require separate approval for every question, PRD, record, task, or routine action. Written answers still gate each decision.
+- Product Design is an independent stage after Business Analysis approval; engineering studies may run in parallel with visual review without bypassing engineering approval before implementation. Preserve traceability/reuse (classify Reuse, Adjust, Remove, New) and keep the measurement log (time, tokens, cost, rework for human, AI, tool, total where possible).
+- Stop and ask before moving from one major stage to the next, and between implemented tasks.
 - No ad hoc changes: every code change is a task (Build, Fix, or Refactor) and every spec change is a new decision. When the user reports a bug or issue (`bug: ...`), triage it first (defect, spec gap, works as specified, new requirement, structure problem), confirm the route, then follow it. Stay inside this system.
 - Work on one feature at a time and read only that feature's records.
 - Parallel threads: one git worktree per thread, one claimed task per thread, disjoint `Touches`; spec work happens in one thread at a time.

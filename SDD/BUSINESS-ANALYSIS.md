@@ -1,15 +1,15 @@
 # Business analysis: coverage and completeness review (v2)
 
-- **Status:** Final business analysis submitted to the business owner for stage approval; **not yet approved**
+- **Status:** Approved by the business owner on 2026-12-16 (stage approval recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md))
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (second answer batch, owner directions D-01 to D-05, non-functional coverage)
+- **Updated:** 2026-12-16 (second answer batch, owner directions D-01 to D-05, non-functional coverage, stage approval and three owner implementation notes)
 - **Baseline:** v2 (the v1 approvals at tag `v1-baseline` are history, not current approvals)
-- **Sources:** [BUSINESS-BRIEF.md](BUSINESS-BRIEF.md), the answer logs [ANSWERS-2026-12-15.md](open-questions/ANSWERS-2026-12-15.md) and [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md), and the [client confirmation register](open-questions/CLIENT-CONFIRMATION.md)
-- **Decision set:** [prds/README.md](prds/README.md) — 46 records: 42 Approved, 0 Not approved, 4 Superseded
+- **Sources:** [BUSINESS-BRIEF.md](BUSINESS-BRIEF.md), the answer logs [ANSWERS-2026-12-15.md](open-questions/ANSWERS-2026-12-15.md) and [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md), the [stage approval record](open-questions/APPROVALS-2026-12-16.md), and the [client confirmation register](open-questions/CLIENT-CONFIRMATION.md)
+- **Decision set:** [prds/README.md](prds/README.md) — 47 records: 42 Approved, 0 Not approved, 5 Superseded
 - **Business questions:** 38 of 38 answered (16 on 2026-12-15, 22 on 2026-12-16); 0 open
 - **Technical questions:** 12 deferred to Engineering Planning
 
-> The 2026-12-16 answers approve the individual decisions listed in [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md). They do not approve the complete Business Analysis stage. This document is the package put forward for that separate approval.
+> The 2026-12-16 answers approved the individual decisions listed in [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md). The business owner then approved the complete Business Analysis stage on 2026-12-16, with three implementation notes. The approval record is in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md). Product Design and Engineering Planning now proceed from this approved baseline.
 
 ## 1. Purpose
 
@@ -28,7 +28,7 @@ This review checks that the v2 business analysis covers every requirement in the
 | Only an administrator creates accounts; no self-registration | [PRD-002](prds/PRD-002-admin-only-account-provisioning.md) | Approved |
 | Accounts can be edited, roles assigned, accounts enabled/disabled, passwords reset | [PRD-003](prds/PRD-003-account-management.md), [PRD-009](prds/PRD-009-minimum-one-active-admin.md), [PRD-011](prds/PRD-011-initial-password-and-reset.md) | Approved; no hard delete of accounts; no forced password change |
 | Sign-in and session behavior | [PRD-006](prds/PRD-006-username-and-authentication.md), [PRD-010](prds/PRD-010-session-duration.md) | Approved; exact session values deferred to Engineering Planning |
-| Account data fields | [PRD-012](prds/PRD-012-account-core-fields.md) | Approved; username, full name, password, role, account status; no email field (BQ-037) |
+| Account data fields | [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md) | Approved; username, full name, password, role, account status; no email field (BQ-037); edits separate from password reset (owner note N-01) |
 
 ### 2.2 Asset management
 
@@ -118,7 +118,8 @@ All rules are validated by the backend as well as shown in the interface (see [P
 | Asset photo | Zero or one photo; JPG or PNG; at most 5 MB | [PRD-020](prds/PRD-020-asset-photo.md) |
 | Category fields | Arabic name and English name required, each unique within its language; description not required | [PRD-016](prds/PRD-016-category-fields-and-uniqueness.md) |
 | Category deletion | Blocked while any asset uses the category, including a soft-deleted asset | [PRD-019](prds/PRD-019-asset-category-deletion-when-in-use.md) |
-| Account fields | Username, full name, password, role, and account status; no email field | [PRD-012](prds/PRD-012-account-core-fields.md), [PRD-006](prds/PRD-006-username-and-authentication.md) |
+| Account fields | Username, full name, password, role, and account status; no email field; normal account-data edits do not require a password change | [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-006](prds/PRD-006-username-and-authentication.md) |
+| Account edits vs password reset | Editing account data is separate from resetting a password; normal edits do not require a new password | [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-011](prds/PRD-011-initial-password-and-reset.md) |
 | Account credentials | Username unique and case-insensitive; password case-sensitive; System Admin sets and resets passwords; no forced change at first sign-in | [PRD-006](prds/PRD-006-username-and-authentication.md), [PRD-011](prds/PRD-011-initial-password-and-reset.md) |
 | Account safety | At least one active System Admin always; an admin cannot disable their own account or change their own role; no hard delete of accounts | [PRD-003](prds/PRD-003-account-management.md), [PRD-009](prds/PRD-009-minimum-one-active-admin.md) |
 | Sessions | Must expire; account disable or role change takes effect on the next protected request | [PRD-010](prds/PRD-010-session-duration.md) |
@@ -228,7 +229,9 @@ Recorded in [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md).
 | BQ-033 | Soft-deleted assets retained indefinitely; no automatic 30-day deletion; no restore; backup, restore, and data protection studied in Engineering Planning | [PRD-045](prds/PRD-045-soft-deleted-asset-retention.md) |
 | BQ-034 | No mandatory training; clear operation/delivery documentation required; optional short user guide | §3.9 |
 | BQ-036 | Two roles only; no granular per-user permissions or role builder | [PRD-001](prds/PRD-001-user-roles-and-permissions.md) |
-| BQ-037 | No mandatory or optional email field; account uses username, full name, password, role, account status | [PRD-012](prds/PRD-012-account-core-fields.md) |
+| BQ-037 | No mandatory or optional email field; account uses username, full name, password, role, account status | [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md) (supersedes [PRD-012](prds/PRD-012-account-core-fields.md)) |
+| N-01 | Account-data editing is separate from password reset; normal edits do not require a password change | [PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md) |
+| N-02 | Input limits are defined for usernames and category names before implementation | [Project Technical Specification](engineering-plan/PROJECT-TECHNICAL-SPEC.md#validation-and-input-limits), [TDR-022](tdrs/TDR-022-validation-and-input-limits.md) |
 
 ### 4.3 Owner directions in the same message
 
@@ -316,13 +319,15 @@ These are technical questions (TQ), not business gaps. The business principle is
 | Every brief area maps to at least one PRD or a recorded decision | Pass |
 | Every business question (38/38) has a recorded owner answer with source, date, channel, and answer | Pass |
 | No PRD states a decision without a recorded owner answer or direct derivation from one | Pass |
-| All 42 current PRDs are `Approved`; 0 `Not approved`; 4 superseded records kept | Pass |
+| All 42 current PRDs are `Approved`; 0 `Not approved`; 5 superseded records kept | Pass |
 | v1 numbers reused; replaced decisions kept as Superseded records | Pass |
 | Required fields, limits, and uniqueness owned consistently across PRDs | Pass ([PRD-013](prds/PRD-013-asset-core-data-fields.md), [PRD-016](prds/PRD-016-category-fields-and-uniqueness.md), [PRD-017](prds/PRD-017-asset-number-generation.md), [PRD-006](prds/PRD-006-username-and-authentication.md)) |
 | Category and status requiredness owned by [PRD-013](prds/PRD-013-asset-core-data-fields.md), not pre-decided by [PRD-014](prds/PRD-014-asset-statuses.md) or [PRD-015](prds/PRD-015-asset-category-management.md) | Pass |
 | Map has no asset without a location | Pass ([PRD-021](prds/PRD-021-asset-location-requirement.md), [PRD-024](prds/PRD-024-map-assets-by-status.md)) |
 | Map search/filter and list search/filter use one rule set | Pass ([PRD-022](prds/PRD-022-asset-search-and-filtering.md), [PRD-026](prds/PRD-026-map-search-and-filtering.md)) |
-| Account model has no email field | Pass ([PRD-012](prds/PRD-012-account-core-fields.md)) |
+| Account model has no email field | Pass ([PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md)) |
+| Account-data edits do not require a password / password reset is separate | Pass ([PRD-047](prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-011](prds/PRD-011-initial-password-and-reset.md)) |
+| Username and category-name input limits are decided before implementation | Pass at engineering level ([Project Technical Specification](engineering-plan/PROJECT-TECHNICAL-SPEC.md#validation-and-input-limits), [TDR-022](tdrs/TDR-022-validation-and-input-limits.md)); technical approval pending with Engineering Planning |
 | Dashboard visibility, landing, indicators, and presentation are consistent | Pass ([PRD-008](prds/PRD-008-dashboard-visibility.md), [PRD-029](prds/PRD-029-dashboard-indicators.md), [PRD-037](prds/PRD-037-role-based-landing-and-dashboard-home.md)) |
 | Soft delete, retention, category-in-use, and dashboard/list/map exclusion are consistent | Pass ([PRD-018](prds/PRD-018-asset-soft-deletion.md), [PRD-019](prds/PRD-019-asset-category-deletion-when-in-use.md), [PRD-045](prds/PRD-045-soft-deleted-asset-retention.md)) |
 | Non-functional requirements (validation, limits, performance, browsers, dates, security, logging, retention) are each carried by a record | Pass (§3, [PRD-040](prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](prds/PRD-041-supported-browsers.md), [PRD-042](prds/PRD-042-date-display-and-timezone.md), [PRD-044](prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](prds/PRD-046-security-requirements-baseline.md)) |
@@ -335,16 +340,16 @@ These are technical questions (TQ), not business gaps. The business principle is
 
 **Decisions:** all 38 business questions are answered and all 42 current PRDs are approved. No business question or PRD remains open. Technical questions and mechanisms are explicitly deferred to Engineering Planning.
 
-**Stage approval:** **not yet given.** The 2026-12-16 message approved the listed decisions, not the complete Business Analysis stage. The business owner reviews this analysis and the linked records and records approval of the Business Analysis stage.
+**Stage approval:** **Approved on 2026-12-16** by the business owner (delivered by the project owner in the OpenCode session). The approval is recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) with three implementation notes (N-01 to N-03). The approval covers the Business Analysis package and its 42 approved current PRDs; it does not approve the Engineering Planning package or implementation.
 
 **After approval:**
-- **Product Design** may begin as an independent stage.
-- **Engineering studies** (TDRs and related technical work) may run in parallel with visual review, without bypassing the engineering approval required before implementation.
-- The **v1 prototype remains frozen** until tasks are approved; no code is changed on the strength of this analysis alone.
+- **Product Design** is active as an independent stage and is submitted for visual review ([SDD/product-design/README.md](product-design/README.md)).
+- **Engineering studies** (TDRs and related technical work) run in parallel with visual review and are submitted for technical approval ([SDD/engineering-plan/README.md](engineering-plan/README.md)); the engineering approval gates implementation.
+- The **v1 prototype remains frozen** until tasks are approved; no application code has been changed.
 - Implementation requires the approved tasks and their own gates; any scope addition needs a new recorded owner decision.
 
-**Approval record (to be completed by the business owner):**
+**Approval record:**
 
 | Stage | Decision | Approved by | Role | Date | Channel / evidence |
 |---|---|---|---|---|---|
-| Business Analysis | Pending | | Business owner | | |
+| Business Analysis | **Approved** | Business owner (delivered by the project owner in the OpenCode session) | Business owner | 2026-12-16 | Written chat message in the OpenCode session; record: [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) |

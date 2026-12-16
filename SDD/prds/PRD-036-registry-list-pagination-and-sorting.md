@@ -4,7 +4,7 @@
 - **Date:** 2026-12-15
 - **Baseline:** v2 (current decision; the archived v1 record is historical)
 - **Feature:** None (project-wide)
-- **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-012](PRD-012-account-core-fields.md), [PRD-015](PRD-015-asset-category-management.md), [PRD-022](PRD-022-asset-search-and-filtering.md)
+- **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-015](PRD-015-asset-category-management.md), [PRD-022](PRD-022-asset-search-and-filtering.md)
 
 ## Context
 GeoWathiq has three registry lists: assets, accounts, and categories. The business owner confirmed that the three lists should behave the same way, with a fixed page size, column sorting on the account and category lists, one default order, and one pagination pattern. The category list also feeds the asset filters, so paging the management screen must not reduce the categories available elsewhere.

@@ -5,7 +5,7 @@
 - **Updated:** 2026-12-16 (BQ-001, BQ-002, BQ-006, BQ-021, BQ-037 answers recorded)
 - **Baseline:** v2 (current decision; the archived v1 record is historical)
 - **Feature:** None (project-wide)
-- **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-012](PRD-012-account-core-fields.md), [PRD-018](PRD-018-asset-soft-deletion.md), [PRD-029](PRD-029-dashboard-indicators.md), [PRD-044](PRD-044-business-audit-and-technical-logging.md)
+- **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-018](PRD-018-asset-soft-deletion.md), [PRD-029](PRD-029-dashboard-indicators.md), [PRD-044](PRD-044-business-audit-and-technical-logging.md)
 
 ## Context
 The business brief describes assets, categories, the map, the dashboard, and two user roles. Several questions asked whether the first release should add functions outside the brief: import, export, SSO or Nafath, an email field, and extra scope. On 2026-12-16 the owner confirmed that the first release is limited to the brief and the approved decisions, with no additional mandatory functions (BQ-001), no import (BQ-002), local accounts only (BQ-006), no export (BQ-021), and no email field (BQ-037).

@@ -65,7 +65,7 @@ Remember every question, its exact options (in order), which one was recommended
 
 Ask about decisions that change behavior or scope. Do not ask about things the user already stated. Trivial details you can default safely go into a short "Assumed unless you object" list instead of becoming questions. Prefer questions whose answers change the PRD content, such as: what counts as late and when the fee stops, what happens at the limit boundary, who can do what, what is deleted vs archived, whether an admin can act on behalf of a user.
 
-In the final round, ask one more question as a choice: **"Are there other features that are not in the map yet?"** A) Yes, I will name them now (Recommended; naming a feature costs little and lets the TDRs, database, and architecture plan for it); B) No, the map is complete for now; C) Not decided yet. Named features are added to the map as `Planned later`; no PRD is written for them. The business does not have to be complete: later steps run on the PRDs and features that exist, and new requirements are added later by running this skill for another feature or through the addition flow of the `spec-driven-development` skill.
+Ask questions only at decision points; do not insert a separate approval for each question or routine action (D-05: stage approval is requested once for the Business Analysis package). In the final round, ask one more question as a choice: **"Are there other features that are not in the map yet?"** A) Yes, I will name them now (Recommended; naming a feature costs little and lets the TDRs, database, and architecture plan for it); B) No, the map is complete for now; C) Not decided yet. Named features are added to the map as `Planned later`; no PRD is written for them. The business does not have to be complete: later steps run on the PRDs and features that exist, and new requirements are added later by running this skill for another feature or through the addition flow of the `spec-driven-development` skill.
 
 ### Phase 3: Confirm and wait
 
@@ -169,3 +169,12 @@ When the user comes back to a folder that has Not approved PRDs, or asks to appr
 When a decision changes, do not edit history. Create a new PRD with the new decision, set the old one to `Superseded by PRD-0XX`, add the link in both, and update the README table.
 
 After any change, keep the project in sync: run `python3 <skills-dir>/spec-driven-development/scripts/sdd_check.py impact <old ID>` to list every record that references the old decision, show that list to the user, and either update the dependents through their own skills or record them as pending. Never leave stale references silently. When this skill runs under the `spec-driven-development` skill, the change flow there performs the downstream updates.
+
+## Stage approval rules (v2 process, owner directions D-05 / N-03)
+
+- The written-answer gate applies to each decision, but **major stages are approved once per deliverable**, not per question, per record, or per routine action. Record the owner's written answers as given and request a written stage approval when the package is submitted (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications).
+- **Product Design is an independent stage** after Business Analysis approval. **Engineering studies may run in parallel** with visual review, provided the engineering approval required before implementation is not bypassed.
+- While a stage approval is pending, write proposed decisions as `Not approved` with their options, recommendation, owner, and verification. Never write `Approved` without the owner's recorded written answer.
+- **Traceability and reuse:** link the v1 baseline or superseded decisions, classify affected parts as Reuse, Adjust, Remove, or New, and reuse healthy components and specs instead of rebuilding everything.
+- **Measurement:** record actual time, tokens, cost, and rework separately where possible (human, AI, tool, total) in the project's measurement log.
+- Stop and ask before moving from one major stage to the next, and run `sdd_check.py check` (0 errors) before advancing.
