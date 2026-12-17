@@ -2,15 +2,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { ListPagination } from '@/shared/components/list-pagination'
-import { formatNumber } from '@/shared/i18n/formatters'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { EmptyState } from '@/shared/components/empty-state'
+import { ErrorState } from '@/shared/components/error-state'
+import { PaginationControls } from '@/shared/components/list/PaginationControls'
+import { LoadingState } from '@/shared/components/loading-state'
 import { Button } from '@/shared/ui/button'
 import { useCategoriesPage } from '../api/useCategories'
-import {
-  CategoriesTable,
-  CategoriesTableSkeleton,
-} from '../components/CategoriesTable'
+import { CategoriesTable } from '../components/CategoriesTable'
 import { CategoryDialog } from '../components/CategoryDialog'
 import { DeleteCategoryDialog } from '../components/DeleteCategoryDialog'
 import type {
@@ -65,7 +63,7 @@ function setOrDelete(
  * delete, with the in-use refusal shown (PRD-015, PRD-016, PRD-019, PRD-036).
  */
 export function CategoriesPage() {
-  const { t, i18n } = useTranslation('categories')
+  const { t } = useTranslation('categories')
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parsePositiveInteger(searchParams.get('page')) ?? DEFAULT_PAGE
   const sort = parseSort(searchParams.get('sort'))
@@ -141,15 +139,6 @@ export function CategoriesPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('subtitle')}</p>
-          {data && data.total > 0 && data.items.length > 0 ? (
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {t('range', {
-                from: formatNumber(from, undefined, i18n.language),
-                to: formatNumber(to, undefined, i18n.language),
-                total: formatNumber(data.total, undefined, i18n.language),
-              })}
-            </p>
-          ) : null}
         </div>
         <Button type="button" onClick={() => setCreateOpen(true)}>
           <Plus className="size-4" aria-hidden="true" />
@@ -158,28 +147,20 @@ export function CategoriesPage() {
       </header>
 
       {isError ? (
-        <Alert variant="error">
-          <AlertTitle>{t('errorTitle')}</AlertTitle>
-          <AlertDescription>
-            <span>{t('errorMessage')}</span>
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto p-0"
-              onClick={() => void refetch()}
-            >
-              {t('retry')}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <ErrorState
+          title={t('errorTitle')}
+          message={t('errorMessage')}
+          retryLabel={t('retry')}
+          onRetry={() => void refetch()}
+        />
       ) : null}
 
-      {isLoading ? <CategoriesTableSkeleton /> : null}
+      {isLoading ? (
+        <LoadingState label={t('states.loading', { ns: 'common' })} />
+      ) : null}
 
       {!isLoading && !isError && data && data.items.length === 0 ? (
-        <div className="rounded-[var(--radius-md)] border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {t('empty')}
-        </div>
+        <EmptyState message={t('empty')} />
       ) : null}
 
       {!isLoading && !isError && data && data.items.length > 0 ? (
@@ -192,15 +173,17 @@ export function CategoriesPage() {
             onEdit={setEditCategory}
             onDelete={setDeleteCategory}
           />
-          <ListPagination
+          <PaginationControls
             page={data.page}
             pageCount={pageCount}
             onPageChange={handlePageChange}
+            range={{ from, to, total: data.total }}
             labels={{
               label: t('pagination.label'),
               previous: t('pagination.previous'),
               next: t('pagination.next'),
               goToPage: (page) => t('pagination.goToPage', { page }),
+              range: (values) => t('range', values),
             }}
           />
         </div>

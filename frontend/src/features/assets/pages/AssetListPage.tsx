@@ -7,14 +7,15 @@ import {
   AssetFilterBar,
   type AssetFilterValues,
 } from '@/shared/components/asset-filter-bar'
-import { ListPagination } from '@/shared/components/list-pagination'
-import { formatNumber } from '@/shared/i18n/formatters'
+import { EmptyState } from '@/shared/components/empty-state'
+import { ErrorState } from '@/shared/components/error-state'
+import { PaginationControls } from '@/shared/components/list/PaginationControls'
+import { LoadingState } from '@/shared/components/loading-state'
 import { ASSET_STATUS_VALUES } from '@/shared/lib/asset-status'
 import { useSessionStore } from '@/shared/stores/session.store'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useAssets } from '../api/useAssets'
-import { AssetsTable, AssetsTableSkeleton } from '../components/AssetsTable'
+import { AssetsTable } from '../components/AssetsTable'
 import { DeleteAssetDialog } from '../components/DeleteAssetDialog'
 import type {
   AssetListItem,
@@ -80,7 +81,7 @@ function setOrDelete(
  * ARCH-035, DS-016).
  */
 export function AssetListPage() {
-  const { t, i18n } = useTranslation('assets')
+  const { t } = useTranslation('assets')
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parsePositiveInteger(searchParams.get('page')) ?? DEFAULT_PAGE
   const search = searchParams.get('search') ?? ''
@@ -186,15 +187,6 @@ export function AssetListPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{t('title')}</h1>
           <p className="text-muted-foreground">{t('subtitle')}</p>
-          {data && data.total > 0 && data.items.length > 0 ? (
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {t('range', {
-                from: formatNumber(from, undefined, i18n.language),
-                to: formatNumber(to, undefined, i18n.language),
-                total: formatNumber(data.total, undefined, i18n.language),
-              })}
-            </p>
-          ) : null}
         </div>
         {canManage ? (
           <Button asChild>
@@ -216,39 +208,48 @@ export function AssetListPage() {
       />
 
       {assetsQuery.isError ? (
-        <Alert variant="error">
-          <AlertTitle>{t('errorTitle')}</AlertTitle>
-          <AlertDescription>
-            <span>{t('errorMessage')}</span>
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto p-0"
-              onClick={() => void assetsQuery.refetch()}
-            >
-              {t('retry')}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <ErrorState
+          title={t('errorTitle')}
+          message={t('errorMessage')}
+          retryLabel={t('retry')}
+          onRetry={() => void assetsQuery.refetch()}
+        />
       ) : null}
 
-      {assetsQuery.isLoading ? (
-        <>
-          <span role="status" className="sr-only">
-            {t('loading')}
-          </span>
-          <AssetsTableSkeleton />
-        </>
-      ) : null}
+      {assetsQuery.isLoading ? <LoadingState label={t('loading')} /> : null}
 
       {!assetsQuery.isLoading &&
       !assetsQuery.isError &&
       data &&
       data.items.length === 0 ? (
         <EmptyState
-          canManage={canManage}
-          hasFilters={hasFilters}
-          onClear={handleClearFilters}
+          icon={PackageOpen}
+          message={
+            hasFilters
+              ? t('emptyFiltered')
+              : canManage
+                ? t('empty')
+                : t('emptyViewer')
+          }
+          action={
+            hasFilters ? (
+              <Button
+                type="button"
+                variant="link"
+                className="h-auto p-0"
+                onClick={handleClearFilters}
+              >
+                {t('clearFilters')}
+              </Button>
+            ) : canManage ? (
+              <Button asChild>
+                <Link to="/assets/new">
+                  <Plus aria-hidden="true" />
+                  <span>{t('add')}</span>
+                </Link>
+              </Button>
+            ) : null
+          }
         />
       ) : null}
 
@@ -265,15 +266,17 @@ export function AssetListPage() {
             onSort={handleSort}
             onDelete={setDeleteAsset}
           />
-          <ListPagination
+          <PaginationControls
             page={data.page}
             pageCount={pageCount}
             onPageChange={handlePageChange}
+            range={{ from, to, total: data.total }}
             labels={{
               label: t('pagination.label'),
               previous: t('pagination.previous'),
               next: t('pagination.next'),
               goToPage: (page) => t('pagination.goToPage', { page }),
+              range: (values) => t('range', values),
             }}
           />
         </div>
@@ -290,48 +293,6 @@ export function AssetListPage() {
             }
           }}
         />
-      ) : null}
-    </div>
-  )
-}
-
-interface EmptyStateProps {
-  canManage: boolean
-  hasFilters: boolean
-  onClear: () => void
-}
-
-function EmptyState({ canManage, hasFilters, onClear }: EmptyStateProps) {
-  const { t } = useTranslation('assets')
-  const message = hasFilters
-    ? t('emptyFiltered')
-    : canManage
-      ? t('empty')
-      : t('emptyViewer')
-
-  return (
-    <div
-      role="status"
-      className="flex flex-col items-center gap-3 rounded-[var(--radius-md)] border border-dashed p-8 text-center text-sm text-muted-foreground"
-    >
-      <PackageOpen aria-hidden="true" className="size-8" />
-      <p>{message}</p>
-      {hasFilters ? (
-        <Button
-          type="button"
-          variant="link"
-          className="h-auto p-0"
-          onClick={onClear}
-        >
-          {t('clearFilters')}
-        </Button>
-      ) : canManage ? (
-        <Button asChild>
-          <Link to="/assets/new">
-            <Plus aria-hidden="true" />
-            <span>{t('add')}</span>
-          </Link>
-        </Button>
       ) : null}
     </div>
   )

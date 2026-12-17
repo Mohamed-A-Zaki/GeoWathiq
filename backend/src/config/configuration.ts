@@ -1,28 +1,33 @@
 import { registerAs } from '@nestjs/config';
+import { parseEnv } from './env.validation';
+
+export type NodeEnvironment = 'development' | 'test' | 'production';
+export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
 export interface AppConfig {
+  nodeEnv: NodeEnvironment;
   port: number;
   databaseUrl: string;
   jwtSecret: string;
+  sessionIdleMinutes: number;
+  sessionAbsoluteHours: number;
+  sessionTouchIntervalSeconds: number;
   cookieSecure: boolean;
+  allowedOrigins: string[];
+  /** Legacy v1 name kept until the remaining feature modules are migrated. */
   appOrigins: string[];
   uploadsDir: string;
+  logDir: string;
+  logLevel: LogLevel;
+  logRetentionDays: number;
+  isProduction: boolean;
 }
 
 /**
  * Typed application configuration, exposed under the `app` namespace.
- * Required values are checked at boot by `validateEnv` before this runs.
+ * `parseEnv` validates the environment first and fails startup on any missing
+ * or invalid key without ever echoing a secret value.
  */
-export const appConfig = registerAs('app', (): AppConfig => ({
-  port: Number.parseInt(process.env.PORT ?? '3000', 10),
-  databaseUrl: process.env.DATABASE_URL ?? '',
-  jwtSecret: process.env.JWT_SECRET ?? '',
-  // The session cookie is only marked `Secure` when the app is served over
-  // HTTPS (TDR-009); local development runs over HTTP.
-  cookieSecure: process.env.COOKIE_SECURE === 'true',
-  appOrigins: (process.env.APP_ORIGINS ?? '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0),
-  uploadsDir: process.env.UPLOADS_DIR ?? '',
-}));
+export const appConfig = registerAs('app', (): AppConfig =>
+  parseEnv(process.env),
+);

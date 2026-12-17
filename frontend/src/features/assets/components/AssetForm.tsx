@@ -4,10 +4,14 @@ import { Check, Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { toast } from 'sonner'
+import { toast } from '@/shared/ui/toast'
 import { z } from 'zod'
 import { useCategories } from '@/features/categories'
 import { formatAssetNumber, formatDate } from '@/shared/i18n/formatters'
+import {
+  isApiErrorDetail,
+  localizeDetailCode,
+} from '@/shared/lib/api/error-messages'
 import {
   ASSET_STATUS_OPTIONS,
   ASSET_STATUS_VALUES,
@@ -170,10 +174,26 @@ export function AssetForm({ asset }: AssetFormProps) {
         return
     }
 
-    if (error.code === 'VALIDATION_ERROR' && Array.isArray(error.details)) {
+    if (
+      (error.code === 'VALIDATION_ERROR' ||
+        error.code === 'VALIDATION_FAILED') &&
+      Array.isArray(error.details)
+    ) {
       let mapped = false
 
       for (const detail of error.details) {
+        if (isApiErrorDetail(detail)) {
+          const key = detail.field.split(/[\s.:[\]]/)[0]
+
+          if ((FORM_FIELDS as readonly string[]).includes(key)) {
+            form.setError(key as AssetFormField, {
+              message: localizeDetailCode(detail.code, detail.message),
+            })
+            mapped = true
+          }
+          continue
+        }
+
         const field = fieldFromDetail(String(detail))
 
         if (field) {

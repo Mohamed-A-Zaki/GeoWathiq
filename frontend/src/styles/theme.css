@@ -37,7 +37,7 @@
   --color-neutral-100: #F1F4F7;
   --color-neutral-200: #E4E9EF;
   --color-neutral-300: #D5DBE3;
-  --color-neutral-400: #AEB8C4;
+  --color-neutral-400: #A8B0BB;
   --color-neutral-500: #8A93A0;
   --color-neutral-600: #6E7A8A;
   --color-neutral-700: #55606E;
@@ -46,7 +46,6 @@
 
   /* Primitive color - Status */
   --color-success-50: #EAF7EF;
-  --color-success-500: #16A34A;
   --color-success-700: #15803D;
   --color-warning-50: #FFF7E6;
   --color-warning-500: #D97706;
@@ -225,6 +224,7 @@
   --button-radius: var(--radius-sm);
   --button-height-sm: var(--spacing-8);
   --button-height-md: var(--spacing-10);
+  --button-icon-gap: var(--spacing-2);
 
   --input-bg: var(--color-surface-default);
   --input-fg: var(--color-text-primary);
@@ -244,6 +244,12 @@
   --badge-fg-maintenance: var(--color-status-maintenance-fg);
   --badge-bg-out: var(--color-status-out-bg);
   --badge-fg-out: var(--color-status-out-fg);
+  --badge-bg-info: var(--color-status-info-bg);
+  --badge-fg-info: var(--color-status-info-fg);
+  --badge-bg-active: var(--color-surface-muted);
+  --badge-fg-active: var(--color-text-primary);
+  --badge-bg-inactive: var(--color-surface-subtle);
+  --badge-fg-inactive: var(--color-text-muted);
   --badge-radius: var(--radius-full);
 
   --card-bg: var(--color-surface-raised);
@@ -255,6 +261,12 @@
 
   --focus-width: var(--border-width-emphasis);
   --focus-offset: var(--spacing-1);
+
+  /* Component tokens - map (DS-032) */
+  --map-marker-size: 28px;
+  --map-marker-glyph-size: 14px;
+  --map-z-container: var(--z-base);
+  --map-legend-bg: var(--color-surface-raised);
 
   /* Component tokens - shell scrollbar (DS-025) */
   --scrollbar-size: 8px;
@@ -310,17 +322,17 @@
   --primary: var(--color-action-primary);
   --primary-foreground: var(--color-text-inverse);
   --secondary: var(--color-secondary-50);
-  --secondary-foreground: var(--color-action-secondary);
+  --secondary-foreground: var(--color-secondary-700);
   --muted: var(--color-surface-muted);
   --muted-foreground: var(--color-text-muted);
-  --accent: var(--color-surface-muted);
-  --accent-foreground: var(--color-text-primary);
+  --accent: var(--color-primary-50);
+  --accent-foreground: var(--color-primary-800);
   --destructive: var(--color-action-destructive);
   --destructive-foreground: var(--color-text-inverse);
   --border: var(--color-border-default);
   --input: var(--color-border-strong);
   --ring: var(--color-focus-ring);
-  --radius: var(--radius-sm);
+  --radius: var(--radius-md);
   --chart-1: var(--color-chart-1);
   --chart-2: var(--color-chart-2);
   --chart-3: var(--color-chart-3);

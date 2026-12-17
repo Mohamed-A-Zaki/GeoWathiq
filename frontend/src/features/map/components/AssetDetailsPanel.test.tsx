@@ -159,6 +159,6 @@ describe('AssetDetailsPanel', () => {
       screen.getByRole('heading', { name: 'تفاصيل الأصل' }),
     ).toBeInTheDocument()
     expect(screen.getByText('رقم الأصل')).toBeInTheDocument()
-    expect(screen.getByText('يحتاج صيانة')).toBeInTheDocument()
+    expect(screen.getByText('يحتاج إلى صيانة')).toBeInTheDocument()
   })
 })

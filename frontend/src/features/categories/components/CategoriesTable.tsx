@@ -7,7 +7,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { SortableHeader } from '@/shared/components/sortable-header'
+import { SortableHeader } from '@/shared/components/list/SortableHeader'
 import { formatDate } from '@/shared/i18n/formatters'
 import {
   Table,
@@ -18,7 +18,6 @@ import {
   TableRow,
 } from '@/shared/ui/table'
 import { Button } from '@/shared/ui/button'
-import { Skeleton } from '@/shared/ui/skeleton'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,17 +36,6 @@ interface CategoriesTableProps {
   onSort: (field: CategorySortField) => void
   onEdit: (category: Category) => void
   onDelete: (category: Category) => void
-}
-
-/** Loading placeholder that mirrors the category table shape. */
-export function CategoriesTableSkeleton() {
-  return (
-    <div className="flex flex-col gap-2" aria-hidden="true">
-      {Array.from({ length: 5 }).map((_, index) => (
-        <Skeleton key={index} className="h-11 w-full" />
-      ))}
-    </div>
-  )
 }
 
 /** Read-only category table with per-row actions (PRD-015, PRD-016, PRD-036). */

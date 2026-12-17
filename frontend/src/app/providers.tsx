@@ -27,13 +27,27 @@ function AppDirection({ children }: { children: ReactNode }) {
   )
 }
 
+function AppToaster() {
+  const { t, i18n: activeI18n } = useTranslation('common')
+  const dir = normalizeLanguage(activeI18n.language) === 'ar' ? 'rtl' : 'ltr'
+
+  return (
+    <Toaster
+      dir={dir}
+      position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
+      closeButtonAriaLabel={t('toast.dismiss')}
+      containerAriaLabel={t('toast.region')}
+    />
+  )
+}
+
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <I18nextProvider i18n={i18n}>
       <AppDirection>
         <QueryClientProvider client={queryClient}>
           {children}
-          <Toaster />
+          <AppToaster />
         </QueryClientProvider>
       </AppDirection>
     </I18nextProvider>

@@ -7,7 +7,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { KeyRound, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { SortableHeader } from '@/shared/components/sortable-header'
+import { SortableHeader } from '@/shared/components/list/SortableHeader'
 import { formatDate } from '@/shared/i18n/formatters'
 import {
   Table,
@@ -19,7 +19,6 @@ import {
 } from '@/shared/ui/table'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import { Skeleton } from '@/shared/ui/skeleton'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,17 +45,6 @@ interface UsersTableProps {
   onEdit: (user: User) => void
   onResetPassword: (user: User) => void
   onDelete: (user: User) => void
-}
-
-/** Loading placeholder that mirrors the account table shape. */
-export function UsersTableSkeleton() {
-  return (
-    <div className="flex flex-col gap-2" aria-hidden="true">
-      {Array.from({ length: 5 }).map((_, index) => (
-        <Skeleton key={index} className="h-11 w-full" />
-      ))}
-    </div>
-  )
 }
 
 /** Read-only account table with per-row actions (PRD-012). */

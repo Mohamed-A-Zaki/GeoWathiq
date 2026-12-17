@@ -1,3 +1,9 @@
+export interface ApiErrorDetail {
+  field: string
+  code: string
+  message: string
+}
+
 export interface ApiErrorBody {
   code: string
   message: string

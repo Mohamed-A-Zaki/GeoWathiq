@@ -2,16 +2,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
-import { ListPagination } from '@/shared/components/list-pagination'
-import { formatNumber } from '@/shared/i18n/formatters'
-import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
+import { EmptyState } from '@/shared/components/empty-state'
+import { ErrorState } from '@/shared/components/error-state'
+import { PaginationControls } from '@/shared/components/list/PaginationControls'
+import { LoadingState } from '@/shared/components/loading-state'
 import { Button } from '@/shared/ui/button'
 import { useUsers } from '../api/useUsers'
 import { CreateUserDialog } from '../components/CreateUserDialog'
 import { DeleteUserDialog } from '../components/DeleteUserDialog'
 import { EditUserDialog } from '../components/EditUserDialog'
 import { ResetPasswordDialog } from '../components/ResetPasswordDialog'
-import { UsersTable, UsersTableSkeleton } from '../components/UsersTable'
+import { UsersTable } from '../components/UsersTable'
 import type {
   User,
   UserListParams,
@@ -64,7 +65,7 @@ function setOrDelete(
  * and delete (PRD-002, PRD-011, PRD-012, PRD-032, PRD-036).
  */
 export function UsersPage() {
-  const { t, i18n } = useTranslation('common')
+  const { t } = useTranslation('common')
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parsePositiveInteger(searchParams.get('page')) ?? DEFAULT_PAGE
   const sort = parseSort(searchParams.get('sort'))
@@ -141,15 +142,6 @@ export function UsersPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-2xl font-semibold">{t('users.title')}</h1>
           <p className="text-muted-foreground">{t('users.subtitle')}</p>
-          {data && data.total > 0 && data.items.length > 0 ? (
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              {t('users.range', {
-                from: formatNumber(from, undefined, i18n.language),
-                to: formatNumber(to, undefined, i18n.language),
-                total: formatNumber(data.total, undefined, i18n.language),
-              })}
-            </p>
-          ) : null}
         </div>
         <Button type="button" onClick={() => setCreateOpen(true)}>
           <Plus className="size-4" aria-hidden="true" />
@@ -158,28 +150,18 @@ export function UsersPage() {
       </header>
 
       {isError ? (
-        <Alert variant="error">
-          <AlertTitle>{t('users.errorTitle')}</AlertTitle>
-          <AlertDescription>
-            <span>{t('users.errorMessage')}</span>
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto p-0"
-              onClick={() => void refetch()}
-            >
-              {t('users.retry')}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <ErrorState
+          title={t('users.errorTitle')}
+          message={t('users.errorMessage')}
+          retryLabel={t('users.retry')}
+          onRetry={() => void refetch()}
+        />
       ) : null}
 
-      {isLoading ? <UsersTableSkeleton /> : null}
+      {isLoading ? <LoadingState label={t('states.loading')} /> : null}
 
       {!isLoading && !isError && data && data.items.length === 0 ? (
-        <div className="rounded-[var(--radius-md)] border border-dashed p-8 text-center text-sm text-muted-foreground">
-          {t('users.empty')}
-        </div>
+        <EmptyState message={t('users.empty')} />
       ) : null}
 
       {!isLoading && !isError && data && data.items.length > 0 ? (
@@ -193,15 +175,17 @@ export function UsersPage() {
             onResetPassword={setResetUser}
             onDelete={setDeleteUser}
           />
-          <ListPagination
+          <PaginationControls
             page={data.page}
             pageCount={pageCount}
             onPageChange={handlePageChange}
+            range={{ from, to, total: data.total }}
             labels={{
               label: t('users.pagination.label'),
               previous: t('users.pagination.previous'),
               next: t('users.pagination.next'),
               goToPage: (page) => t('users.pagination.goToPage', { page }),
+              range: (values) => t('users.range', values),
             }}
           />
         </div>

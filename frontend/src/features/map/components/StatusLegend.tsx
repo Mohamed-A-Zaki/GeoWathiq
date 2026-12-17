@@ -16,7 +16,7 @@ export function StatusLegend({ id }: StatusLegendProps) {
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="rounded-[var(--radius-sm)] border bg-[var(--card-bg)] px-3 py-2"
+      className="rounded-[var(--radius-sm)] border bg-[var(--map-legend-bg)] px-3 py-2"
     >
       <h2
         id={`${id}-title`}

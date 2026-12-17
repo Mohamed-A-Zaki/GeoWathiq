@@ -1,4 +1,1 @@
-export const authKeys = {
-  all: ['auth'] as const,
-  me: ['auth', 'me'] as const,
-}
+export { authKeys } from '@/shared/lib/query/keys'

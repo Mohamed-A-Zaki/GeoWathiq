@@ -1,6 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { toast } from '@/shared/ui/toast'
 import { formatAssetNumber } from '@/shared/i18n/formatters'
 import { ApiError } from '@/shared/types/api'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'

@@ -1,16 +1,12 @@
 import { Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAsset, type AssetStatus } from '@/features/assets'
+import { useAsset } from '@/features/assets'
 import { resolveAssetPhotoUrl } from '@/features/assets/lib/photo-url'
 import { useCategories } from '@/features/categories'
-import {
-  StatusBadge,
-  type StatusBadgeVariant,
-} from '@/shared/components/status-badge'
+import { StatusBadge } from '@/shared/components/StatusBadge'
 import { getCurrentLanguage } from '@/shared/i18n'
 import { formatAssetNumber, formatDate } from '@/shared/i18n/formatters'
-import { ASSET_STATUS_OPTIONS } from '@/shared/lib/asset-status'
 import { ApiError } from '@/shared/types/api'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -22,12 +18,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/shared/ui/sheet'
-
-const STATUS_VARIANTS: Record<AssetStatus, StatusBadgeVariant> = {
-  good: 'good',
-  needs_maintenance: 'maintenance',
-  out_of_service: 'out',
-}
 
 function isNotFoundError(error: unknown): boolean {
   return (
@@ -75,9 +65,6 @@ export function AssetDetailsPanel({
   const categoryName = asset
     ? categoriesQuery.data?.find((category) => category.id === asset.categoryId)
         ?.name
-    : undefined
-  const statusOption = asset
-    ? ASSET_STATUS_OPTIONS.find((option) => option.value === asset.status)
     : undefined
 
   return (
@@ -155,14 +142,7 @@ export function AssetDetailsPanel({
                   {categoryName ?? t('details.categoryUnavailable')}
                 </DetailField>
                 <DetailField label={t('details.fields.status')}>
-                  <StatusBadge
-                    status={STATUS_VARIANTS[asset.status]}
-                    label={
-                      statusOption
-                        ? t(statusOption.labelKey, { ns: 'common' })
-                        : asset.status
-                    }
-                  />
+                  <StatusBadge status={asset.status} />
                 </DetailField>
                 <DetailField label={t('details.fields.registrationDate')}>
                   {formatDate(asset.createdAt, undefined, i18n.language)}

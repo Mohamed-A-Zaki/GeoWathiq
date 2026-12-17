@@ -9,6 +9,7 @@ import {
   ZoomControl,
 } from 'react-leaflet'
 import type { AssetMapPoint } from '@/features/assets'
+import { env } from '@/shared/config/env'
 import { getCurrentLanguage } from '@/shared/i18n'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
@@ -16,9 +17,6 @@ import { AssetMarkers } from './AssetMarkers'
 
 const RIYADH_CENTER: [number, number] = [24.7136, 46.6753]
 const CITY_ZOOM = 11
-const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 type TileStatus = 'loading' | 'ready' | 'error'
 
@@ -113,11 +111,11 @@ export function MapView({
         zoomControl={false}
         attributionControl={false}
         scrollWheelZoom
-        className="isolate h-full w-full bg-[var(--color-surface-muted)]"
+        className="isolate relative z-[var(--map-z-container)] h-full w-full bg-[var(--color-surface-muted)]"
       >
         <TileLayer
-          attribution={OSM_ATTRIBUTION}
-          url={OSM_TILE_URL}
+          attribution={env.tileAttribution}
+          url={env.tileUrl}
           eventHandlers={{
             loading: () => setTileStatus('loading'),
             load: () =>

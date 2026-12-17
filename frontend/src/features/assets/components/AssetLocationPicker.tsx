@@ -16,6 +16,7 @@ import {
   useMap,
   useMapEvents,
 } from 'react-leaflet'
+import { env } from '@/shared/config/env'
 import { formatAssetNumber, formatNumber } from '@/shared/i18n/formatters'
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
@@ -39,9 +40,6 @@ const PICKER_PIN_ICON = divIcon({
 const RIYADH_CENTER: [number, number] = [24.7136, 46.6753]
 const DEFAULT_ZOOM = 13
 const NEARBY_DEBOUNCE_MS = 300
-const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
 function parseCoordinate(
   text: string,
@@ -301,9 +299,9 @@ export function AssetLocationPicker({
           center={center}
           zoom={DEFAULT_ZOOM}
           scrollWheelZoom
-          className={`isolate h-72 w-full ${disabled ? 'pointer-events-none opacity-60' : ''}`}
+          className={`isolate relative z-[var(--map-z-container)] h-72 w-full ${disabled ? 'pointer-events-none opacity-60' : ''}`}
         >
-          <TileLayer attribution={OSM_ATTRIBUTION} url={OSM_TILE_URL} />
+          <TileLayer attribution={env.tileAttribution} url={env.tileUrl} />
           <MapClickHandler disabled={disabled} onPick={handleMapPick} />
           <MapAccessibility
             describedBy={describedBy}

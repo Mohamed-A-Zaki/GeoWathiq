@@ -1,9 +1,4 @@
-import {
-  CircleCheck,
-  CircleX,
-  TriangleAlert,
-  type LucideIcon,
-} from 'lucide-react'
+import { CircleCheck, CircleX, Wrench, type LucideIcon } from 'lucide-react'
 import type { AssetStatusValue } from '@/shared/lib/asset-status'
 
 export interface StatusMarkerStyle {
@@ -26,7 +21,7 @@ export const STATUS_MARKER_STYLES: Record<AssetStatusValue, StatusMarkerStyle> =
       markerModifierClassName: 'geo-map-marker--good',
     },
     needs_maintenance: {
-      icon: TriangleAlert,
+      icon: Wrench,
       markerClassName: 'bg-[var(--color-map-marker-maintenance)]',
       markerModifierClassName: 'geo-map-marker--maintenance',
     },

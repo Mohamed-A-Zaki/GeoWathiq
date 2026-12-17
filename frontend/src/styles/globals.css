@@ -34,7 +34,7 @@
     color: var(--color-text-primary);
     font-family: var(--font-arabic);
     font-size: var(--text-base);
-    line-height: var(--text-base--line-height);
+    line-height: var(--text-base--line-height-ar);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -69,6 +69,22 @@
 
   p {
     margin-block: 0;
+  }
+
+  /* Arabic uses the Arabic line-height tokens; English uses the Latin ones. */
+  html[lang='ar'] body {
+    font-family: var(--font-arabic);
+    line-height: var(--text-base--line-height-ar);
+  }
+
+  html[lang='en'] body {
+    font-family: var(--font-latin);
+    line-height: var(--text-base--line-height);
+  }
+
+  html[lang='ar'] {
+    letter-spacing: normal;
+    text-transform: none;
   }
 }
 

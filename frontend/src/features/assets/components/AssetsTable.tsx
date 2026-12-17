@@ -8,13 +8,9 @@ import {
 } from '@tanstack/react-table'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
-import { SortableHeader } from '@/shared/components/sortable-header'
-import {
-  StatusBadge,
-  type StatusBadgeVariant,
-} from '@/shared/components/status-badge'
+import { SortableHeader } from '@/shared/components/list/SortableHeader'
+import { StatusBadge } from '@/shared/components/StatusBadge'
 import { formatAssetNumber, formatDate } from '@/shared/i18n/formatters'
-import { ASSET_STATUS_OPTIONS } from '@/shared/lib/asset-status'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -23,7 +19,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
-import { Skeleton } from '@/shared/ui/skeleton'
 import {
   Table,
   TableBody,
@@ -46,12 +41,6 @@ const SORT_FIELDS: readonly AssetSortField[] = [
   'createdAt',
 ]
 
-const STATUS_VARIANTS: Record<AssetStatus, StatusBadgeVariant> = {
-  good: 'good',
-  needs_maintenance: 'maintenance',
-  out_of_service: 'out',
-}
-
 interface AssetsTableProps {
   assets: AssetListItem[]
   canManage: boolean
@@ -59,17 +48,6 @@ interface AssetsTableProps {
   order: AssetSortOrder
   onSort: (field: AssetSortField) => void
   onDelete: (asset: AssetListItem) => void
-}
-
-/** Loading placeholder that mirrors the asset table shape (DS-016). */
-export function AssetsTableSkeleton() {
-  return (
-    <div className="flex flex-col gap-2" aria-hidden="true">
-      {Array.from({ length: 5 }).map((_, index) => (
-        <Skeleton key={index} className="h-11 w-full" />
-      ))}
-    </div>
-  )
 }
 
 /** Compact asset table with server-side sorting and admin row actions (DS-016). */
@@ -121,19 +99,9 @@ export function AssetsTable({
       {
         accessorKey: 'status',
         header: () => t('columns.status'),
-        cell: ({ getValue }) => {
-          const status = getValue<AssetStatus>()
-          const option = ASSET_STATUS_OPTIONS.find(
-            (item) => item.value === status,
-          )
-
-          return (
-            <StatusBadge
-              status={STATUS_VARIANTS[status]}
-              label={option ? t(option.labelKey, { ns: 'common' }) : status}
-            />
-          )
-        },
+        cell: ({ getValue }) => (
+          <StatusBadge status={getValue<AssetStatus>()} />
+        ),
       },
       {
         accessorKey: 'createdAt',

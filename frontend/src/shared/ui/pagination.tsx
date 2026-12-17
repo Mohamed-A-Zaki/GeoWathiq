@@ -101,17 +101,18 @@ function PaginationNext({
 
 function PaginationEllipsis({
   className,
+  label = 'More pages',
   ...props
-}: React.ComponentProps<'span'>) {
+}: React.ComponentProps<'span'> & { label?: string }) {
   return (
     <span
-      aria-hidden
+      role="presentation"
       data-slot="pagination-ellipsis"
       className={cn('flex size-9 items-center justify-center', className)}
       {...props}
     >
-      <MoreHorizontalIcon className="size-4" />
-      <span className="sr-only">More pages</span>
+      <MoreHorizontalIcon className="size-4" aria-hidden="true" />
+      <span className="sr-only">{label}</span>
     </span>
   )
 }

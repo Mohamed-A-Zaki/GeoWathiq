@@ -1,6 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { toast } from '@/shared/ui/toast'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
   AlertDialog,

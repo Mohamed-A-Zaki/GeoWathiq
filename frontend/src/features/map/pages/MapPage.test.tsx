@@ -308,7 +308,7 @@ describe('MapPage', () => {
     expect(map).toHaveAttribute('data-zoom', '11')
     expect(tiles).toHaveAttribute(
       'data-url',
-      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     )
     expect(tiles.getAttribute('data-attribution')).toContain('OpenStreetMap')
     expect(screen.getByTestId('attribution-control')).toBeInTheDocument()
@@ -652,7 +652,7 @@ describe('MapPage', () => {
     )
     expect(screen.getByTestId('map')).not.toHaveAttribute('dir')
     expect(screen.getByText('بحالة جيدة')).toBeInTheDocument()
-    expect(screen.getByText('يحتاج صيانة')).toBeInTheDocument()
+    expect(screen.getByText('يحتاج إلى صيانة')).toBeInTheDocument()
     expect(screen.getByText('خارج الخدمة')).toBeInTheDocument()
     expect(screen.getByLabelText('البحث في الأصول')).toHaveClass('ps-9')
     expect(screen.getByText('الأصول المعروضة: 3')).toBeInTheDocument()

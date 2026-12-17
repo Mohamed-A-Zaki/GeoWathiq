@@ -69,6 +69,20 @@ const backendPolicies = [
     allow: { to: { element: { type: 'config' } } },
   },
   {
+    // health is the public liveness module; it may use shared common helpers
+    // and configuration but never feature modules.
+    from: { element: { type: 'health' } },
+    allow: { to: { element: { type: 'health' } } },
+  },
+  {
+    from: { element: { type: 'health' } },
+    allow: { to: { element: { type: 'common' } } },
+  },
+  {
+    from: { element: { type: 'health' } },
+    allow: { to: { element: { type: 'config' } } },
+  },
+  {
     // database owns migrations/seeds and may read entities, never services.
     from: { element: { type: 'database' } },
     allow: { to: { element: { type: 'database' } } },
@@ -131,6 +145,7 @@ export default tseslint.config(
         { type: 'common', pattern: 'src/common' },
         { type: 'config', pattern: 'src/config' },
         { type: 'database', pattern: 'src/database' },
+        { type: 'health', pattern: 'src/health' },
       ],
       'boundaries/files': [
         {

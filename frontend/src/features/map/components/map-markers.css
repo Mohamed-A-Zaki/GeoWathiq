@@ -36,8 +36,8 @@
 }
 
 .geo-map-marker__dot svg {
-  width: 18px;
-  height: 18px;
+  width: var(--map-marker-glyph-size);
+  height: var(--map-marker-glyph-size);
 }
 
 .geo-map-marker--good {
@@ -71,8 +71,8 @@
 }
 
 .marker-cluster div {
-  width: 30px;
-  height: 30px;
+  width: var(--map-marker-size);
+  height: var(--map-marker-size);
   margin: 5px;
   border-radius: var(--radius-full);
   background-color: var(--color-primary-600);
@@ -80,10 +80,10 @@
   font: inherit;
   font-size: 0.75rem;
   font-weight: 600;
-  line-height: 30px;
+  line-height: var(--map-marker-size);
   text-align: center;
 }
 
 .marker-cluster span {
-  line-height: 30px;
+  line-height: var(--map-marker-size);
 }

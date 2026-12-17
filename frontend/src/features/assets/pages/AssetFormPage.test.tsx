@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import type { ReactNode } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@/shared/ui/toast'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useCategories } from '@/features/categories'
 import { i18n } from '@/shared/i18n'
@@ -38,8 +38,13 @@ vi.mock('../api/useUpdateAsset', () => ({ useUpdateAsset: vi.fn() }))
 
 vi.mock('@/features/categories', () => ({ useCategories: vi.fn() }))
 
-vi.mock('sonner', () => ({
-  toast: { success: vi.fn(), error: vi.fn() },
+vi.mock('@/shared/ui/toast', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warning: vi.fn(),
+  },
 }))
 
 const CATEGORIES = [{ id: 'cat-light', name: 'Light poles' }]

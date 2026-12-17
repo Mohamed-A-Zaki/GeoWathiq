@@ -22,7 +22,7 @@ export function resolveAssetPhotoUrl(
     return photoUrl
   }
 
-  const base = env.apiUrl.replace(/\/+$/, '')
+  const base = env.apiBaseUrl.replace(/\/+$/, '')
   const path = photoUrl.startsWith('/') ? photoUrl : `/${photoUrl}`
   const resolved = `${base}${path}`
 
