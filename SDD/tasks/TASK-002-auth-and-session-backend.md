@@ -1,11 +1,11 @@
 # TASK-002: Implement username sign-in with stateless expiring session cookies and backend role guards
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Date:** 2026-12-17
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md)
-- **Blocked by:** Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
+- **Blocked by:** None
 - **Sources:** [PRD-001](../prds/PRD-001-user-roles-and-permissions.md), [PRD-006](../prds/PRD-006-username-and-authentication.md), [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), [PRD-009](../prds/PRD-009-minimum-one-active-admin.md), [PRD-010](../prds/PRD-010-session-duration.md), [PRD-011](../prds/PRD-011-initial-password-and-reset.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [PRD-047](../prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [TDR-009](../tdrs/TDR-009-http-only-cookie-auth.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md), [TDR-018](../tdrs/TDR-018-password-hashing-argon2id.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-011](../ARCHITECTURE.md#arch-011), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-029](../ARCHITECTURE.md#arch-029), [ARCH-037](../ARCHITECTURE.md#arch-037), [ARCH-041](../ARCHITECTURE.md#arch-041), [DB-005](../DATABASE.md#db-005), [DB-009](../DATABASE.md#db-009), [DB-016](../DATABASE.md#db-016)
 - **Touches:** backend/package.json, backend/src/modules/auth, backend/src/common/guards, backend/src/common/decorators, backend/test/auth
 - **Thread:** None
@@ -43,7 +43,7 @@ Create the authentication module that verifies username and password against Arg
 
 ## Blockers
 
-- Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
+None
 
 ## Open questions
 

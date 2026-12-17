@@ -37,17 +37,26 @@ export const geoJsonPointTransformer: ValueTransformer = {
 /**
  * A field asset. IDs are app-generated UUID v7 values (DB-001). `asset_number`
  * is assigned by the database from `asset_number_seq` and is never written by
- * the application (DB-002). `location` is a `geography(Point,4326)` exposed as
- * GeoJSON (DB-006). Foreign keys are plain columns: services use other
- * modules' exported services instead of their entities (ARCH-006).
+ * the application (DB-002). `name_search` is normalized search text maintained
+ * by the application without changing `name` (DB-011). `location` is a
+ * required `geography(Point,4326)` exposed as GeoJSON (DB-006). Foreign keys
+ * are plain columns: services use other modules' exported services instead of
+ * their entities (ARCH-006).
  */
 @Entity({ name: 'assets' })
 @Index('uix_assets_asset_number', ['assetNumber'], { unique: true })
 @Index('ix_assets_category_id', ['categoryId'])
-@Index('ix_assets_status', ['status'])
+@Index('ix_assets_status', ['status'], { where: '"deleted_at" IS NULL' })
+@Index('ix_assets_created_at', ['createdAt'], {
+  where: '"deleted_at" IS NULL',
+})
 @Index('ix_assets_created_by', ['createdByUserId'])
-@Index('gix_assets_location', ['location'], { type: 'gist' })
-@Index('gin_assets_name_trgm', { synchronize: false })
+@Index('gix_assets_location', ['location'], {
+  type: 'gist',
+  where: '"deleted_at" IS NULL',
+})
+@Index('gin_assets_name_search_trgm', { synchronize: false })
+@Index('gin_assets_asset_number_trgm', { synchronize: false })
 export class Asset {
   @PrimaryColumn('uuid')
   id: string;
@@ -63,6 +72,9 @@ export class Asset {
 
   @Column({ type: 'text' })
   name: string;
+
+  @Column({ name: 'name_search', type: 'text' })
+  nameSearch: string;
 
   @Column({ name: 'category_id', type: 'uuid' })
   categoryId: string;
@@ -83,8 +95,8 @@ export class Asset {
   })
   location: GeoJsonPoint;
 
-  @Column({ name: 'photo_path', type: 'text' })
-  photoPath: string;
+  @Column({ name: 'photo_path', type: 'text', nullable: true })
+  photoPath: string | null;
 
   @Column({ type: 'text', nullable: true })
   notes: string | null;
@@ -97,6 +109,9 @@ export class Asset {
 
   @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
   updatedAt: Date;
+
+  @Column({ name: 'deleted_at', type: 'timestamptz', nullable: true })
+  deletedAt: Date | null;
 
   @BeforeInsert()
   generateId(): void {

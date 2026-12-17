@@ -1,0 +1,139 @@
+import { useEffect, useRef } from 'react'
+import { useMap } from 'react-leaflet'
+import type { AssetMapPoint } from '@/features/assets'
+import { L } from './leaflet'
+import { createClusterIcon, createStatusMarkerIcon } from './markers'
+
+export interface MarkerClusterLayerOptions {
+  readonly assets: readonly AssetMapPoint[]
+  /** Active locale code; a change rebuilds markers with localized labels. */
+  readonly language: string
+  readonly getMarkerLabel: (asset: AssetMapPoint) => string
+  readonly getClusterLabel: (count: number) => string
+  readonly onSelect: (assetId: string) => void
+}
+
+interface MarkerBinding {
+  marker: L.Marker
+  detachElement: () => void
+  onClick: () => void
+  onAdd: () => void
+  onRemove: () => void
+}
+
+/**
+ * React wrapper around `leaflet.markercluster` (How step 4). It owns one
+ * cluster group per map/data/locale render, creates read-only status markers,
+ * emits selection IDs through `onSelect`, and removes the previous group plus
+ * every marker listener on data change or unmount.
+ */
+export function useMarkerClusterGroup({
+  assets,
+  language,
+  getMarkerLabel,
+  getClusterLabel,
+  onSelect,
+}: MarkerClusterLayerOptions): void {
+  const map = useMap()
+  const callbacksRef = useRef({ getMarkerLabel, getClusterLabel, onSelect })
+
+  useEffect(() => {
+    callbacksRef.current = { getMarkerLabel, getClusterLabel, onSelect }
+  })
+
+  useEffect(() => {
+    const group = L.markerClusterGroup({
+      // Deterministic, synchronous rendering keeps zoom expansion, cleanup,
+      // and tests free of pending chunk/animation timers; Leaflet's own map
+      // zoom animation still runs, and performance is measured in TASK-023.
+      animate: false,
+      chunkedLoading: false,
+      iconCreateFunction: (cluster) => {
+        const count = cluster.getChildCount()
+        return createClusterIcon(
+          count,
+          callbacksRef.current.getClusterLabel(count),
+        )
+      },
+    })
+
+    const bindings: MarkerBinding[] = []
+    const markers: L.Marker[] = []
+
+    for (const asset of assets) {
+      const label = callbacksRef.current.getMarkerLabel(asset)
+      const marker = L.marker([asset.lat, asset.lng], {
+        icon: createStatusMarkerIcon(asset.status, label),
+        keyboard: true,
+        title: label,
+        alt: label,
+        riseOnHover: true,
+      })
+
+      let attachedElement: HTMLElement | null = null
+
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          callbacksRef.current.onSelect(asset.id)
+        }
+      }
+
+      const detachElement = () => {
+        if (attachedElement) {
+          attachedElement.removeEventListener('keydown', handleKeyDown)
+          attachedElement = null
+        }
+      }
+
+      const onAdd = () => {
+        const element = marker.getElement()
+        if (!element) {
+          return
+        }
+
+        detachElement()
+        attachedElement = element
+        element.setAttribute('aria-label', label)
+        element.setAttribute('title', label)
+        element.addEventListener('keydown', handleKeyDown)
+      }
+
+      const onClick = () => {
+        callbacksRef.current.onSelect(asset.id)
+      }
+
+      marker.on('add', onAdd)
+      marker.on('remove', detachElement)
+      marker.on('click', onClick)
+
+      bindings.push({
+        marker,
+        detachElement,
+        onClick,
+        onAdd,
+        onRemove: detachElement,
+      })
+      markers.push(marker)
+    }
+
+    group.addLayers(markers)
+    group.addTo(map)
+
+    return () => {
+      for (const binding of bindings) {
+        binding.detachElement()
+        binding.marker.off('add', binding.onAdd)
+        binding.marker.off('remove', binding.onRemove)
+        binding.marker.off('click', binding.onClick)
+      }
+
+      if (map.hasLayer(group)) {
+        map.removeLayer(group)
+      }
+
+      group.clearLayers()
+      group.off()
+    }
+  }, [assets, language, map])
+}

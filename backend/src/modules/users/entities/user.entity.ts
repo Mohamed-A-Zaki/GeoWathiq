@@ -15,12 +15,19 @@ export enum UserRole {
   Viewer = 'viewer',
 }
 
+/** The two account statuses (DB-005, PRD-003, PRD-047). */
+export enum AccountStatus {
+  Active = 'active',
+  Inactive = 'inactive',
+}
+
 /**
  * A system account. IDs are app-generated UUID v7 values (DB-001); timestamps
- * are `timestamptz` in UTC (DB-008).
+ * are `timestamptz` in UTC (DB-008). There is no email or forced-password-change
+ * flag in v2 (DB-016).
  */
 @Entity({ name: 'users' })
-@Index('uix_users_email', ['email'], { unique: true })
+@Index('uix_users_username_lower', { synchronize: false })
 export class User {
   @PrimaryColumn('uuid')
   id: string;
@@ -29,7 +36,7 @@ export class User {
   name: string;
 
   @Column({ type: 'text' })
-  email: string;
+  username: string;
 
   @Column({ name: 'password_hash', type: 'text' })
   passwordHash: string;
@@ -37,8 +44,13 @@ export class User {
   @Column({ type: 'enum', enum: UserRole, enumName: 'user_role' })
   role: UserRole;
 
-  @Column({ name: 'must_change_password', type: 'boolean', default: false })
-  mustChangePassword: boolean;
+  @Column({
+    type: 'enum',
+    enum: AccountStatus,
+    enumName: 'account_status',
+    default: AccountStatus.Active,
+  })
+  status: AccountStatus;
 
   @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
   createdAt: Date;

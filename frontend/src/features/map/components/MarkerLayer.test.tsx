@@ -1,0 +1,343 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useEffect } from 'react'
+import { I18nextProvider } from 'react-i18next'
+import { MapContainer, useMap } from 'react-leaflet'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
+import type { AssetMapPoint } from '@/features/assets'
+import { i18n } from '@/shared/i18n'
+import { L } from '../lib/leaflet'
+import { MarkerLayer } from './MarkerLayer'
+
+const TEST_ASSETS: AssetMapPoint[] = [
+  {
+    id: 'asset-1',
+    assetNumber: 'AST-001',
+    name: 'Pump one',
+    status: 'good',
+    lat: 24.7,
+    lng: 46.655,
+  },
+  {
+    id: 'asset-2',
+    assetNumber: 'AST-002',
+    name: 'Pump two',
+    status: 'needs_maintenance',
+    lat: 24.7,
+    lng: 46.67,
+  },
+  {
+    id: 'asset-3',
+    assetNumber: 'AST-003',
+    name: 'Pump three',
+    status: 'out_of_service',
+    lat: 24.7,
+    lng: 46.685,
+  },
+]
+
+const clientWidthDescriptor = Object.getOwnPropertyDescriptor(
+  Element.prototype,
+  'clientWidth',
+)
+const clientHeightDescriptor = Object.getOwnPropertyDescriptor(
+  Element.prototype,
+  'clientHeight',
+)
+
+let currentMap: L.Map | null = null
+
+/** Captures the live Leaflet map so tests can drive zoom and inspect layers. */
+function MapCapture() {
+  const map = useMap()
+
+  useEffect(() => {
+    currentMap = map
+  }, [map])
+
+  return null
+}
+
+interface MapHarnessProps {
+  assets: readonly AssetMapPoint[]
+  onSelect: (assetId: string) => void
+}
+
+/**
+ * Real Leaflet container for the marker layer. Animations are disabled so
+ * clustering and cleanup complete synchronously in jsdom (TASK-017 How step 5).
+ */
+function MapHarness({ assets, onSelect }: MapHarnessProps) {
+  return (
+    <MapContainer
+      center={[24.7, 46.655]}
+      zoom={6}
+      minZoom={4}
+      maxZoom={19}
+      zoomControl={false}
+      attributionControl={false}
+      zoomAnimation={false}
+      fadeAnimation={false}
+      markerZoomAnimation={false}
+      style={{ width: '800px', height: '600px' }}
+    >
+      <MapCapture />
+      <MarkerLayer assets={assets} onSelect={onSelect} />
+    </MapContainer>
+  )
+}
+
+function renderLayer(
+  assets: readonly AssetMapPoint[],
+  onSelect: (assetId: string) => void = vi.fn(),
+) {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <MapHarness assets={assets} onSelect={onSelect} />
+    </I18nextProvider>,
+  )
+}
+
+function zoomTo(zoom: number) {
+  if (!currentMap) {
+    throw new Error('The map was not mounted')
+  }
+
+  act(() => {
+    currentMap?.setZoom(zoom, { animate: false })
+  })
+}
+
+describe('MarkerLayer', () => {
+  beforeAll(() => {
+    Object.defineProperty(Element.prototype, 'clientWidth', {
+      configurable: true,
+      value: 800,
+    })
+    Object.defineProperty(Element.prototype, 'clientHeight', {
+      configurable: true,
+      value: 600,
+    })
+  })
+
+  afterAll(() => {
+    if (clientWidthDescriptor) {
+      Object.defineProperty(
+        Element.prototype,
+        'clientWidth',
+        clientWidthDescriptor,
+      )
+    }
+    if (clientHeightDescriptor) {
+      Object.defineProperty(
+        Element.prototype,
+        'clientHeight',
+        clientHeightDescriptor,
+      )
+    }
+  })
+
+  beforeEach(async () => {
+    currentMap = null
+    await i18n.changeLanguage('en')
+  })
+
+  afterEach(async () => {
+    vi.restoreAllMocks()
+    await i18n.changeLanguage('en')
+  })
+
+  it('groups nearby markers at low zoom and expands them at high zoom with distinct status classes, glyphs, and accessible labels', async () => {
+    const onSelect = vi.fn()
+    renderLayer(TEST_ASSETS, onSelect)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+    expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(0)
+    expect(
+      screen.getByRole('img', { name: 'Assets in this area: 3' }),
+    ).toHaveTextContent('3')
+
+    zoomTo(14)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
+    })
+    expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(0)
+
+    const expectedMarkers = [
+      {
+        status: 'good',
+        modifier: 'geo-map-marker--good',
+        glyph: 'lucide-circle-check',
+        label: 'AST-001 — Pump one — Good',
+      },
+      {
+        status: 'needs_maintenance',
+        modifier: 'geo-map-marker--maintenance',
+        glyph: 'lucide-wrench',
+        label: 'AST-002 — Pump two — Needs maintenance',
+      },
+      {
+        status: 'out_of_service',
+        modifier: 'geo-map-marker--out',
+        glyph: 'lucide-circle-x',
+        label: 'AST-003 — Pump three — Out of service',
+      },
+    ] as const
+
+    expectedMarkers.forEach((expected) => {
+      const marker = screen.getByRole('button', { name: expected.label })
+
+      expect(marker).toHaveClass('geo-map-marker')
+      expect(marker).toHaveClass(expected.modifier)
+      expect(marker).toHaveAttribute('aria-label', expected.label)
+
+      const dot = marker.querySelector('.geo-map-marker__dot')
+      expect(dot).toHaveAttribute('data-status', expected.status)
+      expect(dot?.querySelector('svg')).toHaveClass(expected.glyph)
+    })
+
+    expect(
+      screen.queryByRole('button', { name: /edit|delete/i }),
+    ).not.toBeInTheDocument()
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('selects an asset by pointer and keyboard without exposing edit or delete actions', async () => {
+    const onSelect = vi.fn()
+    renderLayer(TEST_ASSETS, onSelect)
+
+    zoomTo(14)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
+    })
+
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'AST-002 — Pump two — Needs maintenance',
+      }),
+    )
+    expect(onSelect).toHaveBeenLastCalledWith('asset-2')
+
+    fireEvent.keyDown(
+      screen.getByRole('button', {
+        name: 'AST-003 — Pump three — Out of service',
+      }),
+      { key: 'Enter' },
+    )
+    expect(onSelect).toHaveBeenLastCalledWith('asset-3')
+
+    fireEvent.keyDown(
+      screen.getByRole('button', { name: 'AST-001 — Pump one — Good' }),
+      { key: ' ' },
+    )
+    expect(onSelect).toHaveBeenLastCalledWith('asset-1')
+    expect(onSelect).toHaveBeenCalledTimes(3)
+
+    expect(
+      screen.queryByRole('button', { name: /edit|delete/i }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('localizes marker and cluster accessible labels in Arabic', async () => {
+    await i18n.changeLanguage('ar')
+    renderLayer(TEST_ASSETS)
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('img', {
+          name: 'عدد الأصول في هذه المنطقة: 3',
+        }),
+      ).toHaveTextContent('3')
+    })
+
+    zoomTo(14)
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', {
+          name: 'AST-001 — Pump one — بحالة جيدة',
+        }),
+      ).toBeInTheDocument()
+    })
+    expect(
+      screen.getByRole('button', {
+        name: 'AST-002 — Pump two — يحتاج إلى صيانة',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', {
+        name: 'AST-003 — Pump three — خارج الخدمة',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('removes the previous cluster group and every marker listener when the data changes', async () => {
+    const markerSpy = vi.spyOn(L, 'marker')
+    const groupSpy = vi.spyOn(L, 'markerClusterGroup')
+    const onSelect = vi.fn()
+
+    const { rerender, unmount } = renderLayer(TEST_ASSETS, onSelect)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+
+    const firstGroup = groupSpy.mock.results[0]?.value
+    const firstMarkers = markerSpy.mock.results
+      .flatMap((result) => (result.type === 'return' ? [result.value] : []))
+      .filter((marker) =>
+        (marker.options.icon?.options.className ?? '').includes(
+          'geo-map-marker',
+        ),
+      )
+    expect(firstGroup).toBeDefined()
+    expect(firstMarkers).toHaveLength(3)
+    expect(currentMap?.hasLayer(firstGroup)).toBe(true)
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness assets={TEST_ASSETS.slice(0, 2)} onSelect={onSelect} />
+      </I18nextProvider>,
+    )
+
+    await waitFor(() => {
+      expect(groupSpy.mock.results).toHaveLength(2)
+    })
+
+    const secondGroup = groupSpy.mock.results[1]?.value
+    expect(secondGroup).toBeDefined()
+    expect(currentMap?.hasLayer(firstGroup)).toBe(false)
+    expect(currentMap?.hasLayer(secondGroup)).toBe(true)
+
+    for (const marker of firstMarkers) {
+      expect(marker.listens('click')).toBe(false)
+      expect(marker.listens('add')).toBe(false)
+      expect(marker.listens('remove')).toBe(false)
+    }
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+    expect(document.querySelector('.geo-map-cluster')).toHaveTextContent('2')
+    expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(0)
+
+    unmount()
+
+    expect(currentMap?.hasLayer(secondGroup)).toBe(false)
+    expect(
+      document.querySelectorAll('.geo-map-marker, .geo-map-cluster'),
+    ).toHaveLength(0)
+  })
+})

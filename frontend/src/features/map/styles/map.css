@@ -1,0 +1,223 @@
+@import 'leaflet/dist/leaflet.css';
+@import 'leaflet.markercluster/dist/MarkerCluster.css';
+
+/*
+ * TASK-017 map foundation styles.
+ * Leaflet and marker-cluster CSS are owned by this scoped feature stylesheet
+ * (How step 3). Status colors come from the shared map-marker tokens (DS-007,
+ * DS-032) so markers, clusters, and the legend cannot drift apart.
+ */
+
+.geo-map-canvas-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+}
+
+.geo-map-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  isolation: isolate;
+  z-index: var(--map-z-container);
+  background-color: var(--color-surface-muted);
+}
+
+.geo-map-canvas.leaflet-container {
+  font-family: inherit;
+  background-color: var(--color-surface-muted);
+}
+
+/*
+ * Explicit RTL opt-out for the geographic canvas (TDR-015, DS-031).
+ * The container keeps the page direction and never hard-codes a left-to-right
+ * direction attribute; the map surface, tiles, markers, and Leaflet controls
+ * stay in physical screen coordinates and are never mirrored in Arabic.
+ */
+.geo-map-canvas--unmirrored,
+.geo-map-canvas--unmirrored .leaflet-pane,
+.geo-map-canvas--unmirrored .leaflet-tile-container,
+.geo-map-canvas--unmirrored .leaflet-marker-icon,
+.geo-map-canvas--unmirrored .leaflet-marker-shadow,
+.geo-map-canvas--unmirrored .leaflet-control-container,
+.geo-map-canvas--unmirrored .leaflet-control {
+  scale: none;
+  rotate: none;
+  translate: none;
+}
+
+.geo-map-canvas--unmirrored {
+  direction: inherit;
+  transform: none;
+  unicode-bidi: isolate;
+}
+
+.geo-map-canvas--unmirrored .leaflet-pane,
+.geo-map-canvas--unmirrored .leaflet-control-container {
+  direction: inherit;
+}
+
+/* Status markers (DS-007, DS-032, iconography.md). */
+.geo-map-marker {
+  --geo-marker-color: var(--color-primary-600);
+  isolation: isolate;
+  background: transparent;
+  border: 0;
+}
+
+.geo-map-marker.leaflet-marker-icon {
+  background: transparent;
+  border: 0;
+}
+
+.geo-map-marker:focus {
+  outline: none;
+}
+
+.geo-map-marker__dot {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-surface-default);
+  border-radius: var(--radius-full);
+  background-color: var(--geo-marker-color);
+  color: var(--color-map-marker-glyph);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.geo-map-marker__dot svg {
+  width: var(--map-marker-glyph-size);
+  height: var(--map-marker-glyph-size);
+  flex-shrink: 0;
+}
+
+.geo-map-marker--good {
+  --geo-marker-color: var(--color-map-marker-good);
+}
+
+.geo-map-marker--maintenance {
+  --geo-marker-color: var(--color-map-marker-maintenance);
+}
+
+.geo-map-marker--out {
+  --geo-marker-color: var(--color-map-marker-out);
+}
+
+.geo-map-marker:focus-visible .geo-map-marker__dot {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Cluster icons (How step 4, DS-032). */
+.geo-map-cluster {
+  isolation: isolate;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.geo-map-cluster:focus {
+  outline: none;
+}
+
+.geo-map-cluster__inner {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-surface-default);
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-600);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-latin);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.geo-map-cluster:focus-visible .geo-map-cluster__inner {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Always-visible status legend (DS-032). */
+.geo-map-legend {
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--map-legend-bg);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-md);
+  direction: inherit;
+  font-size: 0.875rem;
+}
+
+.geo-map-legend--overlay {
+  position: absolute;
+  /* Anchored at physical bottom-left to stay clear of Leaflet's unmirrored
+     attribution control at bottom-right in both Arabic and English. */
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 1;
+}
+
+.geo-map-legend__title {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.geo-map-legend__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.875rem;
+  margin: 0.375rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.geo-map-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.geo-map-legend__swatch {
+  display: inline-flex;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  border: 2px solid var(--color-surface-default);
+  border-radius: var(--radius-full);
+  background-color: var(--geo-marker-color, var(--color-primary-600));
+  color: var(--color-map-marker-glyph);
+  box-shadow: var(--shadow-sm);
+}
+
+.geo-map-legend__swatch svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .geo-map-marker__dot {
+    transition: none;
+  }
+}

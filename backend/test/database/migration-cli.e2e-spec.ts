@@ -38,7 +38,7 @@ describe('Database migration tooling (e2e)', () => {
 
     expect(result.status).toBe(0);
     expect(result.output).toMatch(
-      /\[(X| )\]\s+\d+\s+InitialSchema1797004346426/,
+      /\[(X| )\]\s+(?:\d+\s+)?InitialSchema1797498845268/,
     );
 
     const password = new URL(testDatabaseUrl).password;
