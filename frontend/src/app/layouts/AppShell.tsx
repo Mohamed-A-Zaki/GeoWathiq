@@ -2,7 +2,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react'
 import { LogOut, MapPin, Menu, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import { useLogout } from '@/features/auth'
+import { useSignOut } from '@/features/auth'
 import { BidiText } from '@/shared/components/layout/BidiText'
 import { LanguageSwitch } from '@/shared/components/layout/LanguageSwitch'
 import { PageHeader } from '@/shared/components/page-header'
@@ -82,10 +82,10 @@ function AccountMenu() {
   const direction = useDirection()
   const navigate = useNavigate()
   const user = useSessionStore((state) => state.user)
-  const logout = useLogout()
+  const signOut = useSignOut()
 
   function handleSignOut() {
-    logout.mutate(undefined, {
+    signOut.mutate(undefined, {
       onSuccess: () => navigate('/login', { replace: true }),
     })
   }
@@ -107,6 +107,11 @@ function AccountMenu() {
       <DropdownMenuContent align="end" className="min-w-48">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
           <BidiText className="max-w-56 truncate">{user?.name}</BidiText>
+          {user?.username ? (
+            <BidiText className="max-w-56 truncate text-xs font-normal text-muted-foreground">
+              {user.username}
+            </BidiText>
+          ) : null}
           <span className="text-xs font-normal text-muted-foreground">
             {tCommon(roleLabelKey(user?.role))}
           </span>
@@ -114,7 +119,7 @@ function AccountMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
-          disabled={logout.isPending}
+          disabled={signOut.isPending}
           onSelect={handleSignOut}
         >
           <LogOut aria-hidden="true" className="rtl:rotate-180" />

@@ -18,9 +18,10 @@ export function isUnauthorizedError(error: unknown): boolean {
 }
 
 /**
- * Boot query that restores the session from `/auth/me` (How step 3, PRD-010).
- * A 401 clears the store so the route guard sends the visitor to `/login`;
- * other errors leave the store untouched for the guard to retry.
+ * Boot query that restores the session from `GET /auth/me` using the
+ * `['auth', 'me']` key (How step 1, PRD-010). A 401 clears the store so the
+ * route guard sends the visitor to `/login`; other errors leave the store
+ * untouched for the guard to retry.
  */
 export function useMe() {
   const setSession = useSessionStore((state) => state.setSession)
@@ -36,7 +37,7 @@ export function useMe() {
 
   useEffect(() => {
     if (isSuccess && data) {
-      setSession(data.user)
+      setSession(data)
     } else if (isError && isUnauthorizedError(error)) {
       clearSession()
     }

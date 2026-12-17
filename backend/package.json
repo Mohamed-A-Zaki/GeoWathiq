@@ -23,13 +23,16 @@
     "test:e2e": "node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json --runInBand",
     "test:common": "yarn build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/common/jest-e2e.json --runInBand",
     "test:auth": "yarn build && node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/auth/jest-e2e.json --runInBand",
+    "test:users": "yarn build && node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/users/jest-e2e.json --runInBand",
     "typeorm": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js",
     "migration:run": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:run --dataSource src/database/data-source.ts",
     "migration:revert": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:revert --dataSource src/database/data-source.ts",
     "migration:generate": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:generate src/database/migrations/Generated --dataSource src/database/data-source.ts",
     "migration:show": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:show --dataSource src/database/data-source.ts",
     "test:database": "node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/database/jest-e2e.json --runInBand",
-    "seed": "node --env-file-if-exists=.env ./node_modules/ts-node/dist/bin.js src/database/seeds/seed.ts"
+    "test:seeds": "node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/seeds/jest-e2e.json --runInBand",
+    "seed:setup": "node --env-file-if-exists=.env ./node_modules/ts-node/dist/bin.js src/database/seeds/setup.ts",
+    "seed:demo": "node --env-file-if-exists=.env ./node_modules/ts-node/dist/bin.js src/database/seeds/demo.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

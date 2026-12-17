@@ -5,7 +5,7 @@ import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { visibleNavigation } from '@/app/layouts/navigation'
-import { SystemAdminRoute } from '@/app/router'
+import { RequireRole } from '@/app/guards'
 import { i18n } from '@/shared/i18n'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { useDashboardSummary } from '../api/useDashboardSummary'
@@ -88,9 +88,9 @@ function setRole(role: 'system_admin' | 'viewer') {
     user: {
       id: 'user-1',
       name: 'Test user',
-      email: 'user@example.com',
+      username: 'test.user',
       role,
-      mustChangePassword: false,
+      status: 'active',
     },
     status: 'authenticated',
   })
@@ -126,12 +126,11 @@ function renderDashboardRoute(role: 'system_admin' | 'viewer') {
             <Route
               path="/dashboard"
               element={
-                <SystemAdminRoute>
+                <RequireRole allowedRoles={['system_admin']}>
                   <DashboardPage />
-                </SystemAdminRoute>
+                </RequireRole>
               }
             />
-            <Route path="/403" element={<div>Forbidden</div>} />
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>
@@ -325,7 +324,9 @@ describe('DashboardPage', () => {
 
     renderDashboardRoute('viewer')
 
-    expect(screen.getByText('Forbidden')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'Not authorized' }),
+    ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: 'Dashboard' }),
     ).not.toBeInTheDocument()

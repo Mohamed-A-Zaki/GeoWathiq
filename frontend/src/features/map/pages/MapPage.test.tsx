@@ -274,9 +274,9 @@ function setRole(role: 'system_admin' | 'viewer') {
     user: {
       id: 'user-1',
       name: 'Test user',
-      email: 'user@example.com',
+      username: 'test.user',
       role,
-      mustChangePassword: false,
+      status: 'active',
     },
   })
 }

@@ -103,7 +103,7 @@
       "UNSUPPORTED_MEDIA_TYPE": "The file type is not supported.",
       "NETWORK_ERROR": "The server could not be reached. Check your connection and try again.",
       "CSRF_ORIGIN_REJECTED": "The request was rejected for security reasons. Reload the page and try again.",
-      "INVALID_CREDENTIALS": "The email or password is incorrect.",
+      "INVALID_CREDENTIALS": "Invalid username or password.",
       "PASSWORD_CHANGE_REQUIRED": "You must change your password before continuing.",
       "PASSWORD_MISMATCH": "The new passwords do not match.",
       "PASSWORD_REQUIRED": "A password is required.",

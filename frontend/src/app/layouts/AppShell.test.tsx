@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
+import type { SystemRole } from '@/shared/lib/roles'
 import { i18n, LANGUAGE_STORAGE_KEY } from '@/shared/i18n'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { Button } from '@/shared/ui/button'
@@ -53,14 +54,14 @@ function renderShell({
   )
 }
 
-function setUser(role: string, name = 'Test User') {
+function setUser(role: SystemRole, name = 'Test User', username = 'test.user') {
   useSessionStore.setState({
     user: {
       id: 'user-1',
       name,
-      email: 'user@example.com',
+      username,
       role,
-      mustChangePassword: false,
+      status: 'active',
     },
     status: 'authenticated',
   })
@@ -332,8 +333,9 @@ describe('AppShell', () => {
   })
 
   it('isolates Latin usernames inside Arabic text without changing page direction', async () => {
+    const user = userEvent.setup()
     await i18n.changeLanguage('ar')
-    setUser('system_admin', 'Field Inspector 12')
+    setUser('system_admin', 'Field Inspector 12', 'field.inspector12')
     renderShell()
 
     const accountButton = screen.getByRole('button', {
@@ -344,6 +346,16 @@ describe('AppShell', () => {
     expect(name.tagName).toBe('BDI')
     expect(name).toHaveClass('[unicode-bidi:isolate]')
     expect(accountButton).toHaveTextContent('Field Inspector 12')
+    expect(document.documentElement.dir).toBe('rtl')
+
+    await user.click(accountButton)
+
+    const username = await screen.findByText('field.inspector12')
+    expect(username.tagName).toBe('BDI')
+    expect(username).toHaveClass('[unicode-bidi:isolate]')
+    expect(
+      screen.getByText(i18n.t('roles.systemAdmin', { ns: 'common' })),
+    ).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
   })
 

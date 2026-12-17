@@ -1,34 +1,26 @@
 import type { ReactNode } from 'react'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { isUnauthorizedError, useMe } from '@/features/auth'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { Button } from '@/shared/ui/button'
 
-interface ProtectedRouteProps {
-  children: ReactNode
-  /** Allows a must-change user to reach the forced-change route itself. */
-  allowMustChangePassword?: boolean
+interface RequireAuthProps {
+  children?: ReactNode
 }
 
 /**
- * Waits for the boot query, sends anonymous visitors to `/login`, and confines
- * must-change users to `/change-password` (How step 5, PRD-007, PRD-035).
- * A non-401 boot failure keeps a still-valid session and offers a retry.
+ * Protected-route guard (ARCH-031, PRD-007, PRD-010). While the boot session
+ * query resolves it shows a loading state; a 401 clears the session and sends
+ * the visitor to `/login`; any other boot failure keeps the session and offers
+ * a retry.
  */
-export function ProtectedRoute({
-  children,
-  allowMustChangePassword = false,
-}: ProtectedRouteProps) {
+export function RequireAuth({ children }: RequireAuthProps) {
   const { t } = useTranslation('auth')
   const location = useLocation()
   const query = useMe()
-
   const status = useSessionStore((state) => state.status)
-  const mustChangePassword = useSessionStore(
-    (state) => state.user?.mustChangePassword ?? false,
-  )
 
   if (status === 'loading') {
     if (query.isError && !isUnauthorizedError(query.error)) {
@@ -81,9 +73,5 @@ export function ProtectedRoute({
     )
   }
 
-  if (!allowMustChangePassword && mustChangePassword) {
-    return <Navigate to="/change-password" replace />
-  }
-
-  return <>{children}</>
+  return <>{children ?? <Outlet />}</>
 }

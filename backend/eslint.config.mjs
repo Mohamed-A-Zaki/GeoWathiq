@@ -92,6 +92,12 @@ const backendPolicies = [
     allow: { to: { element: { type: 'config' } } },
   },
   {
+    // Setup/demo seeds reuse shared validation rules, the KSA boundary check,
+    // and photo validation helpers (TASK-010); services remain forbidden.
+    from: { element: { type: 'database' } },
+    allow: { to: { element: { type: 'common' } } },
+  },
+  {
     from: { element: { type: 'database' } },
     allow: {
       to: {

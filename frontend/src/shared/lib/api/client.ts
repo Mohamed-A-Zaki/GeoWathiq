@@ -63,19 +63,20 @@ export function toApiError(error: AxiosError): ApiError {
   )
 }
 
-const LOGIN_PATH = '/auth/login'
+const SIGN_IN_PATH = '/auth/sign-in'
 
-function isLoginRequest(error: AxiosError): boolean {
+function isSignInRequest(error: AxiosError): boolean {
   const path = (error.config?.url ?? '').split('?')[0]
-  return path.endsWith(LOGIN_PATH)
+  return path.endsWith(SIGN_IN_PATH)
 }
 
 /**
  * Ends the client session and drops cached server data when an authenticated
- * request is rejected (PRD-010, TASK-067). A failed login keeps its form error.
+ * request is rejected (PRD-010, TASK-067). A failed sign-in keeps its form
+ * error and does not clear the current session state.
  */
 export function handleResponseError(error: AxiosError): Promise<never> {
-  if (error.response?.status === 401 && !isLoginRequest(error)) {
+  if (error.response?.status === 401 && !isSignInRequest(error)) {
     useSessionStore.getState().clearSession()
     queryClient.clear()
   }

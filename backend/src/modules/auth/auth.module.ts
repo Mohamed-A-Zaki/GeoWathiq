@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
@@ -13,6 +13,7 @@ import { AuthService } from './auth.service';
 import { PasswordHasher } from './password-hasher.service';
 import { SignInThrottle } from './sign-in-throttle';
 
+@Global()
 @Module({
   imports: [
     UsersModule,

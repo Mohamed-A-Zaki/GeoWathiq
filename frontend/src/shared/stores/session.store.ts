@@ -1,12 +1,13 @@
 import { create } from 'zustand'
+import type { SystemRole } from '../lib/roles'
 
-/** The signed-in account shape returned by the auth endpoints (ARCH-019). */
+/** The signed-in account shape returned by the v2 auth endpoints (TASK-002). */
 export interface SessionUser {
   id: string
   name: string
-  email: string
-  role: string
-  mustChangePassword: boolean
+  username: string
+  role: SystemRole
+  status: 'active' | 'inactive'
 }
 
 export type SessionStatus = 'loading' | 'authenticated' | 'anonymous'
