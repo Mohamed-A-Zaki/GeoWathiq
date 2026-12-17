@@ -1,0 +1,78 @@
+{
+  "title": "الحسابات",
+  "subtitle": "إنشاء حسابات النظام وإدارة الوصول إليها.",
+  "add": "إضافة حساب",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "empty": "لا توجد حسابات بعد. أضف أول حساب للبدء.",
+  "errorTitle": "تعذّر تحميل الحسابات",
+  "errorMessage": "حدث خطأ أثناء تحميل الحسابات.",
+  "range": "عرض {{from}}–{{to}} من {{total}}",
+  "columns": {
+    "name": "الاسم الكامل",
+    "username": "اسم المستخدم",
+    "role": "الدور",
+    "status": "الحالة",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات"
+  },
+  "sort": {
+    "label": "ترتيب حسب {{column}}"
+  },
+  "pagination": {
+    "label": "صفحات قائمة الحسابات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "goToPage": "الانتقال إلى الصفحة {{page}}"
+  },
+  "actions": {
+    "edit": "تعديل",
+    "resetPassword": "إعادة تعيين كلمة المرور"
+  },
+  "fields": {
+    "name": "الاسم الكامل",
+    "namePlaceholder": "مثال: مفتش ميداني",
+    "username": "اسم المستخدم",
+    "usernamePlaceholder": "مثال: field.inspector",
+    "role": "الدور",
+    "rolePlaceholder": "اختر الدور",
+    "status": "الحالة",
+    "statusPlaceholder": "اختر الحالة",
+    "password": "كلمة المرور الأولية",
+    "passwordPlaceholder": "أدخل كلمة المرور الأولية",
+    "newPassword": "كلمة المرور الجديدة",
+    "newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور الجديدة",
+    "selfRoleHint": "لا يمكنك تغيير دورك بنفسك.",
+    "selfStatusHint": "لا يمكنك تعطيل حسابك بنفسك."
+  },
+  "create": {
+    "title": "إضافة حساب",
+    "description": "أنشئ حسابًا بكلمة مرور أولية وشاركها بشكل آمن.",
+    "activeByDefault": "تُنشأ الحسابات جديدة بحالة نشطة افتراضيًا.",
+    "submit": "إنشاء حساب"
+  },
+  "edit": {
+    "title": "تعديل الحساب",
+    "description": "حدّث بيانات هذا الحساب أو دوره أو حالته. استخدم إعادة تعيين كلمة المرور لتغيير كلمة المرور.",
+    "submit": "حفظ التغييرات"
+  },
+  "reset": {
+    "title": "إعادة تعيين كلمة المرور",
+    "description": "عيّن كلمة مرور جديدة لـ {{name}}. لا يغيّر هذا بيانات الحساب.",
+    "submit": "إعادة التعيين"
+  },
+  "validation": {
+    "confirmPasswordRequired": "أكّد كلمة المرور الجديدة."
+  },
+  "errors": {
+    "notFound": "لم يعد هذا الحساب موجودًا.",
+    "generic": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "toast": {
+    "created": "تم إنشاء الحساب.",
+    "updated": "تم تحديث الحساب.",
+    "passwordReset": "تم إعادة تعيين كلمة المرور."
+  }
+}

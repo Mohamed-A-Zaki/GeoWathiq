@@ -6,9 +6,21 @@ import {
   useReactTable,
   type ColumnDef,
 } from '@tanstack/react-table'
-import { KeyRound, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { KeyRound, MoreHorizontal, Pencil } from 'lucide-react'
+import { BidiText } from '@/shared/components/layout/BidiText'
 import { SortableHeader } from '@/shared/components/list/SortableHeader'
+import { StatusBadge } from '@/shared/components/StatusBadge'
+import { getCurrentLanguage } from '@/shared/i18n'
 import { formatDate } from '@/shared/i18n/formatters'
+import { roleLabelKey } from '@/shared/lib/roles'
+import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -17,47 +29,40 @@ import {
   TableHeader,
   TableRow,
 } from '@/shared/ui/table'
-import { Badge } from '@/shared/ui/badge'
-import { Button } from '@/shared/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
-import {
-  roleLabelKey,
-  type User,
-  type UserRole,
-  type UserSortField,
-  type UserSortOrder,
+import type {
+  User,
+  UserRole,
+  UserSortField,
+  UserSortOrder,
+  UserStatus,
 } from '../types'
-import { getCurrentLanguage } from '@/shared/i18n'
 
-const SORT_FIELDS: readonly UserSortField[] = ['name', 'createdAt']
+const SORT_FIELDS: readonly UserSortField[] = ['name', 'created_at']
 
-interface UsersTableProps {
+interface AccountsTableProps {
   users: User[]
   sort: UserSortField
   order: UserSortOrder
   onSort: (field: UserSortField) => void
   onEdit: (user: User) => void
   onResetPassword: (user: User) => void
-  onDelete: (user: User) => void
 }
 
-/** Read-only account table with per-row actions (PRD-012). */
-export function UsersTable({
+/**
+ * Account table with sortable full name and created date, read-only role and
+ * status cells, and row actions for editing or resetting a password (PRD-036,
+ * PRD-047). There is no account delete action (PRD-003).
+ */
+export function AccountsTable({
   users,
   sort,
   order,
   onSort,
   onEdit,
   onResetPassword,
-  onDelete,
-}: UsersTableProps) {
-  const { t, i18n } = useTranslation('common')
+}: AccountsTableProps) {
+  const { t, i18n } = useTranslation('users')
+  const { t: tCommon } = useTranslation('common')
 
   const columns = useMemo<ColumnDef<User>[]>(
     () => [
@@ -65,10 +70,8 @@ export function UsersTable({
         accessorKey: 'name',
         header: () => (
           <SortableHeader
-            label={t('users.columns.name')}
-            ariaLabel={t('users.sort.label', {
-              column: t('users.columns.name'),
-            })}
+            label={t('columns.name')}
+            ariaLabel={t('sort.label', { column: t('columns.name') })}
             active={sort === 'name'}
             order={order}
             onSort={() => onSort('name')}
@@ -76,32 +79,36 @@ export function UsersTable({
         ),
       },
       {
-        accessorKey: 'email',
-        header: () => t('users.columns.email'),
+        accessorKey: 'username',
+        header: () => t('columns.username'),
         cell: ({ getValue }) => (
-          <span className="block text-start">{getValue<string>()}</span>
+          <BidiText className="block text-start">{getValue<string>()}</BidiText>
         ),
       },
       {
         accessorKey: 'role',
-        header: () => t('users.columns.role'),
+        header: () => t('columns.role'),
         cell: ({ getValue }) => (
           <Badge variant="secondary">
-            {t(roleLabelKey(getValue<UserRole>()))}
+            {tCommon(roleLabelKey(getValue<UserRole>()))}
           </Badge>
         ),
       },
       {
-        accessorKey: 'createdAt',
+        accessorKey: 'status',
+        header: () => t('columns.status'),
+        cell: ({ getValue }) => <StatusBadge status={getValue<UserStatus>()} />,
+      },
+      {
+        id: 'created_at',
+        accessorFn: (user) => user.createdAt,
         header: () => (
           <SortableHeader
-            label={t('users.columns.createdAt')}
-            ariaLabel={t('users.sort.label', {
-              column: t('users.columns.createdAt'),
-            })}
-            active={sort === 'createdAt'}
+            label={t('columns.createdAt')}
+            ariaLabel={t('sort.label', { column: t('columns.createdAt') })}
+            active={sort === 'created_at'}
             order={order}
-            onSort={() => onSort('createdAt')}
+            onSort={() => onSort('created_at')}
           />
         ),
         cell: ({ getValue }) => (
@@ -112,20 +119,17 @@ export function UsersTable({
       },
       {
         id: 'actions',
-        header: () => (
-          <span className="sr-only">{t('users.columns.actions')}</span>
-        ),
+        header: () => <span className="sr-only">{t('columns.actions')}</span>,
         cell: ({ row }) => (
-          <UserRowActions
+          <AccountRowActions
             user={row.original}
             onEdit={onEdit}
             onResetPassword={onResetPassword}
-            onDelete={onDelete}
           />
         ),
       },
     ],
-    [t, i18n.language, onEdit, onResetPassword, onDelete, onSort, order, sort],
+    [t, tCommon, i18n.language, onEdit, onResetPassword, onSort, order, sort],
   )
 
   // TanStack Table opts out of React Compiler memoization by design; its
@@ -189,20 +193,18 @@ function sortFieldForColumn(columnId: string): UserSortField | null {
     : null
 }
 
-interface UserRowActionsProps {
+interface AccountRowActionsProps {
   user: User
   onEdit: (user: User) => void
   onResetPassword: (user: User) => void
-  onDelete: (user: User) => void
 }
 
-function UserRowActions({
+function AccountRowActions({
   user,
   onEdit,
   onResetPassword,
-  onDelete,
-}: UserRowActionsProps) {
-  const { t } = useTranslation('common')
+}: AccountRowActionsProps) {
+  const { t } = useTranslation('users')
   const currentLanguage = getCurrentLanguage()
 
   return (
@@ -212,7 +214,7 @@ function UserRowActions({
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={t('users.columns.actions')}
+          aria-label={t('columns.actions')}
         >
           <MoreHorizontal aria-hidden="true" />
         </Button>
@@ -220,16 +222,11 @@ function UserRowActions({
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={() => onEdit(user)}>
           <Pencil aria-hidden="true" />
-          {t('users.actions.edit')}
+          {t('actions.edit')}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => onResetPassword(user)}>
           <KeyRound aria-hidden="true" />
-          {t('users.actions.resetPassword')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={() => onDelete(user)}>
-          <Trash2 aria-hidden="true" />
-          {t('users.actions.delete')}
+          {t('actions.resetPassword')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

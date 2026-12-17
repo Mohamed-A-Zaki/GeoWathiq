@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, Loader2 } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/shared/ui/toast'
 import { z } from 'zod'
@@ -24,8 +24,9 @@ import {
   FormMessage,
 } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
+import { getPasswordError } from '@/shared/validation'
 import { useResetPassword } from '../api/useResetPassword'
-import { usersErrorKey } from '../errorMessages'
+import { usersErrorKey, type UsersErrorKey } from '../errorMessages'
 import type { User } from '../types'
 
 interface ResetPasswordDialogProps {
@@ -35,43 +36,102 @@ interface ResetPasswordDialogProps {
 }
 
 interface ResetPasswordFormValues {
-  password: string
+  newPassword: string
+  confirmPassword: string
 }
 
-/** Admin-only password reset; the new value is never shown again (PRD-011). */
+const FIELD_ORDER: readonly (keyof ResetPasswordFormValues)[] = [
+  'newPassword',
+  'confirmPassword',
+]
+
+/**
+ * Separate account password reset dialog (PRD-011, PRD-047). It sends only
+ * the new password to the reset endpoint, never prefills or displays it, and
+ * leaves the account profile fields unchanged.
+ */
 export function ResetPasswordDialog({
   open,
   onOpenChange,
   user,
 }: ResetPasswordDialogProps) {
-  const { t, i18n } = useTranslation('common')
+  const { t } = useTranslation('users')
+  const { t: tValidation } = useTranslation('validation')
   const resetPassword = useResetPassword()
 
   const schema = useMemo(
     () =>
-      z.object({
-        password: z
-          .string()
-          .min(1, { message: t('users.validation.passwordRequired') }),
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [i18n.language],
+      z
+        .object({
+          newPassword: z.string().superRefine((value, ctx) => {
+            const code = getPasswordError(value)
+
+            if (code) {
+              ctx.addIssue({ code: 'custom', message: tValidation(code) })
+            }
+          }),
+          confirmPassword: z.string().superRefine((value, ctx) => {
+            if (!value) {
+              ctx.addIssue({
+                code: 'custom',
+                message: t('validation.confirmPasswordRequired'),
+              })
+            }
+          }),
+        })
+        .superRefine((values, ctx) => {
+          if (
+            values.confirmPassword &&
+            values.newPassword !== values.confirmPassword
+          ) {
+            ctx.addIssue({
+              code: 'custom',
+              path: ['confirmPassword'],
+              message: tValidation('PASSWORD_MISMATCH'),
+            })
+          }
+        }),
+    [t, tValidation],
   )
 
   const form = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { password: '' },
+    defaultValues: { newPassword: '', confirmPassword: '' },
   })
 
   const errorKey = usersErrorKey(resetPassword.error)
 
+  function errorText(key: UsersErrorKey): string {
+    if (key === 'USER_NOT_FOUND') {
+      return t('errors.notFound')
+    }
+
+    if (key === 'GENERIC') {
+      return t('errors.generic')
+    }
+
+    return tValidation(key)
+  }
+
+  function onInvalid(errors: FieldErrors<ResetPasswordFormValues>) {
+    const first = FIELD_ORDER.find((field) => errors[field])
+
+    if (first) {
+      form.setFocus(first)
+    }
+  }
+
   function onSubmit(values: ResetPasswordFormValues) {
     resetPassword.mutate(
-      { id: user.id, password: values.password },
+      { id: user.id, newPassword: values.newPassword },
       {
         onSuccess: () => {
-          toast.success(t('users.toast.passwordReset'))
+          form.reset({ newPassword: '', confirmPassword: '' })
+          toast.success(t('toast.passwordReset'))
           onOpenChange(false)
+        },
+        onError: () => {
+          form.reset({ newPassword: '', confirmPassword: '' })
         },
       },
     )
@@ -81,34 +141,54 @@ export function ResetPasswordDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('users.reset.title')}</DialogTitle>
+          <DialogTitle>{t('reset.title')}</DialogTitle>
           <DialogDescription>
-            {t('users.reset.description', { name: user.name })}
+            {t('reset.description', { name: user.name })}
           </DialogDescription>
         </DialogHeader>
         {errorKey ? (
           <Alert variant="error">
-            <AlertDescription>{t(`users.errors.${errorKey}`)}</AlertDescription>
+            <AlertDescription>{errorText(errorKey)}</AlertDescription>
           </Alert>
         ) : null}
         <Form {...form}>
           <form
             noValidate
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(onSubmit, onInvalid)}
             className="flex flex-col gap-4"
           >
             <FormField
               control={form.control}
-              name="password"
+              name="newPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>{t('users.fields.password')}</FormLabel>
+                  <FormLabel required>{t('fields.newPassword')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
                       type="password"
                       autoComplete="new-password"
-                      placeholder={t('users.fields.passwordPlaceholder')}
+                      disabled={resetPassword.isPending}
+                      placeholder={t('fields.newPasswordPlaceholder')}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel required>{t('fields.confirmPassword')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="password"
+                      autoComplete="new-password"
+                      disabled={resetPassword.isPending}
+                      placeholder={t('fields.confirmPasswordPlaceholder')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -122,7 +202,7 @@ export function ResetPasswordDialog({
                 onClick={() => onOpenChange(false)}
                 disabled={resetPassword.isPending}
               >
-                {t('users.cancel')}
+                {t('cancel')}
               </Button>
               <Button
                 type="submit"
@@ -134,7 +214,7 @@ export function ResetPasswordDialog({
                 ) : (
                   <Check className="size-4" aria-hidden="true" />
                 )}
-                <span>{t('users.reset.submit')}</span>
+                <span>{t('reset.submit')}</span>
               </Button>
             </DialogFooter>
           </form>

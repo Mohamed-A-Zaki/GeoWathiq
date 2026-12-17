@@ -4,7 +4,7 @@ import { usersKeys } from './users.keys'
 
 interface ResetPasswordVariables {
   id: string
-  password: string
+  newPassword: string
 }
 
 /** Resets an account password; the value is never echoed back (PRD-011). */
@@ -12,8 +12,8 @@ export function useResetPassword() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ id, password }: ResetPasswordVariables) =>
-      resetUserPassword(id, { password }),
+    mutationFn: ({ id, newPassword }: ResetPasswordVariables) =>
+      resetUserPassword(id, { newPassword }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: usersKeys.all })
     },

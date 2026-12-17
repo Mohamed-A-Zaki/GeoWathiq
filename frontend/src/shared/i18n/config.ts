@@ -7,6 +7,7 @@ import arCommon from './locales/ar/common.json'
 import arDashboard from './locales/ar/dashboard.json'
 import arMap from './locales/ar/map.json'
 import arShell from './locales/ar/shell.json'
+import arUsers from './locales/ar/users.json'
 import arValidation from './locales/ar/validation.json'
 import enAssets from './locales/en/assets.json'
 import enAuth from './locales/en/auth.json'
@@ -15,6 +16,7 @@ import enCommon from './locales/en/common.json'
 import enDashboard from './locales/en/dashboard.json'
 import enMap from './locales/en/map.json'
 import enShell from './locales/en/shell.json'
+import enUsers from './locales/en/users.json'
 import enValidation from './locales/en/validation.json'
 
 /**
@@ -37,6 +39,7 @@ export const resources = {
     map: arMap,
     dashboard: arDashboard,
     shell: arShell,
+    users: arUsers,
     validation: arValidation,
   },
   en: {
@@ -47,6 +50,7 @@ export const resources = {
     map: enMap,
     dashboard: enDashboard,
     shell: enShell,
+    users: enUsers,
     validation: enValidation,
   },
 } as const
@@ -137,6 +141,7 @@ void i18n.use(initReactI18next).init({
     'map',
     'dashboard',
     'shell',
+    'users',
     'validation',
   ],
   interpolation: { escapeValue: false },

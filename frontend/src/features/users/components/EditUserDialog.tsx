@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, Loader2 } from 'lucide-react'
-import { useForm } from 'react-hook-form'
+import { useForm, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/shared/ui/toast'
 import { z } from 'zod'
@@ -18,6 +18,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -31,9 +32,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/shared/ui/select'
+import { roleLabelKey } from '@/shared/lib/roles'
+import { useSessionStore } from '@/shared/stores/session.store'
+import { getFullNameError, getUsernameError } from '@/shared/validation'
 import { useUpdateUser } from '../api/useUpdateUser'
-import { usersErrorKey } from '../errorMessages'
-import { roleLabelKey, USER_ROLES, type User } from '../types'
+import { usersErrorKey, type UsersErrorKey } from '../errorMessages'
+import {
+  USER_ROLES,
+  USER_STATUSES,
+  type User,
+  type UserRole,
+  type UserStatus,
+} from '../types'
 
 interface EditUserDialogProps {
   open: boolean
@@ -43,62 +53,111 @@ interface EditUserDialogProps {
 
 interface EditUserFormValues {
   name: string
-  email: string
-  role: 'system_admin' | 'viewer'
+  username: string
+  role: UserRole
+  status: UserStatus
 }
 
-/** Admin-only dialog to update an account's name, email, or role (PRD-032). */
+const FIELD_ORDER: readonly (keyof EditUserFormValues)[] = [
+  'name',
+  'username',
+  'role',
+  'status',
+]
+
+/**
+ * System Admin account edit dialog (PRD-003, PRD-047): full name, username,
+ * role, and status only. There is no password field and the PATCH body never
+ * contains a password; password changes use the separate reset dialog.
+ */
 export function EditUserDialog({
   open,
   onOpenChange,
   user,
 }: EditUserDialogProps) {
-  const { t, i18n } = useTranslation('common')
+  const { t } = useTranslation('users')
+  const { t: tValidation } = useTranslation('validation')
+  const { t: tCommon } = useTranslation('common')
   const updateUser = useUpdateUser()
+  const currentUserId = useSessionStore((state) => state.user?.id)
+  const isSelf = currentUserId === user.id
 
   const schema = useMemo(
     () =>
       z.object({
-        name: z
-          .string()
-          .trim()
-          .min(1, { message: t('users.validation.nameRequired') }),
-        email: z
-          .string()
-          .trim()
-          .min(1, { message: t('users.validation.emailRequired') })
-          .email({ message: t('users.validation.emailInvalid') }),
-        role: z.enum(['system_admin', 'viewer']),
+        name: z.string().superRefine((value, ctx) => {
+          const code = getFullNameError(value)
+
+          if (code) {
+            ctx.addIssue({ code: 'custom', message: tValidation(code) })
+          }
+        }),
+        username: z.string().superRefine((value, ctx) => {
+          const code = getUsernameError(value)
+
+          if (code) {
+            ctx.addIssue({ code: 'custom', message: tValidation(code) })
+          }
+        }),
+        role: z.enum(USER_ROLES),
+        status: z.enum(USER_STATUSES),
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [i18n.language],
+    [tValidation],
   )
 
   const form = useForm<EditUserFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: user.name,
-      email: user.email,
+      username: user.username,
       role: user.role,
+      status: user.status,
     },
   })
 
   const errorKey = usersErrorKey(updateUser.error)
-  const topError = errorKey && errorKey !== 'duplicateEmail' ? errorKey : null
+  const topError = errorKey && errorKey !== 'USERNAME_TAKEN' ? errorKey : null
+
+  function errorText(key: UsersErrorKey): string {
+    if (key === 'USER_NOT_FOUND') {
+      return t('errors.notFound')
+    }
+
+    if (key === 'GENERIC') {
+      return t('errors.generic')
+    }
+
+    return tValidation(key)
+  }
+
+  function onInvalid(errors: FieldErrors<EditUserFormValues>) {
+    const first = FIELD_ORDER.find((field) => errors[field])
+
+    if (first) {
+      form.setFocus(first)
+    }
+  }
 
   function onSubmit(values: EditUserFormValues) {
     updateUser.mutate(
-      { id: user.id, ...values },
+      {
+        id: user.id,
+        name: values.name.trim(),
+        username: values.username.trim(),
+        role: values.role,
+        status: values.status,
+      },
       {
         onSuccess: () => {
-          toast.success(t('users.toast.updated'))
+          toast.success(t('toast.updated'))
           onOpenChange(false)
         },
         onError: (error) => {
-          if (usersErrorKey(error) === 'duplicateEmail') {
-            form.setError('email', {
-              message: t('users.errors.duplicateEmail'),
+          if (usersErrorKey(error) === 'USERNAME_TAKEN') {
+            form.setError('username', {
+              message: tValidation('USERNAME_TAKEN'),
             })
+            form.setFocus('username')
           }
         },
       },
@@ -109,18 +168,18 @@ export function EditUserDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('users.edit.title')}</DialogTitle>
-          <DialogDescription>{t('users.edit.description')}</DialogDescription>
+          <DialogTitle>{t('edit.title')}</DialogTitle>
+          <DialogDescription>{t('edit.description')}</DialogDescription>
         </DialogHeader>
         {topError ? (
           <Alert variant="error">
-            <AlertDescription>{t(`users.errors.${topError}`)}</AlertDescription>
+            <AlertDescription>{errorText(topError)}</AlertDescription>
           </Alert>
         ) : null}
         <Form {...form}>
           <form
             noValidate
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={form.handleSubmit(onSubmit, onInvalid)}
             className="flex flex-col gap-4"
           >
             <FormField
@@ -128,12 +187,13 @@ export function EditUserDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>{t('users.fields.name')}</FormLabel>
+                  <FormLabel required>{t('fields.name')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
                       autoComplete="name"
-                      placeholder={t('users.fields.namePlaceholder')}
+                      disabled={updateUser.isPending}
+                      placeholder={t('fields.namePlaceholder')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -142,17 +202,19 @@ export function EditUserDialog({
             />
             <FormField
               control={form.control}
-              name="email"
+              name="username"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>{t('users.fields.email')}</FormLabel>
+                  <FormLabel required>{t('fields.username')}</FormLabel>
                   <FormControl>
                     <Input
                       {...field}
-                      type="email"
-                      autoComplete="off"
-                      inputMode="email"
-                      placeholder={t('users.fields.emailPlaceholder')}
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      disabled={updateUser.isPending}
+                      placeholder={t('fields.usernamePlaceholder')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -164,23 +226,67 @@ export function EditUserDialog({
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel required>{t('users.fields.role')}</FormLabel>
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <FormLabel required>{t('fields.role')}</FormLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSelf || updateUser.isPending}
+                  >
                     <FormControl>
                       <SelectTrigger className="w-full">
                         <SelectValue
-                          placeholder={t('users.fields.rolePlaceholder')}
+                          placeholder={t('fields.rolePlaceholder')}
                         />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent className="z-[calc(var(--z-modal)+1)]">
                       {USER_ROLES.map((role) => (
                         <SelectItem key={role} value={role}>
-                          {t(roleLabelKey(role))}
+                          {tCommon(roleLabelKey(role))}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {isSelf ? (
+                    <FormDescription>
+                      {t('fields.selfRoleHint')}
+                    </FormDescription>
+                  ) : null}
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel required>{t('fields.status')}</FormLabel>
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSelf || updateUser.isPending}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue
+                          placeholder={t('fields.statusPlaceholder')}
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent className="z-[calc(var(--z-modal)+1)]">
+                      {USER_STATUSES.map((status) => (
+                        <SelectItem key={status} value={status}>
+                          {tCommon(`status.${status}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {isSelf ? (
+                    <FormDescription>
+                      {t('fields.selfStatusHint')}
+                    </FormDescription>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}
@@ -192,7 +298,7 @@ export function EditUserDialog({
                 onClick={() => onOpenChange(false)}
                 disabled={updateUser.isPending}
               >
-                {t('users.cancel')}
+                {t('cancel')}
               </Button>
               <Button
                 type="submit"
@@ -204,7 +310,7 @@ export function EditUserDialog({
                 ) : (
                   <Check className="size-4" aria-hidden="true" />
                 )}
-                <span>{t('users.edit.submit')}</span>
+                <span>{t('edit.submit')}</span>
               </Button>
             </DialogFooter>
           </form>

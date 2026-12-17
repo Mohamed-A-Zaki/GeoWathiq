@@ -1,0 +1,78 @@
+{
+  "title": "Accounts",
+  "subtitle": "Create and manage system accounts and access.",
+  "add": "Add account",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "empty": "No accounts yet. Add the first account to get started.",
+  "errorTitle": "Could not load accounts",
+  "errorMessage": "Something went wrong while loading the accounts.",
+  "range": "Showing {{from}}–{{to}} of {{total}}",
+  "columns": {
+    "name": "Full name",
+    "username": "Username",
+    "role": "Role",
+    "status": "Status",
+    "createdAt": "Created",
+    "actions": "Actions"
+  },
+  "sort": {
+    "label": "Sort by {{column}}"
+  },
+  "pagination": {
+    "label": "Account list pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "goToPage": "Go to page {{page}}"
+  },
+  "actions": {
+    "edit": "Edit",
+    "resetPassword": "Reset password"
+  },
+  "fields": {
+    "name": "Full name",
+    "namePlaceholder": "e.g. Field Inspector",
+    "username": "Username",
+    "usernamePlaceholder": "e.g. field.inspector",
+    "role": "Role",
+    "rolePlaceholder": "Select a role",
+    "status": "Status",
+    "statusPlaceholder": "Select a status",
+    "password": "Initial password",
+    "passwordPlaceholder": "Enter the initial password",
+    "newPassword": "New password",
+    "newPasswordPlaceholder": "Enter the new password",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPlaceholder": "Re-enter the new password",
+    "selfRoleHint": "You cannot change your own role.",
+    "selfStatusHint": "You cannot deactivate your own account."
+  },
+  "create": {
+    "title": "Add account",
+    "description": "Create an account with an initial password and share it securely.",
+    "activeByDefault": "New accounts are active by default.",
+    "submit": "Create account"
+  },
+  "edit": {
+    "title": "Edit account",
+    "description": "Update this account's profile, role, or status. Use Reset password to change its password.",
+    "submit": "Save changes"
+  },
+  "reset": {
+    "title": "Reset password",
+    "description": "Set a new password for {{name}}. This does not change the account's profile.",
+    "submit": "Reset password"
+  },
+  "validation": {
+    "confirmPasswordRequired": "Confirm the new password."
+  },
+  "errors": {
+    "notFound": "The account no longer exists.",
+    "generic": "Something went wrong. Try again."
+  },
+  "toast": {
+    "created": "Account created.",
+    "updated": "Account updated.",
+    "passwordReset": "Password reset."
+  }
+}

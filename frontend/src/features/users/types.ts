@@ -1,18 +1,26 @@
 /** Account roles (PRD-001). The API owns the values; the UI mirrors them. */
-export type UserRole = 'system_admin' | 'viewer'
+export const USER_ROLES = ['system_admin', 'viewer'] as const
+
+export type UserRole = (typeof USER_ROLES)[number]
+
+/** Account status values (PRD-003). Inactive accounts cannot sign in. */
+export const USER_STATUSES = ['active', 'inactive'] as const
+
+export type UserStatus = (typeof USER_STATUSES)[number]
 
 /** An account as returned by the users API; never includes credentials. */
 export interface User {
   id: string
   name: string
-  email: string
+  username: string
   role: UserRole
+  status: UserStatus
   createdAt: string
   updatedAt: string
 }
 
-/** Sortable account columns (PRD-036). */
-export type UserSortField = 'name' | 'createdAt'
+/** Sortable account columns (PRD-036, TDR-024-style API contract). */
+export type UserSortField = 'name' | 'created_at'
 
 export type UserSortOrder = 'asc' | 'desc'
 
@@ -24,36 +32,37 @@ export interface UserListParams {
   order?: UserSortOrder
 }
 
+/** Paging metadata returned with one page of accounts (TASK-009). */
+export interface UserListMeta {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+}
+
 /** One page of accounts (PRD-036). */
 export interface UserListResult {
   items: User[]
-  total: number
-  page: number
-  pageSize: number
+  meta: UserListMeta
 }
 
+/** Account creation payload; status defaults to active on the server. */
 export interface CreateUserPayload {
   name: string
-  email: string
-  role: UserRole
+  username: string
   password: string
+  role: UserRole
 }
 
+/** Account edit payload; never carries a password (PRD-047). */
 export interface UpdateUserPayload {
-  name: string
-  email: string
-  role: UserRole
+  name?: string
+  username?: string
+  role?: UserRole
+  status?: UserStatus
 }
 
+/** Separate password reset payload (PRD-011, PRD-047). */
 export interface ResetPasswordPayload {
-  password: string
-}
-
-export const USER_ROLES: readonly UserRole[] = ['system_admin', 'viewer']
-
-/** Localized role label key in the `common` namespace (PRD-001). */
-export function roleLabelKey(
-  role: UserRole,
-): 'roles.systemAdmin' | 'roles.viewer' {
-  return role === 'system_admin' ? 'roles.systemAdmin' : 'roles.viewer'
+  newPassword: string
 }

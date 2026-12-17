@@ -1,6 +1,6 @@
 # TASK-012: Implement private local-disk photo storage with validation, non-guessable keys, atomic replacement, and authenticated serving
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-17
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
@@ -64,3 +64,47 @@ None
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-17
+- **Finished:** 2026-12-17
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/src/modules/storage/storage.service.ts | Modified | `STORAGE_SERVICE` token, `StorageService` interface (`savePhoto`, `openPhoto`, `removePhoto`, `replacePhoto`), stored-key validation, and content-type helpers replacing the v1 service (How 1, 3-5; [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [ARCH-038](../ARCHITECTURE.md#arch-038)). |
+| backend/src/modules/storage/photo-validator.service.ts | Created | `PhotoValidator` applying the shared limits/magic-byte validation and mapping failures to `PHOTO_TOO_LARGE` 413, `PHOTO_TYPE_INVALID` 415, `PHOTO_REQUIRED` 400, and `PHOTO_COUNT_INVALID` 400; client filenames with path syntax are rejected (How 2; [PRD-020](../prds/PRD-020-asset-photo.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md)). |
+| backend/src/modules/storage/local-disk-storage.adapter.ts | Created | `LocalDiskStorageAdapter` implementing `StorageService` and `OnModuleInit`: creates and verifies writable `UPLOADS_DIR` at startup, writes a temporary file and atomically renames it under a 256-bit random hex key plus validated extension, ignores the client filename, confines keys to `UPLOADS_DIR`, and runs write new -> database update -> delete old with cleanup on update failure (How 1, 3, 4; [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [ARCH-038](../ARCHITECTURE.md#arch-038), [DB-013](../DATABASE.md#db-013)). |
+| backend/src/modules/storage/photos.controller.ts | Created | Authenticated `GET /api/v1/photos/:key` streaming stored bytes with the stored content type, `Content-Length`, `X-Content-Type-Options: nosniff`, and `Cache-Control: private, max-age=300`; unknown or invalid keys return 404 (How 5; [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md)). |
+| backend/src/modules/storage/storage.module.ts | Modified | Registers `PhotosController`, `PhotoValidator`, `LocalDiskStorageAdapter`, and the `STORAGE_SERVICE` alias; exports `STORAGE_SERVICE` and `PhotoValidator` for downstream modules (How 1). |
+| backend/src/modules/storage/asset-photo.service.ts | Deleted | Obsolete v1 storage service with no remaining imports, replaced by the v2 abstraction (How 1). |
+| backend/src/app.module.ts | Modified | Registers `StorageModule` in the application module while preserving the parallel `CategoriesModule` import (out-of-Touches wiring; How 1). |
+| backend/test/storage/env.setup.ts | Created | Test environment defaults using temporary `UPLOADS_DIR` and `LOG_DIR` (How 6). |
+| backend/test/storage/jest.config.json | Created | Jest configuration for the storage suite under `backend/test/storage` (How 6). |
+| backend/test/storage/photo-storage.spec.ts | Created | Unit tests for startup directory handling, validation codes and thresholds, random-key storage, traversal rejection, open/remove, atomic replacement success and failure, and log redaction (How 1-4, 6; AC1-AC5, AC7, AC8). |
+| backend/test/storage/photos-endpoint.spec.ts | Created | HTTP tests for authenticated JPEG/PNG streaming and headers, 401 without or with an invalid session, 404 for unknown, invalid, and traversal keys, and request-log redaction (How 5, 6; AC6-AC8). |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a single valid JPEG or PNG of at most 5,242,880 bytes, When stored, Then a random key filename is created inside `UPLOADS_DIR` and the original client filename is not used. | `backend/test/storage/photo-storage.spec.ts > photo validation and local-disk storage > LocalDiskStorageAdapter save and serve operations > stores a valid JPEG under a random key inside UPLOADS_DIR and ignores the client filename`, `... > stores a valid PNG and a .jpeg upload with the matching content type`, `... > accepts a JPEG of exactly 5,242,880 bytes and stores the full file`; `... > PhotoValidator > validates one JPEG or PNG with allowed extensions and matching magic bytes`. | Pass |
+| 2 | Given a file of 5,242,881 bytes, When validated, Then storage rejects it with 413 `PHOTO_TOO_LARGE` and writes nothing. | `backend/test/storage/photo-storage.spec.ts > photo validation and local-disk storage > PhotoValidator > accepts exactly 5,242,880 bytes and rejects 5,242,881 bytes with 413 PHOTO_TOO_LARGE`; `... > LocalDiskStorageAdapter save and serve operations > rejects 5,242,881 bytes with 413 PHOTO_TOO_LARGE and writes nothing`. | Pass |
+| 3 | Given a file whose extension is `.jpg` but whose bytes are not JPEG, or an unsupported extension, When validated, Then storage rejects it with 415 `PHOTO_TYPE_INVALID`. | `backend/test/storage/photo-storage.spec.ts > photo validation and local-disk storage > PhotoValidator > rejects mismatched magic bytes for a JPG, JPEG, or PNG extension`, `... > rejects an unsupported or missing extension with 415 PHOTO_TYPE_INVALID`; `... > LocalDiskStorageAdapter save and serve operations > rejects mismatched magic bytes and unsupported extensions with 415 and writes nothing`. | Pass |
+| 4 | Given more than one uploaded file, When validated, Then it is rejected with 400 `PHOTO_COUNT_INVALID`. | `backend/test/storage/photo-storage.spec.ts > photo validation and local-disk storage > PhotoValidator > rejects more than one file with 400 PHOTO_COUNT_INVALID`; `... > LocalDiskStorageAdapter save and serve operations > rejects multiple files with 400 PHOTO_COUNT_INVALID and writes nothing`. | Pass |
+| 5 | Given an asset's photo is replaced and the database update fails, When the failure occurs, Then the new file is removed and the previously stored file remains readable. | `backend/test/storage/photo-storage.spec.ts > photo validation and local-disk storage > atomic photo replacement > keeps the old photo and removes the new file when the database update fails`, `... > keeps the old photo and removes the new file when validation of the replacement fails`, `... > removes the previous file only after the database update succeeds`, `... > writes the new photo when replacing an asset that had no previous photo`. | Pass |
+| 6 | Given an authenticated request for a stored key, When `GET /api/v1/photos/:key` is called, Then the image bytes and correct content type return with `nosniff`; Given no session, Then 401; Given an unknown key, Then 404. | `backend/test/storage/photos-endpoint.spec.ts > GET /api/v1/photos/:key > streams stored JPEG bytes to an authenticated request with safe headers`, `... > streams stored PNG bytes with the stored image content type`, `... > returns 401 UNAUTHORIZED without a valid session`, `... > returns 404 PHOTO_NOT_FOUND for an unknown key, invalid key, and traversal attempt`. | Pass |
+| 7 | Given a traversal string in a key or client filename, When processed, Then no file outside `UPLOADS_DIR` is read or written. | `backend/test/storage/photo-storage.spec.ts > photo validation and local-disk storage > PhotoValidator > rejects traversal-like client filenames as invalid photos`; `... > LocalDiskStorageAdapter save and serve operations > rejects a traversal-like client filename without writing outside UPLOADS_DIR`, `... > never reads or removes files outside UPLOADS_DIR through key traversal`; `backend/test/storage/photos-endpoint.spec.ts > GET /api/v1/photos/:key > returns 404 PHOTO_NOT_FOUND for an unknown key, invalid key, and traversal attempt`; `backend/test/storage/photo-storage.spec.ts > ... > log redaction of photo bytes > redacts uploaded file bytes and client filenames from structured logs`. | Pass |
+| 8 | Given the storage codebase, When type-check, lint, and tests run, Then all pass. | Backend `yarn typecheck`, `yarn lint`, `yarn format:check` all pass; storage suite `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/storage/jest.config.json --runInBand` 2 suites / 31 tests pass; `yarn test --runInBand` 8 suites / 128 tests pass; `yarn test:common` build and 3 e2e suites / 31 tests pass. | Pass |
+
+Commands run: backend `yarn typecheck` -> passed; `yarn lint` -> passed; `yarn format:check` -> passed; `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/storage/jest.config.json --runInBand` -> 2 suites / 31 tests passed; `yarn test --runInBand` -> 8 suites / 128 tests passed; `yarn test:common` -> build and 3 suites / 31 tests passed. Quality matrix ([TDR-023](../tdrs/TDR-023-quality-matrix-test-execution.md)): changed scope is the backend private photo storage module, photo controller, module wiring, and storage tests; ran the storage Jest suite, full backend unit suites, common e2e suite, build, typecheck, lint, and format checks; cross-browser E2E, accessibility, and performance suites remain for checkpoints.
+
+### Deviations
+- **Out-of-Touches app wiring.** `backend/src/app.module.ts` (outside the listed Touches) was edited to import `StorageModule` so the API actually exposes `GET /api/v1/photos/:key`; the parallel [TASK-011](TASK-011-categories-backend.md) `CategoriesModule` registration was preserved.
+- **Stricter client-filename traversal rejection.** Client filenames containing `/`, `\`, NUL, or a drive prefix are rejected with 415 `PHOTO_TYPE_INVALID` instead of being silently ignored, while still never being used in paths (How 3, AC7).
+- **Key error code.** Unknown or invalid keys return 404 with `{ code: 'PHOTO_NOT_FOUND', message: 'Photo not found' }`; the task fixed the 404 status and the project error envelope requires a code.
+
+### Follow-ups
+- [TASK-013](TASK-013-assets-core-backend.md) must inject `STORAGE_SERVICE` and `PhotoValidator`, persist returned keys in `assets.photo_path` ([DB-013](../DATABASE.md#db-013)), use `savePhoto(file, { required: false })` for optional photos, use `replacePhoto(previousKey, file, update)` for atomic replacement, and render photo URLs as `/api/v1/photos/:key`.
+- [TASK-022](TASK-022-backup-restore-and-log-operations.md) listed [TASK-012](TASK-012-photo-storage-backend.md) as its last not-Done dependency; with TASK-012 Done, re-check its gate and clear its `Blocked by` before marking it `Ready` (this skill does not edit other task files). [TASK-013](TASK-013-assets-core-backend.md) remains blocked by [TASK-011](TASK-011-categories-backend.md) still being In progress.
