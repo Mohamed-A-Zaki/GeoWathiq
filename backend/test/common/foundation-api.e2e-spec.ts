@@ -20,6 +20,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module';
 import type { RequestWithContext } from '../../src/common/middleware/request-context';
 import { appConfig } from '../../src/config/configuration';
@@ -143,7 +144,16 @@ describe('Backend foundation API (e2e)', () => {
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
       controllers: [ValidationProbeController, ErrorProbeController],
-    }).compile();
+    })
+      .overrideProvider(DataSource)
+      .useValue({
+        isInitialized: true,
+        manager: {},
+        initialize: () => Promise.resolve(),
+        destroy: () => Promise.resolve(),
+        query: () => Promise.resolve([{ '?column?': 1 }]),
+      })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
@@ -156,12 +166,12 @@ describe('Backend foundation API (e2e)', () => {
   });
 
   describe('health and baseline security headers', () => {
-    it('GET /api/v1/health returns 200 { status: "ok" } without secrets', async () => {
+    it('GET /api/v1/health returns 200 { status: "ok", database: "up" } without secrets', async () => {
       const response = await request(app.getHttpServer())
         .get('/api/v1/health')
         .expect(200);
 
-      expect(response.body).toEqual({ status: 'ok' });
+      expect(response.body).toEqual({ status: 'ok', database: 'up' });
       const serialized = JSON.stringify(response.body);
       expect(serialized).not.toMatch(/stack|sql|select|password|secret/i);
       expect(response.headers['x-request-id']).toEqual(expect.any(String));

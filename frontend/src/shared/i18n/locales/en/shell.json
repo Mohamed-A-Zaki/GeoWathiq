@@ -1,0 +1,26 @@
+{
+  "skipToContent": "Skip to main content",
+  "menu": {
+    "open": "Open navigation menu",
+    "close": "Close navigation menu",
+    "title": "Navigation"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "assets": "Assets",
+    "map": "Map",
+    "categories": "Categories",
+    "accounts": "Accounts"
+  },
+  "account": {
+    "label": "Account menu",
+    "signOut": "Sign out"
+  },
+  "pageHeader": {
+    "back": "Back"
+  },
+  "language": {
+    "switchTo": "Switch to Arabic"
+  }
+}

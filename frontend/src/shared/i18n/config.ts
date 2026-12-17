@@ -6,12 +6,16 @@ import arCategories from './locales/ar/categories.json'
 import arCommon from './locales/ar/common.json'
 import arDashboard from './locales/ar/dashboard.json'
 import arMap from './locales/ar/map.json'
+import arShell from './locales/ar/shell.json'
+import arValidation from './locales/ar/validation.json'
 import enAssets from './locales/en/assets.json'
 import enAuth from './locales/en/auth.json'
 import enCategories from './locales/en/categories.json'
 import enCommon from './locales/en/common.json'
 import enDashboard from './locales/en/dashboard.json'
 import enMap from './locales/en/map.json'
+import enShell from './locales/en/shell.json'
+import enValidation from './locales/en/validation.json'
 
 /**
  * Arabic is the product default (PRD-004); English is the only other supported
@@ -32,6 +36,8 @@ export const resources = {
     assets: arAssets,
     map: arMap,
     dashboard: arDashboard,
+    shell: arShell,
+    validation: arValidation,
   },
   en: {
     common: enCommon,
@@ -40,6 +46,8 @@ export const resources = {
     assets: enAssets,
     map: enMap,
     dashboard: enDashboard,
+    shell: enShell,
+    validation: enValidation,
   },
 } as const
 
@@ -121,7 +129,16 @@ void i18n.use(initReactI18next).init({
   fallbackLng: DEFAULT_LANGUAGE,
   supportedLngs: [...SUPPORTED_LANGUAGES],
   defaultNS: DEFAULT_NAMESPACE,
-  ns: [DEFAULT_NAMESPACE, 'auth', 'categories', 'assets', 'map', 'dashboard'],
+  ns: [
+    DEFAULT_NAMESPACE,
+    'auth',
+    'categories',
+    'assets',
+    'map',
+    'dashboard',
+    'shell',
+    'validation',
+  ],
   interpolation: { escapeValue: false },
   // Bundled resources: initialize synchronously so the first render and the
   // document direction already use the saved/default language.

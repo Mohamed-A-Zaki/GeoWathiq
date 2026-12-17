@@ -26,6 +26,8 @@
     "migration:run": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:run --dataSource src/database/data-source.ts",
     "migration:revert": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:revert --dataSource src/database/data-source.ts",
     "migration:generate": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:generate src/database/migrations/Generated --dataSource src/database/data-source.ts",
+    "migration:show": "node --env-file-if-exists=.env ./node_modules/typeorm/cli-ts-node-commonjs.js migration:show --dataSource src/database/data-source.ts",
+    "test:database": "node --env-file-if-exists=.env --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/database/jest-e2e.json --runInBand",
     "seed": "node --env-file-if-exists=.env ./node_modules/ts-node/dist/bin.js src/database/seeds/seed.ts"
   },
   "dependencies": {

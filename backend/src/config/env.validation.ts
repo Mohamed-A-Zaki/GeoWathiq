@@ -135,11 +135,15 @@ function parseLogLevel(input: EnvInput, errors: string[]): LogLevel {
   return 'info';
 }
 
-function parseDatabaseUrl(input: EnvInput, errors: string[]): string {
-  const raw = rawValue(input, 'DATABASE_URL');
+function collectDatabaseUrl(
+  input: EnvInput,
+  variableName: string,
+  errors: string[],
+): string {
+  const raw = rawValue(input, variableName);
 
   if (isBlank(raw)) {
-    errors.push('DATABASE_URL is required');
+    errors.push(`${variableName} is required`);
     return '';
   }
 
@@ -151,12 +155,49 @@ function parseDatabaseUrl(input: EnvInput, errors: string[]): string {
       parsed.protocol === 'postgres:' || parsed.protocol === 'postgresql:';
 
     if (!validProtocol || parsed.hostname === '') {
-      errors.push('DATABASE_URL must be a valid PostgreSQL connection URL');
+      errors.push(`${variableName} must be a valid PostgreSQL connection URL`);
       return '';
     }
   } catch {
-    errors.push('DATABASE_URL must be a valid PostgreSQL connection URL');
+    errors.push(`${variableName} must be a valid PostgreSQL connection URL`);
     return '';
+  }
+
+  return value;
+}
+
+/**
+ * Validates a PostgreSQL connection URL value under a caller-supplied variable
+ * name and returns the trimmed URL. Errors never include the URL value.
+ */
+export function validateDatabaseUrl(
+  raw: string | undefined,
+  variableName = 'DATABASE_URL',
+): string {
+  const errors: string[] = [];
+  const value = collectDatabaseUrl(
+    { [variableName]: raw },
+    variableName,
+    errors,
+  );
+
+  if (errors.length > 0) {
+    throw new Error(errors.join('; '));
+  }
+
+  return value;
+}
+
+/**
+ * Validates `DATABASE_URL` from an environment map and throws the same clear
+ * configuration error used by `parseEnv`; used by the migration data source.
+ */
+export function parseDatabaseUrl(input: EnvInput): string {
+  const errors: string[] = [];
+  const value = collectDatabaseUrl(input, 'DATABASE_URL', errors);
+
+  if (errors.length > 0) {
+    throw new Error(`Invalid environment configuration: ${errors.join('; ')}`);
   }
 
   return value;
@@ -271,7 +312,7 @@ export function parseEnv(input: EnvInput): AppConfig {
   const errors: string[] = [];
 
   const nodeEnv = parseNodeEnvironment(input, errors);
-  const databaseUrl = parseDatabaseUrl(input, errors);
+  const databaseUrl = collectDatabaseUrl(input, 'DATABASE_URL', errors);
   const jwtSecret = parseJwtSecret(input, errors);
   const port = parseInteger(input, 'PORT', 3000, 0, 65535, errors);
   const sessionIdleMinutes = parseInteger(

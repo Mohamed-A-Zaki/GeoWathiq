@@ -305,8 +305,9 @@ describe('DashboardPage', () => {
     expect(within(statusTable).getByText('2')).toBeInTheDocument()
   })
 
-  it('denies a Viewer the route and keeps the nav link hidden', () => {
+  it('denies a Viewer the admin route and exposes the v2 role-filtered navigation', () => {
     expect(visibleNavigation('viewer').map((item) => item.key)).toEqual([
+      'dashboard',
       'assets',
       'map',
     ])
@@ -314,8 +315,8 @@ describe('DashboardPage', () => {
       'dashboard',
       'assets',
       'map',
-      'users',
       'categories',
+      'accounts',
     ])
     expect(
       visibleNavigation('system_admin').find((item) => item.key === 'dashboard')
