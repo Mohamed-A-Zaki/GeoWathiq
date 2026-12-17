@@ -25,6 +25,11 @@ describe('parseEnv', () => {
       sessionAbsoluteHours: 8,
       sessionTouchIntervalSeconds: 300,
       cookieSecure: false,
+      argon2MemoryKib: 19456,
+      argon2TimeCost: 2,
+      argon2Parallelism: 1,
+      argon2HashLength: 32,
+      argon2SaltLength: 16,
       allowedOrigins: ['http://localhost:5173'],
       appOrigins: ['http://localhost:5173'],
       uploadsDir: './uploads',
@@ -44,6 +49,11 @@ describe('parseEnv', () => {
         SESSION_ABSOLUTE_HOURS: '12',
         SESSION_TOUCH_INTERVAL_SECONDS: '120',
         COOKIE_SECURE: 'true',
+        ARGON2_MEMORY_KIB: '65536',
+        ARGON2_TIME_COST: '3',
+        ARGON2_PARALLELISM: '2',
+        ARGON2_HASH_LENGTH: '64',
+        ARGON2_SALT_LENGTH: '24',
         ALLOWED_ORIGINS:
           'https://app.example.test, https://admin.example.test/',
         UPLOADS_DIR: '/var/lib/geowathiq/uploads',
@@ -60,6 +70,11 @@ describe('parseEnv', () => {
       sessionAbsoluteHours: 12,
       sessionTouchIntervalSeconds: 120,
       cookieSecure: true,
+      argon2MemoryKib: 65536,
+      argon2TimeCost: 3,
+      argon2Parallelism: 2,
+      argon2HashLength: 64,
+      argon2SaltLength: 24,
       allowedOrigins: [
         'https://app.example.test',
         'https://admin.example.test',
@@ -141,6 +156,15 @@ describe('parseEnv', () => {
     ],
     ['COOKIE_SECURE', 'yes', /COOKIE_SECURE must be true or false/],
     [
+      'ARGON2_MEMORY_KIB',
+      '0',
+      /ARGON2_MEMORY_KIB must be an integer between 8 and 4194304/,
+    ],
+    ['ARGON2_TIME_COST', '0', /ARGON2_TIME_COST must be an integer/],
+    ['ARGON2_PARALLELISM', '0', /ARGON2_PARALLELISM must be an integer/],
+    ['ARGON2_HASH_LENGTH', '2', /ARGON2_HASH_LENGTH must be an integer/],
+    ['ARGON2_SALT_LENGTH', '4', /ARGON2_SALT_LENGTH must be an integer/],
+    [
       'ALLOWED_ORIGINS',
       'not-a-url',
       /ALLOWED_ORIGINS must be a comma-separated list of valid http\(s\) origins/,
@@ -157,6 +181,12 @@ describe('parseEnv', () => {
     expect(() => parseEnv(env)).toThrow(
       /DATABASE_URL is required.*JWT_SECRET is required.*PORT must be an integer.*LOG_LEVEL must be one of/,
     );
+  });
+
+  it('rejects Argon2id memory below 8 times the parallelism', () => {
+    expect(() =>
+      parseEnv(validEnv({ ARGON2_MEMORY_KIB: '64', ARGON2_PARALLELISM: '9' })),
+    ).toThrow(/ARGON2_MEMORY_KIB must be at least 8 times ARGON2_PARALLELISM/);
   });
 });
 

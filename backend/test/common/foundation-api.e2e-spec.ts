@@ -22,6 +22,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module';
+import { Public } from '../../src/common/decorators/public.decorator';
 import type { RequestWithContext } from '../../src/common/middleware/request-context';
 import { appConfig } from '../../src/config/configuration';
 import { validateEnv } from '../../src/config/env.validation';
@@ -46,6 +47,7 @@ class ValidationProbeDto {
 }
 
 @Controller('validation-probe')
+@Public()
 class ValidationProbeController {
   @Post()
   create(@Body() dto: ValidationProbeDto): ValidationProbeDto {
@@ -59,6 +61,7 @@ class ValidationProbeController {
 }
 
 @Controller('error-probe')
+@Public()
 class ErrorProbeController {
   @Get('boom')
   boom(): never {

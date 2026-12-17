@@ -1,11 +1,11 @@
 # TASK-011: Implement bilingual category APIs with per-language uniqueness, in-use deletion guard, and shared pagination
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Date:** 2026-12-17
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
 - **Depends on:** [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md)
-- **Blocked by:** Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
+- **Blocked by:** None
 - **Sources:** [PRD-015](../prds/PRD-015-asset-category-management.md), [PRD-016](../prds/PRD-016-category-fields-and-uniqueness.md), [PRD-019](../prds/PRD-019-asset-category-deletion-when-in-use.md), [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md), [PRD-043](../prds/PRD-043-initial-category-data.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-003](../ARCHITECTURE.md#arch-003), [ARCH-011](../ARCHITECTURE.md#arch-011), [ARCH-013](../ARCHITECTURE.md#arch-013), [ARCH-017](../ARCHITECTURE.md#arch-017), [ARCH-018](../ARCHITECTURE.md#arch-018), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-029](../ARCHITECTURE.md#arch-029), [ARCH-036](../ARCHITECTURE.md#arch-036), [ARCH-041](../ARCHITECTURE.md#arch-041), [DB-009](../DATABASE.md#db-009), [DB-010](../DATABASE.md#db-010), [DB-012](../DATABASE.md#db-012), [DB-017](../DATABASE.md#db-017)
 - **Touches:** backend/src/modules/categories, backend/test/categories
 - **Thread:** None
@@ -43,7 +43,7 @@ Create the categories module with bilingual list, complete options, create, edit
 
 ## Blockers
 
-- Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
+None
 
 ## Open questions
 

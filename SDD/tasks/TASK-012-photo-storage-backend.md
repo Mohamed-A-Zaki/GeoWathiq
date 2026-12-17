@@ -1,11 +1,11 @@
 # TASK-012: Implement private local-disk photo storage with validation, non-guessable keys, atomic replacement, and authenticated serving
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Date:** 2026-12-17
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
 - **Kind:** Build
 - **Depends on:** [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md)
-- **Blocked by:** Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
+- **Blocked by:** None
 - **Sources:** [PRD-020](../prds/PRD-020-asset-photo.md), [PRD-025](../prds/PRD-025-map-asset-details.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-011](../ARCHITECTURE.md#arch-011), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-028](../ARCHITECTURE.md#arch-028), [ARCH-038](../ARCHITECTURE.md#arch-038), [DB-013](../DATABASE.md#db-013)
 - **Touches:** backend/src/modules/storage, backend/test/storage
 - **Thread:** None
@@ -43,7 +43,7 @@ Create the storage module that validates optional JPG and PNG photos, stores the
 
 ## Blockers
 
-- Dependencies not Done: [TASK-001](TASK-001-backend-app-foundation-and-security.md), [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-008](TASK-008-shared-validation-limits-and-error-contract.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
+None
 
 ## Open questions
 

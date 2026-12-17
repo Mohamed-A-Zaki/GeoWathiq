@@ -13,6 +13,11 @@ export interface AppConfig {
   sessionAbsoluteHours: number;
   sessionTouchIntervalSeconds: number;
   cookieSecure: boolean;
+  argon2MemoryKib: number;
+  argon2TimeCost: number;
+  argon2Parallelism: number;
+  argon2HashLength: number;
+  argon2SaltLength: number;
   allowedOrigins: string[];
   /** Legacy v1 name kept until the remaining feature modules are migrated. */
   appOrigins: string[];

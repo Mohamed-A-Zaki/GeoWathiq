@@ -1,11 +1,11 @@
 # TASK-010: Provide idempotent setup seeds for the first administrator and initial categories plus an opt-in demo dataset
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Date:** 2026-12-17
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md)
-- **Blocked by:** Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md); clear when each listed dependency is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
+- **Blocked by:** None
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-043](../prds/PRD-043-initial-category-data.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-018](../tdrs/TDR-018-password-hashing-argon2id.md), [TDR-022](../tdrs/TDR-022-validation-and-input-limits.md), [ARCH-015](../ARCHITECTURE.md#arch-015), [ARCH-027](../ARCHITECTURE.md#arch-027), [DB-004](../DATABASE.md#db-004), [DB-012](../DATABASE.md#db-012), [DB-014](../DATABASE.md#db-014), DELIVERY-AND-OPERATIONS
 - **Touches:** backend/src/database/seeds, backend/package.json, backend/test/seeds
 - **Thread:** None
@@ -41,7 +41,7 @@ Create idempotent seed commands that create the first active System Admin and th
 
 ## Blockers
 
-- Dependencies not Done: [TASK-002](TASK-002-auth-and-session-backend.md), [TASK-005](TASK-005-initial-schema-entities-and-constraints.md); each must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
+None
 
 ## Open questions
 

@@ -340,6 +340,53 @@ export function parseEnv(input: EnvInput): AppConfig {
     errors,
   );
   const cookieSecure = parseBoolean(input, 'COOKIE_SECURE', false, errors);
+  const argon2MemoryKib = parseInteger(
+    input,
+    'ARGON2_MEMORY_KIB',
+    19456,
+    8,
+    4_194_304,
+    errors,
+  );
+  const argon2TimeCost = parseInteger(
+    input,
+    'ARGON2_TIME_COST',
+    2,
+    1,
+    100,
+    errors,
+  );
+  const argon2Parallelism = parseInteger(
+    input,
+    'ARGON2_PARALLELISM',
+    1,
+    1,
+    16,
+    errors,
+  );
+  const argon2HashLength = parseInteger(
+    input,
+    'ARGON2_HASH_LENGTH',
+    32,
+    4,
+    512,
+    errors,
+  );
+  const argon2SaltLength = parseInteger(
+    input,
+    'ARGON2_SALT_LENGTH',
+    16,
+    8,
+    512,
+    errors,
+  );
+
+  if (argon2MemoryKib < 8 * argon2Parallelism) {
+    errors.push(
+      'ARGON2_MEMORY_KIB must be at least 8 times ARGON2_PARALLELISM',
+    );
+  }
+
   const allowedOrigins = parseAllowedOrigins(input, nodeEnv, errors);
   const uploadsDir = parseDefaultedPath(input, 'UPLOADS_DIR', './uploads');
   const logDir = parseDefaultedPath(input, 'LOG_DIR', './logs');
@@ -366,6 +413,11 @@ export function parseEnv(input: EnvInput): AppConfig {
     sessionAbsoluteHours,
     sessionTouchIntervalSeconds,
     cookieSecure,
+    argon2MemoryKib,
+    argon2TimeCost,
+    argon2Parallelism,
+    argon2HashLength,
+    argon2SaltLength,
     allowedOrigins,
     appOrigins: allowedOrigins,
     uploadsDir,

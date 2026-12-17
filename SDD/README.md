@@ -23,7 +23,7 @@ The v1 baseline (37 PRDs, the full design set, 92 tasks, and the prototype) is a
 | 3 | Database Design | [`DATABASE.md`](DATABASE.md) | 18 | 18 | 0 | 0 | passed |
 | 4 | Design System | [`design-system/README.md`](design-system/README.md) | 39 | 39 | 0 | 0 | passed |
 | 5 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 44 | 44 | 0 | 0 | passed |
-| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 27 | 1 ready / 7 done | 0 | 19 | open (19 pending) |
+| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 27 | 5 ready / 8 done | 0 | 14 | open (14 pending) |
 | 7 | Implementation | code at the project root | - | - | - | - | tracked per task in [`tasks/README.md`](tasks/README.md) |
 
 | Epic | Status | Features done/total |
@@ -32,7 +32,7 @@ The v1 baseline (37 PRDs, the full design set, 92 tasks, and the prototype) is a
 
 | Feature | Status | PRDs | Tasks done/total | Next |
 |---|---|---|---|---|
-| FEAT-001 Foundation access | Planning | 9/9 | 6/11 | ready for Building |
+| FEAT-001 Foundation access | Planning | 9/9 | 7/11 | ready for Building |
 | FEAT-002 Asset registry | Planning | 17/17 | 0/9 | ready for Building |
 | FEAT-003 Interactive map | Planning | 3/3 | 1/2 | ready for Building |
 | FEAT-004 Dashboard | Planning | 5/5 | 0/2 | ready for Building |
