@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DataSource, type Repository } from 'typeorm';
+import { DataSource, type EntityManager, type Repository } from 'typeorm';
 import { StructuredLogger } from '../../common/interceptors/structured-logger';
 import type { AppConfig } from '../../config/configuration';
 import type { CreateCategoryDto } from './dto/create-category.dto';
@@ -199,10 +199,17 @@ export class CategoriesService {
 
   /**
    * Returns every category ordered deterministically by `created_at ASC,
-   * id ASC` for pickers, filters, and dashboard summaries (ARCH-032).
+   * id ASC` for pickers, filters, and dashboard summaries (ARCH-032). When a
+   * transaction `manager` is provided, the read uses that transaction's
+   * snapshot.
    */
-  async listAllCategories(): Promise<CategoryResponse[]> {
-    const categories = await this.repository()
+  async listAllCategories(
+    manager?: EntityManager,
+  ): Promise<CategoryResponse[]> {
+    const repository = manager
+      ? manager.getRepository(AssetCategory)
+      : this.repository();
+    const categories = await repository
       .createQueryBuilder('category')
       .orderBy('category.createdAt', 'ASC')
       .addOrderBy('category.id', 'ASC')

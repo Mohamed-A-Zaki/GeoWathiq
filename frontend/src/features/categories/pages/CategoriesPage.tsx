@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { EmptyState } from '@/shared/components/empty-state'
 import { ErrorState } from '@/shared/components/error-state'
 import { PaginationControls } from '@/shared/components/list/PaginationControls'
 import { LoadingState } from '@/shared/components/loading-state'
+import { PageHeader } from '@/shared/components/page-header'
+import { normalizeLanguage } from '@/shared/i18n'
+import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { useCategoriesPage } from '../api/useCategories'
 import { CategoriesTable } from '../components/CategoriesTable'
 import { CategoryDialog } from '../components/CategoryDialog'
 import { DeleteCategoryDialog } from '../components/DeleteCategoryDialog'
+import { categoriesErrorKey } from '../errorMessages'
 import type {
   Category,
   CategoryListParams,
@@ -20,9 +24,9 @@ import type {
 
 const DEFAULT_PAGE = 1
 const DEFAULT_PAGE_SIZE = 10
-const DEFAULT_SORT: CategorySortField = 'createdAt'
+const DEFAULT_SORT: CategorySortField = 'created_at'
 const DEFAULT_ORDER: CategorySortOrder = 'desc'
-const SORT_FIELDS: readonly CategorySortField[] = ['name', 'createdAt']
+const SORT_FIELDS: readonly CategorySortField[] = ['name', 'created_at']
 const SORT_ORDERS: readonly CategorySortOrder[] = ['asc', 'desc']
 
 function parsePositiveInteger(value: string | null): number | null {
@@ -59,55 +63,69 @@ function setOrDelete(
 }
 
 /**
- * Admin-only category management screen: list, create, rename, describe, and
- * delete, with the in-use refusal shown (PRD-015, PRD-016, PRD-019, PRD-036).
+ * System Admin-only category management screen (PRD-015, PRD-016, PRD-019,
+ * PRD-036): a bilingual paginated list, create/edit dialogs, and a delete flow
+ * that keeps in-use categories listed. The active UI language selects the name
+ * column used for name sorting and the localized name shown in delete copy.
  */
 export function CategoriesPage() {
-  const { t } = useTranslation('categories')
+  const { t, i18n } = useTranslation('categories')
+  const { t: tValidation } = useTranslation('validation')
   const [searchParams, setSearchParams] = useSearchParams()
   const page = parsePositiveInteger(searchParams.get('page')) ?? DEFAULT_PAGE
   const sort = parseSort(searchParams.get('sort'))
   const order = parseOrder(searchParams.get('order'))
+  const lang = normalizeLanguage(i18n.language)
   const params = useMemo<CategoryListParams>(
     () => ({
       page,
       pageSize: DEFAULT_PAGE_SIZE,
       sort,
       order,
+      lang,
     }),
-    [order, page, sort],
+    [lang, order, page, sort],
   )
-  const { data, isLoading, isError, refetch } = useCategoriesPage(params)
+  const { data, isLoading, isError, error, refetch } = useCategoriesPage(params)
 
   const [createOpen, setCreateOpen] = useState(false)
   const [editCategory, setEditCategory] = useState<Category | null>(null)
   const [deleteCategory, setDeleteCategory] = useState<Category | null>(null)
 
-  const pageCount = data
-    ? Math.max(1, Math.ceil(data.total / data.pageSize))
-    : 1
+  const pageCount = data ? Math.max(1, data.meta.totalPages) : 1
+  const itemCount = data?.items.length ?? 0
   const from =
-    data && data.items.length > 0 ? (data.page - 1) * data.pageSize + 1 : 0
-  const to =
-    data && data.items.length > 0
-      ? (data.page - 1) * data.pageSize + data.items.length
-      : 0
+    data && itemCount > 0 ? (data.meta.page - 1) * data.meta.pageSize + 1 : 0
+  const to = data && itemCount > 0 ? from + itemCount - 1 : 0
 
-  // A stale or hand-edited page beyond the last one falls back to the last
-  // page so the list never shows an empty page for existing categories.
+  // The server clamps a requested page beyond the last page. Keep the URL in
+  // sync with the clamped page from the response so pagination, reloads, and
+  // the page after a delete all stay consistent without requesting an empty
+  // page.
   useEffect(() => {
-    if (!data || page <= pageCount) {
+    if (!data) {
+      return
+    }
+
+    const responsePage = data.meta.page
+    if (responsePage === page) {
       return
     }
 
     const next = new URLSearchParams(searchParams)
-    if (pageCount === DEFAULT_PAGE) {
+    if (responsePage <= DEFAULT_PAGE) {
       next.delete('page')
     } else {
-      next.set('page', String(pageCount))
+      next.set('page', String(responsePage))
     }
     setSearchParams(next, { replace: true })
-  }, [data, page, pageCount, searchParams, setSearchParams])
+  }, [data, page, searchParams, setSearchParams])
+
+  const listErrorKey = isError ? categoriesErrorKey(error) : null
+  const authErrorKey =
+    listErrorKey === 'NOT_AUTHORIZED' || listErrorKey === 'UNAUTHORIZED'
+      ? listErrorKey
+      : null
 
   function handleSort(field: CategorySortField) {
     const nextOrder: CategorySortOrder =
@@ -135,18 +153,25 @@ export function CategoriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">{t('title')}</h1>
-          <p className="text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        <Button type="button" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-4" aria-hidden="true" />
-          <span>{t('add')}</span>
-        </Button>
-      </header>
+      <PageHeader
+        title={t('title')}
+        subtitle={t('subtitle')}
+        action={
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus className="size-4" aria-hidden="true" />
+            <span>{t('add')}</span>
+          </Button>
+        }
+      />
 
-      {isError ? (
+      {authErrorKey ? (
+        <Alert variant="error">
+          <ShieldAlert aria-hidden="true" />
+          <AlertDescription>{tValidation(authErrorKey)}</AlertDescription>
+        </Alert>
+      ) : null}
+
+      {isError && !authErrorKey ? (
         <ErrorState
           title={t('errorTitle')}
           message={t('errorMessage')}
@@ -174,15 +199,16 @@ export function CategoriesPage() {
             onDelete={setDeleteCategory}
           />
           <PaginationControls
-            page={data.page}
+            page={data.meta.page}
             pageCount={pageCount}
             onPageChange={handlePageChange}
-            range={{ from, to, total: data.total }}
+            range={{ from, to, total: data.meta.total }}
             labels={{
               label: t('pagination.label'),
               previous: t('pagination.previous'),
               next: t('pagination.next'),
-              goToPage: (page) => t('pagination.goToPage', { page }),
+              goToPage: (pageNumber) =>
+                t('pagination.goToPage', { page: pageNumber }),
               range: (values) => t('range', values),
             }}
           />

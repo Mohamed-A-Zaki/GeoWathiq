@@ -1,22 +1,24 @@
 # Framework Mapping
 
-This file maps the tokens in [tokens.md](tokens.md) to the approved runtime stack: Tailwind CSS v4 ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)) and shadcn/ui on Radix ([TDR-004](../tdrs/TDR-004-shadcn-ui.md)). **One runtime file** owns the mapping: `frontend/src/styles/theme.css` ([ARCH-020](../ARCHITECTURE.md#arch-020)).
+This file maps the tokens in [tokens.md](tokens.md) to the approved runtime stack: Tailwind CSS v4 ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)) and shadcn/ui on Radix ([TDR-004](../tdrs/TDR-004-shadcn-ui.md)). **One runtime file** owns the mapping: `frontend/src/styles/theme.css` ([ARCH-020](../ARCHITECTURE.md#arch-020)). Values below reflect the prototype-aligned tokens under [DS-040](README.md#ds-040); the current `theme.css` does not yet match every value and is reconciled by the visual-parity tasks ([TASK-029](../tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](../tasks/TASK-030-app-shell-visual-parity.md)).
 
 ## Tailwind v4 `@theme`
 
 - Tokens are declared in `@theme static { ... }` using CSS custom properties; the generated utility names follow Tailwind v4 conventions (for example `--color-primary-600` → `bg-primary-600`, `text-primary-600`; `--spacing-4` → `p-4`; `--radius-sm` → `rounded-sm`; `--text-sm` + `--text-sm--line-height`).
 - The naming mapping from [tokens.md](tokens.md) is mechanical:
-  - `color.<family>.<step>` → `--color-<family>-<step>`
+  - `color.<family>.<step>` → `--color-<family>-<step>` (proto palette steps: primary 50/100/600/700/800; secondary 50/200/600/700; neutral 0/50/100/200/300/400/500/700/800/900; success 50/700; warning 50/500/700; danger 50/500/700, plus badge borders, toast success/error, action danger hover, map canvas, photo placeholder gradient)
   - `color.text.primary` → `--color-text-primary`
   - `color.surface.subtle` → `--color-surface-subtle`
   - `color.action.primary` → `--color-action-primary`
   - `color.status.good.bg` → `--color-status-good-bg`
+  - `color.map.marker.good` → `--color-map-marker-good`
   - `space.<n>` → `--spacing-<n>` plus the base `--spacing: 4px`
-  - `radius.<size>` → `--radius-<size>`
-  - `text.<size>` with `--text-<size>--line-height` and Arabic `--text-<size>--line-height-ar`
-  - `duration.*`, `ease.*`, `z.*`, `shadow.*`, `layout.*`, `dashboard.*`, `map.*`, `scrollbar.*` map to `--<path-with-dashes>`.
+  - `radius.sm` 4px, `.md` 6px, `.lg` 8px, `.full` 9999px → `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-full`
+  - `text.<size>` with `--text-<size>--line-height` (fixed pixel scale, no Arabic multiplier; e.g. `text.md` 13px, `text.base` 14px, `text.xl` 16px, `text.3xl` 22px, `text.kpi` 28px, `text.display` 32px, `text.code` 52px)
+  - `duration.*`, `ease.*`, `z.*` (`z.sticky` 30, `z.overlay` 90, `z.toast` 120, map internals 3/4/5), `shadow.*`, `layout.*` (`layout.content.max` 1240px, `layout.sidebar.width` 228px, `.collapsed` 64px, `layout.header.height` 56px, `.touch.target.min` 44px, `.page.padding` 20px 24px 40px, `.page.padding.mobile` 14px 12px 32px), `dashboard.*` (`kpi.padding` 14px 16px, `kpi.value` 28px, `breakdown.height` 260px), `map.*`, `scrollbar.*` map to `--<path-with-dashes>`.
 - Semantic and component tokens reference primitives with `var(--color-...)`, so changing a primitive updates every consumer.
-- Font families: `--font-latin`, `--font-arabic`, `--font-mono` mapped from `font.*` tokens.
+- Font families: `--font-ar` (`'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif`), `--font-en` (`'IBM Plex Sans','Segoe UI',Tahoma,sans-serif`), `--font-mono` mapped from `font.*` tokens; `html[lang="en"] body` switches to `--font-en`.
+- Breakpoints: `--breakpoint-compact: 980px` and `--breakpoint-mobile: 640px` used with max-width queries to match the prototype's desktop-first behavior (or `max-compact:`/`max-mobile:` custom variants defined in `theme.css`).
 
 ## shadcn/ui variables
 
@@ -26,11 +28,11 @@ shadcn/ui components consume CSS variables; keep them as **aliases** of semantic
 |---|---|
 | `--background` | `color.surface.subtle` |
 | `--foreground` | `color.text.primary` |
-| `--card`, `--popover` | `color.surface.raised` |
+| `--card`, `--popover` | `color.surface.raised` (`#FFFFFF`) |
 | `--card-foreground`, `--popover-foreground` | `color.text.primary` |
 | `--primary` | `color.action.primary` |
 | `--primary-foreground` | `color.text.inverse` |
-| `--secondary` | `color.secondary.50` (or secondary surface token) |
+| `--secondary` | `color.secondary.50` |
 | `--secondary-foreground` | `color.secondary.700` |
 | `--muted` | `color.surface.muted` |
 | `--muted-foreground` | `color.text.muted` |
@@ -39,26 +41,27 @@ shadcn/ui components consume CSS variables; keep them as **aliases** of semantic
 | `--destructive` | `color.action.destructive` |
 | `--destructive-foreground` | `color.text.inverse` |
 | `--border` | `color.border.default` |
-| `--input` | `color.border.strong` |
-| `--ring` | `color.focus.ring` |
-| `--radius` | `radius.md` |
+| `--input` | `color.border.default` (`#D5DBE3`) |
+| `--ring` | `color.focus.ring` (`#36566F`) |
+| `--radius` | `radius.md` (6px) |
 
-Component-level classes in `shared/ui/` use the Tailwind semantic utilities (`bg-background`, `text-foreground`, `border-input`, `ring-ring`, `bg-destructive`, etc.) and never raw hex values.
+Component-level classes in `shared/ui/` use the Tailwind semantic utilities (`bg-background`, `text-foreground`, `border-input`, `ring-ring`, `bg-destructive`, etc.) and never raw hex values. Prototype component classes (`.btn`, `.card`, `.modal`, `.table-wrap`, etc.) are implemented as shared primitives or component wrappers in `shared/ui/` with variants.
 
 ## Direction and RTL utilities
 
 - Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`, `border-s`, `border-e`) are preferred over physical `ml/mr/pl/pr/left/right`.
-- Directional icons use `rtl:rotate-180` utilities.
-- The language switch sets `dir` on `<html>`; no component sets its own `dir="ltr"`.
+- Directional icons use `rtl:rotate-180` utilities or the `.flip` class (`html[dir="rtl"] .flip { transform: scaleX(-1) }`).
+- The language switch sets `dir` on `<html>`; no component sets its own `dir="ltr"` or `dir="auto"` ([DS-023](README.md#ds-023), [DS-031](README.md#ds-031)).
 
 ## Status and component classes
 
-- Status badges use component tokens (`badge-bg-good`, `badge-fg-good`, etc.) exposed through utility classes or small `cva` variants in `shared/ui/badge.tsx`.
-- Map markers are styled with marker tokens (`color.map.marker.*`); CSS is scoped to the map container, which sets `isolation: isolate; z-index: 0`.
-- Scrollbar styles apply only to the `<main>` scroll container.
+- Status badges use component tokens (`badge-bg-good`, `badge-fg-good`, `badge-border-good`, etc.) exposed through utility classes or small `cva` variants in `shared/ui/badge.tsx`.
+- Map markers are styled with marker tokens (`color.map.marker.*`) and glyphs `✓`/`!`/`×`; CSS is scoped to the map container, which sets `isolation: isolate; z-index: 0`. Clusters use `color.map.cluster.*`.
+- Map chrome (legend, attribution, overlay top) uses the `z.map.*` tokens inside the map card context; dialogs and toasts use `z.overlay` 90 and `z.toast` 120.
+- Scrollbar styles apply only to the `<main>` scroll container (`scrollbar.size` 8px, full radius, `surface.subtle` track, `border.strong` thumb).
 
 ## Guardrails
 
 - Adding a token requires a new DS decision and an entry in both [tokens.md](tokens.md) and `theme.css`.
 - Do not create per-feature theme overrides; feature-specific visuals use shared components with variant props.
-- Before implementation, the current v1 `frontend/src/styles/theme.css` already reflects most values above; the implementation tasks reconcile it with approved tokens and add missing v2 tokens (map marker size, account status badge, dashboard/scrollbar tokens).
+- Before implementation, the current `frontend/src/styles/theme.css` reflects older values (for example 16px base type scale superseded by [DS-040](README.md#ds-040)); the parity tasks reconcile it with the approved [DS-040](README.md#ds-040) tokens and add missing tokens (prototype radius scale, headers, dashboard/breakdown, map marker/cluster, scrollbar, and z-index tokens).

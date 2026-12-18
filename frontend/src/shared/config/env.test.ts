@@ -1,4 +1,6 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
+import viteConfig from '../../../vite.config.ts'
 import viteConfigSource from '../../../vite.config.ts?raw'
 import { env } from './env'
 
@@ -89,5 +91,14 @@ describe('frontend environment configuration', () => {
         `unexpected backend secret reference: ${secretName}`,
       ).not.toContain(secretName)
     }
+  })
+
+  it('proxies /api dev requests to the local backend without rewriting the path', () => {
+    const apiProxy = viteConfig.server?.proxy?.['/api']
+    expect(apiProxy).toMatchObject({
+      target: 'http://localhost:3000',
+      changeOrigin: true,
+    })
+    expect(apiProxy).not.toHaveProperty('rewrite')
   })
 })

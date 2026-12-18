@@ -5,11 +5,13 @@
   "retry": "Try again",
   "cancel": "Cancel",
   "empty": "No categories yet. Add the first category to get started.",
+  "noDescription": "No description",
   "errorTitle": "Could not load categories",
   "errorMessage": "Something went wrong while loading the categories.",
   "range": "Showing {{from}}–{{to}} of {{total}}",
   "columns": {
-    "name": "Name",
+    "nameAr": "Arabic name",
+    "nameEn": "English name",
     "description": "Description",
     "createdAt": "Created",
     "actions": "Actions"
@@ -28,32 +30,34 @@
     "delete": "Delete"
   },
   "fields": {
-    "name": "Name",
-    "namePlaceholder": "e.g. Light poles",
+    "nameAr": "Arabic name",
+    "nameArPlaceholder": "e.g. أعمدة الإنارة",
+    "nameEn": "English name",
+    "nameEnPlaceholder": "e.g. Light poles",
     "description": "Description",
-    "descriptionPlaceholder": "Optional details about this category"
+    "descriptionPlaceholder": "Optional details about this category",
+    "namesHint": "Enter the Arabic and English names separately; they are not translated automatically.",
+    "descriptionHint": "Optional, up to 500 characters."
   },
   "create": {
     "title": "Add category",
-    "description": "Create a category for grouping assets.",
+    "description": "Create a category with separate Arabic and English names.",
     "submit": "Create category"
   },
   "edit": {
     "title": "Edit category",
-    "description": "Update this category's name or description.",
+    "description": "Update this category's Arabic and English names or its description.",
     "submit": "Save changes"
   },
   "delete": {
     "title": "Delete category?",
-    "description": "\"{{name}}\" will be permanently removed. Categories that still have assets cannot be deleted.",
+    "description": "\"{{name}}\" will be permanently deleted. A category still used by any asset, including a soft-deleted asset, cannot be deleted, and there is no force delete.",
     "confirm": "Delete"
   },
-  "validation": {
-    "nameRequired": "Name is required."
-  },
   "errors": {
-    "duplicateName": "A category with this name already exists.",
-    "inUse": "This category still has assets and cannot be deleted.",
+    "nameArTaken": "A category with this Arabic name already exists.",
+    "nameEnTaken": "A category with this English name already exists. English names are compared ignoring case and surrounding spaces.",
+    "inUse": "This category is still used by assets, including soft-deleted assets, and cannot be deleted.",
     "notFound": "The category no longer exists.",
     "generic": "Something went wrong. Try again."
   },

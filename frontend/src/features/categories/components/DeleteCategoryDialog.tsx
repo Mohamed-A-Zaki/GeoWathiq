@@ -1,5 +1,6 @@
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { getCurrentLanguage } from '@/shared/i18n'
 import { toast } from '@/shared/ui/toast'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
@@ -13,7 +14,7 @@ import {
 } from '@/shared/ui/alert-dialog'
 import { Button } from '@/shared/ui/button'
 import { useDeleteCategory } from '../api/useDeleteCategory'
-import { categoriesErrorKey } from '../errorMessages'
+import { categoriesErrorKey, type CategoriesErrorKey } from '../errorMessages'
 import type { Category } from '../types'
 
 interface DeleteCategoryDialogProps {
@@ -23,9 +24,10 @@ interface DeleteCategoryDialogProps {
 }
 
 /**
- * Destructive confirmation for category deletion. The server refuses with
- * `CATEGORY_IN_USE` when assets still reference the category (PRD-019), so the
- * dialog stays open and shows the refusal inline.
+ * Destructive confirmation for category deletion (PRD-019, DS-027). The copy
+ * explains that any asset, including a soft-deleted one, blocks deletion and
+ * that no force delete exists. The server's `CATEGORY_IN_USE` refusal is shown
+ * inline while the category stays listed.
  */
 export function DeleteCategoryDialog({
   open,
@@ -33,9 +35,34 @@ export function DeleteCategoryDialog({
   category,
 }: DeleteCategoryDialogProps) {
   const { t } = useTranslation('categories')
+  const { t: tValidation } = useTranslation('validation')
   const deleteCategory = useDeleteCategory()
+  const displayName =
+    getCurrentLanguage() === 'ar' ? category.nameAr : category.nameEn
 
   const errorKey = categoriesErrorKey(deleteCategory.error)
+
+  function errorText(key: CategoriesErrorKey): string {
+    switch (key) {
+      case 'CATEGORY_IN_USE':
+        return t('errors.inUse')
+      case 'CATEGORY_NOT_FOUND':
+        return t('errors.notFound')
+      case 'GENERIC':
+        return t('errors.generic')
+      default:
+        return tValidation(key)
+    }
+  }
+
+  function handleOpenChange(next: boolean) {
+    // Keep the confirmation and its refusal visible while deleting.
+    if (!next && deleteCategory.isPending) {
+      return
+    }
+
+    onOpenChange(next)
+  }
 
   function confirm() {
     deleteCategory.mutate(category.id, {
@@ -47,17 +74,17 @@ export function DeleteCategoryDialog({
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={handleOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('delete.title')}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t('delete.description', { name: category.name })}
+            {t('delete.description', { name: displayName })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         {errorKey ? (
           <Alert variant="error">
-            <AlertDescription>{t(`errors.${errorKey}`)}</AlertDescription>
+            <AlertDescription>{errorText(errorKey)}</AlertDescription>
           </Alert>
         ) : null}
         <AlertDialogFooter>

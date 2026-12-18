@@ -1,11 +1,11 @@
 # Product Design (v2) — approved visual package
 
-- **Status:** Approved — client / business owner written approval recorded 2026-12-16
+- **Status:** Approved — client / business owner written approval recorded 2026-12-16; visual-parity decision [DS-040](../design-system/README.md#ds-040) recorded by the technical owner on 2026-12-18
 - **Stage:** Product Design (independent stage after Business Analysis approval)
-- **Date:** 2026-12-16
+- **Date:** 2026-12-16; 2026-12-18 visual-parity addendum
 - **Baseline:** v2; v1 design archived at tag `v1-baseline`
 - **Business Analysis approval:** recorded 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md); the independent Product Design approval is recorded there separately.
-- **Inputs:** approved [PRDs](../prds/README.md), [Business Analysis](../BUSINESS-ANALYSIS.md), the frozen v1 prototype at the repository root, and the approved [design system](../design-system/README.md).
+- **Inputs:** approved [PRDs](../prds/README.md), [Business Analysis](../BUSINESS-ANALYSIS.md), the frozen v1 prototype at the repository root, the approved [design system](../design-system/README.md), and the 2026-12-18 visual-parity answer ([ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md)).
 
 ## Purpose
 
@@ -13,7 +13,7 @@ This package is the independent Product Design deliverable for the v2 correction
 
 ## Design direction
 
-The v1 visual identity is retained and evolved, not redesigned: Deep Saudi Green (`#176B52`) as the single primary action color, Slate Blue (`#36566F`) as secondary/focus, cool slate neutrals, IBM Plex Sans Arabic with IBM Plex Sans, sharp minimal radii, a border-first elevation style, and compact desktop density with comfortable touch targets. Arabic remains the default locale in RTL, English is a first-class LTR second locale, and the selected language persists. Every token value and component rule is recorded in the approved [design system](../design-system/README.md) (`DS-001` to `DS-039`, all `Approved`).
+The v1 visual identity is retained and evolved, not redesigned: Deep Saudi Green (`#176B52`) as the single primary action color, Slate Blue (`#36566F`) as secondary/focus, cool slate neutrals, IBM Plex Sans Arabic with IBM Plex Sans, sharp minimal radii, a border-first elevation style, and compact desktop density with comfortable touch targets. Arabic remains the default locale in RTL, English is a first-class LTR second locale, and the selected language persists. Every token value and component rule is recorded in the approved [design system](../design-system/README.md) (`DS-001` to `DS-040`, all `Approved`; `DS-011` type scale is superseded by `DS-040`). The 2026-12-18 visual-parity decision [DS-040](../design-system/README.md#ds-040) makes this HTML prototype the binding visual reference for all eight screens, excluding demo-only elements (see the addendum below).
 
 ## Impact analysis (v1 → v2)
 
@@ -56,6 +56,17 @@ Open [geo-wathiq-v2-prototype.html](prototype/geo-wathiq-v2-prototype.html) dire
 
 The prototype is a visual-review artifact only: data are local demo samples, controls simulate behavior, and no API or database connection exists.
 
+## Visual parity addendum (2026-12-18)
+
+On 2026-12-18 the technical owner chose Route A in writing ([ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md)), recorded as [DS-040](../design-system/README.md#ds-040). Confirmed scope wording: "الشكل والترتيب والألوان والـ Components فقط مع استثناء عناصر الديمو، صح؟"
+
+- **Binding visual reference:** the approved HTML prototype ([geo-wathiq-v2-prototype.html](prototype/geo-wathiq-v2-prototype.html)) defines layout, ordering, colors, and components for all eight screens (Sign in, Dashboard home, Asset registry list, Asset form, Interactive map, Categories, Accounts, Not-authorized) in Arabic and English at desktop (>980px), compact (≤980px), and mobile (≤640px) widths.
+- **Not changed by parity:** product behavior, security, permissions, endpoints, validation, and product copy remain governed by the approved PRDs and TDRs; where a shorter demo label differs from approved PRD copy, the PRD copy wins.
+- **Demo-only elements excluded:** role switcher, demo login buttons and demo error trigger, demo loading/error controls, prefilled demo credentials, demo state controls, demo footers (`login-foot`, `shell-foot`, `sidebar-footer`), `demo-note` alert, `display` demo toasts including the GPS demo toast, and the demo map hint (real Leaflet attribution replaces it).
+- **Ambiguity resolutions:** retain invisible 44px touch hit areas; toasts stay at least 5s (prototype demo uses 2800ms); PRD copy wins over shorter demo labels; [DS-023](../design-system/README.md#ds-023)/[DS-031](../design-system/README.md#ds-031) direction rules replace prototype `dir="auto"`/`dir="ltr"`; real Leaflet map plus GPS replaces illustrative SVG map and GPS demo toast; unused `.map-filter-floating` is not required; pagination is hidden only when empty and visible for non-empty lists; create-mode registration date shows the prototype hint; `home_scope` chips and viewer alerts are product copy.
+- **Design-system impact:** [DS-040](../design-system/README.md#ds-040) aligns token and component values in [tokens.md](../design-system/tokens.md) and the design-system files to the prototype; [DS-011](../design-system/README.md#ds-011) (1.25 scale on 16px base) is superseded by [DS-040](../design-system/README.md#ds-040); [DS-039](../design-system/README.md#ds-039) stays Approved (44px touch targets and non-blocking toasts; the prototype's centered full-width mobile dialog with 16px gutters is the visual reference). All other design decisions remain Approved.
+- **Planning only:** parity tasks [TASK-029](../tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md) to [TASK-035](../tasks/TASK-035-global-visual-check.md) were added and existing UI tasks received [DS-040](../design-system/README.md#ds-040) sources and parity acceptance criteria. They remain `Blocked`, features remain `Planning`, and no application code is changed, committed, or pushed by this addendum.
+
 ## Approved visual review checklist
 
 The written stage approval covers the package as submitted, including every area below:
@@ -72,7 +83,7 @@ The written stage approval covers the package as submitted, including every area
 
 ## Approval gate
 
-This Product Design package is **Approved** by the client / business owner through the written direction recorded on 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). All design-system decisions `DS-001` to `DS-039` are `Approved`. The approval was recorded separately from the technical owner's Engineering Planning approval; both stage approvals are now recorded and are not bypassed before any application code change. All 27 tasks' Q1 planning decisions were answered in writing on 2026-12-17 (option A, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)); [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md) and [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md) are `Ready` and the other 25 tasks remain `Blocked` until their dependencies are `Done`. No application code has started and the features remain `Planning`.
+This Product Design package is **Approved** by the client / business owner through the written direction recorded on 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). All design-system decisions `DS-001` to `DS-040` are `Approved` (`DS-001` to `DS-039` on 2026-12-16; [DS-040](../design-system/README.md#ds-040) on 2026-12-18, superseding the [DS-011](../design-system/README.md#ds-011) type scale). The 2026-12-16 approval was recorded separately from the technical owner's Engineering Planning approval; both stage approvals are now recorded and are not bypassed before any application code change. All 27 original tasks' Q1 planning decisions were answered in writing on 2026-12-17 (option A, [answers](../open-questions/ANSWERS-2026-12-17-tasks.md)); the 2026-12-18 visual-parity answer adds [TASK-029](../tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md) to [TASK-035](../tasks/TASK-035-global-visual-check.md) as `Blocked` pending explicit Q1 approval and their dependency gates ([tasks README](../tasks/README.md)). No task becomes `Ready` from the visual-parity planning answer alone, and the features remain `Planning`.
 
 ## Related deliverables
 

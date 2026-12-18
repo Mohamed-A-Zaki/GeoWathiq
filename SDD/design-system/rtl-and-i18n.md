@@ -10,7 +10,7 @@
 ## Direction rules
 
 - Layout uses CSS logical properties (`margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `border-inline-start`) so components work in both directions without duplicated CSS ([DS-018](README.md#ds-018)).
-- Page direction applies to all content, including data tokens, inputs, and the map container; no element hard-codes `dir="ltr"` ([DS-023](README.md#ds-023), [DS-031](README.md#ds-031)).
+- Page direction applies to all content, including data tokens, inputs, and the map container; no element hard-codes `dir="ltr"` ([DS-023](README.md#ds-023), [DS-031](README.md#ds-031)). The prototype's `dir="auto"` and `dir="ltr"` attributes are not adopted under [DS-040](README.md#ds-040): [DS-023](README.md#ds-023) and [DS-031](README.md#ds-031) direction rules win.
 - Directional icons (back arrow, chevrons, sign-in/out) mirror with `rtl:rotate-180`; direction-neutral icons do not.
 - Pagination previous/next follow reading order: “previous” is the start side of the active language.
 - If a token mixes scripts or punctuation (for example `AST-000123` or a date range), use Unicode bidi isolation (`<bdi>` or `unicode-bidi: isolate`) for that token only, never a forced page direction.

@@ -2,58 +2,62 @@
 
 ## Library ([DS-005](README.md#ds-005))
 
-Icons come from **Lucide** (`lucide-react`), 2px stroke (`icon.stroke.width`), round caps and joins. Do not mix icon libraries or hand-draw standard icons.
+Icons come from **Lucide** (`lucide-react`); no inline SVG copies of standard icons ([ARCH-024](../ARCHITECTURE.md#arch-024)). Values are aligned to the prototype under [DS-040](README.md#ds-040): stroke width `icon.stroke.width` **1.8**, round caps and joins, inheriting `currentColor`. Do not mix icon libraries or hand-draw standard icons. The prototype's inline `<symbol>` set (`shield, pin, grid, box, map, layers, users, logout, plus, search, edit, trash, check, x, chev-r, chev-l, globe, lock, user, camera, alert, info, refresh, arrow, key, power, note, sort, filter, menu, eye, gps, flag`) maps to the Lucide equivalents below.
 
 ## Sizes
 
-| Token | Size | Use |
+| Token / class | Size | Use |
 |---|---|---|
-| `icon.size.sm` | 16px | Inside badges, inputs, compact table actions |
-| `icon.size.md` | 20px | Buttons, navigation items, page header |
-| `icon.size.lg` | 24px | Empty states, dialog leading icon, mobile header |
+| `icon.size.sm` / `.icon-sm` | 16px | Inside badges, inputs, compact buttons, alert leading icon, legend markers |
+| `icon.size.md` / `.icon` | 18px | Default: buttons, navigation items, page header, quick cards, icon buttons, modal close |
+| `icon.size.lg` / `.icon-lg` | 22px | Empty state icon, not-authorized icon, brand/logo mark in brand panels |
 
 Icons inherit `currentColor` so contrast follows the text token of their context.
 
 ## Required icon set
 
-| Meaning | Lucide icon | Notes |
-|---|---|---|
-| Dashboard | `layout-dashboard` | Navigation |
-| Assets / registry | `package` or `boxes` | Navigation and empty state |
-| Map | `map` | Navigation |
-| Categories | `tags` | Navigation |
-| Accounts | `users` | Admin-only navigation |
-| Sign-in / sign-out | `log-in`, `log-out` | Mirror in RTL |
-| Language | `languages` | Language switch |
-| Search | `search` | Direction-neutral |
-| Filter | `sliders-horizontal` | Direction-neutral |
-| Add / create | `plus` | Direction-neutral |
-| Save | `check` | Leading icon on save buttons ([DS-027](README.md#ds-027)) |
-| Delete / soft delete | `trash-2` | Leading icon on destructive confirm buttons |
-| Back | `arrow-left` (mirrors) | Icon-only back control in shared page header; flips in RTL |
-| Previous / next page | `chevron-right` / `chevron-left` | Flip logically with reading direction |
-| Status Good | `circle-check` | Badge, legend, map marker glyph ([DS-007](README.md#ds-007)) |
-| Status Needs maintenance | `wrench` | Badge, legend, map marker glyph |
-| Status Out of service | `circle-x` | Badge, legend, map marker glyph |
-| Location pin / GPS | `map-pin`, `locate-fixed` | Asset form location picker |
-| Photo upload / remove | `image-plus`, `x` | Optional photo field |
-| Nearby warning | `triangle-alert` | Non-blocking warning alert |
-| Empty state | `inbox` | Lists and map with no matches |
-| Error | `circle-alert` | Inline error alert and toast |
-| Info | `info` | Informational alert |
-| Password reset | `key-round` | Separate explicit reset action |
-| Account status active/inactive | `circle-check`, `circle-minus` | Status badge with text |
+| Meaning | Prototype symbol | Lucide icon | Notes |
+|---|---|---|---|
+| Brand shield / logo | `shield` | `shield-check` or `shield` | Brand mark; same footprint in topbar and sign-in panel |
+| Dashboard | `grid` | `layout-grid` | Navigation and quick card |
+| Assets / registry | `box` | `package` / `boxes` | Navigation, quick card, empty state |
+| Map | `map` | `map` | Navigation and quick card |
+| Categories | `layers` | `layers` / `tags` | Navigation and quick card |
+| Accounts | `users` | `users` | Admin-only navigation and quick card |
+| Sign-out | `logout` | `log-out` | Icon button in topbar |
+| Sign-in | `lock` | `log-in` / `lock` | Sign-in page |
+| Language | `globe` | `languages` / `globe` | Language switch button |
+| Search | `search` | `search` | Filter bar and input icon |
+| Add / create | `plus` | `plus` | Direction-neutral |
+| Save | `check` | `check` | Leading icon on save buttons ([DS-027](README.md#ds-027)) |
+| Delete / close / remove | `trash`, `x` | `trash-2`, `x` | Delete confirm, dialog close, clear |
+| Edit | `edit` | `pencil` | Row action |
+| View details | `eye` | `eye` | Viewer row action and scope chip icon |
+| Back | `arrow` | `arrow-left` / `arrow-right` | Back link; mirrors logically in RTL |
+| Previous / next page | `chev-l`, `chev-r` | `chevron-left`, `chevron-right` | Logical previous/next; flip with reading direction |
+| Status Good | `check` | `check` | Badge and legend; map marker renders glyph `✓` |
+| Status Needs maintenance | `alert` | `triangle-alert` | Badge and legend; map marker renders glyph `!` |
+| Status Out of service | `x` | `circle-x` | Badge and legend; map marker renders glyph `×` |
+| Location pin / GPS | `pin`, `gps` | `map-pin`, `locate-fixed` | Asset form location picker and GPS shortcut |
+| Photo upload / camera | `camera` | `camera` / `image-plus` | Optional photo field |
+| Nearby warning | `alert` | `triangle-alert` | Non-blocking warning alert |
+| Info | `info` | `info` | Informational alert |
+| Error | `alert` | `circle-alert` | Inline error alert and toast |
+| Password reset | `key` | `key-round` | Separate explicit reset action |
+| Account status / toggle | `power` | `power` | Enable/disable account action; status badge uses good/inactive styles |
+| Sort | `sort` | `arrow-up-down` | Sortable table header |
+| Filter / menu / note / flag / layers / refresh | `filter`, `menu`, `note`, `flag`, `layers`, `refresh` | matching Lucide names | Secondary UI icons |
 
 ## Map markers ([DS-032](README.md#ds-032))
 
-Each map marker is a self-contained `divIcon` (no external marker image requests) using the marker token color, a white glyph from the table above, and a white 2px outline. Marker color is never the only cue: the glyph shape differs per status and a visible text legend explains all three. The selected marker enlarges slightly and receives a visible ring matching `color.focus.ring`.
+Each map marker is a self-contained `divIcon` (no external marker image requests) using the status marker token color, white glyph (`✓` good, `!` needs maintenance, `×` out of service, rendered as text at 11px/700 inside the 28px circle) and a 2px white border (`shadow.marker`). Marker color is never the only cue: the glyph differs per status and a visible text legend explains all three. The selected marker receives a 3px outline in `color.secondary.600` with 2px offset and hover scales to 1.12. Clusters are 40px minimum circles with count text 12px/800, 3px white border, primary-700 fill, hover scale 1.08, expanded state secondary-700, focus outline 3px `color.secondary.600` with offset 3px.
 
 ## RTL mirroring
 
-Mirror only directional icons (`arrow-left`, `chevron-*`, `log-in`/`log-out`, `undo`, `redo`, `list-ordered`). Do not mirror `search`, `filter`, `check`, `trash-2`, `plus`, `map-pin`, status glyphs, or brand marks. Mirroring uses `rtl:rotate-180` on the icon, never by swapping the semantic meaning.
+Mirror only directional icons (`arrow`, `chevron-*`, `log-in`/`log-out`, `undo`, `redo`, `list-ordered`) using `.flip` (`html[dir="rtl"] .flip { transform: scaleX(-1) }`) or Tailwind `rtl:rotate-180`, never by swapping the semantic meaning. Do not mirror `search`, `filter`, `check`, `trash-2`, `plus`, `map-pin`, status glyphs, or brand marks.
 
 ## Accessibility
 
 - Decorative icons beside a visible text label use `aria-hidden="true"`.
-- Icon-only buttons (header menu, back, language switch, close dialog) require a localized `aria-label` and a tooltip.
+- Icon-only buttons (topbar logout, dialog close, row actions, back link, map details close) require a localized `aria-label` and a tooltip.
 - Status is always readable as text; glyph+color are reinforcement.

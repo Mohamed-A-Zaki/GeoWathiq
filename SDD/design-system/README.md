@@ -1,11 +1,11 @@
 # GeoWathiq Design System (v2)
 
-- **Status:** Approved — client / business owner written approval recorded 2026-12-16
-- **Date:** 2026-12-16
+- **Status:** Approved — client / business owner written approval recorded 2026-12-16; visual-parity decision [DS-040](#ds-040) answered in writing by the technical owner on 2026-12-18
+- **Date:** 2026-12-16; 2026-12-18 for [DS-040](#ds-040)
 - **Baseline:** v2; evolves the v1 design system archived at tag `v1-baseline`
-- **Inputs:** approved [PRDs](../prds/README.md), approved [TDRs](../tdrs/README.md), the frozen v1 visual identity (`#176B52`, `#36566F`, IBM Plex fonts, sharp radii, RTL-first), and the [Product Design impact analysis](../product-design/README.md).
+- **Inputs:** approved [PRDs](../prds/README.md), approved [TDRs](../tdrs/README.md), the frozen v1 visual identity (`#176B52`, `#36566F`, IBM Plex fonts, sharp radii, RTL-first), the [Product Design impact analysis](../product-design/README.md), and the approved HTML prototype ([geo-wathiq-v2-prototype.html](../product-design/prototype/geo-wathiq-v2-prototype.html)).
 
-This folder is the contract between design intent and code. It contains Markdown only; values live in [tokens.md](tokens.md) and the runtime mapping lives in [framework-mapping.md](framework-mapping.md). Every design decision [DS-001](#ds-001) to [DS-039](#ds-039) is `Approved` by the client / business owner on 2026-12-16, recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). No application code change is made by that approval; implementation waits for `Ready` tasks.
+This folder is the contract between design intent and code. It contains Markdown only; values live in [tokens.md](tokens.md) and the runtime mapping lives in [framework-mapping.md](framework-mapping.md). Every design decision [DS-001](#ds-001) to [DS-039](#ds-039) is `Approved` by the client / business owner on 2026-12-16, recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). [DS-040](#ds-040) is `Approved` by the technical owner on 2026-12-18, recorded in [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md); [DS-011](#ds-011) is superseded by [DS-040](#ds-040). The approved HTML prototype is the binding visual reference for all eight screens, excluding demo-only elements. No application code change is made by these approvals; implementation waits for `Ready` tasks.
 
 ## Design principles
 
@@ -44,7 +44,7 @@ Conditional files: `motion.md`, `iconography.md`, and `rtl-and-i18n.md` all appl
 
 ## Decision log
 
-Every decision is `Approved` by the client / business owner on 2026-12-16 as part of the Product Design stage, recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). Where options were offered, the proposed option A was approved as submitted and marked ✅; the other offered options remain listed for traceability.
+Every decision [DS-001](#ds-001) to [DS-039](#ds-039) is `Approved` by the client / business owner on 2026-12-16 as part of the Product Design stage, recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md), and [DS-040](#ds-040) is `Approved` by the technical owner on 2026-12-18 ([answer](../open-questions/ANSWERS-2026-12-18-visual-parity.md)); [DS-011](#ds-011) is superseded by [DS-040](#ds-040). Where options were offered, the chosen option was marked ✅; the other offered options remain listed for traceability.
 
 | ID | Decision | Source | Status | Options offered | Related | Date |
 |---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Every decision is `Approved` by the client / business owner on 2026-12-16 as par
 | <a id="ds-008"></a>DS-008 | UI density is compact on desktop and comfortable on touch | Default | Approved | ✅ A Compact desktop and comfortable touch (approved); B comfortable everywhere; C spacious; D Not decided yet | [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-022](../prds/PRD-022-asset-search-and-filtering.md), [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) | 2026-12-16 |
 | <a id="ds-009"></a>DS-009 | Corner radius is sharp and minimal (2/4/6/8px scale) | Default | Approved | ✅ A Sharp minimal radius scale (approved); B medium/soft; C rounded; D Not decided yet | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-16 |
 | <a id="ds-010"></a>DS-010 | Fonts are IBM Plex Sans Arabic (Arabic) and IBM Plex Sans (Latin) | Stated | Approved | Provided in the brief (v1 typography retained); no options offered | [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md) | 2026-12-16 |
-| <a id="ds-011"></a>DS-011 | Type scale is 1.25 on a 16px base with Arabic line-height lifts | Default | Approved | ✅ A 1.25 scale on 16px with Arabic line-height lifts (approved); B 1.333 scale; C fixed pixel sizes; D Not decided yet | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-16 |
+| <a id="ds-011"></a>DS-011 | Type scale was 1.25 on a 16px base with Arabic line-height lifts | Default | Superseded by [DS-040](#ds-040) | ✅ A 1.25 scale on 16px with Arabic line-height lifts (approved 2026-12-16; superseded by [DS-040](#ds-040) fixed prototype scale); B 1.333 scale; C fixed pixel sizes; D Not decided yet | [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [DS-040](#ds-040) | 2026-12-16 |
 | <a id="ds-012"></a>DS-012 | Spacing base unit is 4px | Default | Approved | ✅ A 4px base unit (approved); B 8px base unit; C rem-based ad hoc spacing; D Not decided yet | [TDR-003](../tdrs/TDR-003-tailwind-v4.md) | 2026-12-16 |
 | <a id="ds-013"></a>DS-013 | Elevation is border-first with minimal shadows | Default | Approved | ✅ A Border-first with minimal shadows (approved); B shadow-heavy cards; C flat with no separation; D Not decided yet | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-16 |
 | <a id="ds-014"></a>DS-014 | Motion is minimal: 120 ms fast, 180 ms base, 240 ms slow, ease-out, respecting reduced motion | Default | Approved | ✅ A Minimal durations and reduced-motion support (approved); B longer decorative motion; C no transitions; D Not decided yet | [TDR-004](../tdrs/TDR-004-shadcn-ui.md) | 2026-12-16 |
@@ -87,10 +87,11 @@ Every decision is `Approved` by the client / business owner on 2026-12-16 as par
 | <a id="ds-037"></a>DS-037 | Shared list pattern: fixed 10-row pages, range line, numbered page buttons with ellipses, previous/next, and sortable column headers; controls follow reading direction | Derived | Approved | ✅ A Shared 10-row pagination and sorting pattern (approved); B page-size selector; C load-more without page numbers; D Not decided yet | [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md) | 2026-12-16 |
 | <a id="ds-038"></a>DS-038 | Each list and panel has explicit loading (skeleton), empty, and error states; errors use inline alerts with a retry action and Viewer read-only messaging where relevant | Derived | Approved | ✅ A Explicit skeleton, empty, and error states with retry (approved); B blank panel on empty/error; C toast-only errors; D Not decided yet | [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-007](../prds/PRD-007-unauthorized-access-handling.md), [PRD-026](../prds/PRD-026-map-search-and-filtering.md) | 2026-12-16 |
 | <a id="ds-039"></a>DS-039 | Dialogs are centered on desktop and full-width sheets on small screens; touch targets are at least 44px; toasts appear bottom-end without blocking actions | Default | Approved | ✅ A Centered desktop dialogs, mobile sheets, 44px targets, non-blocking toasts (approved); B side drawers only; C browser confirm/alert dialogs; D Not decided yet | [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md) | 2026-12-16 |
+| <a id="ds-040"></a>DS-040 | The approved HTML prototype is the binding visual reference for all eight screens in layout, ordering, colors, and components, excluding demo-only elements; design-system token and component values align to the prototype while approved PRDs and TDRs still govern behavior, security, permissions, endpoints, validation, and product copy | Written answer | Approved | ✅ A Route A: record visual parity as [DS-040](#ds-040) against the approved HTML prototype, add parity tasks for the remaining screens, and a global Visual Check (approved 2026-12-18); B keep the current design-system decisions without visual-parity tasks; C Not decided yet | [Product Design](../product-design/README.md), [Tasks](../tasks/README.md), [answer](../open-questions/ANSWERS-2026-12-18-visual-parity.md), supersedes [DS-011](#ds-011) | 2026-12-18 |
 
 ## Not approved (pending)
 
-None. All 39 design decisions `DS-001` to `DS-039` are `Approved` in the Product Design stage recorded 2026-12-16 in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md).
+None. All 40 design decisions `DS-001` to `DS-040` are `Approved`: `DS-001` to `DS-039` on 2026-12-16 in the Product Design stage ([APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)) and `DS-040` on 2026-12-18 ([ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md)); [DS-011](#ds-011) is superseded by [DS-040](#ds-040).
 
 ## Blocked
 
@@ -112,9 +113,10 @@ None. The earlier review items were approved with the design system package as p
 | Role landing redirects | v1 dashboard/role-specific landing | Remove: both roles land on dashboard home ([DS-033](#ds-033)) |
 | Asset form and map markers | v1 asset photo required, map direction handling | Adjust/New: optional photo, map pin picker with optional GPS, status glyph markers, 10 m warning alert ([DS-032](#ds-032), [DS-036](#ds-036)) |
 | Lists and states | v1 table and empty state | New/Adjust: explicit loading, empty, error, and read-only states for every list ([DS-037](#ds-037), [DS-038](#ds-038)) |
+| Visual parity with the approved prototype | v2 design-system tokens and component mappings | Adjust under [DS-040](#ds-040): exact prototype layout, ordering, colors, and components for all eight screens, excluding demo-only elements; [DS-040](#ds-040) supersedes [DS-011](#ds-011) |
 
 ## Governance
 
-- Every change is a new `DS-` decision; the old row is marked `Superseded by DS-0XX`, and affected files and tokens are updated.
+- Every change is a new `DS-` decision; the old row is marked `Superseded by DS-0XX`, and affected files and tokens are updated. There are 40 decisions: `DS-001` to `DS-039` approved 2026-12-16 and `DS-040` approved 2026-12-18; `DS-011` is superseded by `DS-040`.
 - `tokens.md` is the only place values are edited; other files reference names.
 - Design changes that need a product or technical decision are blocked on the relevant PRD/TDR instead of being assumed.

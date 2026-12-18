@@ -7,16 +7,10 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { BidiText } from '@/shared/components/layout/BidiText'
 import { SortableHeader } from '@/shared/components/list/SortableHeader'
+import { getCurrentLanguage } from '@/shared/i18n'
 import { formatDate } from '@/shared/i18n/formatters'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/shared/ui/table'
 import { Button } from '@/shared/ui/button'
 import {
   DropdownMenu,
@@ -25,9 +19,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shared/ui/dropdown-menu'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/shared/ui/table'
 import type { Category, CategorySortField, CategorySortOrder } from '../types'
-
-const SORT_FIELDS: readonly CategorySortField[] = ['name', 'createdAt']
 
 interface CategoriesTableProps {
   categories: Category[]
@@ -38,7 +38,12 @@ interface CategoriesTableProps {
   onDelete: (category: Category) => void
 }
 
-/** Read-only category table with per-row actions (PRD-015, PRD-016, PRD-036). */
+/**
+ * Bilingual category table (PRD-015, PRD-016, PRD-036, DS-035, DS-037). Both
+ * names are visible; the active-language name and the created date are the
+ * sortable columns. The description is visually truncated while its full text
+ * stays in the DOM for assistive technology.
+ */
 export function CategoriesTable({
   categories,
   sort,
@@ -48,19 +53,46 @@ export function CategoriesTable({
   onDelete,
 }: CategoriesTableProps) {
   const { t, i18n } = useTranslation('categories')
+  const activeNameColumn = getCurrentLanguage() === 'ar' ? 'nameAr' : 'nameEn'
 
   const columns = useMemo<ColumnDef<Category>[]>(
     () => [
       {
-        accessorKey: 'name',
-        header: () => (
-          <SortableHeader
-            label={t('columns.name')}
-            ariaLabel={t('sort.label', { column: t('columns.name') })}
-            active={sort === 'name'}
-            order={order}
-            onSort={() => onSort('name')}
-          />
+        accessorKey: 'nameAr',
+        header: () =>
+          activeNameColumn === 'nameAr' ? (
+            <SortableHeader
+              label={t('columns.nameAr')}
+              ariaLabel={t('sort.label', { column: t('columns.nameAr') })}
+              active={sort === 'name'}
+              order={order}
+              onSort={() => onSort('name')}
+            />
+          ) : (
+            t('columns.nameAr')
+          ),
+        cell: ({ getValue }) => (
+          <BidiText className="block text-start font-medium">
+            {getValue<string>()}
+          </BidiText>
+        ),
+      },
+      {
+        accessorKey: 'nameEn',
+        header: () =>
+          activeNameColumn === 'nameEn' ? (
+            <SortableHeader
+              label={t('columns.nameEn')}
+              ariaLabel={t('sort.label', { column: t('columns.nameEn') })}
+              active={sort === 'name'}
+              order={order}
+              onSort={() => onSort('name')}
+            />
+          ) : (
+            t('columns.nameEn')
+          ),
+        cell: ({ getValue }) => (
+          <BidiText className="block text-start">{getValue<string>()}</BidiText>
         ),
       },
       {
@@ -69,20 +101,34 @@ export function CategoriesTable({
         cell: ({ getValue }) => {
           const description = getValue<string | null>()
 
+          if (!description) {
+            return (
+              <span className="text-muted-foreground">
+                {t('noDescription')}
+              </span>
+            )
+          }
+
           return (
-            <span className="text-muted-foreground">{description ?? ''}</span>
+            <span
+              className="block max-w-[16rem] truncate text-muted-foreground"
+              title={description}
+            >
+              {description}
+            </span>
           )
         },
       },
       {
-        accessorKey: 'createdAt',
+        id: 'created_at',
+        accessorFn: (category) => category.createdAt,
         header: () => (
           <SortableHeader
             label={t('columns.createdAt')}
             ariaLabel={t('sort.label', { column: t('columns.createdAt') })}
-            active={sort === 'createdAt'}
+            active={sort === 'created_at'}
             order={order}
-            onSort={() => onSort('createdAt')}
+            onSort={() => onSort('created_at')}
           />
         ),
         cell: ({ getValue }) => (
@@ -103,7 +149,7 @@ export function CategoriesTable({
         ),
       },
     ],
-    [t, i18n.language, onEdit, onDelete, onSort, order, sort],
+    [t, i18n.language, activeNameColumn, onEdit, onDelete, onSort, order, sort],
   )
 
   // TanStack Table opts out of React Compiler memoization by design; its
@@ -122,7 +168,10 @@ export function CategoriesTable({
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
-                const sortField = sortFieldForColumn(header.column.id)
+                const sortField = sortFieldForColumn(
+                  header.column.id,
+                  activeNameColumn,
+                )
                 const ariaSort = sortField
                   ? sortField === sort
                     ? order === 'asc'
@@ -161,10 +210,19 @@ export function CategoriesTable({
   )
 }
 
-function sortFieldForColumn(columnId: string): CategorySortField | null {
-  return SORT_FIELDS.includes(columnId as CategorySortField)
-    ? (columnId as CategorySortField)
-    : null
+function sortFieldForColumn(
+  columnId: string,
+  activeNameColumn: 'nameAr' | 'nameEn',
+): CategorySortField | null {
+  if (columnId === 'created_at') {
+    return 'created_at'
+  }
+
+  if (columnId === activeNameColumn) {
+    return 'name'
+  }
+
+  return null
 }
 
 interface CategoryRowActionsProps {
@@ -179,9 +237,10 @@ function CategoryRowActions({
   onDelete,
 }: CategoryRowActionsProps) {
   const { t } = useTranslation('categories')
+  const currentLanguage = getCurrentLanguage()
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
