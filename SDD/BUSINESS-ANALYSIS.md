@@ -338,14 +338,14 @@ These are technical questions (TQ), not business gaps. The business principle is
 
 **Coverage:** complete at the business level. Every requirement in the original brief is mapped to an approved product record, and non-functional requirements, validation rules, input limits, performance, and security are covered.
 
-**Decisions:** all 38 business questions are answered and all 42 current PRDs are approved. No business question or PRD remains open. Technical questions and mechanisms are explicitly deferred to Engineering Planning.
+**Decisions:** all 38 business questions are answered and all 43 current PRDs are approved. No business question or PRD remains open. Technical questions and mechanisms are explicitly deferred to Engineering Planning.
 
 **Stage approval:** **Approved on 2026-12-16** by the business owner (delivered by the project owner in the OpenCode session). The approval is recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) with three implementation notes (N-01 to N-03). The approval covers the Business Analysis package and its 42 approved current PRDs; it does not approve the Engineering Planning package or implementation.
 
 **After approval:**
 - **Product Design** was approved on 2026-12-16 ([SDD/product-design/README.md](product-design/README.md), [design system](design-system/README.md), [approval record](open-questions/APPROVALS-2026-12-16.md)).
 - **Engineering Planning** was approved by the technical owner on 2026-12-16 ([SDD/engineering-plan/README.md](engineering-plan/README.md), [approval record](open-questions/APPROVALS-2026-12-16.md)); the engineering approval gates implementation.
-- The **v1 prototype remains frozen** until tasks are approved; no application code has been changed.
+- The **v1 prototype remains archived** at tag `v1-baseline`; implementation proceeds only through approved tasks, and 26 tasks are `Done`, [TASK-023](tasks/TASK-023-test-harness-and-measurement.md) and [TASK-029](tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md) are `Ready`, and 7 tasks are `Blocked` ([tasks/README.md](tasks/README.md)).
 - Implementation requires the approved tasks and their own gates; any scope addition needs a new recorded owner decision.
 
 **Approval record:**

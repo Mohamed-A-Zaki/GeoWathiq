@@ -5,7 +5,7 @@
 - **Feature:** None (project-wide)
 - **Kind:** Build
 - **Depends on:** [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](TASK-030-app-shell-visual-parity.md), [TASK-031](TASK-031-signin-and-not-authorized-visual-parity.md), [TASK-032](TASK-032-accounts-visual-parity.md), [TASK-033](TASK-033-categories-visual-parity.md), [TASK-034](TASK-034-map-foundation-visual-parity.md), [TASK-016](TASK-016-asset-form-frontend.md), [TASK-018](TASK-018-asset-location-picker-frontend.md), [TASK-019](TASK-019-map-page-filters-details.md), [TASK-025](TASK-025-asset-list-search-ui.md), [TASK-027](TASK-027-dashboard-home-frontend.md)
-- **Blocked by:** Q1 not approved: this task's Q1 is `Not decided yet` ([visual-parity answer](../open-questions/ANSWERS-2026-12-18-visual-parity.md)); dependencies not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](TASK-030-app-shell-visual-parity.md), [TASK-031](TASK-031-signin-and-not-authorized-visual-parity.md), [TASK-032](TASK-032-accounts-visual-parity.md), [TASK-033](TASK-033-categories-visual-parity.md), [TASK-034](TASK-034-map-foundation-visual-parity.md), [TASK-016](TASK-016-asset-form-frontend.md), [TASK-018](TASK-018-asset-location-picker-frontend.md), [TASK-019](TASK-019-map-page-filters-details.md), [TASK-025](TASK-025-asset-list-search-ui.md), [TASK-027](TASK-027-dashboard-home-frontend.md); clear when the technical owner records a written Q1 answer and every listed dependency is `Done`.
+- **Blocked by:** Dependencies not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](TASK-030-app-shell-visual-parity.md), [TASK-031](TASK-031-signin-and-not-authorized-visual-parity.md), [TASK-032](TASK-032-accounts-visual-parity.md), [TASK-033](TASK-033-categories-visual-parity.md), [TASK-034](TASK-034-map-foundation-visual-parity.md); clear when each listed dependency is `Done` (Q1 approved 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 - **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [TDR-015](../tdrs/TDR-015-leaflet-openstreetmap.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [DS-004](../design-system/README.md#ds-004), [DS-008](../design-system/README.md#ds-008), [DS-017](../design-system/README.md#ds-017), [DS-023](../design-system/README.md#ds-023), [DS-031](../design-system/README.md#ds-031), [DS-039](../design-system/README.md#ds-039), [DS-040](../design-system/README.md#ds-040)
 - **Touches:** e2e/visual, docs/testing/evidence/visual-parity
 - **Thread:** None
@@ -40,12 +40,11 @@ Execute the global Visual Check across all eight screens against the approved HT
 
 ## Blockers
 
-- Q1 not approved: [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md) records the visual-parity route only; this task's Q1 awaits the technical owner's written answer.
-- Dependencies not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](TASK-030-app-shell-visual-parity.md), [TASK-031](TASK-031-signin-and-not-authorized-visual-parity.md), [TASK-032](TASK-032-accounts-visual-parity.md), [TASK-033](TASK-033-categories-visual-parity.md), [TASK-034](TASK-034-map-foundation-visual-parity.md), [TASK-016](TASK-016-asset-form-frontend.md), [TASK-018](TASK-018-asset-location-picker-frontend.md), [TASK-019](TASK-019-map-page-filters-details.md), [TASK-025](TASK-025-asset-list-search-ui.md), [TASK-027](TASK-027-dashboard-home-frontend.md).
+- Dependencies not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](TASK-030-app-shell-visual-parity.md), [TASK-031](TASK-031-signin-and-not-authorized-visual-parity.md), [TASK-032](TASK-032-accounts-visual-parity.md), [TASK-033](TASK-033-categories-visual-parity.md), [TASK-034](TASK-034-map-foundation-visual-parity.md); each must become `Done` before this task can start (Q1 approved 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 
 ## Open questions
 
-- Should [TASK-035](TASK-035-global-visual-check.md) be executed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040)? : recommended: option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -53,11 +52,11 @@ Execute the global Visual Check across all eight screens against the approved HT
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040) | ✅ | |
+| A | Proceed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040) | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
 | C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen by the technical owner in writing on 2026-12-18 ([owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 
 ## Spec changes
 

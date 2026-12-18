@@ -1,11 +1,11 @@
 # TASK-029: Align design tokens and shared UI primitives with the approved prototype under DS-040
 
-- **Status:** Blocked
+- **Status:** Ready
 - **Date:** 2026-12-18
 - **Feature:** [FEAT-001](../features/FEAT-001-foundation-access.md)
 - **Kind:** Build
 - **Depends on:** [TASK-003](TASK-003-frontend-platform-foundation.md)
-- **Blocked by:** Q1 not approved: this task's Q1 is `Not decided yet` ([visual-parity answer](../open-questions/ANSWERS-2026-12-18-visual-parity.md)); clear when the technical owner records a written Q1 answer and [TASK-003](TASK-003-frontend-platform-foundation.md) is confirmed Done.
+- **Blocked by:** None
 - **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [ARCH-020](../ARCHITECTURE.md#arch-020), [ARCH-024](../ARCHITECTURE.md#arch-024), [ARCH-025](../ARCHITECTURE.md#arch-025), [DS-001](../design-system/README.md#ds-001), [DS-002](../design-system/README.md#ds-002), [DS-003](../design-system/README.md#ds-003), [DS-004](../design-system/README.md#ds-004), [DS-005](../design-system/README.md#ds-005), [DS-007](../design-system/README.md#ds-007), [DS-008](../design-system/README.md#ds-008), [DS-009](../design-system/README.md#ds-009), [DS-010](../design-system/README.md#ds-010), [DS-012](../design-system/README.md#ds-012), [DS-013](../design-system/README.md#ds-013), [DS-014](../design-system/README.md#ds-014), [DS-015](../design-system/README.md#ds-015), [DS-017](../design-system/README.md#ds-017), [DS-018](../design-system/README.md#ds-018), [DS-019](../design-system/README.md#ds-019), [DS-024](../design-system/README.md#ds-024), [DS-037](../design-system/README.md#ds-037), [DS-038](../design-system/README.md#ds-038), [DS-039](../design-system/README.md#ds-039), [DS-040](../design-system/README.md#ds-040)
 - **Touches:** frontend/src/styles/theme.css, frontend/src/shared/ui, frontend/src/shared/components
 - **Thread:** None
@@ -40,12 +40,11 @@ Align the runtime design tokens and shared UI primitives with the prototype-alig
 
 ## Blockers
 
-- Q1 not approved: [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md) records the visual-parity route only; this task's Q1 awaits the technical owner's written answer.
-- Dependency not Done: [TASK-003](TASK-003-frontend-platform-foundation.md).
+None.
 
 ## Open questions
 
-- Should [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md) be executed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040)? : recommended: option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -53,11 +52,11 @@ Align the runtime design tokens and shared UI primitives with the prototype-alig
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040) | ✅ | |
+| A | Proceed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040) | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
 | C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen by the technical owner in writing on 2026-12-18 ([owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 
 ## Spec changes
 

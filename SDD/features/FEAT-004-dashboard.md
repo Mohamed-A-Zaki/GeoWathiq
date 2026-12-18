@@ -1,8 +1,8 @@
 # FEAT-004: Dashboard
 
-- **Status:** Planning
+- **Status:** Building
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (final approved decisions recorded; Business Analysis, Engineering Planning, and Product Design / Design System stages approved; moved to Planning)
+- **Updated:** 2026-12-18 (task progress: 2 of 2 tasks Done; moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
 - **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md)
 - **Issue:** [#106](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/106)

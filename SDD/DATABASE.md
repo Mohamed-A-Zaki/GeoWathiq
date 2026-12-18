@@ -7,7 +7,7 @@
 - **Stage approval:** recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md) (Engineering Planning & Technical Specifications, technical owner, 2026-12-16). This approves the database design; Product Design and all DS decisions were approved separately on 2026-12-16, and no schema is implemented by either approval.
 
 ## Purpose and inputs
-This file defines the data model for GeoWathiq (جيو واثق): tables, fields, keys, relationships, constraints, indexes, and where each product rule is enforced. It follows the 42 approved PRDs and the approved TDRs. Every decision row below is `Approved` by the technical owner as recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md); nothing here is implemented yet.
+This file defines the data model for GeoWathiq (جيو واثق): tables, fields, keys, relationships, constraints, indexes, and where each product rule is enforced. It follows the 43 approved PRDs and the approved TDRs. Every decision row below is `Approved` by the technical owner as recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md); implementation is tracked per task in [tasks/README.md](tasks/README.md) (26 tasks are `Done`, [TASK-023](tasks/TASK-023-test-harness-and-measurement.md) and [TASK-029](tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md) are `Ready`, and 7 tasks are `Blocked`).
 
 ## Database at a glance
 - **Type and engine:** relational, PostgreSQL with the **PostGIS** extension ([TDR-008](tdrs/TDR-008-postgres-postgis.md)).

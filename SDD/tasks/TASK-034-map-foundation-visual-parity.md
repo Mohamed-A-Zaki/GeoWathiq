@@ -5,7 +5,7 @@
 - **Feature:** [FEAT-003](../features/FEAT-003-geo-map.md)
 - **Kind:** Build
 - **Depends on:** [TASK-017](TASK-017-map-foundation-markers-clustering.md), [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md)
-- **Blocked by:** Q1 not approved: this task's Q1 is `Not decided yet` ([visual-parity answer](../open-questions/ANSWERS-2026-12-18-visual-parity.md)); dependency not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md); clear when the technical owner records a written Q1 answer and [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md) is `Done`.
+- **Blocked by:** Dependencies not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md); clear when each listed dependency is `Done` (Q1 approved 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 - **Sources:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-014](../prds/PRD-014-asset-statuses.md), [PRD-024](../prds/PRD-024-map-assets-by-status.md), [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-015](../tdrs/TDR-015-leaflet-openstreetmap.md), [ARCH-025](../ARCHITECTURE.md#arch-025), [ARCH-043](../ARCHITECTURE.md#arch-043), [DS-005](../design-system/README.md#ds-005), [DS-007](../design-system/README.md#ds-007), [DS-009](../design-system/README.md#ds-009), [DS-010](../design-system/README.md#ds-010), [DS-012](../design-system/README.md#ds-012), [DS-013](../design-system/README.md#ds-013), [DS-014](../design-system/README.md#ds-014), [DS-017](../design-system/README.md#ds-017), [DS-018](../design-system/README.md#ds-018), [DS-024](../design-system/README.md#ds-024), [DS-031](../design-system/README.md#ds-031), [DS-032](../design-system/README.md#ds-032), [DS-039](../design-system/README.md#ds-039), [DS-040](../design-system/README.md#ds-040)
 - **Touches:** frontend/src/features/map/components, frontend/src/features/map/styles, frontend/src/features/map/lib
 - **Thread:** None
@@ -40,12 +40,11 @@ Bring the reusable Leaflet map foundation (canvas card, status markers, cluster 
 
 ## Blockers
 
-- Q1 not approved: [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md) records the visual-parity route only; this task's Q1 awaits the technical owner's written answer.
-- Dependency not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md).
+- Dependencies not Done: [TASK-029](TASK-029-design-tokens-and-shared-primitives-visual-parity.md); each must become `Done` before this task can start (Q1 approved 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 
 ## Open questions
 
-- Should [TASK-034](TASK-034-map-foundation-visual-parity.md) be executed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040)? : recommended: option A (see Planning decisions)
+None
 
 ## Planning decisions
 
@@ -53,11 +52,11 @@ Bring the reusable Leaflet map foundation (canvas card, status markers, cluster 
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Proceed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040) | ✅ | |
+| A | Proceed as planned in the approved visual-parity plan under [DS-040](../design-system/README.md#ds-040) | ✅ | ✅ |
 | B | Request changes to the plan before approval | | |
 | C | Not decided yet | | |
 
-**Outcome:** Not approved: Not decided yet; recommended option A.
+**Outcome:** Approved: option A chosen by the technical owner in writing on 2026-12-18 ([owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md)).
 
 ## Spec changes
 
