@@ -1,6 +1,6 @@
 {
-  "title": "Assets",
-  "subtitle": "Browse, search, and manage the asset registry.",
+  "title": "Asset registry",
+  "subtitle": "Search and filter registered assets by name, number, category, status, or registration date",
   "add": "Add asset",
   "retry": "Try again",
   "cancel": "Cancel",
@@ -15,30 +15,30 @@
   "tableCaption": "Asset list",
   "columns": {
     "assetNumber": "Asset number",
-    "name": "Name",
+    "name": "Asset name",
     "category": "Category",
     "status": "Status",
-    "createdAt": "Registered",
+    "createdAt": "Registration date",
     "actions": "Actions"
   },
   "actions": {
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "viewDetails": "View details"
   },
   "sort": {
     "label": "Sort by {{column}}"
   },
   "pagination": {
     "label": "Asset list pages",
-    "previous": "Previous page",
-    "next": "Next page",
+    "previous": "Previous",
+    "next": "Next",
     "goToPage": "Go to page {{page}}"
   },
   "delete": {
     "title": "Delete asset?",
-    "description": "\"{{name}}\" will be permanently removed. This action cannot be undone.",
-    "reference": "Asset number",
-    "confirm": "Delete",
+    "body": "The asset will disappear from the registry, search, map, and dashboard. It is retained in the database with its photo and is not auto-purged; no restore function exists.",
+    "confirm": "Delete asset",
     "errorTitle": "Could not delete the asset",
     "errors": {
       "notFound": "The asset no longer exists.",
@@ -126,6 +126,30 @@
     }
   },
   "toast": {
-    "deleted": "Asset deleted."
+    "deleted": "Asset deleted (retained, no restore)"
+  },
+  "close": "Close",
+  "emptyTitle": "No assets yet",
+  "photo": "Photo",
+  "notes": "Notes",
+  "viewerReadonly": "Read-only mode: adding, editing, and deleting assets is disabled.",
+  "noResults": {
+    "title": "No matching assets",
+    "body": "Try adjusting your search or filters, or clear them to see all assets."
+  },
+  "filters": {
+    "label": "Asset filters",
+    "searchLabel": "Search by asset name or number...",
+    "searchPlaceholder": "Search by asset name or number...",
+    "category": "Category",
+    "status": "Status",
+    "from": "Registration from",
+    "to": "Registration to",
+    "all": "All",
+    "clear": "Clear filters",
+    "dateErrors": {
+      "invalidDate": "Enter a valid date.",
+      "invalidRange": "Registration from must be on or before registration to."
+    }
   }
 }

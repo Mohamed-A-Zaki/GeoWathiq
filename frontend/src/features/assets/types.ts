@@ -7,7 +7,11 @@ export interface AssetLocation {
   lng: number
 }
 
-/** An asset as returned by the details and mutation endpoints (PRD-013). */
+/**
+ * An asset as returned by the details and mutation endpoints (PRD-013),
+ * normalized from the API category summary and `latitude`/`longitude`
+ * location into the frontend `categoryId` and `{ lat, lng }` shapes.
+ */
 export interface Asset {
   id: string
   assetNumber: string
@@ -15,8 +19,9 @@ export interface Asset {
   categoryId: string
   status: AssetStatus
   location: AssetLocation
-  photoPath: string
-  photoUrl: string
+  /** Legacy storage path kept optional for existing list/map fixtures. */
+  photoPath?: string | null
+  photoUrl: string | null
   notes: string | null
   createdByUserId: string
   createdAt: string
@@ -83,22 +88,37 @@ export interface NearbyAssetParams {
   excludeId?: string
 }
 
-/** The fields the form sends when creating an asset (PRD-013, PRD-020). */
+/**
+ * The fields the form sends when creating an asset (PRD-013, PRD-020). The
+ * photo is optional; when present the request is multipart, otherwise JSON.
+ */
 export interface CreateAssetPayload {
   name: string
   categoryId: string
   status?: AssetStatus
   location: AssetLocation
   notes?: string | null
-  photo: File
+  photo?: File | null
 }
 
-/** The fields the form sends when editing an asset; the photo is optional. */
+/**
+ * The editable asset fields sent by `PATCH /assets/:id` (PRD-013, PRD-038).
+ * Automatic fields (`assetNumber`, `createdAt`) are never part of the payload.
+ */
 export interface UpdateAssetPayload {
   name?: string
   categoryId?: string
   status?: AssetStatus
   location?: AssetLocation
   notes?: string | null
-  photo?: File
 }
+
+/** The new single photo attached or replaced through its own endpoint. */
+export interface AssetPhotoPayload {
+  id: string
+  photo: File
+}
+
+/** The form fields that can receive localized validation errors. */
+export type AssetFormField =
+  'name' | 'categoryId' | 'status' | 'location' | 'photo' | 'notes'

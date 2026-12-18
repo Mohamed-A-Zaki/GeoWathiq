@@ -36,6 +36,13 @@ export interface PaginationControlsProps {
   /** Range line values; hidden when omitted or when there is no data. */
   range?: PaginationRange | null
   className?: string
+  /**
+   * `bar` renders the DS-040 asset registry pagination bar (range and
+   * controls on one wrapping row, labeled previous/next buttons).
+   */
+  variant?: 'default' | 'bar'
+  /** Keeps the navigation visible even when there is only one non-empty page. */
+  showNavigationWhenSinglePage?: boolean
 }
 
 /**
@@ -50,6 +57,8 @@ export function PaginationControls({
   labels,
   range,
   className,
+  variant = 'default',
+  showNavigationWhenSinglePage = false,
 }: PaginationControlsProps) {
   const language = getCurrentLanguage()
   const isRtl = language === 'ar'
@@ -66,71 +75,136 @@ export function PaginationControls({
     range !== null &&
     range.total > 0 &&
     range.to >= range.from
+  const isBar = variant === 'bar'
+  const showNavigation = pageCount > 1 || showNavigationWhenSinglePage
+  const rangeLine = showRange ? (
+    <p
+      className={
+        isBar
+          ? 'text-[12px] text-[var(--color-text-muted)]'
+          : 'text-sm text-muted-foreground'
+      }
+      aria-live="polite"
+    >
+      {formatRange({
+        from: formatNumber(range.from, undefined, language),
+        to: formatNumber(range.to, undefined, language),
+        total: formatNumber(range.total, undefined, language),
+      })}
+    </p>
+  ) : null
+
+  const previousIcon = <PreviousIcon aria-hidden="true" />
+  const nextIcon = <NextIcon aria-hidden="true" />
+
+  const navigation = showNavigation ? (
+    <Pagination aria-label={labels.label}>
+      <PaginationContent className={isBar ? 'justify-end gap-1' : undefined}>
+        <PaginationItem>
+          {isBar ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-[30px] border-[var(--color-border-default)] px-2.5 text-[12.5px]"
+              aria-label={labels.previous}
+              disabled={page <= 1}
+              onClick={() => onPageChange(page - 1)}
+            >
+              {previousIcon}
+              <span>{labels.previous}</span>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={labels.previous}
+              disabled={page <= 1}
+              onClick={() => onPageChange(page - 1)}
+            >
+              {previousIcon}
+            </Button>
+          )}
+        </PaginationItem>
+
+        {pageItems(page, pageCount).map((item, index) =>
+          item === 'ellipsis' ? (
+            <PaginationItem key={`ellipsis-${index}`}>
+              <PaginationEllipsis label={morePagesLabel} />
+            </PaginationItem>
+          ) : (
+            <PaginationItem key={item}>
+              <Button
+                type="button"
+                variant={
+                  item === page ? (isBar ? 'default' : 'outline') : 'ghost'
+                }
+                size={isBar ? 'icon-sm' : 'icon'}
+                className={
+                  isBar
+                    ? 'h-[30px] w-[30px] rounded-[var(--radius-sm)] text-[12.5px]'
+                    : undefined
+                }
+                aria-current={item === page ? 'page' : undefined}
+                aria-label={labels.goToPage(item)}
+                onClick={() => onPageChange(item)}
+              >
+                {formatNumber(item, undefined, language)}
+              </Button>
+            </PaginationItem>
+          ),
+        )}
+
+        <PaginationItem>
+          {isBar ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-[30px] border-[var(--color-border-default)] px-2.5 text-[12.5px]"
+              aria-label={labels.next}
+              disabled={page >= pageCount}
+              onClick={() => onPageChange(page + 1)}
+            >
+              <span>{labels.next}</span>
+              {nextIcon}
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={labels.next}
+              disabled={page >= pageCount}
+              onClick={() => onPageChange(page + 1)}
+            >
+              {nextIcon}
+            </Button>
+          )}
+        </PaginationItem>
+      </PaginationContent>
+    </Pagination>
+  ) : null
+
+  if (isBar) {
+    return (
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--color-border-default)] px-3.5 py-2.5',
+          className,
+        )}
+      >
+        {rangeLine}
+        {navigation}
+      </div>
+    )
+  }
 
   return (
     <div className={cn('flex flex-col gap-3', className)}>
-      {showRange ? (
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {formatRange({
-            from: formatNumber(range.from, undefined, language),
-            to: formatNumber(range.to, undefined, language),
-            total: formatNumber(range.total, undefined, language),
-          })}
-        </p>
-      ) : null}
-
-      {pageCount > 1 ? (
-        <Pagination aria-label={labels.label}>
-          <PaginationContent>
-            <PaginationItem>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={labels.previous}
-                disabled={page <= 1}
-                onClick={() => onPageChange(page - 1)}
-              >
-                <PreviousIcon aria-hidden="true" />
-              </Button>
-            </PaginationItem>
-
-            {pageItems(page, pageCount).map((item, index) =>
-              item === 'ellipsis' ? (
-                <PaginationItem key={`ellipsis-${index}`}>
-                  <PaginationEllipsis label={morePagesLabel} />
-                </PaginationItem>
-              ) : (
-                <PaginationItem key={item}>
-                  <Button
-                    type="button"
-                    variant={item === page ? 'outline' : 'ghost'}
-                    size="icon"
-                    aria-current={item === page ? 'page' : undefined}
-                    aria-label={labels.goToPage(item)}
-                    onClick={() => onPageChange(item)}
-                  >
-                    {formatNumber(item, undefined, language)}
-                  </Button>
-                </PaginationItem>
-              ),
-            )}
-
-            <PaginationItem>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={labels.next}
-                disabled={page >= pageCount}
-                onClick={() => onPageChange(page + 1)}
-              >
-                <NextIcon aria-hidden="true" />
-              </Button>
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      ) : null}
+      {rangeLine}
+      {navigation}
     </div>
   )
 }
