@@ -4,8 +4,9 @@ export type DashboardAssetStatus =
 
 /** The asset count for one category, shown even when it is 0 (PRD-030). */
 export interface DashboardCategoryCount {
-  id: string
-  name: string
+  categoryId: string
+  nameAr: string
+  nameEn: string
   count: number
 }
 

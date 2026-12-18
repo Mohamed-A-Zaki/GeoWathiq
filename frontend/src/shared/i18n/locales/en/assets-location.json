@@ -1,0 +1,33 @@
+{
+  "location": {
+    "title": "Location",
+    "errors": {
+      "LOCATION_REQUIRED": "Location is required.",
+      "LOCATION_OUTSIDE_KSA": "Location must be inside Saudi Arabia."
+    },
+    "hint": "Click the map to set the asset location inside Saudi Arabia",
+    "help": "Click the map or drag the pin to set the location, or enter the coordinates.",
+    "mapLabel": "Asset location map",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "latitudePlaceholder": "24.7136",
+    "longitudePlaceholder": "46.6753",
+    "emptyValue": "—",
+    "gps": {
+      "use": "Use current location (GPS)",
+      "locating": "Getting your current location…",
+      "denied": "Location permission was denied. You can still place the pin or enter coordinates manually.",
+      "unavailable": "Your current location is unavailable. You can still place the pin or enter coordinates manually.",
+      "timeout": "Getting your current location timed out. You can still place the pin or enter coordinates manually."
+    }
+  },
+  "nearby": {
+    "title": "Warning: nearby asset in the same category",
+    "description": "{{count}} asset(s) in the same category are within {{distance}} m. You can still save.",
+    "distance": "{{distance}} m",
+    "empty": "No same-category assets within 10 metres",
+    "idle": "Select a category and place the location on the map to check for nearby assets.",
+    "checking": "Checking for nearby same-category assets…",
+    "error": "Could not check nearby assets. You can still save."
+  }
+}

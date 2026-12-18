@@ -1,29 +1,49 @@
 {
-  "title": "Dashboard",
-  "subtitle": "Asset inventory indicators at a glance.",
-  "welcome": "Welcome, {{name}}.",
+  "welcome": "Welcome, {{name}}",
+  "welcomeSub": "A quick view of your registered assets today",
+  "homeScope": "Shared by System Admin and Viewer",
   "quickLinksTitle": "Quick access",
+  "quick": {
+    "assets": {
+      "title": "Asset registry",
+      "description": "Search and filter registered assets by name, number, category, status, or registration date"
+    },
+    "map": {
+      "title": "Open map",
+      "description": "Browse assets by status"
+    },
+    "categories": {
+      "title": "Manage categories",
+      "description": "Arabic and English names"
+    },
+    "accounts": {
+      "title": "Manage accounts",
+      "description": "Create, edit, and disable accounts"
+    }
+  },
   "loading": "Loading dashboard",
   "empty": "No assets are registered yet. Every category and status is shown with 0.",
   "errorTitle": "Could not load the dashboard",
   "errorMessage": "Something went wrong while loading the indicators.",
   "retry": "Try again",
-  "total": "Total assets",
-  "byStatus": {
-    "title": "Assets by status",
-    "description": "Every status is listed, including statuses with no assets.",
-    "tableCaption": "Exact asset counts by status",
-    "labelColumn": "Status",
-    "countColumn": "Assets"
+  "kpi": {
+    "total": "Total assets",
+    "totalNote": "All statuses, excluding deleted",
+    "goodNote": "Default status for a new asset"
   },
   "byCategory": {
     "title": "Assets by category",
-    "description": "Every category is listed, including categories with no assets.",
+    "meta": "All categories, including zero counts",
+    "viewAll": "View all",
     "tableCaption": "Exact asset counts by category",
     "labelColumn": "Category",
-    "countColumn": "Assets",
-    "other": "Other",
-    "showTable": "Show exact counts",
-    "hideTable": "Hide exact counts"
+    "countColumn": "Asset count"
+  },
+  "byStatus": {
+    "title": "Assets by status",
+    "meta": "All three statuses always shown",
+    "tableCaption": "Exact asset counts by status",
+    "labelColumn": "Status",
+    "countColumn": "Asset count"
   }
 }

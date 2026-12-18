@@ -1,6 +1,7 @@
 import i18n, { type InitOptions } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import arAssets from './locales/ar/assets.json'
+import arAssetsLocation from './locales/ar/assets-location.json'
 import arAuth from './locales/ar/auth.json'
 import arCategories from './locales/ar/categories.json'
 import arCommon from './locales/ar/common.json'
@@ -10,6 +11,7 @@ import arShell from './locales/ar/shell.json'
 import arUsers from './locales/ar/users.json'
 import arValidation from './locales/ar/validation.json'
 import enAssets from './locales/en/assets.json'
+import enAssetsLocation from './locales/en/assets-location.json'
 import enAuth from './locales/en/auth.json'
 import enCategories from './locales/en/categories.json'
 import enCommon from './locales/en/common.json'
@@ -36,6 +38,7 @@ export const resources = {
     auth: arAuth,
     categories: arCategories,
     assets: arAssets,
+    'assets-location': arAssetsLocation,
     map: arMap,
     dashboard: arDashboard,
     shell: arShell,
@@ -47,6 +50,7 @@ export const resources = {
     auth: enAuth,
     categories: enCategories,
     assets: enAssets,
+    'assets-location': enAssetsLocation,
     map: enMap,
     dashboard: enDashboard,
     shell: enShell,
@@ -138,6 +142,7 @@ void i18n.use(initReactI18next).init({
     'auth',
     'categories',
     'assets',
+    'assets-location',
     'map',
     'dashboard',
     'shell',
