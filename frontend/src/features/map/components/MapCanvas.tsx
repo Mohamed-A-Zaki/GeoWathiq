@@ -33,6 +33,8 @@ function MapRegion({ describedBy, label }: MapRegionProps) {
 export interface MapCanvasProps {
   assets: readonly AssetMapPoint[]
   onSelect: (assetId: string) => void
+  /** Highlighted marker id; supplied by the Map page selection state. */
+  selectedAssetId?: string | null
   className?: string
 }
 
@@ -43,7 +45,12 @@ export interface MapCanvasProps {
  * and explicitly opts the geographic surface out of RTL mirroring without
  * hard-coding `dir="ltr"` (DS-031).
  */
-export function MapCanvas({ assets, onSelect, className }: MapCanvasProps) {
+export function MapCanvas({
+  assets,
+  onSelect,
+  selectedAssetId = null,
+  className,
+}: MapCanvasProps) {
   const { t } = useTranslation('map')
   const legendId = useId()
   const config = loadMapConfig()
@@ -58,7 +65,11 @@ export function MapCanvas({ assets, onSelect, className }: MapCanvasProps) {
         attributionControl
       >
         <TileLayer url={config.tileUrl} attribution={config.tileAttribution} />
-        <MarkerLayer assets={assets} onSelect={onSelect} />
+        <MarkerLayer
+          assets={assets}
+          onSelect={onSelect}
+          selectedAssetId={selectedAssetId}
+        />
         <MapRegion describedBy={legendId} label={t('mapLabel')} />
       </MapContainer>
       <MapLegend id={legendId} className="geo-map-legend--overlay" />

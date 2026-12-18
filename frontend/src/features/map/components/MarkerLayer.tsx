@@ -8,6 +8,8 @@ export interface MarkerLayerProps {
   assets: readonly AssetMapPoint[]
   /** Called with the selected asset id; the layer stays strictly read-only. */
   onSelect: (assetId: string) => void
+  /** Highlighted marker id; the marker stays highlighted across cluster expansion. */
+  selectedAssetId?: string | null
 }
 
 /**
@@ -15,7 +17,11 @@ export interface MarkerLayerProps {
  * Leaflet marker-cluster lifecycle lives in `cluster.ts`; this component
  * supplies localized labels and selection handling.
  */
-export function MarkerLayer({ assets, onSelect }: MarkerLayerProps) {
+export function MarkerLayer({
+  assets,
+  onSelect,
+  selectedAssetId = null,
+}: MarkerLayerProps) {
   const { t, i18n } = useTranslation('map')
   const language = i18n.resolvedLanguage ?? i18n.language
 
@@ -42,6 +48,7 @@ export function MarkerLayer({ assets, onSelect }: MarkerLayerProps) {
     getMarkerLabel,
     getClusterLabel,
     onSelect,
+    selectedAssetId,
   })
 
   return null

@@ -1,1 +1,1 @@
-export { MapPage } from './pages/MapPage'
+export { MapPage } from './pages/map-page'

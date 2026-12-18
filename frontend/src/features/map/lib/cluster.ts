@@ -11,6 +11,19 @@ export interface MarkerClusterLayerOptions {
   readonly getMarkerLabel: (asset: AssetMapPoint) => string
   readonly getClusterLabel: (count: number) => string
   readonly onSelect: (assetId: string) => void
+  /** Highlighted marker id; selection changes never rebuild the cluster group. */
+  readonly selectedAssetId?: string | null
+}
+
+const SELECTED_MARKER_CLASS = 'geo-map-marker--selected'
+
+function setMarkerSelectedState(element: HTMLElement, selected: boolean): void {
+  element.classList.toggle(SELECTED_MARKER_CLASS, selected)
+  if (selected) {
+    element.setAttribute('aria-current', 'true')
+  } else {
+    element.removeAttribute('aria-current')
+  }
 }
 
 interface MarkerBinding {
@@ -33,15 +46,28 @@ export function useMarkerClusterGroup({
   getMarkerLabel,
   getClusterLabel,
   onSelect,
+  selectedAssetId = null,
 }: MarkerClusterLayerOptions): void {
   const map = useMap()
-  const callbacksRef = useRef({ getMarkerLabel, getClusterLabel, onSelect })
+  const callbacksRef = useRef({
+    getMarkerLabel,
+    getClusterLabel,
+    onSelect,
+    selectedAssetId,
+  })
+  const markersByIdRef = useRef(new Map<string, L.Marker>())
 
   useEffect(() => {
-    callbacksRef.current = { getMarkerLabel, getClusterLabel, onSelect }
+    callbacksRef.current = {
+      getMarkerLabel,
+      getClusterLabel,
+      onSelect,
+      selectedAssetId,
+    }
   })
 
   useEffect(() => {
+    const markersById = markersByIdRef.current
     const group = L.markerClusterGroup({
       // Deterministic, synchronous rendering keeps zoom expansion, cleanup,
       // and tests free of pending chunk/animation timers; Leaflet's own map
@@ -97,6 +123,10 @@ export function useMarkerClusterGroup({
         element.setAttribute('aria-label', label)
         element.setAttribute('title', label)
         element.addEventListener('keydown', handleKeyDown)
+        setMarkerSelectedState(
+          element,
+          callbacksRef.current.selectedAssetId === asset.id,
+        )
       }
 
       const onClick = () => {
@@ -115,6 +145,7 @@ export function useMarkerClusterGroup({
         onRemove: detachElement,
       })
       markers.push(marker)
+      markersById.set(asset.id, marker)
     }
 
     group.addLayers(markers)
@@ -128,6 +159,8 @@ export function useMarkerClusterGroup({
         binding.marker.off('click', binding.onClick)
       }
 
+      markersById.clear()
+
       if (map.hasLayer(group)) {
         map.removeLayer(group)
       }
@@ -136,4 +169,14 @@ export function useMarkerClusterGroup({
       group.off()
     }
   }, [assets, language, map])
+
+  // Selection only toggles marker classes and never rebuilds the cluster group.
+  useEffect(() => {
+    for (const [assetId, marker] of markersByIdRef.current) {
+      const element = marker.getElement()
+      if (element) {
+        setMarkerSelectedState(element, selectedAssetId === assetId)
+      }
+    }
+  }, [selectedAssetId, assets, language])
 }

@@ -1,0 +1,36 @@
+{
+  "title": "Asset map",
+  "subtitle": "All non-deleted assets distinguished by color and glyph by status. Select a marker to view details.",
+  "scope": "Shared by System Admin and Viewer",
+  "loading": "Loading assets",
+  "loadErrorTitle": "Assets could not be loaded",
+  "loadErrorMessage": "Check your connection and try again. Applied filters are kept.",
+  "retry": "Try again",
+  "emptyTitle": "No matching assets on the map",
+  "emptyBody": "Adjust your search or filters to show assets.",
+  "clearFilters": "Clear filters",
+  "results": "{{count}} assets on the map",
+  "mapConfigError": "The map is not configured. Set the map tile configuration and reload the page.",
+  "selectedAnnouncement": "{{number}} — {{name}} selected.",
+  "details": {
+    "title": "Asset details",
+    "placeholderTitle": "Select an asset on the map",
+    "placeholderBody": "Read-only asset details appear here for both System Admin and Viewer.",
+    "close": "Close",
+    "loading": "Loading asset details",
+    "photoAlt": "Photo of {{number}} — {{name}}",
+    "noPhoto": "No photo",
+    "noNotes": "No notes",
+    "categoryUnavailable": "Not available",
+    "readOnly": "Read-only mode: adding, editing, and deleting assets is disabled.",
+    "notFoundTitle": "Asset not found",
+    "notFoundMessage": "This asset may have been deleted. Close the panel to return to the map.",
+    "loadErrorTitle": "Asset details could not be loaded",
+    "loadErrorMessage": "Close the panel and select the marker again.",
+    "fields": {
+      "category": "Category",
+      "registered": "Registered",
+      "notes": "Notes"
+    }
+  }
+}

@@ -8,6 +8,7 @@ import arCategories from './locales/ar/categories.json'
 import arCommon from './locales/ar/common.json'
 import arDashboard from './locales/ar/dashboard.json'
 import arMap from './locales/ar/map.json'
+import arMapPage from './locales/ar/map-page.json'
 import arShell from './locales/ar/shell.json'
 import arUsers from './locales/ar/users.json'
 import arValidation from './locales/ar/validation.json'
@@ -19,6 +20,7 @@ import enCategories from './locales/en/categories.json'
 import enCommon from './locales/en/common.json'
 import enDashboard from './locales/en/dashboard.json'
 import enMap from './locales/en/map.json'
+import enMapPage from './locales/en/map-page.json'
 import enShell from './locales/en/shell.json'
 import enUsers from './locales/en/users.json'
 import enValidation from './locales/en/validation.json'
@@ -43,6 +45,7 @@ export const resources = {
     'asset-form': arAssetForm,
     'assets-location': arAssetsLocation,
     map: arMap,
+    'map-page': arMapPage,
     dashboard: arDashboard,
     shell: arShell,
     users: arUsers,
@@ -56,6 +59,7 @@ export const resources = {
     'asset-form': enAssetForm,
     'assets-location': enAssetsLocation,
     map: enMap,
+    'map-page': enMapPage,
     dashboard: enDashboard,
     shell: enShell,
     users: enUsers,
@@ -149,6 +153,7 @@ void i18n.use(initReactI18next).init({
     'asset-form',
     'assets-location',
     'map',
+    'map-page',
     'dashboard',
     'shell',
     'users',

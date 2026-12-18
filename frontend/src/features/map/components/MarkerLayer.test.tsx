@@ -69,13 +69,14 @@ function MapCapture() {
 interface MapHarnessProps {
   assets: readonly AssetMapPoint[]
   onSelect: (assetId: string) => void
+  selectedAssetId?: string | null
 }
 
 /**
  * Real Leaflet container for the marker layer. Animations are disabled so
  * clustering and cleanup complete synchronously in jsdom (TASK-017 How step 5).
  */
-function MapHarness({ assets, onSelect }: MapHarnessProps) {
+function MapHarness({ assets, onSelect, selectedAssetId }: MapHarnessProps) {
   return (
     <MapContainer
       center={[24.7, 46.655]}
@@ -90,7 +91,11 @@ function MapHarness({ assets, onSelect }: MapHarnessProps) {
       style={{ width: '800px', height: '600px' }}
     >
       <MapCapture />
-      <MarkerLayer assets={assets} onSelect={onSelect} />
+      <MarkerLayer
+        assets={assets}
+        onSelect={onSelect}
+        selectedAssetId={selectedAssetId}
+      />
     </MapContainer>
   )
 }
@@ -98,10 +103,15 @@ function MapHarness({ assets, onSelect }: MapHarnessProps) {
 function renderLayer(
   assets: readonly AssetMapPoint[],
   onSelect: (assetId: string) => void = vi.fn(),
+  selectedAssetId: string | null = null,
 ) {
   return render(
     <I18nextProvider i18n={i18n}>
-      <MapHarness assets={assets} onSelect={onSelect} />
+      <MapHarness
+        assets={assets}
+        onSelect={onSelect}
+        selectedAssetId={selectedAssetId}
+      />
     </I18nextProvider>,
   )
 }
@@ -281,6 +291,65 @@ describe('MarkerLayer', () => {
         name: 'AST-003 — Pump three — خارج الخدمة',
       }),
     ).toBeInTheDocument()
+  })
+
+  it('highlights only the selected marker, keeps it highlighted after cluster expansion, and toggles without rebuilding the group', async () => {
+    const groupSpy = vi.spyOn(L, 'markerClusterGroup')
+    const label = 'AST-002 — Pump two — Needs maintenance'
+    const { rerender } = renderLayer(TEST_ASSETS, vi.fn(), 'asset-2')
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+
+    zoomTo(14)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
+    })
+
+    const selected = screen.getByRole('button', { name: label })
+    expect(selected).toHaveClass('geo-map-marker--selected')
+    expect(selected).toHaveAttribute('aria-current', 'true')
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      1,
+    )
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={TEST_ASSETS}
+          onSelect={vi.fn()}
+          selectedAssetId="asset-1"
+        />
+      </I18nextProvider>,
+    )
+
+    const goodMarker = screen.getByRole('button', {
+      name: 'AST-001 — Pump one — Good',
+    })
+    await waitFor(() => {
+      expect(goodMarker).toHaveClass('geo-map-marker--selected')
+    })
+    expect(selected).not.toHaveClass('geo-map-marker--selected')
+    expect(selected).not.toHaveAttribute('aria-current')
+    expect(groupSpy).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={TEST_ASSETS}
+          onSelect={vi.fn()}
+          selectedAssetId={null}
+        />
+      </I18nextProvider>,
+    )
+
+    await waitFor(() => {
+      expect(goodMarker).not.toHaveClass('geo-map-marker--selected')
+    })
+    expect(goodMarker).not.toHaveAttribute('aria-current')
+    expect(groupSpy).toHaveBeenCalledTimes(1)
   })
 
   it('removes the previous cluster group and every marker listener when the data changes', async () => {

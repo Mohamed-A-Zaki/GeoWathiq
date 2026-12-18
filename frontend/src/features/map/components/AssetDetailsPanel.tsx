@@ -1,23 +1,14 @@
-import { Loader2 } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState } from 'react'
+import { Camera, Eye, Loader2, MapPin, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useAsset } from '@/features/assets'
-import { resolveAssetPhotoUrl } from '@/features/assets/lib/photo-url'
+import { resolveAssetPhotoUrl, type Asset } from '@/features/assets'
 import { useCategories } from '@/features/categories'
 import { StatusBadge } from '@/shared/components/StatusBadge'
-import { getCurrentLanguage } from '@/shared/i18n'
-import { formatAssetNumber, formatDate } from '@/shared/i18n/formatters'
+import { formatDate } from '@/shared/i18n/formatters'
 import { ApiError } from '@/shared/types/api'
 import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/shared/ui/sheet'
+import { useAssetDetail } from '../api/map-queries'
 
 function isNotFoundError(error: unknown): boolean {
   return (
@@ -26,143 +17,183 @@ function isNotFoundError(error: unknown): boolean {
   )
 }
 
-interface DetailFieldProps {
-  label: string
-  children: ReactNode
-}
+function AssetPhoto({ asset }: { asset: Asset }) {
+  const { t } = useTranslation('map-page')
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const src = resolveAssetPhotoUrl(asset.photoUrl, asset.updatedAt)
 
-function DetailField({ label, children }: DetailFieldProps) {
+  if (!src || failedSrc === src) {
+    return (
+      <div className="detail-photo flex h-[140px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-muted)] text-xs text-[var(--color-text-muted)]">
+        <Camera className="size-5" aria-hidden="true" />
+        <span>{t('details.noPhoto')}</span>
+      </div>
+    )
+  }
+
   return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="text-sm">{children}</dd>
-    </div>
+    <img
+      src={src}
+      alt={t('details.photoAlt', {
+        number: asset.assetNumber,
+        name: asset.name,
+      })}
+      onError={() => setFailedSrc(src)}
+      className="detail-photo h-[140px] w-full rounded-[var(--radius-md)] border border-[var(--color-border-default)] object-cover"
+    />
   )
 }
 
 export interface AssetDetailsPanelProps {
-  /** The asset whose marker was selected; the panel fetches its current data. */
-  assetId: string
+  /** The asset whose marker is selected; `null` shows the selection prompt. */
+  assetId: string | null
   /** Clears the selection when the panel is dismissed. */
   onClose: () => void
 }
 
 /**
- * Read-only asset details opened from a map marker (PRD-025, ARCH-023). The
- * data always comes from `useAsset` so the panel reflects the current record
- * for both roles; the sheet is a side panel on desktop and a bottom sheet on
- * mobile, entering from the inline-start edge in RTL (DS-016, DS-018).
+ * Read-only asset details column for the map page (TASK-019 How steps 4-6,
+ * PRD-025, DS-040). It renders as the side panel on desktop and stacks full
+ * width below the map on narrow viewports; both roles get the same read-only
+ * content with no create, edit, or delete controls.
  */
 export function AssetDetailsPanel({
   assetId,
   onClose,
 }: AssetDetailsPanelProps) {
-  const { t, i18n } = useTranslation('map')
-  const assetQuery = useAsset(assetId)
+  const { t, i18n } = useTranslation('map-page')
+  const assetQuery = useAssetDetail(assetId)
   const categoriesQuery = useCategories()
-  const isRtl = getCurrentLanguage() === 'ar'
   const asset = assetQuery.data
   const categoryName = asset
     ? categoriesQuery.data?.find((category) => category.id === asset.categoryId)
         ?.name
     : undefined
 
-  return (
-    <Sheet
-      open
-      onOpenChange={(open) => {
-        if (!open) {
-          onClose()
-        }
-      }}
-    >
-      <SheetContent
-        side={isRtl ? 'right' : 'left'}
-        showCloseButton={false}
-        className="max-sm:inset-x-0 max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[85dvh] max-sm:w-full max-sm:border-x-0 max-sm:border-t"
+  if (!assetId) {
+    return (
+      <aside
+        className="map-details flex flex-col gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-4"
+        aria-label={t('details.title')}
       >
-        <SheetHeader className="border-b">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <SheetTitle>{t('details.title')}</SheetTitle>
-              <SheetDescription>{t('details.description')}</SheetDescription>
-            </div>
-            <SheetClose asChild>
-              <Button type="button" variant="ghost" size="sm">
-                {t('details.close')}
-              </Button>
-            </SheetClose>
-          </div>
-        </SheetHeader>
-
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-          {assetQuery.isLoading ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className="flex items-center gap-2 text-muted-foreground"
-            >
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              <span>{t('details.loading')}</span>
-            </div>
-          ) : assetQuery.isError || !asset ? (
-            <Alert variant="error">
-              <AlertTitle>
-                {isNotFoundError(assetQuery.error)
-                  ? t('details.notFound.title')
-                  : t('details.loadError.title')}
-              </AlertTitle>
-              <AlertDescription>
-                {isNotFoundError(assetQuery.error)
-                  ? t('details.notFound.description')
-                  : t('details.loadError.description')}
-              </AlertDescription>
-            </Alert>
-          ) : (
-            <>
-              <img
-                src={resolveAssetPhotoUrl(asset.photoUrl, asset.updatedAt)}
-                alt={t('details.photoAlt', {
-                  number: asset.assetNumber,
-                  name: asset.name,
-                })}
-                className="aspect-[4/3] w-full rounded-[var(--radius-sm)] border object-cover"
-              />
-
-              <dl className="grid gap-3 sm:grid-cols-2">
-                <DetailField label={t('details.fields.assetNumber')}>
-                  <span className="font-mono">
-                    {formatAssetNumber(asset.assetNumber)}
-                  </span>
-                </DetailField>
-                <DetailField label={t('details.fields.name')}>
-                  {asset.name}
-                </DetailField>
-                <DetailField label={t('details.fields.category')}>
-                  {categoryName ?? t('details.categoryUnavailable')}
-                </DetailField>
-                <DetailField label={t('details.fields.status')}>
-                  <StatusBadge status={asset.status} />
-                </DetailField>
-                <DetailField label={t('details.fields.registrationDate')}>
-                  {formatDate(asset.createdAt, undefined, i18n.language)}
-                </DetailField>
-              </dl>
-
-              {asset.notes ? (
-                <div className="flex flex-col gap-0.5">
-                  <dt className="text-xs font-medium text-muted-foreground">
-                    {t('details.fields.notes')}
-                  </dt>
-                  <dd className="whitespace-pre-line break-words text-sm">
-                    {asset.notes}
-                  </dd>
-                </div>
-              ) : null}
-            </>
-          )}
+        <div className="empty grid place-items-center px-2.5 py-7 text-center">
+          <span className="empty-icon mb-2.5 grid size-11 place-items-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]">
+            <MapPin className="size-5" aria-hidden="true" />
+          </span>
+          <strong className="text-sm font-semibold">
+            {t('details.placeholderTitle')}
+          </strong>
+          <p className="mt-1 text-xs leading-[1.6] text-[var(--color-text-muted)]">
+            {t('details.placeholderBody')}
+          </p>
         </div>
-      </SheetContent>
-    </Sheet>
+      </aside>
+    )
+  }
+
+  return (
+    <aside
+      className="map-details flex flex-col gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-4"
+      aria-label={t('details.title')}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-bold">{t('details.title')}</h2>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={t('details.close')}
+          title={t('details.close')}
+          onClick={onClose}
+        >
+          <X className="size-4" aria-hidden="true" />
+        </Button>
+      </div>
+
+      {assetQuery.isLoading ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 py-4 text-sm text-[var(--color-text-muted)]"
+        >
+          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+          <span>{t('details.loading')}</span>
+        </div>
+      ) : assetQuery.isError || !asset ? (
+        <Alert variant="error">
+          <AlertTitle>
+            {isNotFoundError(assetQuery.error)
+              ? t('details.notFoundTitle')
+              : t('details.loadErrorTitle')}
+          </AlertTitle>
+          <AlertDescription>
+            {isNotFoundError(assetQuery.error)
+              ? t('details.notFoundMessage')
+              : t('details.loadErrorMessage')}
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <>
+          <AssetPhoto key={asset.id} asset={asset} />
+
+          <div>
+            <div className="text-base leading-[1.45] font-bold">
+              {asset.name}
+            </div>
+            <div className="mt-0.5 font-mono text-xs text-[var(--color-text-muted)] tabular-nums">
+              {asset.assetNumber}
+            </div>
+          </div>
+
+          <div>
+            <StatusBadge status={asset.status} />
+          </div>
+
+          <dl className="detail-list m-0 grid gap-2 text-[12.5px]">
+            <div className="flex justify-between gap-2.5 border-b border-[var(--color-border-default)] pb-[7px]">
+              <dt className="text-[11.5px] text-[var(--color-text-muted)]">
+                {t('details.fields.category')}
+              </dt>
+              <dd className="m-0 text-end font-medium">
+                {categoryName ?? t('details.categoryUnavailable')}
+              </dd>
+            </div>
+            <div className="flex justify-between gap-2.5 border-b border-[var(--color-border-default)] pb-[7px]">
+              <dt className="text-[11.5px] text-[var(--color-text-muted)]">
+                {t('details.fields.registered')}
+              </dt>
+              <dd className="m-0 font-medium tabular-nums">
+                {formatDate(asset.createdAt, undefined, i18n.language)}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-0.5 border-b border-[var(--color-border-default)] pb-[7px]">
+              <dt className="text-[11.5px] text-[var(--color-text-muted)]">
+                {t('details.fields.notes')}
+              </dt>
+              <dd className="m-0 font-medium">
+                {asset.notes ? (
+                  <span className="font-normal whitespace-pre-line break-words">
+                    {asset.notes}
+                  </span>
+                ) : (
+                  <span className="font-normal text-[var(--color-text-muted)]">
+                    {t('details.noNotes')}
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
+
+          <Alert
+            variant="info"
+            role="note"
+            className="mt-0.5 items-start gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-[12.5px] leading-[1.6]"
+          >
+            <Eye className="size-4" aria-hidden="true" />
+            <span>{t('details.readOnly')}</span>
+          </Alert>
+        </>
+      )}
+    </aside>
   )
 }
