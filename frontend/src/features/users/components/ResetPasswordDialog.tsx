@@ -151,10 +151,10 @@ export function ResetPasswordDialog({
             {t('reset.description', { name: user.name })}
           </DialogDescription>
         </DialogHeader>
-        <Alert variant="info" role="status" className="mb-3">
+        {/* <Alert variant="info" role="status" className="mb-3">
           <KeyRound aria-hidden="true" />
           <AlertDescription>{t('alerts.resetNote')}</AlertDescription>
-        </Alert>
+        </Alert> */}
         <p className="mb-2.5 text-[12.5px] text-[var(--color-text-muted)]">
           {user.name} · <BidiText>{user.username}</BidiText>
         </p>

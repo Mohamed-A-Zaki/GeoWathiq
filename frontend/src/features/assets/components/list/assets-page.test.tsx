@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -7,6 +8,7 @@ import {
   within,
 } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Direction } from 'radix-ui'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import {
@@ -22,6 +24,7 @@ import { i18n } from '@/shared/i18n'
 import { apiClient } from '@/shared/lib/api/client'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { toast } from '@/shared/ui/toast'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import type {
   AssetRegistryItem,
   AssetRegistryListResult,
@@ -146,17 +149,23 @@ function renderPage(
   })
   const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
 
+  const dir = i18n.language === 'ar' ? 'rtl' : 'ltr'
+
   const view = render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[initialEntry]}>
-          <Routes>
-            <Route path="/assets" element={<AssetsPage />} />
-            <Route path="/map" element={<div>Map page</div>} />
-          </Routes>
-          <LocationDisplay />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <Direction.DirectionProvider dir={dir}>
+        <TooltipProvider delayDuration={0}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={[initialEntry]}>
+              <Routes>
+                <Route path="/assets" element={<AssetsPage />} />
+                <Route path="/map" element={<div>Map page</div>} />
+              </Routes>
+              <LocationDisplay />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </TooltipProvider>
+      </Direction.DirectionProvider>
     </I18nextProvider>,
   )
 
@@ -646,5 +655,91 @@ describe('AssetsPage', () => {
     expect(previous.querySelector('.lucide-chevron-right')).not.toBeNull()
     expect(next.querySelector('.lucide-chevron-left')).not.toBeNull()
     expect(screen.getByText('عرض 1–10 من 45')).toBeInTheDocument()
+  })
+
+  it('shows styled localized tooltips on admin row actions instead of native titles', async () => {
+    const user = userEvent.setup()
+    renderPage('/assets')
+    await screen.findByText('AST-000001')
+
+    const editLink = screen.getAllByRole('link', { name: 'Edit' })[0]
+    const deleteButton = screen.getAllByRole('button', { name: 'Delete' })[0]
+    expect(editLink).not.toHaveAttribute('title')
+    expect(deleteButton).not.toHaveAttribute('title')
+
+    await user.hover(editLink)
+    const editTooltip = await screen.findByRole('tooltip')
+    expect(editTooltip).toHaveTextContent('Edit')
+    expect(editTooltip).toHaveAttribute('data-side', 'top')
+    expect(editTooltip).toHaveClass(
+      'bg-[var(--color-neutral-900)]',
+      'text-[var(--color-neutral-0)]',
+      'rounded-[var(--radius-md)]',
+      'shadow-[var(--shadow-md)]',
+    )
+    expect(editLink).toHaveAttribute('aria-describedby', editTooltip.id)
+    await user.unhover(editLink)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    await user.hover(deleteButton)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Delete')
+    await user.unhover(deleteButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows the view-details tooltip for Viewers on hover and keyboard focus', async () => {
+    renderPage('/assets', 'viewer')
+    await screen.findByText('AST-000001')
+
+    const viewButton = screen.getAllByRole('button', {
+      name: 'View details',
+    })[0]
+    expect(viewButton).not.toHaveAttribute('title')
+
+    act(() => {
+      viewButton.focus()
+    })
+    const tooltip = await screen.findByRole('tooltip')
+    expect(tooltip).toHaveTextContent('View details')
+    expect(viewButton).toHaveAttribute('aria-describedby', tooltip.id)
+
+    fireEvent.keyDown(document.activeElement as HTMLElement, {
+      key: 'Escape',
+      code: 'Escape',
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows right-to-left Arabic tooltips on admin row actions', async () => {
+    await i18n.changeLanguage('ar')
+    const user = userEvent.setup()
+    renderPage('/assets')
+    await screen.findByText('AST-000001')
+
+    const editLink = screen.getAllByRole('link', { name: 'تعديل' })[0]
+    const deleteButton = screen.getAllByRole('button', { name: 'حذف' })[0]
+    expect(editLink).not.toHaveAttribute('title')
+    expect(deleteButton).not.toHaveAttribute('title')
+
+    await user.hover(editLink)
+    const editTooltip = await screen.findByRole('tooltip')
+    expect(editTooltip).toHaveTextContent('تعديل')
+    expect(editTooltip).toHaveAttribute('dir', 'rtl')
+    expect(editTooltip).toHaveAttribute('data-side', 'top')
+    await user.unhover(editLink)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    await user.hover(deleteButton)
+    const deleteTooltip = await screen.findByRole('tooltip')
+    expect(deleteTooltip).toHaveTextContent('حذف')
+    expect(deleteTooltip).toHaveAttribute('dir', 'rtl')
   })
 })

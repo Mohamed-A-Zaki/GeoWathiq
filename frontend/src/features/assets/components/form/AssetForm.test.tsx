@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -132,7 +138,6 @@ const updateMutate = vi.fn()
 const updatePhotoMutate = vi.fn()
 const removePhotoMutate = vi.fn()
 const refetchCategories = vi.fn()
-const confirmMock = vi.fn(() => true)
 const createObjectURLMock = vi.fn(() => 'blob:preview-1')
 const revokeObjectURLMock = vi.fn()
 
@@ -268,12 +273,6 @@ describe('AssetForm', () => {
     Element.prototype.releasePointerCapture = vi.fn()
     Element.prototype.scrollIntoView = vi.fn()
 
-    Object.defineProperty(window, 'confirm', {
-      value: confirmMock,
-      writable: true,
-      configurable: true,
-    })
-
     Object.defineProperty(URL, 'createObjectURL', {
       value: createObjectURLMock,
       writable: true,
@@ -288,8 +287,6 @@ describe('AssetForm', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks()
-    confirmMock.mockReset()
-    confirmMock.mockReturnValue(true)
     createObjectURLMock.mockReset()
     createObjectURLMock.mockReturnValue('blob:preview-1')
     revokeObjectURLMock.mockReset()
@@ -776,44 +773,84 @@ describe('AssetForm', () => {
     ).toBeInTheDocument()
   })
 
-  it('confirms before discarding dirty create values on cancel and back', async () => {
+  it('leaves immediately from cancel without a dialog when the form is clean', async () => {
     const user = userEvent.setup()
-    confirmMock.mockReturnValue(false)
     renderForm({ mode: 'create' })
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(confirmMock).not.toHaveBeenCalled()
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(await screen.findByText('Assets page')).toBeInTheDocument()
   })
 
-  it('keeps the form when the discard confirm is rejected and leaves when accepted', async () => {
+  it('opens the styled discard dialog, keeps the form on keep editing and Escape, and leaves on confirm', async () => {
     const user = userEvent.setup()
-    confirmMock.mockReturnValueOnce(false).mockReturnValueOnce(true)
     renderForm({ mode: 'create' })
 
     await user.type(nameInput(), 'Unsaved light')
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
 
-    expect(confirmMock).toHaveBeenCalledWith('Discard unsaved changes?')
+    const dialog = await screen.findByRole('alertdialog')
+    expect(
+      within(dialog).getByRole('heading', {
+        name: 'Discard unsaved changes?',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        'The values you entered in this form will be lost. This cannot be undone.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('button', { name: 'Discard changes' }),
+    ).toHaveAttribute('data-variant', 'destructive')
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Keep editing' }),
+    )
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
     expect(nameInput()).toHaveValue('Unsaved light')
     expect(screen.queryByText('Assets page')).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(nameInput()).toHaveValue('Unsaved light')
+    expect(screen.queryByText('Assets page')).not.toBeInTheDocument()
 
-    expect(confirmMock).toHaveBeenCalledTimes(2)
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Discard changes' }),
+    )
     expect(await screen.findByText('Assets page')).toBeInTheDocument()
+    expect(createMutate).not.toHaveBeenCalled()
   })
 
-  it('confirms dirty back navigation as well', async () => {
+  it('opens the discard dialog for dirty back navigation and for the edit form', async () => {
     const user = userEvent.setup()
-    confirmMock.mockReturnValueOnce(true)
-    renderForm({ mode: 'create' })
+    const create = renderForm({ mode: 'create' })
 
     await user.type(nameInput(), 'Unsaved light')
     await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }))
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(nameInput()).toHaveValue('Unsaved light')
+    create.unmount()
 
-    expect(confirmMock).toHaveBeenCalledWith('Discard unsaved changes?')
+    renderForm({ mode: 'edit', asset })
+    await user.type(nameInput(), ' updated')
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }))
     expect(await screen.findByText('Assets page')).toBeInTheDocument()
+    expect(updateMutate).not.toHaveBeenCalled()
   })
 
   it('shows category loading and error states with retry', async () => {

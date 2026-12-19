@@ -1,6 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Direction } from 'radix-ui'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,6 +17,7 @@ import { i18n } from '@/shared/i18n'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { ApiError } from '@/shared/types/api'
 import { toast } from '@/shared/ui/toast'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { useCreateUser } from '../api/useCreateUser'
 import { useResetPassword } from '../api/useResetPassword'
 import { useUpdateUser } from '../api/useUpdateUser'
@@ -134,16 +143,22 @@ function renderPage(initialEntry = '/accounts') {
     },
   })
 
+  const dir = i18n.language === 'ar' ? 'rtl' : 'ltr'
+
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[initialEntry]}>
-          <Routes>
-            <Route path="/accounts" element={<AccountsPage />} />
-          </Routes>
-          <LocationDisplay />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <Direction.DirectionProvider dir={dir}>
+        <TooltipProvider delayDuration={0}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={[initialEntry]}>
+              <Routes>
+                <Route path="/accounts" element={<AccountsPage />} />
+              </Routes>
+              <LocationDisplay />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </TooltipProvider>
+      </Direction.DirectionProvider>
     </I18nextProvider>,
   )
 }
@@ -158,22 +173,28 @@ function renderGuardedRoute(role: 'system_admin' | 'viewer') {
     defaultOptions: { queries: { retry: false } },
   })
 
+  const dir = i18n.language === 'ar' ? 'rtl' : 'ltr'
+
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/accounts']}>
-          <Routes>
-            <Route
-              path="/accounts"
-              element={
-                <RequireRole allowedRoles={entry.allowedRoles}>
-                  {entry.element}
-                </RequireRole>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>
+      <Direction.DirectionProvider dir={dir}>
+        <TooltipProvider delayDuration={0}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={['/accounts']}>
+              <Routes>
+                <Route
+                  path="/accounts"
+                  element={
+                    <RequireRole allowedRoles={entry.allowedRoles}>
+                      {entry.element}
+                    </RequireRole>
+                  }
+                />
+              </Routes>
+            </MemoryRouter>
+          </QueryClientProvider>
+        </TooltipProvider>
+      </Direction.DirectionProvider>
     </I18nextProvider>,
   )
 }
@@ -331,7 +352,7 @@ describe('AccountsPage', () => {
     const editButton = within(selfRow).getByRole('button', {
       name: 'Edit User 1',
     })
-    expect(editButton).toHaveAttribute('title', 'Edit User 1')
+    expect(editButton).not.toHaveAttribute('title')
     expect(editButton).toHaveClass(
       'touch-hit-area',
       'size-[var(--button-icon-size)]',
@@ -340,16 +361,13 @@ describe('AccountsPage', () => {
     const resetButton = within(selfRow).getByRole('button', {
       name: 'Reset password for User 1',
     })
-    expect(resetButton).toHaveAttribute('title', 'Reset password for User 1')
+    expect(resetButton).not.toHaveAttribute('title')
     expect(resetButton.querySelector('svg')).not.toBeNull()
     const selfToggle = within(selfRow).getByRole('button', {
       name: 'Disable User 1',
     })
     expect(selfToggle).toBeDisabled()
-    expect(selfToggle).toHaveAttribute(
-      'title',
-      'You cannot disable your own account or change your own role.',
-    )
+    expect(selfToggle).not.toHaveAttribute('title')
     expect(selfToggle).toHaveClass('text-[var(--color-danger-700)]')
     expect(
       within(rows[1]).queryByRole('button', { name: /delete/i }),
@@ -358,7 +376,66 @@ describe('AccountsPage', () => {
       name: 'Enable User 3',
     })
     expect(otherToggle).toBeEnabled()
+    expect(otherToggle).not.toHaveAttribute('title')
     expect(otherToggle).toHaveClass('text-[var(--color-success-700)]')
+
+    await user.hover(editButton)
+    const editTooltip = await screen.findByRole('tooltip')
+    expect(editTooltip).toHaveTextContent('Edit User 1')
+    expect(editTooltip).toHaveAttribute('data-side', 'top')
+    expect(editTooltip).toHaveClass(
+      'bg-[var(--color-neutral-900)]',
+      'text-[var(--color-neutral-0)]',
+      'rounded-[var(--radius-md)]',
+      'shadow-[var(--shadow-md)]',
+    )
+    expect(editButton).toHaveAttribute('aria-describedby', editTooltip.id)
+    await user.unhover(editButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    await user.hover(resetButton)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Reset password for User 1',
+    )
+    await user.unhover(resetButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    await user.hover(otherToggle)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Enable User 3',
+    )
+    await user.unhover(otherToggle)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    const selfWrapper = selfToggle.parentElement as HTMLElement
+    await user.hover(selfWrapper)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'You cannot disable your own account or change your own role.',
+    )
+    await user.unhover(selfWrapper)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    act(() => {
+      selfWrapper.focus()
+    })
+    expect(selfWrapper).toHaveFocus()
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'You cannot disable your own account or change your own role.',
+    )
+    act(() => {
+      selfWrapper.blur()
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
 
     expect(
       screen.getByRole('button', { name: 'Go to page 1' }),
@@ -404,6 +481,256 @@ describe('AccountsPage', () => {
         'Separate from editing account data. The new password is stored as an Argon2id hash and never shown again.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('opens the disable confirmation dialog without mutating until confirmed and shows the success toast', async () => {
+    const user = userEvent.setup()
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
+    const mutate = vi.fn(
+      (
+        _variables: unknown,
+        options?: {
+          onSuccess?: () => void
+          onError?: (error: unknown) => void
+        },
+      ) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useUpdateUser).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useUpdateUser>)
+
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'Disable User 2' }))
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(
+      within(dialog).getByRole('heading', { name: 'Disable account?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        'Disabling User 2 blocks sign-in immediately and revokes all of their current sessions.',
+      ),
+    ).toBeInTheDocument()
+    const confirm = within(dialog).getByRole('button', {
+      name: 'Disable account',
+    })
+    expect(confirm).toHaveAttribute('data-variant', 'destructive')
+    expect(
+      within(dialog).getByRole('button', { name: 'Cancel' }),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('button', { name: 'Close' }),
+    ).toBeInTheDocument()
+    expect(mutate).not.toHaveBeenCalled()
+
+    await user.click(confirm)
+
+    await waitFor(() => {
+      expect(mutate).toHaveBeenCalledTimes(1)
+    })
+    expect(mutate.mock.calls[0][0]).toEqual({
+      id: 'user-2',
+      status: 'inactive',
+    })
+    expect(toast.success).toHaveBeenCalledWith('Account updated.')
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('opens the enable confirmation dialog for an inactive account and confirms to active', async () => {
+    const user = userEvent.setup()
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
+    const mutate = vi.fn(
+      (
+        _variables: unknown,
+        options?: {
+          onSuccess?: () => void
+          onError?: (error: unknown) => void
+        },
+      ) => {
+        options?.onSuccess?.()
+      },
+    )
+    vi.mocked(useUpdateUser).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useUpdateUser>)
+
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'Enable User 3' }))
+
+    const dialog = await screen.findByRole('alertdialog')
+    expect(
+      within(dialog).getByRole('heading', { name: 'Enable account?' }),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('Enabling User 3 allows them to sign in again.'),
+    ).toBeInTheDocument()
+    const confirm = within(dialog).getByRole('button', {
+      name: 'Enable account',
+    })
+    expect(confirm).toHaveAttribute('data-variant', 'default')
+    expect(mutate).not.toHaveBeenCalled()
+
+    await user.click(confirm)
+
+    await waitFor(() => {
+      expect(mutate).toHaveBeenCalledTimes(1)
+    })
+    expect(mutate.mock.calls[0][0]).toEqual({
+      id: 'user-3',
+      status: 'active',
+    })
+    expect(toast.success).toHaveBeenCalledWith('Account updated.')
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+  })
+
+  it('keeps the status dialog open and shows the mapped error toast when the update fails', async () => {
+    const user = userEvent.setup()
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
+    const error = new ApiError(
+      'LAST_ACTIVE_ADMIN',
+      'At least one active System Admin must remain',
+      undefined,
+      409,
+    )
+    const mutate = vi.fn(
+      (
+        _variables: unknown,
+        options?: {
+          onSuccess?: () => void
+          onError?: (error: unknown) => void
+        },
+      ) => {
+        options?.onError?.(error)
+      },
+    )
+    vi.mocked(useUpdateUser).mockReturnValue({
+      mutate,
+      isPending: false,
+      error,
+    } as unknown as ReturnType<typeof useUpdateUser>)
+
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'Disable User 2' }))
+    const dialog = await screen.findByRole('alertdialog')
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Disable account' }),
+    )
+
+    expect(mutate).toHaveBeenCalledTimes(1)
+    expect(toast.error).toHaveBeenCalledWith(
+      'At least one active System Admin must remain.',
+    )
+    expect(toast.success).not.toHaveBeenCalled()
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('heading', { name: 'Disable account?' }),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps the self status toggle disabled and never opens the confirmation dialog', async () => {
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
+    const mutate = vi.fn()
+    vi.mocked(useUpdateUser).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useUpdateUser>)
+
+    renderPage()
+
+    const selfToggle = screen.getByRole('button', { name: 'Disable User 1' })
+    expect(selfToggle).toBeDisabled()
+    fireEvent.click(selfToggle)
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(mutate).not.toHaveBeenCalled()
+  })
+
+  it('shows the Arabic status confirmation dialog and cancels without mutating', async () => {
+    const user = userEvent.setup()
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
+    const mutate = vi.fn()
+    vi.mocked(useUpdateUser).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useUpdateUser>)
+    await i18n.changeLanguage('ar')
+
+    renderPage()
+
+    await user.click(screen.getByRole('button', { name: 'تعطيل User 2' }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(
+      within(dialog).getByRole('heading', { name: 'تعطيل الحساب؟' }),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText(
+        'تعطيل User 2 يمنعه من تسجيل الدخول فورًا وينهي جميع جلساته الحالية.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('button', { name: 'تعطيل الحساب' }),
+    ).toHaveAttribute('data-variant', 'destructive')
+    await user.click(within(dialog).getByRole('button', { name: 'إلغاء' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    })
+    expect(mutate).not.toHaveBeenCalled()
   })
 
   it('shows the remaining five accounts on the last page', () => {
@@ -682,6 +1009,7 @@ describe('AccountsPage', () => {
   })
 
   it('renders Arabic labels and mirrored pagination chevrons', async () => {
+    const user = userEvent.setup()
     useSessionStore.setState({
       user: {
         ...ADMIN_SESSION,
@@ -722,10 +1050,32 @@ describe('AccountsPage', () => {
     ).toBeInTheDocument()
     const selfToggle = screen.getByRole('button', { name: 'تعطيل User 1' })
     expect(selfToggle).toBeDisabled()
-    expect(selfToggle).toHaveAttribute(
-      'title',
-      'لا يمكنك تعطيل حسابك أو تغيير دورك.',
-    )
+    expect(selfToggle).not.toHaveAttribute('title')
+
+    const editButton = screen.getByRole('button', { name: 'تعديل User 1' })
+    await user.hover(editButton)
+    const editTooltip = await screen.findByRole('tooltip')
+    expect(editTooltip).toHaveTextContent('تعديل User 1')
+    expect(editTooltip).toHaveAttribute('dir', 'rtl')
+    expect(editTooltip).toHaveAttribute('data-side', 'top')
+    await user.unhover(editButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    const selfWrapper = selfToggle.parentElement as HTMLElement
+    act(() => {
+      selfWrapper.focus()
+    })
+    const selfTooltip = await screen.findByRole('tooltip')
+    expect(selfTooltip).toHaveTextContent('لا يمكنك تعطيل حسابك أو تغيير دورك.')
+    expect(selfTooltip).toHaveAttribute('dir', 'rtl')
+    act(() => {
+      selfWrapper.blur()
+    })
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
 
     const previous = screen.getByRole('button', { name: 'الصفحة السابقة' })
     const next = screen.getByRole('button', { name: 'الصفحة التالية' })

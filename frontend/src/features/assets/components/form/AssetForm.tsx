@@ -76,6 +76,7 @@ import type {
 import { NearbyWarning, LocationPicker } from '../location'
 import { AssetNotAuthorizedView } from './AssetNotAuthorizedView'
 import { AssetPhotoField } from './AssetPhotoField'
+import { DiscardChangesDialog } from './DiscardChangesDialog'
 import {
   assetCodeMessageKey,
   assetDetailField,
@@ -168,6 +169,7 @@ export function AssetForm({ mode, asset }: AssetFormProps) {
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null)
   const [removeExisting, setRemoveExisting] = useState(false)
   const [photoError, setPhotoError] = useState<string | null>(null)
+  const [discardOpen, setDiscardOpen] = useState(false)
 
   const schema = useMemo(
     () =>
@@ -455,22 +457,22 @@ export function AssetForm({ mode, asset }: AssetFormProps) {
     }
   }
 
-  function confirmDiscard(): boolean {
-    if (!isDirty) {
-      return true
-    }
-
-    return window.confirm(t('confirm.cancel'))
-  }
-
   function handleCancel() {
     if (saving) {
       return
     }
 
-    if (confirmDiscard()) {
+    if (!isDirty) {
       navigate('/assets')
+      return
     }
+
+    setDiscardOpen(true)
+  }
+
+  function handleDiscard() {
+    setDiscardOpen(false)
+    navigate('/assets')
   }
 
   if (forbidden) {
@@ -849,6 +851,11 @@ export function AssetForm({ mode, asset }: AssetFormProps) {
           </div>
         </div>
       </form>
+      <DiscardChangesDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        onDiscard={handleDiscard}
+      />
     </Form>
   )
 }

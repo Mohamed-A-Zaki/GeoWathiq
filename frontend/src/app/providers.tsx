@@ -5,6 +5,7 @@ import { Direction } from 'radix-ui'
 import { i18n, normalizeLanguage } from '../shared/i18n'
 import { queryClient } from '../shared/lib/query/query-client'
 import { Toaster } from '../shared/ui/sonner'
+import { TOOLTIP_DELAY_DURATION, TooltipProvider } from '../shared/ui/tooltip'
 
 interface AppProvidersProps {
   children: ReactNode
@@ -46,8 +47,10 @@ export function AppProviders({ children }: AppProvidersProps) {
     <I18nextProvider i18n={i18n}>
       <AppDirection>
         <QueryClientProvider client={queryClient}>
-          {children}
-          <AppToaster />
+          <TooltipProvider delayDuration={TOOLTIP_DELAY_DURATION}>
+            {children}
+            <AppToaster />
+          </TooltipProvider>
         </QueryClientProvider>
       </AppDirection>
     </I18nextProvider>

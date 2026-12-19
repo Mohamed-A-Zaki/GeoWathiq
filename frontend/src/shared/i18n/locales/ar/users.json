@@ -83,6 +83,15 @@
     "context": "{{name}} · {{username}}",
     "submit": "إعادة التعيين"
   },
+  "statusConfirm": {
+    "disableTitle": "تعطيل الحساب؟",
+    "disableBody": "تعطيل {{name}} يمنعه من تسجيل الدخول فورًا وينهي جميع جلساته الحالية.",
+    "disableConfirm": "تعطيل الحساب",
+    "enableTitle": "تفعيل الحساب؟",
+    "enableBody": "تفعيل {{name}} يتيح له تسجيل الدخول مرة أخرى.",
+    "enableConfirm": "تفعيل الحساب",
+    "close": "إغلاق"
+  },
   "validation": {
     "confirmPasswordRequired": "أكّد كلمة المرور الجديدة."
   },

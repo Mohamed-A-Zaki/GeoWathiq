@@ -214,6 +214,13 @@
       "deleted": "User deleted."
     }
   },
+  "datePicker": {
+    "placeholder": "Select date",
+    "clear": "Clear date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dialogLabel": "Choose a date"
+  },
   "placeholder": {
     "title": "GeoWathiq",
     "ready": "Frontend platform ready.",

@@ -16,6 +16,7 @@ import { roleLabelKey } from '@/shared/lib/roles'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { RowActionTooltip } from '@/shared/ui/tooltip'
 import {
   Table,
   TableBody,
@@ -89,7 +90,7 @@ export function AccountsTable({
         accessorKey: 'username',
         header: () => t('columns.username'),
         cell: ({ getValue }) => (
-          <BidiText className="block whitespace-nowrap text-start text-[13px] text-[var(--color-text-primary)] tabular-nums">
+          <BidiText className="block whitespace-nowrap text-end text-[13px] text-[var(--color-text-primary)] tabular-nums">
             {getValue<string>()}
           </BidiText>
         ),
@@ -235,46 +236,61 @@ function AccountRowActions({
     user.status === 'active'
       ? t('actions.disableNamed', { name: user.name })
       : t('actions.enableNamed', { name: user.name })
+  const toggleButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={toggleLabel}
+      disabled={isSelf}
+      className={cn(
+        'hover:text-[var(--color-text-primary)]',
+        user.status === 'active'
+          ? 'text-[var(--color-danger-700)]'
+          : 'text-[var(--color-success-700)]',
+      )}
+      onClick={() => onToggleStatus(user)}
+    >
+      <Power aria-hidden="true" strokeWidth={1.8} />
+    </Button>
+  )
 
   return (
     <div className="flex items-center justify-start gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={editLabel}
-        title={editLabel}
-        onClick={() => onEdit(user)}
-      >
-        <Pencil aria-hidden="true" strokeWidth={1.8} />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={resetLabel}
-        title={resetLabel}
-        onClick={() => onResetPassword(user)}
-      >
-        <KeyRound aria-hidden="true" strokeWidth={1.8} />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        aria-label={toggleLabel}
-        title={isSelf ? t('alerts.cannotSelfDisable') : toggleLabel}
-        disabled={isSelf}
-        className={cn(
-          'hover:text-[var(--color-text-primary)]',
-          user.status === 'active'
-            ? 'text-[var(--color-danger-700)]'
-            : 'text-[var(--color-success-700)]',
-        )}
-        onClick={() => onToggleStatus(user)}
-      >
-        <Power aria-hidden="true" strokeWidth={1.8} />
-      </Button>
+      <RowActionTooltip label={editLabel}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={editLabel}
+          onClick={() => onEdit(user)}
+        >
+          <Pencil aria-hidden="true" strokeWidth={1.8} />
+        </Button>
+      </RowActionTooltip>
+      <RowActionTooltip label={resetLabel}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label={resetLabel}
+          onClick={() => onResetPassword(user)}
+        >
+          <KeyRound aria-hidden="true" strokeWidth={1.8} />
+        </Button>
+      </RowActionTooltip>
+      {isSelf ? (
+        <RowActionTooltip label={t('alerts.cannotSelfDisable')}>
+          <span
+            tabIndex={0}
+            className="inline-flex rounded-[var(--radius-md)] focus-visible:shadow-[var(--color-focus-shadow)] focus-visible:outline-none"
+          >
+            {toggleButton}
+          </span>
+        </RowActionTooltip>
+      ) : (
+        <RowActionTooltip label={toggleLabel}>{toggleButton}</RowActionTooltip>
+      )}
     </div>
   )
 }

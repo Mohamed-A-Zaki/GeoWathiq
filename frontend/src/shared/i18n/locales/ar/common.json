@@ -214,6 +214,13 @@
       "deleted": "تم حذف المستخدم."
     }
   },
+  "datePicker": {
+    "placeholder": "اختر التاريخ",
+    "clear": "مسح التاريخ",
+    "previousMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "dialogLabel": "اختيار تاريخ"
+  },
   "placeholder": {
     "title": "جيو واثق",
     "ready": "منصة الواجهة جاهزة.",

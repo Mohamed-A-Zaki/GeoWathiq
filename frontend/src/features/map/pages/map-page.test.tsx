@@ -1,11 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-  within,
-} from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
@@ -158,6 +151,23 @@ function LocationDisplay() {
 
 function currentParams(): URLSearchParams {
   return new URLSearchParams(screen.getByTestId('location').textContent ?? '')
+}
+
+/** Day in the current Riyadh month, matching the shared DatePicker (DS-041). */
+function currentMonthDay(day: number) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Asia/Riyadh',
+  }).formatToParts(new Date())
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? ''
+
+  return {
+    iso: `${read('year')}-${read('month')}-${String(day).padStart(2, '0')}`,
+    display: `${String(day).padStart(2, '0')}/${read('month')}/${read('year')}`,
+  }
 }
 
 function renderPage(initialEntry = '/map') {
@@ -320,15 +330,29 @@ describe('MapPage', () => {
       expect(currentParams().get('categoryId')).toBe('cat-1')
     })
 
-    fireEvent.change(screen.getByLabelText('Registration from'), {
-      target: { value: '2026-02-01' },
-    })
-    fireEvent.change(screen.getByLabelText('Registration to'), {
-      target: { value: '2026-02-28' },
-    })
+    const fromDate = currentMonthDay(1)
+    const toDate = currentMonthDay(28)
+
+    await user.click(screen.getByLabelText('Registration from'))
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Choose a date' })).getByRole(
+        'button',
+        { name: fromDate.display },
+      ),
+    )
     await waitFor(() => {
-      expect(currentParams().get('from')).toBe('2026-02-01')
-      expect(currentParams().get('to')).toBe('2026-02-28')
+      expect(currentParams().get('from')).toBe(fromDate.iso)
+    })
+
+    await user.click(screen.getByLabelText('Registration to'))
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Choose a date' })).getByRole(
+        'button',
+        { name: toDate.display },
+      ),
+    )
+    await waitFor(() => {
+      expect(currentParams().get('to')).toBe(toDate.iso)
     })
 
     await user.type(
@@ -346,8 +370,8 @@ describe('MapPage', () => {
         search: 'Pump two',
         categoryId: 'cat-1',
         status: 'good',
-        from: '2026-02-01',
-        to: '2026-02-28',
+        from: fromDate.iso,
+        to: toDate.iso,
       },
       { enabled: true },
     )

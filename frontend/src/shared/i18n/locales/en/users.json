@@ -83,6 +83,15 @@
     "context": "{{name}} · {{username}}",
     "submit": "Reset password"
   },
+  "statusConfirm": {
+    "disableTitle": "Disable account?",
+    "disableBody": "Disabling {{name}} blocks sign-in immediately and revokes all of their current sessions.",
+    "disableConfirm": "Disable account",
+    "enableTitle": "Enable account?",
+    "enableBody": "Enabling {{name}} allows them to sign in again.",
+    "enableConfirm": "Enable account",
+    "close": "Close"
+  },
   "validation": {
     "confirmPasswordRequired": "Confirm the new password."
   },

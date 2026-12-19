@@ -1270,7 +1270,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-admin/ar/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:12:45.920Z",
+      "capturedAt": "2026-12-19T22:25:36.150Z",
       "errors": []
     },
     {
@@ -1302,7 +1302,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-admin/ar/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:14:20.914Z",
+      "capturedAt": "2026-12-19T22:26:33.705Z",
       "errors": []
     },
     {
@@ -1366,7 +1366,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-viewer/ar/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:13:12.471Z",
+      "capturedAt": "2026-12-19T22:25:40.063Z",
       "errors": []
     },
     {
@@ -1382,7 +1382,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-viewer/ar/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:15:02.072Z",
+      "capturedAt": "2026-12-19T22:26:39.765Z",
       "errors": []
     },
     {
@@ -1446,7 +1446,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-admin/en/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:12:47.699Z",
+      "capturedAt": "2026-12-19T22:25:43.773Z",
       "errors": []
     },
     {
@@ -1478,7 +1478,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-admin/en/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:14:25.265Z",
+      "capturedAt": "2026-12-19T22:26:45.686Z",
       "errors": []
     },
     {
@@ -1542,7 +1542,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-viewer/en/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:13:14.298Z",
+      "capturedAt": "2026-12-19T22:25:47.419Z",
       "errors": []
     },
     {
@@ -1558,7 +1558,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-viewer/en/desktop.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:15:06.199Z",
+      "capturedAt": "2026-12-19T22:26:51.427Z",
       "errors": []
     },
     {
@@ -1622,7 +1622,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-admin/ar/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:12:49.527Z",
+      "capturedAt": "2026-12-19T22:25:50.988Z",
       "errors": []
     },
     {
@@ -1654,7 +1654,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-admin/ar/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:14:29.347Z",
+      "capturedAt": "2026-12-19T22:26:57.292Z",
       "errors": []
     },
     {
@@ -1718,7 +1718,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-viewer/ar/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:13:16.055Z",
+      "capturedAt": "2026-12-19T22:25:54.597Z",
       "errors": []
     },
     {
@@ -1734,7 +1734,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-viewer/ar/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:15:09.909Z",
+      "capturedAt": "2026-12-19T22:27:03.216Z",
       "errors": []
     },
     {
@@ -1798,7 +1798,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-admin/en/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:12:51.344Z",
+      "capturedAt": "2026-12-19T22:25:58.298Z",
       "errors": []
     },
     {
@@ -1830,7 +1830,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-admin/en/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:14:33.149Z",
+      "capturedAt": "2026-12-19T22:27:09.006Z",
       "errors": []
     },
     {
@@ -1894,7 +1894,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-viewer/en/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:13:17.829Z",
+      "capturedAt": "2026-12-19T22:26:01.883Z",
       "errors": []
     },
     {
@@ -1910,7 +1910,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-viewer/en/compact.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:15:13.780Z",
+      "capturedAt": "2026-12-19T22:27:14.729Z",
       "errors": []
     },
     {
@@ -1974,7 +1974,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-admin/ar/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:12:53.215Z",
+      "capturedAt": "2026-12-19T22:26:05.536Z",
       "errors": []
     },
     {
@@ -2006,7 +2006,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-admin/ar/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:14:36.778Z",
+      "capturedAt": "2026-12-19T22:27:20.498Z",
       "errors": []
     },
     {
@@ -2070,7 +2070,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-viewer/ar/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:13:19.542Z",
+      "capturedAt": "2026-12-19T22:26:09.068Z",
       "errors": []
     },
     {
@@ -2086,7 +2086,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-viewer/ar/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:15:17.397Z",
+      "capturedAt": "2026-12-19T22:27:26.264Z",
       "errors": []
     },
     {
@@ -2150,7 +2150,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-admin/en/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:12:55.016Z",
+      "capturedAt": "2026-12-19T22:26:12.719Z",
       "errors": []
     },
     {
@@ -2182,7 +2182,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-admin/en/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:14:40.330Z",
+      "capturedAt": "2026-12-19T22:27:31.855Z",
       "errors": []
     },
     {
@@ -2246,7 +2246,7 @@
       "route": "/assets",
       "screenshot": "screenshots/app/asset-registry-viewer/en/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:13:21.254Z",
+      "capturedAt": "2026-12-19T22:26:16.224Z",
       "errors": []
     },
     {
@@ -2262,7 +2262,7 @@
       "route": "/map",
       "screenshot": "screenshots/app/interactive-map-viewer/en/mobile.png",
       "prototypeReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
-      "capturedAt": "2026-12-19T20:15:20.949Z",
+      "capturedAt": "2026-12-19T22:27:37.385Z",
       "errors": []
     },
     {

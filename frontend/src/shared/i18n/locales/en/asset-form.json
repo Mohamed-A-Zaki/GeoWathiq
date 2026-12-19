@@ -54,7 +54,11 @@
     "backToAssets": "Back to assets"
   },
   "confirm": {
-    "cancel": "Discard unsaved changes?"
+    "discardTitle": "Discard unsaved changes?",
+    "discardBody": "The values you entered in this form will be lost. This cannot be undone.",
+    "discardConfirm": "Discard changes",
+    "keepEditing": "Keep editing",
+    "close": "Close"
   },
   "format": {
     "nameCounter": "{{count}}/100",

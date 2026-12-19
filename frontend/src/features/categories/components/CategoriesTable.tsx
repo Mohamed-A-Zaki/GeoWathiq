@@ -13,6 +13,7 @@ import { getCurrentLanguage } from '@/shared/i18n'
 import { formatDate, formatNumber } from '@/shared/i18n/formatters'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { RowActionTooltip } from '@/shared/ui/tooltip'
 import {
   Table,
   TableBody,
@@ -93,7 +94,7 @@ export function CategoriesTable({
             t('columns.nameEn')
           ),
         cell: ({ getValue }) => (
-          <BidiText className="block text-start font-medium text-[var(--color-text-primary)]">
+          <BidiText className="block text-end font-medium text-[var(--color-text-primary)]">
             {getValue<string>()}
           </BidiText>
         ),
@@ -270,28 +271,30 @@ function CategoryRowActions({
 
   return (
     <div className="flex justify-start gap-1">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
-        aria-label={t('actions.edit')}
-        title={t('actions.edit')}
-        onClick={() => onEdit(category)}
-      >
-        <Pencil className="size-4" aria-hidden="true" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        className="size-[34px] text-[var(--color-danger-700)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-danger-700)]"
-        aria-label={t('actions.delete')}
-        title={t('actions.delete')}
-        onClick={() => onDelete(category)}
-      >
-        <Trash2 className="size-4" aria-hidden="true" />
-      </Button>
+      <RowActionTooltip label={t('actions.edit')}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
+          aria-label={t('actions.edit')}
+          onClick={() => onEdit(category)}
+        >
+          <Pencil className="size-4" aria-hidden="true" />
+        </Button>
+      </RowActionTooltip>
+      <RowActionTooltip label={t('actions.delete')}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="size-[34px] text-[var(--color-danger-700)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-danger-700)]"
+          aria-label={t('actions.delete')}
+          onClick={() => onDelete(category)}
+        >
+          <Trash2 className="size-4" aria-hidden="true" />
+        </Button>
+      </RowActionTooltip>
     </div>
   )
 }

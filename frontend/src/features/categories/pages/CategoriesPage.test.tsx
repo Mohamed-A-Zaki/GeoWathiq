@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Direction } from 'radix-ui'
 import { useEffect, useState } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
@@ -10,6 +11,7 @@ import { i18n } from '@/shared/i18n'
 import { useSessionStore } from '@/shared/stores/session.store'
 import { ApiError } from '@/shared/types/api'
 import { toast } from '@/shared/ui/toast'
+import { TooltipProvider } from '@/shared/ui/tooltip'
 import { useCategoriesPage } from '../api/useCategories'
 import { useCreateCategory } from '../api/useCreateCategory'
 import { useDeleteCategory } from '../api/useDeleteCategory'
@@ -150,16 +152,22 @@ function PageRouter({
     }
   }, [])
 
+  const dir = i18n.language === 'ar' ? 'rtl' : 'ltr'
+
   return (
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={[initialEntry]}>
-          <Routes>
-            <Route path="/categories" element={<CategoriesPage />} />
-          </Routes>
-          <LocationDisplay />
-        </MemoryRouter>
-      </QueryClientProvider>
+      <Direction.DirectionProvider dir={dir}>
+        <TooltipProvider delayDuration={0}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={[initialEntry]}>
+              <Routes>
+                <Route path="/categories" element={<CategoriesPage />} />
+              </Routes>
+              <LocationDisplay />
+            </MemoryRouter>
+          </QueryClientProvider>
+        </TooltipProvider>
+      </Direction.DirectionProvider>
     </I18nextProvider>
   )
 }
@@ -187,22 +195,28 @@ function renderGuardedRoute(role: 'system_admin' | 'viewer') {
     defaultOptions: { queries: { retry: false } },
   })
 
+  const dir = i18n.language === 'ar' ? 'rtl' : 'ltr'
+
   return render(
     <I18nextProvider i18n={i18n}>
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/categories']}>
-          <Routes>
-            <Route
-              path="/categories"
-              element={
-                <RequireRole allowedRoles={entry.allowedRoles}>
-                  {entry.element}
-                </RequireRole>
-              }
-            />
-          </Routes>
-        </MemoryRouter>
-      </QueryClientProvider>
+      <Direction.DirectionProvider dir={dir}>
+        <TooltipProvider delayDuration={0}>
+          <QueryClientProvider client={queryClient}>
+            <MemoryRouter initialEntries={['/categories']}>
+              <Routes>
+                <Route
+                  path="/categories"
+                  element={
+                    <RequireRole allowedRoles={entry.allowedRoles}>
+                      {entry.element}
+                    </RequireRole>
+                  }
+                />
+              </Routes>
+            </MemoryRouter>
+          </QueryClientProvider>
+        </TooltipProvider>
+      </Direction.DirectionProvider>
     </I18nextProvider>,
   )
 }
@@ -941,5 +955,75 @@ describe('CategoriesPage', () => {
     expect(previous.querySelector('.lucide-chevron-right')).not.toBeNull()
     expect(next.querySelector('.lucide-chevron-left')).not.toBeNull()
     expect(document.documentElement.dir).toBe('rtl')
+  })
+
+  it('shows styled localized tooltips on category row actions instead of native titles', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('Category 1')
+
+    const editButton = screen.getAllByRole('button', { name: 'Edit' })[0]
+    const deleteButton = screen.getAllByRole('button', { name: 'Delete' })[0]
+    expect(editButton).not.toHaveAttribute('title')
+    expect(deleteButton).not.toHaveAttribute('title')
+
+    await user.hover(editButton)
+    const editTooltip = await screen.findByRole('tooltip')
+    expect(editTooltip).toHaveTextContent('Edit')
+    expect(editTooltip).toHaveAttribute('data-side', 'top')
+    expect(editTooltip).toHaveClass(
+      'bg-[var(--color-neutral-900)]',
+      'text-[var(--color-neutral-0)]',
+      'rounded-[var(--radius-md)]',
+      'shadow-[var(--shadow-md)]',
+    )
+    expect(editButton).toHaveAttribute('aria-describedby', editTooltip.id)
+    await user.unhover(editButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    await user.hover(deleteButton)
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Delete')
+    await user.unhover(deleteButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    act(() => {
+      deleteButton.focus()
+    })
+    expect(deleteButton).toHaveFocus()
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Delete')
+    await user.keyboard('{Escape}')
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+  })
+
+  it('shows right-to-left Arabic tooltips on category row actions', async () => {
+    await i18n.changeLanguage('ar')
+    const user = userEvent.setup()
+    renderPage()
+    await screen.findByText('فئة 1')
+
+    const editButton = screen.getAllByRole('button', { name: 'تعديل' })[0]
+    const deleteButton = screen.getAllByRole('button', { name: 'حذف' })[0]
+    expect(editButton).not.toHaveAttribute('title')
+    expect(deleteButton).not.toHaveAttribute('title')
+
+    await user.hover(editButton)
+    const editTooltip = await screen.findByRole('tooltip')
+    expect(editTooltip).toHaveTextContent('تعديل')
+    expect(editTooltip).toHaveAttribute('dir', 'rtl')
+    await user.unhover(editButton)
+    await waitFor(() => {
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument()
+    })
+
+    await user.hover(deleteButton)
+    const deleteTooltip = await screen.findByRole('tooltip')
+    expect(deleteTooltip).toHaveTextContent('حذف')
+    expect(deleteTooltip).toHaveAttribute('dir', 'rtl')
   })
 })

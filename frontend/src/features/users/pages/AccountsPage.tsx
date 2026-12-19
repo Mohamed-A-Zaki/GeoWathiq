@@ -10,14 +10,13 @@ import { PageHeader } from '@/shared/components/page-header'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
-import { toast } from '@/shared/ui/toast'
-import { useUpdateUser } from '../api/useUpdateUser'
 import { useUsers } from '../api/useUsers'
 import { AccountsTable } from '../components/AccountsTable'
 import { CreateUserDialog } from '../components/CreateUserDialog'
 import { EditUserDialog } from '../components/EditUserDialog'
 import { ResetPasswordDialog } from '../components/ResetPasswordDialog'
-import { usersErrorKey, type UsersErrorKey } from '../errorMessages'
+import { ToggleUserStatusDialog } from '../components/ToggleUserStatusDialog'
+import { usersErrorKey } from '../errorMessages'
 import type {
   User,
   UserListParams,
@@ -89,11 +88,11 @@ export function AccountsPage() {
     [order, page, sort],
   )
   const { data, isLoading, isError, error, refetch } = useUsers(params)
-  const updateUser = useUpdateUser()
 
   const [createOpen, setCreateOpen] = useState(false)
   const [editUser, setEditUser] = useState<User | null>(null)
   const [resetUser, setResetUser] = useState<User | null>(null)
+  const [statusUser, setStatusUser] = useState<User | null>(null)
 
   const pageCount = data ? Math.max(1, data.meta.totalPages) : 1
   const itemCount = data?.items.length ?? 0
@@ -125,38 +124,6 @@ export function AccountsPage() {
 
   const listErrorKey = isError ? usersErrorKey(error) : null
   const isNotAuthorized = listErrorKey === 'NOT_AUTHORIZED'
-
-  function errorText(key: UsersErrorKey): string {
-    if (key === 'USER_NOT_FOUND') {
-      return t('errors.notFound')
-    }
-
-    if (key === 'GENERIC') {
-      return t('errors.generic')
-    }
-
-    return tValidation(key)
-  }
-
-  function handleToggleStatus(user: User) {
-    updateUser.mutate(
-      {
-        id: user.id,
-        status: user.status === 'active' ? 'inactive' : 'active',
-      },
-      {
-        onSuccess: () => {
-          toast.success(t('toast.updated'))
-        },
-        onError: (toggleError) => {
-          const key = usersErrorKey(toggleError)
-          if (key) {
-            toast.error(errorText(key))
-          }
-        },
-      },
-    )
-  }
 
   function handleSort(field: UserSortField) {
     const nextOrder: UserSortOrder =
@@ -235,7 +202,7 @@ export function AccountsPage() {
             onSort={handleSort}
             onEdit={setEditUser}
             onResetPassword={setResetUser}
-            onToggleStatus={handleToggleStatus}
+            onToggleStatus={setStatusUser}
           />
           <PaginationControls
             variant="bar"
@@ -281,6 +248,19 @@ export function AccountsPage() {
           onOpenChange={(open) => {
             if (!open) {
               setResetUser(null)
+            }
+          }}
+        />
+      ) : null}
+
+      {statusUser ? (
+        <ToggleUserStatusDialog
+          key={statusUser.id}
+          open
+          user={statusUser}
+          onOpenChange={(open) => {
+            if (!open) {
+              setStatusUser(null)
             }
           }}
         />

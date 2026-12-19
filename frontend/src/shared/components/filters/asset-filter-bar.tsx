@@ -12,6 +12,7 @@ import {
 import { useDebouncedValue } from '@/shared/lib/hooks/use-debounced-value'
 import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
+import { DatePicker } from '@/shared/ui/date-picker'
 import { Input } from '@/shared/ui/input'
 import {
   Select,
@@ -241,14 +242,13 @@ export function AssetFilterBar({
         >
           {t('filters.from')}
         </label>
-        <Input
+        <DatePicker
           id={fromId}
-          type="date"
           value={values.from}
-          onChange={(event) => emit({ from: event.target.value })}
+          onChange={(next) => emit({ from: next })}
           aria-invalid={dateError ? true : undefined}
           aria-describedby={dateError ? dateErrorId : undefined}
-          className="h-[var(--input-height-md)] px-2.5 text-[length:var(--input-font)]"
+          className="px-2.5"
         />
       </div>
 
@@ -259,14 +259,13 @@ export function AssetFilterBar({
         >
           {t('filters.to')}
         </label>
-        <Input
+        <DatePicker
           id={toId}
-          type="date"
           value={values.to}
-          onChange={(event) => emit({ to: event.target.value })}
+          onChange={(next) => emit({ to: next })}
           aria-invalid={dateError ? true : undefined}
           aria-describedby={dateError ? dateErrorId : undefined}
-          className="h-[var(--input-height-md)] px-2.5 text-[length:var(--input-font)]"
+          className="px-2.5"
         />
       </div>
 

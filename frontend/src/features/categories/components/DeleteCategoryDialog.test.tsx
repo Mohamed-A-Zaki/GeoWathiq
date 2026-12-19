@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -79,6 +79,33 @@ function renderDialog(
   )
 
   return { onOpenChange, dialog: screen.getByRole('alertdialog') }
+}
+
+/**
+ * The dialog content uses zero inner padding, so the footer must not carry the
+ * shared primitive's negative margins that overflow and clip at the content
+ * bounds (DS-039, TASK-047).
+ */
+function expectFooterContained(dialog: HTMLElement): HTMLElement {
+  const footer = dialog.querySelector<HTMLElement>(
+    '[data-slot="alert-dialog-footer"]',
+  )
+
+  expect(footer).not.toBeNull()
+  expect(dialog).toHaveClass('p-0')
+  expect(footer).toHaveClass(
+    'mx-0',
+    'mb-0',
+    'mt-0',
+    'px-[18px]',
+    'py-3',
+    'rounded-b-[var(--radius-lg)]',
+    'border-t',
+  )
+  expect(footer).not.toHaveClass('-mx-[18px]')
+  expect(footer).not.toHaveClass('-mb-3.5')
+  expect(footer).not.toHaveClass('mt-2')
+  return footer as HTMLElement
 }
 
 describe('DeleteCategoryDialog', () => {
@@ -217,6 +244,30 @@ describe('DeleteCategoryDialog', () => {
     ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
     expect(mutate).not.toHaveBeenCalled()
+  })
+
+  it('keeps the footer inside the zero-padding dialog bounds in both blocked and unused states', () => {
+    const { dialog } = renderDialog()
+
+    const footer = expectFooterContained(dialog)
+    expect(footer).toHaveClass('justify-end')
+    expect(
+      within(footer).getByRole('button', { name: 'Cancel' }),
+    ).toBeInTheDocument()
+    expect(
+      within(footer).getByRole('button', { name: 'Delete' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows only the cancel button aligned to the reading end when blocked', () => {
+    const { dialog } = renderDialog(vi.fn(), { ...category, assetCount: 4 })
+
+    const footer = expectFooterContained(dialog)
+    expect(footer).toHaveClass('justify-end')
+    const buttons = within(footer).getAllByRole('button')
+    expect(buttons).toHaveLength(1)
+    expect(buttons[0]).toHaveAccessibleName('Cancel')
+    expect(buttons[0]).toHaveClass('self-end')
   })
 
   it('shows the localized not-found message on a 404', async () => {

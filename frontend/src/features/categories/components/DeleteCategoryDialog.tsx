@@ -1,6 +1,7 @@
 import { CircleAlert, Loader2, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getCurrentLanguage } from '@/shared/i18n'
+import { cn } from '@/shared/lib/cn'
 import { toast } from '@/shared/ui/toast'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import {
@@ -134,10 +135,13 @@ export function DeleteCategoryDialog({
           )}
         </div>
 
-        <AlertDialogFooter className="gap-2 rounded-b-[var(--radius-lg)] border-t border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-[18px] py-3 sm:justify-end">
+        <AlertDialogFooter className="mx-0 mt-0 mb-0 justify-end gap-2 rounded-b-[var(--radius-lg)] border-t border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-[18px] py-3">
           <AlertDialogCancel
             disabled={isPending}
-            className="h-9 border-[var(--color-border-default)] px-3.5 text-[13px]"
+            className={cn(
+              'h-9 border-[var(--color-border-default)] px-3.5 text-[13px]',
+              blocked && 'self-end sm:self-auto',
+            )}
           >
             {t('cancel')}
           </AlertDialogCancel>

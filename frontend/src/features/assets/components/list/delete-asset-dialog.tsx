@@ -115,7 +115,7 @@ export function DeleteAssetDialog({
           ) : null}
         </div>
 
-        <AlertDialogFooter className="gap-2 rounded-b-[var(--radius-lg)] border-t border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-[18px] py-3 sm:justify-end">
+        <AlertDialogFooter className="mx-0 mt-0 mb-0 justify-end gap-2 rounded-b-[var(--radius-lg)] border-t border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-[18px] py-3">
           <AlertDialogCancel
             disabled={isPending}
             className="h-9 border-[var(--color-border-default)] px-3.5 text-[13px]"

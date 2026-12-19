@@ -6,6 +6,7 @@ import { StatusBadge } from '@/shared/components/StatusBadge'
 import { normalizeLanguage } from '@/shared/i18n'
 import { formatAssetNumber, formatDate } from '@/shared/i18n/formatters'
 import { Button } from '@/shared/ui/button'
+import { RowActionTooltip } from '@/shared/ui/tooltip'
 import {
   Table,
   TableBody,
@@ -167,44 +168,47 @@ export function AssetsTable({
               <div className="flex justify-start gap-1">
                 {canManage ? (
                   <>
-                    <Button
-                      asChild
-                      variant="ghost"
-                      size="icon-sm"
-                      className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
-                    >
-                      <Link
-                        to={`/assets/${asset.id}/edit`}
-                        aria-label={t('actions.edit')}
-                        title={t('actions.edit')}
+                    <RowActionTooltip label={t('actions.edit')}>
+                      <Button
+                        asChild
+                        variant="ghost"
+                        size="icon-sm"
+                        className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
                       >
-                        <Pencil className="size-4" aria-hidden="true" />
-                      </Link>
-                    </Button>
+                        <Link
+                          to={`/assets/${asset.id}/edit`}
+                          aria-label={t('actions.edit')}
+                        >
+                          <Pencil className="size-4" aria-hidden="true" />
+                        </Link>
+                      </Button>
+                    </RowActionTooltip>
+                    <RowActionTooltip label={t('actions.delete')}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        className="size-[34px] text-[var(--color-status-out-fg)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-status-out-fg)]"
+                        aria-label={t('actions.delete')}
+                        onClick={() => onDelete(asset)}
+                      >
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </Button>
+                    </RowActionTooltip>
+                  </>
+                ) : (
+                  <RowActionTooltip label={t('actions.viewDetails')}>
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      className="size-[34px] text-[var(--color-status-out-fg)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-status-out-fg)]"
-                      aria-label={t('actions.delete')}
-                      title={t('actions.delete')}
-                      onClick={() => onDelete(asset)}
+                      className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
+                      aria-label={t('actions.viewDetails')}
+                      onClick={() => onViewDetails(asset)}
                     >
-                      <Trash2 className="size-4" aria-hidden="true" />
+                      <Eye className="size-4" aria-hidden="true" />
                     </Button>
-                  </>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
-                    aria-label={t('actions.viewDetails')}
-                    title={t('actions.viewDetails')}
-                    onClick={() => onViewDetails(asset)}
-                  >
-                    <Eye className="size-4" aria-hidden="true" />
-                  </Button>
+                  </RowActionTooltip>
                 )}
               </div>
             </TableCell>
