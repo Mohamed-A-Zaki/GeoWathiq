@@ -8,6 +8,11 @@
   "errorTitle": "تعذّر تحميل الحسابات",
   "errorMessage": "حدث خطأ أثناء تحميل الحسابات.",
   "range": "عرض {{from}}–{{to}} من {{total}}",
+  "info": {
+    "neverLogged": "بيانات الحساب لا تشمل البريد الإلكتروني",
+    "editNoPassword": "تعديل بيانات الحساب لا يتطلب تغيير كلمة المرور ولا يعرض حقل كلمة المرور."
+  },
+  "selfBadge": "حسابك",
   "columns": {
     "name": "الاسم الكامل",
     "username": "اسم المستخدم",
@@ -27,21 +32,35 @@
   },
   "actions": {
     "edit": "تعديل",
-    "resetPassword": "إعادة تعيين كلمة المرور"
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "editNamed": "تعديل {{name}}",
+    "resetPasswordNamed": "إعادة تعيين كلمة المرور لـ {{name}}",
+    "disableNamed": "تعطيل {{name}}",
+    "enableNamed": "تفعيل {{name}}"
+  },
+  "alerts": {
+    "editNoPassword": "تعديل بيانات الحساب لا يتطلب تغيير كلمة المرور ولا يعرض حقل كلمة المرور.",
+    "selfWarning": "لا يمكنك تعطيل حسابك أو تغيير دورك.",
+    "resetNote": "إجراء منفصل عن تعديل بيانات الحساب. تُحفظ كلمة المرور الجديدة كتجزئة Argon2id ولا تُعرض مرة أخرى.",
+    "cannotSelfDisable": "لا يمكنك تعطيل حسابك أو تغيير دورك."
   },
   "fields": {
     "name": "الاسم الكامل",
     "namePlaceholder": "مثال: مفتش ميداني",
+    "nameHint": "1–100 حرف",
     "username": "اسم المستخدم",
     "usernamePlaceholder": "مثال: field.inspector",
+    "usernameHint": "3–50 حرفاً: A-Z a-z 0-9 . _ -",
     "role": "الدور",
     "rolePlaceholder": "اختر الدور",
     "status": "الحالة",
     "statusPlaceholder": "اختر الحالة",
     "password": "كلمة المرور الأولية",
     "passwordPlaceholder": "أدخل كلمة المرور الأولية",
+    "passwordHint": "8–128 حرفاً، حساسة لحالة الأحرف",
     "newPassword": "كلمة المرور الجديدة",
     "newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
+    "newPasswordHint": "8–128 حرفاً، حساسة لحالة الأحرف",
     "confirmPassword": "تأكيد كلمة المرور",
     "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور الجديدة",
     "selfRoleHint": "لا يمكنك تغيير دورك بنفسك.",
@@ -61,6 +80,7 @@
   "reset": {
     "title": "إعادة تعيين كلمة المرور",
     "description": "عيّن كلمة مرور جديدة لـ {{name}}. لا يغيّر هذا بيانات الحساب.",
+    "context": "{{name}} · {{username}}",
     "submit": "إعادة التعيين"
   },
   "validation": {

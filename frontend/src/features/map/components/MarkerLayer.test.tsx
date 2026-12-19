@@ -188,19 +188,19 @@ describe('MarkerLayer', () => {
       {
         status: 'good',
         modifier: 'geo-map-marker--good',
-        glyph: 'lucide-circle-check',
+        glyph: '✓',
         label: 'AST-001 — Pump one — Good',
       },
       {
         status: 'needs_maintenance',
         modifier: 'geo-map-marker--maintenance',
-        glyph: 'lucide-wrench',
+        glyph: '!',
         label: 'AST-002 — Pump two — Needs maintenance',
       },
       {
         status: 'out_of_service',
         modifier: 'geo-map-marker--out',
-        glyph: 'lucide-circle-x',
+        glyph: '×',
         label: 'AST-003 — Pump three — Out of service',
       },
     ] as const
@@ -214,7 +214,8 @@ describe('MarkerLayer', () => {
 
       const dot = marker.querySelector('.geo-map-marker__dot')
       expect(dot).toHaveAttribute('data-status', expected.status)
-      expect(dot?.querySelector('svg')).toHaveClass(expected.glyph)
+      expect(dot).toHaveTextContent(expected.glyph)
+      expect(dot?.querySelector('svg')).toBeNull()
     })
 
     expect(
@@ -258,6 +259,45 @@ describe('MarkerLayer', () => {
     expect(
       screen.queryByRole('button', { name: /edit|delete/i }),
     ).not.toBeInTheDocument()
+  })
+
+  it('toggles the expanded state class on the cluster element when it is spiderfied and unspiderfied', async () => {
+    const groupSpy = vi.spyOn(L, 'markerClusterGroup')
+    renderLayer(TEST_ASSETS)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+
+    const group = groupSpy.mock.results[0]?.value as L.MarkerClusterGroup
+    const element = document.querySelector('.geo-map-cluster')
+
+    expect(element).not.toBeNull()
+    expect(element).toHaveClass('geo-map-cluster')
+    expect(element).not.toHaveClass('geo-map-cluster--expanded')
+    expect(element?.querySelector('.geo-map-cluster__count')).toHaveTextContent(
+      '3',
+    )
+
+    const cluster = {
+      getElement: () => element,
+    } as unknown as L.MarkerCluster
+    const event = {
+      cluster,
+      markers: [],
+    } as unknown as L.MarkerClusterSpiderfyEvent
+
+    act(() => {
+      group.fire('spiderfied', event)
+    })
+    expect(element).toHaveClass('geo-map-cluster--expanded')
+    expect(element).toHaveAttribute('aria-expanded', 'true')
+
+    act(() => {
+      group.fire('unspiderfied', event)
+    })
+    expect(element).not.toHaveClass('geo-map-cluster--expanded')
+    expect(element).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('localizes marker and cluster accessible labels in Arabic', async () => {

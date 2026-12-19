@@ -18,8 +18,8 @@ export interface AppToasterProps extends ToasterProps {
 /*
  * Light theme only (DS-006). Placement is bottom-end above content at
  * z.toast; success toasts stay at least 5s and errors persist until dismissed
- * (DS-032). The toast surface resolves through the shadcn variables mapped to
- * the GeoWathiq semantic tokens in theme.css.
+ * (DS-032). Surface, spacing, and status colors follow DS-040 (components.md
+ * Toast): neutral-900 base, success #115E3B, error #8E1B1B.
  */
 const Toaster = ({
   closeButtonAriaLabel,
@@ -39,6 +39,15 @@ const Toaster = ({
       toastOptions={{
         ...toastOptions,
         closeButtonAriaLabel,
+        classNames: {
+          toast:
+            'max-w-[var(--toast-max-width)] gap-[var(--toast-gap)] rounded-[var(--toast-radius)] px-[14px] py-[10px] text-[length:var(--toast-font)] shadow-[var(--toast-shadow)]',
+          success: '!bg-[var(--toast-success-bg)] !text-[var(--toast-fg)]',
+          error: '!bg-[var(--toast-error-bg)] !text-[var(--toast-fg)]',
+          info: '!bg-[var(--toast-bg)] !text-[var(--toast-fg)]',
+          warning: '!bg-[var(--toast-bg)] !text-[var(--toast-fg)]',
+          ...toastOptions?.classNames,
+        },
       }}
       icons={{
         success: <CircleCheckIcon className="size-4" aria-hidden="true" />,
@@ -51,11 +60,19 @@ const Toaster = ({
       }}
       style={
         {
-          '--normal-bg': 'var(--popover)',
-          '--normal-text': 'var(--popover-foreground)',
-          '--normal-border': 'var(--border)',
-          '--border-radius': 'var(--radius)',
-          zIndex: 'var(--z-toast)',
+          '--normal-bg': 'var(--toast-bg)',
+          '--normal-text': 'var(--toast-fg)',
+          '--normal-border': 'transparent',
+          '--success-bg': 'var(--toast-success-bg)',
+          '--success-text': 'var(--toast-fg)',
+          '--success-border': 'transparent',
+          '--error-bg': 'var(--toast-error-bg)',
+          '--error-text': 'var(--toast-fg)',
+          '--error-border': 'transparent',
+          '--border-radius': 'var(--toast-radius)',
+          '--width': 'var(--toast-max-width)',
+          '--offset': 'var(--toast-offset)',
+          zIndex: 'var(--toast-z)',
           ...style,
         } as CSSProperties
       }

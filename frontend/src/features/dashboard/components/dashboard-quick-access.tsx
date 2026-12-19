@@ -52,7 +52,6 @@ export function DashboardQuickAccess({ isAdmin }: DashboardQuickAccessProps) {
           <Link
             key={key}
             to={to}
-            aria-label={t(`quick.${key}.title`)}
             data-testid={`quick-${key}`}
             className="flex min-h-[44px] min-w-0 items-center gap-[10px] rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] px-3 py-[11px] text-start text-[var(--color-text-primary)] no-underline transition-colors hover:border-[var(--color-primary-600)] hover:bg-[var(--color-primary-50)] hover:text-[var(--color-text-primary)]"
           >
@@ -62,7 +61,7 @@ export function DashboardQuickAccess({ isAdmin }: DashboardQuickAccessProps) {
             <span className="min-w-0">
               <span className="block text-[13px] font-semibold">
                 {t(`quick.${key}.title`)}
-              </span>
+              </span>{' '}
               <span className="block text-[11.5px] text-[var(--color-text-muted)]">
                 {t(`quick.${key}.description`)}
               </span>

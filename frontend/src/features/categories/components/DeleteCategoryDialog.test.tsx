@@ -28,6 +28,7 @@ const category: Category = {
   nameAr: 'أعمدة الإنارة',
   nameEn: 'Light poles',
   description: null,
+  assetCount: 0,
   createdAt: '2026-12-17T08:00:00.000Z',
   updatedAt: '2026-12-17T08:00:00.000Z',
 }
@@ -63,13 +64,16 @@ function mockDeleteCategory(
   return mutate
 }
 
-function renderDialog(onOpenChange = vi.fn()) {
+function renderDialog(
+  onOpenChange = vi.fn(),
+  currentCategory: Category = category,
+) {
   render(
     <I18nextProvider i18n={i18n}>
       <DeleteCategoryDialog
         open
         onOpenChange={onOpenChange}
-        category={category}
+        category={currentCategory}
       />
     </I18nextProvider>,
   )
@@ -188,10 +192,31 @@ describe('DeleteCategoryDialog', () => {
         'This category is still used by assets, including soft-deleted assets, and cannot be deleted.',
       ),
     ).toBeInTheDocument()
+    expect(screen.getByText('Light poles')).toBeInTheDocument()
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
     expect(toast.success).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+    expect(
+      screen.queryByRole('button', { name: 'Delete' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+  })
+
+  it('shows the pre-request blocked warning with the in-use count and no destructive confirm', () => {
+    const mutate = mockDeleteCategory()
+    renderDialog(vi.fn(), { ...category, assetCount: 4 })
+
+    expect(
+      screen.getByText(
+        'This category cannot be deleted because 4 asset(s) use it, including soft-deleted assets.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Light poles')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Delete' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+    expect(mutate).not.toHaveBeenCalled()
   })
 
   it('shows the localized not-found message on a 404', async () => {

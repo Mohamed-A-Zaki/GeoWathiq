@@ -4,8 +4,12 @@
   "add": "Add category",
   "retry": "Try again",
   "cancel": "Cancel",
+  "close": "Close",
   "empty": "No categories yet. Add the first category to get started.",
+  "tableCaption": "Categories list",
   "noDescription": "No description",
+  "inUse": "In use",
+  "notInUse": "Unused",
   "errorTitle": "Could not load categories",
   "errorMessage": "Something went wrong while loading the categories.",
   "range": "Showing {{from}}–{{to}} of {{total}}",
@@ -13,6 +17,7 @@
     "nameAr": "Arabic name",
     "nameEn": "English name",
     "description": "Description",
+    "assets": "Assets",
     "createdAt": "Created",
     "actions": "Actions"
   },
@@ -36,8 +41,13 @@
     "nameEnPlaceholder": "e.g. Light poles",
     "description": "Description",
     "descriptionPlaceholder": "Optional details about this category",
-    "namesHint": "Enter the Arabic and English names separately; they are not translated automatically.",
+    "nameArHint": "Required, up to 100 characters.",
+    "nameEnHint": "Required, up to 100 characters.",
     "descriptionHint": "Optional, up to 500 characters."
+  },
+  "format": {
+    "nameCounter": "{{count}}/100",
+    "descriptionCounter": "{{count}}/500"
   },
   "create": {
     "title": "Add category",
@@ -52,6 +62,7 @@
   "delete": {
     "title": "Delete category?",
     "description": "\"{{name}}\" will be permanently deleted. A category still used by any asset, including a soft-deleted asset, cannot be deleted, and there is no force delete.",
+    "blocked": "This category cannot be deleted because {{count}} asset(s) use it, including soft-deleted assets.",
     "confirm": "Delete"
   },
   "errors": {

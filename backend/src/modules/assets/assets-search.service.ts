@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { normalizeAssetNameForSearch } from './asset-name-normalizer';
+import { normalizeAssetNameForSearch } from '../../common/search/asset-name-normalizer';
 import {
   ASSET_LIST_PAGE_SIZE,
   type AssetFilterQueryDto,

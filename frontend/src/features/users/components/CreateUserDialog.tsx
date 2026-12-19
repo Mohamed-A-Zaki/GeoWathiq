@@ -18,6 +18,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,6 +34,9 @@ import {
 } from '@/shared/ui/select'
 import { roleLabelKey } from '@/shared/lib/roles'
 import {
+  FULL_NAME_MAX_LENGTH,
+  PASSWORD_MAX_LENGTH,
+  USERNAME_MAX_LENGTH,
   getFullNameError,
   getPasswordError,
   getUsernameError,
@@ -40,6 +44,7 @@ import {
 import { useCreateUser } from '../api/useCreateUser'
 import { usersErrorKey, type UsersErrorKey } from '../errorMessages'
 import { USER_ROLES, type UserRole } from '../types'
+import { CharacterCounter } from './CharacterCounter'
 
 interface CreateUserDialogProps {
   open: boolean
@@ -61,9 +66,10 @@ const FIELD_ORDER: readonly (keyof CreateUserFormValues)[] = [
 ]
 
 /**
- * System Admin account creation dialog (PRD-002, PRD-011, PRD-047): full
- * name, username, role, and initial password. Status defaults to active on
- * the server and is not part of the create payload.
+ * System Admin account creation dialog (PRD-002, PRD-011, PRD-047, DS-040):
+ * full name, username, role, and initial password with help text and live
+ * counters. Status defaults to active on the server and is not part of the
+ * create payload.
  */
 export function CreateUserDialog({
   open,
@@ -172,11 +178,8 @@ export function CreateUserDialog({
           <DialogTitle>{t('create.title')}</DialogTitle>
           <DialogDescription>{t('create.description')}</DialogDescription>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">
-          {t('create.activeByDefault')}
-        </p>
         {topError ? (
-          <Alert variant="error">
+          <Alert variant="error" className="mb-3">
             <AlertDescription>{errorText(topError)}</AlertDescription>
           </Alert>
         ) : null}
@@ -184,13 +187,13 @@ export function CreateUserDialog({
           <form
             noValidate
             onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3.5"
           >
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.name')}</FormLabel>
                   <FormControl>
                     <Input
@@ -200,6 +203,13 @@ export function CreateUserDialog({
                       placeholder={t('fields.namePlaceholder')}
                     />
                   </FormControl>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <FormDescription>{t('fields.nameHint')}</FormDescription>
+                    <CharacterCounter
+                      value={field.value}
+                      max={FULL_NAME_MAX_LENGTH}
+                    />
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -208,7 +218,7 @@ export function CreateUserDialog({
               control={form.control}
               name="username"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.username')}</FormLabel>
                   <FormControl>
                     <Input
@@ -221,6 +231,15 @@ export function CreateUserDialog({
                       placeholder={t('fields.usernamePlaceholder')}
                     />
                   </FormControl>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <FormDescription>
+                      {t('fields.usernameHint')}
+                    </FormDescription>
+                    <CharacterCounter
+                      value={field.value}
+                      max={USERNAME_MAX_LENGTH}
+                    />
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -229,7 +248,7 @@ export function CreateUserDialog({
               control={form.control}
               name="role"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.role')}</FormLabel>
                   <Select
                     value={field.value}
@@ -259,7 +278,7 @@ export function CreateUserDialog({
               control={form.control}
               name="password"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.password')}</FormLabel>
                   <FormControl>
                     <Input
@@ -270,6 +289,15 @@ export function CreateUserDialog({
                       placeholder={t('fields.passwordPlaceholder')}
                     />
                   </FormControl>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <FormDescription>
+                      {t('fields.passwordHint')}
+                    </FormDescription>
+                    <CharacterCounter
+                      value={field.value}
+                      max={PASSWORD_MAX_LENGTH}
+                    />
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

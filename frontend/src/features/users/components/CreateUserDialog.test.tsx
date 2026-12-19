@@ -147,11 +147,12 @@ describe('CreateUserDialog', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('starts with empty fields, role viewer, and no prefilled password', () => {
+  it('starts with empty fields, role viewer, prototype help text and counters, and no prefilled password', () => {
     renderDialog()
 
     const dialog = screen.getByRole('dialog')
 
+    expect(dialog).toHaveClass('max-w-[var(--dialog-max-width)]')
     expect(within(dialog).getByLabelText(/^Full name/)).toHaveValue('')
     expect(within(dialog).getByLabelText(/^Username/)).toHaveValue('')
     expect(within(dialog).getByLabelText(/^Initial password/)).toHaveValue('')
@@ -163,8 +164,50 @@ describe('CreateUserDialog', () => {
       within(dialog).getByRole('combobox', { name: /^Role/ }),
     ).toHaveTextContent('Viewer')
     expect(
-      within(dialog).getByText('New accounts are active by default.'),
+      within(dialog).queryByRole('combobox', { name: /^Status/ }),
+    ).not.toBeInTheDocument()
+    expect(within(dialog).getByText('1–100 characters')).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('3–50 characters: A-Z a-z 0-9 . _ -'),
     ).toBeInTheDocument()
+    expect(
+      within(dialog).getByText('8–128 characters, case-sensitive'),
+    ).toBeInTheDocument()
+    expect(within(dialog).getByText('0/100')).toBeInTheDocument()
+    expect(within(dialog).getByText('0/50')).toBeInTheDocument()
+    expect(within(dialog).getByText('0/128')).toBeInTheDocument()
+    expect(
+      within(dialog).queryByText(/active by default/i),
+    ).not.toBeInTheDocument()
+    expect(
+      within(dialog)
+        .getByRole('button', { name: 'Create account' })
+        .querySelector('svg'),
+    ).not.toBeNull()
+    expect(
+      dialog.querySelector('input[dir], textarea[dir], select[dir]'),
+    ).toBeNull()
+    expect(
+      Array.from(dialog.querySelectorAll('input')).every(
+        (input) => !input.hasAttribute('dir'),
+      ),
+    ).toBe(true)
+  })
+
+  it('updates the live code-point counters and marks an over-limit value', () => {
+    renderDialog()
+
+    const nameInput = field(/^Full name/)
+    fireEvent.change(nameInput, { target: { value: 'أحمد' } })
+    expect(screen.getByText('4/100')).toBeInTheDocument()
+
+    fireEvent.change(nameInput, { target: { value: 'a'.repeat(101) } })
+    const overCounter = screen.getByText('101/100')
+
+    expect(overCounter).toHaveClass(
+      'font-semibold',
+      'text-[var(--field-counter-over-fg)]',
+    )
   })
 
   it('blocks an empty submit with localized messages and focuses the first invalid field', async () => {

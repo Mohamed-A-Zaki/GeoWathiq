@@ -16,6 +16,7 @@ export interface MarkerClusterLayerOptions {
 }
 
 const SELECTED_MARKER_CLASS = 'geo-map-marker--selected'
+const EXPANDED_CLUSTER_CLASS = 'geo-map-cluster--expanded'
 
 function setMarkerSelectedState(element: HTMLElement, selected: boolean): void {
   element.classList.toggle(SELECTED_MARKER_CLASS, selected)
@@ -85,6 +86,20 @@ export function useMarkerClusterGroup({
 
     const bindings: MarkerBinding[] = []
     const markers: L.Marker[] = []
+
+    const handleSpiderfied = (event: L.MarkerClusterSpiderfyEvent) => {
+      const element = event.cluster.getElement?.()
+      element?.classList.add(EXPANDED_CLUSTER_CLASS)
+      element?.setAttribute('aria-expanded', 'true')
+    }
+    const handleUnspiderfied = (event: L.MarkerClusterSpiderfyEvent) => {
+      const element = event.cluster.getElement?.()
+      element?.classList.remove(EXPANDED_CLUSTER_CLASS)
+      element?.setAttribute('aria-expanded', 'false')
+    }
+
+    group.on('spiderfied', handleSpiderfied)
+    group.on('unspiderfied', handleUnspiderfied)
 
     for (const asset of assets) {
       const label = callbacksRef.current.getMarkerLabel(asset)
@@ -160,6 +175,8 @@ export function useMarkerClusterGroup({
       }
 
       markersById.clear()
+      group.off('spiderfied', handleSpiderfied)
+      group.off('unspiderfied', handleUnspiderfied)
 
       if (map.hasLayer(group)) {
         map.removeLayer(group)

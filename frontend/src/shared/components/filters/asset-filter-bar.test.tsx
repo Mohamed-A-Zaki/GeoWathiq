@@ -112,7 +112,7 @@ describe('shared AssetFilterBar', () => {
 
     fireEvent.change(input, { target: { value: '  شارع  ' } })
     act(() => {
-      vi.advanceTimersByTime(299)
+      vi.advanceTimersByTime(149)
     })
     expect(onChangeSpy).not.toHaveBeenCalled()
 

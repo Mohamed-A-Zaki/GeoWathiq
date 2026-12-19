@@ -131,7 +131,7 @@ No import, export, business audit, account-delete, asset-restore, or hard-delete
 
 **Categories**
 
-- `CategoryResponse`: `{ id, nameAr, nameEn, description: string | null, createdAt, updatedAt }`.
+- `CategoryResponse`: `{ id, nameAr, nameEn, description: string | null, assetCount: number, createdAt, updatedAt }`, where `assetCount` is the count of all `assets` rows whose `category_id` is the category, including rows with `deleted_at IS NOT NULL`.
 - `CreateCategoryDto` / `UpdateCategoryDto`: `nameAr` required trimmed 1–100 code points, `nameEn` required trimmed 1–100 code points, `description` optional trimmed ≤500 code points (empty string stored as `null`).
 - Duplicate conflicts: 409 `CATEGORY_NAME_AR_TAKEN` or `CATEGORY_NAME_EN_TAKEN`, mapped from unique violations `uix_asset_categories_name_ar` / `uix_asset_categories_name_en_lower`.
 - In-use delete: 409 `CATEGORY_IN_USE` while any `assets` row (including `deleted_at IS NOT NULL`) references the category; the database FK is `ON DELETE RESTRICT`.

@@ -38,6 +38,7 @@ const UUID_V7_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const CATEGORY_KEYS = [
+  'assetCount',
   'createdAt',
   'description',
   'id',
@@ -85,6 +86,7 @@ interface CategoryBody {
   nameAr: string;
   nameEn: string;
   description: string | null;
+  assetCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -509,6 +511,7 @@ describe('Categories backend (e2e)', () => {
             nameAr: ARABIC_NAME,
             nameEn: ENGLISH_NAME,
             description: 'Lighting poles',
+            assetCount: 0,
             createdAt: OLD_TIME.toISOString(),
             updatedAt: OLD_TIME.toISOString(),
           },
@@ -676,6 +679,7 @@ describe('Categories backend (e2e)', () => {
         nameAr: ARABIC_NAME,
         nameEn: ENGLISH_NAME,
         description: null,
+        assetCount: 0,
         createdAt: expect.stringMatching(ISO_PATTERN) as string,
         updatedAt: expect.stringMatching(ISO_PATTERN) as string,
       });
@@ -1406,6 +1410,82 @@ describe('Categories backend (e2e)', () => {
           .slice(0, 10)
           .map((category) => category.id),
       );
+    });
+
+    it('returns per-category assetCount including soft-deleted assets across list, options, and mutations', async () => {
+      await seedDefaultAdmin();
+      const cookie = await signIn();
+      const server = app.getHttpServer();
+      const used = await insertCategory({
+        id: CATEGORY_1_ID,
+        nameAr: ARABIC_NAME,
+        nameEn: ENGLISH_NAME,
+        createdAt: new Date('2026-12-15T08:00:00.000Z'),
+      });
+      const unused = await insertCategory({
+        id: CATEGORY_2_ID,
+        nameAr: 'غير مستخدم',
+        nameEn: 'Unused',
+        createdAt: new Date('2026-12-16T08:00:00.000Z'),
+      });
+      await seedAsset({
+        name: 'Active pole 1',
+        categoryId: used.id,
+        createdBy: ADMIN_ID,
+      });
+      await seedAsset({
+        name: 'Active pole 2',
+        categoryId: used.id,
+        createdBy: ADMIN_ID,
+      });
+      await seedAsset({
+        name: 'Deleted pole',
+        categoryId: used.id,
+        createdBy: ADMIN_ID,
+        deletedAt: new Date('2026-12-16T10:00:00.000Z'),
+      });
+
+      const list = await request(server)
+        .get('/api/v1/asset-categories?sort=created_at&order=asc')
+        .set('Cookie', cookie)
+        .expect(200);
+      const listItems = (list.body as CategoryListBody).items;
+      expect(
+        listItems.map((item) => ({ id: item.id, assetCount: item.assetCount })),
+      ).toEqual([
+        { id: used.id, assetCount: 3 },
+        { id: unused.id, assetCount: 0 },
+      ]);
+
+      const options = await request(server)
+        .get('/api/v1/asset-categories/options')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(
+        (options.body as CategoryOptionsBody).items.map((item) => ({
+          id: item.id,
+          assetCount: item.assetCount,
+        })),
+      ).toEqual([
+        { id: used.id, assetCount: 3 },
+        { id: unused.id, assetCount: 0 },
+      ]);
+
+      const updated = await request(server)
+        .patch(`/api/v1/asset-categories/${used.id}`)
+        .set('Origin', ORIGIN)
+        .set('Cookie', cookie)
+        .send({ description: 'Still in use' })
+        .expect(200);
+      expect((updated.body as CategoryBody).assetCount).toBe(3);
+
+      const created = await request(server)
+        .post('/api/v1/asset-categories')
+        .set('Origin', ORIGIN)
+        .set('Cookie', cookie)
+        .send({ nameAr: 'تصنيف جديد', nameEn: 'New category' })
+        .expect(201);
+      expect((created.body as CategoryBody).assetCount).toBe(0);
     });
 
     it('rejects invalid query parameters with field codes', async () => {

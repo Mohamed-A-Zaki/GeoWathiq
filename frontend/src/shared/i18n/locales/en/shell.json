@@ -1,5 +1,8 @@
 {
   "skipToContent": "Skip to main content",
+  "brand": {
+    "sublabel": "Field Asset Registry"
+  },
   "menu": {
     "open": "Open navigation menu",
     "close": "Close navigation menu",

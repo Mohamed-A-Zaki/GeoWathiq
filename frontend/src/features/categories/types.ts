@@ -7,6 +7,7 @@ export interface Category {
   nameAr: string
   nameEn: string
   description: string | null
+  assetCount: number
   createdAt: string
   updatedAt: string
 }

@@ -40,10 +40,11 @@ describe('LanguageSwitch', () => {
     const { unmount } = renderSwitch()
 
     const button = screen.getByRole('button', {
-      name: 'التبديل إلى الإنجليزية',
+      name: 'التبديل إلى الإنجليزية English',
     })
     expect(button).toHaveAttribute('data-current-language', 'ar')
     const englishLabel = within(button).getByText('English')
+    expect(button).toHaveAccessibleName(/English/)
     expect(englishLabel.tagName).toBe('BDI')
     expect(englishLabel).toHaveAttribute('lang', 'en')
     expect(englishLabel).toHaveAttribute('dir', 'ltr')
@@ -59,10 +60,11 @@ describe('LanguageSwitch', () => {
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
 
     const switchedButton = screen.getByRole('button', {
-      name: 'Switch to Arabic',
+      name: 'Switch to Arabic العربية',
     })
     expect(switchedButton).toHaveAttribute('data-current-language', 'en')
     const arabicLabel = within(switchedButton).getByText('العربية')
+    expect(switchedButton).toHaveAccessibleName(/العربية/)
     expect(arabicLabel.tagName).toBe('BDI')
     expect(arabicLabel).toHaveAttribute('lang', 'ar')
     expect(arabicLabel).toHaveAttribute('dir', 'rtl')
@@ -75,7 +77,7 @@ describe('LanguageSwitch', () => {
     expect(document.title).toBe('GeoWathiq')
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('en')
     expect(
-      screen.getByRole('button', { name: 'Switch to Arabic' }),
+      screen.getByRole('button', { name: 'Switch to Arabic العربية' }),
     ).toBeInTheDocument()
   })
 
@@ -84,14 +86,18 @@ describe('LanguageSwitch', () => {
     const user = userEvent.setup()
     renderSwitch()
 
-    await user.click(screen.getByRole('button', { name: 'Switch to Arabic' }))
+    await user.click(
+      screen.getByRole('button', { name: 'Switch to Arabic العربية' }),
+    )
 
     expect(document.documentElement.lang).toBe('ar')
     expect(document.documentElement.dir).toBe('rtl')
     expect(document.title).toBe('جيو واثق')
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ar')
     expect(
-      screen.getByRole('button', { name: 'التبديل إلى الإنجليزية' }),
+      screen.getByRole('button', {
+        name: 'التبديل إلى الإنجليزية English',
+      }),
     ).toBeInTheDocument()
   })
 

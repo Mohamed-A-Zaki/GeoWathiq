@@ -20,6 +20,23 @@ function renderHeader() {
   )
 }
 
+function renderActionHeader(
+  title = 'Categories',
+  actionLabel = 'Add category',
+) {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <MemoryRouter>
+        <PageHeader
+          title={title}
+          subtitle="Create and maintain the asset categories."
+          action={<button type="button">{actionLabel}</button>}
+        />
+      </MemoryRouter>
+    </I18nextProvider>,
+  )
+}
+
 describe('PageHeader', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en')
@@ -61,5 +78,38 @@ describe('PageHeader', () => {
           .querySelector('svg.lucide-arrow-right'),
       ).not.toBeNull()
     })
+  })
+
+  it('keeps the header wrapping and lets the action slot wrap below the title', () => {
+    renderActionHeader()
+
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveClass('flex', 'flex-wrap', 'justify-between')
+
+    const titleBlock = screen.getByRole('heading', { level: 1 }).parentElement
+    expect(titleBlock).not.toBeNull()
+    expect(titleBlock).not.toHaveClass('flex-1')
+    expect(titleBlock).toHaveClass('min-w-0', 'flex', 'flex-col')
+
+    const actionSlot = screen.getByRole('button', {
+      name: 'Add category',
+    }).parentElement
+    expect(actionSlot).not.toBeNull()
+    expect(actionSlot).not.toHaveClass('shrink-0')
+    expect(actionSlot).toHaveClass('flex', 'flex-wrap', 'min-w-0')
+  })
+
+  it('keeps the wrapping header and action slot in Arabic', async () => {
+    await i18n.changeLanguage('ar')
+    renderActionHeader('التصنيفات', 'إضافة تصنيف')
+
+    const banner = screen.getByRole('banner')
+    expect(banner).toHaveClass('flex-wrap', 'justify-between')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'التصنيفات' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'إضافة تصنيف' }).parentElement,
+    ).not.toHaveClass('shrink-0')
   })
 })

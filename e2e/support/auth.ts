@@ -1,21 +1,26 @@
 import { expect, type Page } from '@playwright/test';
-import { adminEmail, adminPassword, seedAdminPassword } from './env';
+import {
+  adminPassword,
+  adminUsername,
+  viewerPassword,
+  viewerUsername,
+} from './env';
 
-export type SignInOutcome = 'signed-in' | 'must-change' | 'failed';
+export type SignInOutcome = 'signed-in' | 'failed';
 
 /**
- * Signs in through the real login form and reports which screen the app
- * landed on (PRD-006, PRD-035).
+ * Signs in through the real login form and reports whether the app accepted
+ * the credentials (PRD-006, PRD-046).
  */
 export async function signIn(
   page: Page,
-  email: string,
+  username: string,
   password: string,
 ): Promise<SignInOutcome> {
   await page.goto('/login');
-  await page.getByLabel(/^Email/).fill(email);
-  await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.locator('input[autocomplete="username"]').fill(username);
+  await page.locator('input[autocomplete="current-password"]').fill(password);
+  await page.locator('form button[type="submit"]').click();
 
   await expect
     .poll(
@@ -25,7 +30,8 @@ export async function signIn(
         }
 
         const failed = await page
-          .getByText('Sign-in failed')
+          .locator('main [role="alert"]')
+          .first()
           .isVisible()
           .catch(() => false);
 
@@ -35,83 +41,75 @@ export async function signIn(
     )
     .not.toBe('pending');
 
-  const failed = await page
-    .getByText('Sign-in failed')
+  return (await page
+    .locator('main [role="alert"]')
+    .first()
     .isVisible()
-    .catch(() => false);
-
-  if (failed) {
-    return 'failed';
-  }
-
-  return new URL(page.url()).pathname === '/change-password'
-    ? 'must-change'
+    .catch(() => false))
+    ? 'failed'
     : 'signed-in';
 }
 
-/**
- * Signs in as the admin, handles a freshly seeded must-change account, and
- * leaves the main navigation visible. The seed password is only tried when
- * `E2E_ADMIN_PASSWORD` does not match yet.
- */
-export async function signInAsAdmin(page: Page): Promise<void> {
-  const email = adminEmail();
-  const password = adminPassword();
-  let outcome = await signIn(page, email, password);
-  const seedPassword = seedAdminPassword();
+async function expectSignedIn(page: Page): Promise<void> {
+  await expect(page.getByRole('banner')).toBeVisible();
+}
 
-  if (
-    outcome === 'failed' &&
-    seedPassword &&
-    seedPassword !== password
-  ) {
-    outcome = await signIn(page, email, seedPassword);
-  }
+export async function signInAsAdmin(page: Page): Promise<void> {
+  const outcome = await signIn(
+    page,
+    adminUsername(),
+    adminPassword(),
+  );
 
   if (outcome === 'failed') {
     throw new Error(
-      `Could not sign in as ${email}. Set E2E_ADMIN_PASSWORD to the current admin password.`,
+      `Could not sign in as ${adminUsername()}. Check E2E_ADMIN_USERNAME and E2E_ADMIN_PASSWORD.`,
     );
   }
 
-  if (outcome === 'must-change') {
-    await completeForcedChangeIfShown(page, password);
-  } else {
-    await expect(
-      page.getByRole('navigation', { name: 'Main navigation' }),
-    ).toBeVisible();
-  }
+  await expectSignedIn(page);
 }
 
-/** Completes the forced-change screen when it is the current page (PRD-035). */
-export async function completeForcedChangeIfShown(
-  page: Page,
-  newPassword: string,
-): Promise<void> {
-  if (new URL(page.url()).pathname !== '/change-password') {
+export async function signInAsViewer(page: Page): Promise<void> {
+  const outcome = await signIn(
+    page,
+    viewerUsername(),
+    viewerPassword(),
+  );
+
+  if (outcome === 'failed') {
+    throw new Error(
+      `Could not sign in as ${viewerUsername()}. Check E2E_VIEWER_USERNAME and E2E_VIEWER_PASSWORD.`,
+    );
+  }
+
+  await expectSignedIn(page);
+}
+
+/** Signs out through the shell control and waits for the login screen. */
+export async function signOut(page: Page): Promise<void> {
+  const directButton = page.getByRole('button', { name: 'Sign out' });
+
+  if (await directButton.isVisible().catch(() => false)) {
+    await directButton.click();
+    await page.waitForURL('**/login');
     return;
   }
 
-  await page.getByLabel(/^New password/).fill(newPassword);
-  await page.getByLabel(/^Confirm new password/).fill(newPassword);
-  await page.getByRole('button', { name: 'Change password' }).click();
-
-  await page.waitForURL((url) => url.pathname === '/');
-  await expect(
-    page.getByRole('navigation', { name: 'Main navigation' }),
-  ).toBeVisible();
-}
-
-/** Signs out through the account menu and waits for the login screen. */
-export async function signOut(page: Page): Promise<void> {
   const accountMenu = page.getByRole('button', { name: 'Account menu' });
 
-  if (!(await accountMenu.isVisible().catch(() => false))) {
-    await page.goto('/login');
+  if (await accountMenu.isVisible().catch(() => false)) {
+    await accountMenu.click();
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await page.waitForURL('**/login');
     return;
   }
 
-  await accountMenu.click();
-  await page.getByRole('menuitem', { name: 'Sign out' }).click();
-  await page.waitForURL('**/login');
+  throw new Error('Could not find a sign-out control in the app shell.');
+}
+
+/** Current visible heading text, used for role/locale assertions. */
+export async function visibleHeading(page: Page): Promise<string> {
+  return (await page.getByRole('heading', { level: 1 }).first().textContent())
+    ?.trim() ?? '';
 }

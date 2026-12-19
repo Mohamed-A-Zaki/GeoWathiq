@@ -57,7 +57,12 @@ export function CategoryBreakdown({
         ) : null}
       </div>
 
-      <ul data-testid="category-list" className="max-h-[260px] overflow-y-auto">
+      <ul
+        data-testid="category-list"
+        tabIndex={0}
+        aria-label={t('byCategory.title')}
+        className="max-h-[260px] overflow-y-auto"
+      >
         {categories.map((category) => {
           const name = language === 'ar' ? category.nameAr : category.nameEn
           const width =

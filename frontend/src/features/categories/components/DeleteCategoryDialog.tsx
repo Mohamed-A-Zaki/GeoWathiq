@@ -1,4 +1,4 @@
-import { Loader2, Trash2 } from 'lucide-react'
+import { CircleAlert, Loader2, Trash2, TriangleAlert, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getCurrentLanguage } from '@/shared/i18n'
 import { toast } from '@/shared/ui/toast'
@@ -24,10 +24,11 @@ interface DeleteCategoryDialogProps {
 }
 
 /**
- * Destructive confirmation for category deletion (PRD-019, DS-027). The copy
- * explains that any asset, including a soft-deleted one, blocks deletion and
- * that no force delete exists. The server's `CATEGORY_IN_USE` refusal is shown
- * inline while the category stays listed.
+ * Category deletion dialog (PRD-019, DS-027, DS-040). The in-use asset count
+ * on the category switches the dialog to the prototype's blocked warning state
+ * with the count and only a cancel action; an unused category shows the danger
+ * confirmation with the item name and consequences, and a server 409 refusal
+ * after opening still falls back to the blocked warning state.
  */
 export function DeleteCategoryDialog({
   open,
@@ -41,8 +42,11 @@ export function DeleteCategoryDialog({
     getCurrentLanguage() === 'ar' ? category.nameAr : category.nameEn
 
   const errorKey = categoriesErrorKey(deleteCategory.error)
+  const preBlocked = category.assetCount > 0
+  const blocked = preBlocked || errorKey === 'CATEGORY_IN_USE'
+  const isPending = deleteCategory.isPending
 
-  function errorText(key: CategoriesErrorKey): string {
+  function translateError(key: CategoriesErrorKey): string {
     switch (key) {
       case 'CATEGORY_IN_USE':
         return t('errors.inUse')
@@ -57,7 +61,7 @@ export function DeleteCategoryDialog({
 
   function handleOpenChange(next: boolean) {
     // Keep the confirmation and its refusal visible while deleting.
-    if (!next && deleteCategory.isPending) {
+    if (!next && isPending) {
       return
     }
 
@@ -75,36 +79,85 @@ export function DeleteCategoryDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('delete.title')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('delete.description', { name: displayName })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {errorKey ? (
-          <Alert variant="error">
-            <AlertDescription>{errorText(errorKey)}</AlertDescription>
-          </Alert>
-        ) : null}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleteCategory.isPending}>
+      <AlertDialogContent className="gap-0 overflow-hidden p-0">
+        <div className="flex items-center justify-between gap-2.5 px-[18px] pt-4 pb-2.5">
+          <AlertDialogHeader className="gap-0 text-start">
+            <AlertDialogTitle className="text-base font-bold">
+              {t('delete.title')}
+            </AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogCancel
+            variant="ghost"
+            size="icon-sm"
+            className="touch-hit-area size-[34px] border-0 text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)]"
+            aria-label={t('close')}
+            title={t('close')}
+            disabled={isPending}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </AlertDialogCancel>
+        </div>
+
+        <div className="px-[18px] pb-3.5">
+          {blocked ? (
+            <Alert
+              variant="warning"
+              className="items-start gap-2.5 rounded-[var(--radius-md)] px-3 py-2.5 text-[12.5px] leading-[1.6]"
+            >
+              <TriangleAlert className="size-4" aria-hidden="true" />
+              <div>
+                <strong>{displayName}</strong>
+                <div className="mt-1">
+                  {preBlocked
+                    ? t('delete.blocked', { count: category.assetCount })
+                    : t('errors.inUse')}
+                </div>
+              </div>
+            </Alert>
+          ) : (
+            <>
+              <AlertDialogDescription className="text-[13px] leading-[1.7] text-[var(--color-text-secondary)]">
+                {t('delete.description', { name: displayName })}
+              </AlertDialogDescription>
+              {errorKey ? (
+                <Alert
+                  variant="error"
+                  className="mt-3 rounded-[var(--radius-md)] px-3 py-2.5 text-[12.5px]"
+                >
+                  <CircleAlert className="size-4" aria-hidden="true" />
+                  <AlertDescription>
+                    {translateError(errorKey)}
+                  </AlertDescription>
+                </Alert>
+              ) : null}
+            </>
+          )}
+        </div>
+
+        <AlertDialogFooter className="gap-2 rounded-b-[var(--radius-lg)] border-t border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-[18px] py-3 sm:justify-end">
+          <AlertDialogCancel
+            disabled={isPending}
+            className="h-9 border-[var(--color-border-default)] px-3.5 text-[13px]"
+          >
             {t('cancel')}
           </AlertDialogCancel>
-          <Button
-            type="button"
-            variant="destructive"
-            onClick={confirm}
-            disabled={deleteCategory.isPending}
-            aria-busy={deleteCategory.isPending}
-          >
-            {deleteCategory.isPending ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Trash2 className="size-4" aria-hidden="true" />
-            )}
-            <span>{t('delete.confirm')}</span>
-          </Button>
+          {blocked ? null : (
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={confirm}
+              disabled={isPending}
+              aria-busy={isPending}
+              className="h-9 px-3.5 text-[13px]"
+            >
+              {isPending ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Trash2 className="size-4" aria-hidden="true" />
+              )}
+              <span>{t('delete.confirm')}</span>
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

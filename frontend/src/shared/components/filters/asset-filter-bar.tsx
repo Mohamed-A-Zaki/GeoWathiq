@@ -22,7 +22,7 @@ import {
 } from '@/shared/ui/select'
 
 const ALL_FILTER_VALUE = 'all'
-const SEARCH_DEBOUNCE_MS = 300
+const SEARCH_DEBOUNCE_MS = 150
 
 export interface AssetFilterCategoryOption {
   id: string
@@ -156,14 +156,14 @@ export function AssetFilterBar({
       <div className="flex min-w-[210px] max-w-full flex-[2] flex-col gap-1.5">
         <label
           htmlFor={searchId}
-          className="text-[12.5px] leading-[1.4] font-semibold text-[var(--color-text-secondary)]"
+          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
         >
           {t('filters.searchLabel')}
         </label>
         <div className="relative">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-muted)]"
+            className="pointer-events-none absolute start-2.5 top-1/2 size-[var(--icon-size-md)] -translate-y-1/2 text-[var(--color-text-muted)]"
           />
           <Input
             id={searchId}
@@ -171,7 +171,7 @@ export function AssetFilterBar({
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder={t('filters.searchPlaceholder')}
-            className="h-9 ps-8 text-[13.5px]"
+            className="h-[var(--input-height-md)] ps-8 text-[length:var(--input-font)]"
           />
         </div>
       </div>
@@ -179,7 +179,7 @@ export function AssetFilterBar({
       <div className="flex min-w-[140px] max-w-full flex-1 flex-col gap-1.5">
         <label
           htmlFor={categoryId}
-          className="text-[12.5px] leading-[1.4] font-semibold text-[var(--color-text-secondary)]"
+          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
         >
           {t('filters.category')}
         </label>
@@ -189,7 +189,7 @@ export function AssetFilterBar({
         >
           <SelectTrigger
             id={categoryId}
-            className="h-9 w-full text-[13.5px]"
+            className="h-[var(--input-height-md)] w-full text-[length:var(--input-font)]"
             aria-label={t('filters.category')}
           >
             <SelectValue placeholder={t('filters.all')} />
@@ -208,7 +208,7 @@ export function AssetFilterBar({
       <div className="flex min-w-[140px] max-w-full flex-1 flex-col gap-1.5">
         <label
           htmlFor={statusId}
-          className="text-[12.5px] leading-[1.4] font-semibold text-[var(--color-text-secondary)]"
+          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
         >
           {t('filters.status')}
         </label>
@@ -218,7 +218,7 @@ export function AssetFilterBar({
         >
           <SelectTrigger
             id={statusId}
-            className="h-9 w-full text-[13.5px]"
+            className="h-[var(--input-height-md)] w-full text-[length:var(--input-font)]"
             aria-label={t('filters.status')}
           >
             <SelectValue placeholder={t('filters.all')} />
@@ -237,7 +237,7 @@ export function AssetFilterBar({
       <div className="flex min-w-[132px] max-w-full flex-[0_1_150px] flex-col gap-1.5">
         <label
           htmlFor={fromId}
-          className="text-[12.5px] leading-[1.4] font-semibold text-[var(--color-text-secondary)]"
+          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
         >
           {t('filters.from')}
         </label>
@@ -248,14 +248,14 @@ export function AssetFilterBar({
           onChange={(event) => emit({ from: event.target.value })}
           aria-invalid={dateError ? true : undefined}
           aria-describedby={dateError ? dateErrorId : undefined}
-          className="h-9 px-2.5 text-[13.5px]"
+          className="h-[var(--input-height-md)] px-2.5 text-[length:var(--input-font)]"
         />
       </div>
 
       <div className="flex min-w-[132px] max-w-full flex-[0_1_150px] flex-col gap-1.5">
         <label
           htmlFor={toId}
-          className="text-[12.5px] leading-[1.4] font-semibold text-[var(--color-text-secondary)]"
+          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
         >
           {t('filters.to')}
         </label>
@@ -266,7 +266,7 @@ export function AssetFilterBar({
           onChange={(event) => emit({ to: event.target.value })}
           aria-invalid={dateError ? true : undefined}
           aria-describedby={dateError ? dateErrorId : undefined}
-          className="h-9 px-2.5 text-[13.5px]"
+          className="h-[var(--input-height-md)] px-2.5 text-[length:var(--input-font)]"
         />
       </div>
 
@@ -274,7 +274,7 @@ export function AssetFilterBar({
         type="button"
         variant="ghost"
         onClick={handleClearAll}
-        className="h-9 px-3 text-[13px] font-medium text-[var(--color-text-secondary)]"
+        className="h-[var(--button-height-md)] px-[14px] text-[length:var(--button-font-md)] font-medium text-[var(--color-text-secondary)]"
       >
         <X className="size-4" aria-hidden="true" />
         <span>{t('filters.clear')}</span>

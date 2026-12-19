@@ -27,7 +27,10 @@ function PaginationContent({
   return (
     <ul
       data-slot="pagination-content"
-      className={cn('flex flex-row items-center gap-1', className)}
+      className={cn(
+        'flex flex-row items-center gap-[var(--pagination-pages-gap)]',
+        className,
+      )}
       {...props}
     />
   )
@@ -45,7 +48,7 @@ type PaginationLinkProps = {
 function PaginationLink({
   className,
   isActive,
-  size = 'icon',
+  size = 'icon-sm',
   ...props
 }: PaginationLinkProps) {
   return (
@@ -55,9 +58,10 @@ function PaginationLink({
       data-active={isActive}
       className={cn(
         buttonVariants({
-          variant: isActive ? 'outline' : 'ghost',
+          variant: isActive ? 'default' : 'ghost',
           size,
         }),
+        'touch-hit-area relative min-w-[var(--pagination-button-size)] px-[var(--pagination-button-padding-inline)] text-[length:var(--pagination-button-font)]',
         className,
       )}
       {...props}
@@ -73,11 +77,11 @@ function PaginationPrevious({
     <PaginationLink
       aria-label="Go to previous page"
       size="default"
-      className={cn('gap-1 px-2.5 sm:ps-2.5', className)}
+      className={cn('gap-1 px-2.5', className)}
       {...props}
     >
       <ChevronLeftIcon />
-      <span className="hidden sm:block">Previous</span>
+      <span className="hidden max-mobile:block">Previous</span>
     </PaginationLink>
   )
 }
@@ -90,10 +94,10 @@ function PaginationNext({
     <PaginationLink
       aria-label="Go to next page"
       size="default"
-      className={cn('gap-1 px-2.5 sm:pe-2.5', className)}
+      className={cn('gap-1 px-2.5', className)}
       {...props}
     >
-      <span className="hidden sm:block">Next</span>
+      <span className="hidden max-mobile:block">Next</span>
       <ChevronRightIcon />
     </PaginationLink>
   )
@@ -108,10 +112,16 @@ function PaginationEllipsis({
     <span
       role="presentation"
       data-slot="pagination-ellipsis"
-      className={cn('flex size-9 items-center justify-center', className)}
+      className={cn(
+        'flex size-[var(--pagination-button-size)] items-center justify-center text-[var(--pagination-button-fg)]',
+        className,
+      )}
       {...props}
     >
-      <MoreHorizontalIcon className="size-4" aria-hidden="true" />
+      <MoreHorizontalIcon
+        className="size-[var(--icon-size-sm)]"
+        aria-hidden="true"
+      />
       <span className="sr-only">{label}</span>
     </span>
   )

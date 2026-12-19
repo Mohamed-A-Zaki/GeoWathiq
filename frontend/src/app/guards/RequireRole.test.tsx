@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -56,15 +56,26 @@ describe('RequireRole', () => {
     renderGuardedRoute('viewer', ['system_admin'])
 
     expect(screen.queryByText('Admin content')).not.toBeInTheDocument()
+    expect(screen.getByText('403')).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { level: 1, name: 'Not authorized' }),
     ).toBeInTheDocument()
     expect(
       screen.getByText(/You do not have permission to access this page/),
     ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Back to home' })).toHaveAttribute(
-      'href',
-      '/',
+    const backLink = screen.getByRole('link', { name: 'Back to home' })
+    expect(backLink).toHaveAttribute('href', '/')
+    expect(backLink).toHaveAttribute('data-variant', 'default')
+    const unauth = screen.getByText('403').parentElement?.parentElement
+    expect(unauth).toHaveClass(
+      'min-h-[var(--unauth-min-height)]',
+      'place-items-center',
+      'p-[var(--unauth-padding)]',
+      'text-center',
+    )
+    expect(screen.getByText('403')).toHaveClass(
+      'text-[length:var(--unauth-code-size)]',
+      'text-[var(--unauth-code-fg)]',
     )
     expect(useSessionStore.getState()).toMatchObject({
       status: 'authenticated',
@@ -106,10 +117,10 @@ describe('RequireRole', () => {
     const heading = screen.getByRole('heading', { level: 1, name: 'غير مصرح' })
     expect(heading).toBeInTheDocument()
     expect(document.documentElement.dir).toBe('rtl')
+    expect(screen.getByText('403')).toBeInTheDocument()
+    expect(screen.getByText(/ليس لديك صلاحية/)).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'العودة إلى الصفحة الرئيسية' }),
     ).toHaveAttribute('href', '/')
-    const alert = screen.getByRole('alert')
-    expect(within(alert).getByText(/ليس لديك صلاحية/)).toBeInTheDocument()
   })
 })

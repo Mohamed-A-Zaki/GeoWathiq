@@ -3,48 +3,72 @@ import { photoFile } from './data';
 import {
   API_URL,
   APP_ORIGIN,
-  adminEmail,
   adminPassword,
-  seedAdminPassword,
+  adminUsername,
 } from './env';
 
 export type UserRole = 'system_admin' | 'viewer';
+export type UserStatus = 'active' | 'inactive';
 export type AssetStatus = 'good' | 'needs_maintenance' | 'out_of_service';
 
 export interface UserResponse {
   id: string;
   name: string;
-  email: string;
+  username: string;
   role: UserRole;
+  status: UserStatus;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface CategoryResponse {
   id: string;
-  name: string;
+  nameAr: string;
+  nameEn: string;
   description: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface AssetLocation {
+  latitude: number;
+  longitude: number;
 }
 
 export interface AssetResponse {
   id: string;
   assetNumber: string;
   name: string;
-  categoryId: string;
+  category: { id: string; nameAr: string; nameEn: string };
   status: AssetStatus;
-  location: { lat: number; lng: number };
-  photoPath: string;
-  photoUrl: string;
+  location: AssetLocation;
+  photoUrl: string | null;
   notes: string | null;
   createdByUserId: string;
   createdAt: string;
   updatedAt: string;
 }
 
-export interface AssetListItemResponse extends AssetResponse {
-  categoryName: string;
+export interface MapAssetResponse {
+  id: string;
+  assetNumber: string;
+  name: string;
+  status: AssetStatus;
+  categoryId: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface ListMeta {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ListResponse<T> {
+  items: T[];
+  meta: ListMeta;
 }
 
 export interface PhotoPayload {
@@ -55,14 +79,14 @@ export interface PhotoPayload {
 
 type MultipartValue = string | number | boolean | PhotoPayload;
 
-interface ApiOptions {
+export interface ApiOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   data?: unknown;
   multipart?: Record<string, MultipartValue>;
   headers?: Record<string, string>;
 }
 
-/** A non-2xx API response with its status kept for cleanup decisions. */
+/** A non-2xx API response with its status and body kept for assertions. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -75,27 +99,29 @@ export class ApiError extends Error {
 
 export interface CreateUserInput {
   name: string;
-  email: string;
+  username: string;
   password: string;
   role: UserRole;
 }
 
 export interface UpdateUserInput {
   name?: string;
-  email?: string;
+  username?: string;
   role?: UserRole;
+  status?: UserStatus;
 }
 
 export interface CreateCategoryInput {
-  name: string;
-  description?: string;
+  nameAr: string;
+  nameEn: string;
+  description?: string | null;
 }
 
 export interface CreateAssetInput {
   name: string;
   categoryId: string;
-  location: { lat: number; lng: number };
   status?: AssetStatus;
+  location: AssetLocation;
   notes?: string | null;
   photo?: PhotoPayload;
 }
@@ -103,10 +129,9 @@ export interface CreateAssetInput {
 export interface UpdateAssetInput {
   name?: string;
   categoryId?: string;
-  location?: { lat: number; lng: number };
   status?: AssetStatus;
+  location?: AssetLocation;
   notes?: string | null;
-  photo?: PhotoPayload;
 }
 
 async function request<T>(
@@ -117,7 +142,7 @@ async function request<T>(
   const response = await page.request.fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
     headers: { Origin: APP_ORIGIN, ...options.headers },
-    data: options.data,
+    data: options.multipart ? undefined : options.data,
     multipart: options.multipart,
   });
 
@@ -133,53 +158,15 @@ async function request<T>(
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-/**
- * Signs in as the admin through the API and completes a freshly seeded forced
- * change so cleanup works even after a Viewer session (PRD-035).
- */
+/** Signs in as the admin through the API (shares the browser context cookie). */
 export async function authenticateAdmin(page: Page): Promise<void> {
-  const email = adminEmail();
-  const password = adminPassword();
-  const seedPassword = seedAdminPassword();
-  let response = await page.request.post(`${API_URL}/auth/login`, {
+  const response = await page.request.post(`${API_URL}/auth/sign-in`, {
     headers: { Origin: APP_ORIGIN },
-    data: { email, password },
+    data: { username: adminUsername(), password: adminPassword() },
   });
-  let usedSeed = false;
-
-  if (response.status() === 401 && seedPassword && seedPassword !== password) {
-    usedSeed = true;
-    response = await page.request.post(`${API_URL}/auth/login`, {
-      headers: { Origin: APP_ORIGIN },
-      data: { email, password: seedPassword },
-    });
-  }
 
   if (!response.ok()) {
     throw new ApiError(response.status(), await response.text());
-  }
-
-  const body = (await response.json()) as {
-    user: { mustChangePassword?: boolean };
-  };
-
-  if (!body.user.mustChangePassword) {
-    return;
-  }
-
-  if (!usedSeed) {
-    throw new Error(
-      'The admin still requires a password change. Run signInAsAdmin first.',
-    );
-  }
-
-  const changed = await page.request.patch(`${API_URL}/auth/password`, {
-    headers: { Origin: APP_ORIGIN },
-    data: { newPassword: password, confirmPassword: password },
-  });
-
-  if (!changed.ok()) {
-    throw new ApiError(changed.status(), await changed.text());
   }
 }
 
@@ -194,22 +181,17 @@ export function api(page: Page) {
       let pageNumber = 1;
 
       while (true) {
-        const query = new URLSearchParams({
-          page: String(pageNumber),
-          pageSize: '100',
-          sort: 'name',
-          order: 'asc',
-        });
-        const body = await request<{
-          items: UserResponse[];
-          total: number;
-          page: number;
-          pageSize: number;
-        }>(page, `/users?${query.toString()}`);
-
+        const body = await request<ListResponse<UserResponse>>(
+          page,
+          `/users?page=${pageNumber}`,
+        );
         users.push(...body.items);
 
-        if (body.items.length === 0 || users.length >= body.total) {
+        if (
+          body.items.length === 0 ||
+          pageNumber >= body.meta.totalPages ||
+          users.length >= body.meta.total
+        ) {
           return users;
         }
 
@@ -218,55 +200,85 @@ export function api(page: Page) {
     },
 
     async createUser(input: CreateUserInput): Promise<UserResponse> {
-      const body = await request<{ user: UserResponse }>(page, '/users', {
+      return request<UserResponse>(page, '/users', {
         method: 'POST',
         data: input,
       });
-      return body.user;
     },
 
     async updateUser(
       id: string,
       input: UpdateUserInput,
     ): Promise<UserResponse> {
-      const body = await request<{ user: UserResponse }>(
-        page,
-        `/users/${id}`,
-        { method: 'PATCH', data: input },
-      );
-      return body.user;
+      return request<UserResponse>(page, `/users/${id}`, {
+        method: 'PATCH',
+        data: input,
+      });
     },
 
-    async resetUserPassword(id: string, password: string): Promise<UserResponse> {
-      const body = await request<{ user: UserResponse }>(
-        page,
-        `/users/${id}/password`,
-        { method: 'PATCH', data: { password } },
-      );
-      return body.user;
+    async resetUserPassword(id: string, password: string): Promise<void> {
+      await request<void>(page, `/users/${id}/reset-password`, {
+        method: 'POST',
+        data: { newPassword: password },
+      });
     },
 
-    async deleteUser(id: string): Promise<void> {
-      await request<void>(page, `/users/${id}`, { method: 'DELETE' });
+    /** There is no user delete endpoint; disable instead (PRD-047). */
+    async deactivateUser(id: string): Promise<void> {
+      await request<UserResponse>(page, `/users/${id}`, {
+        method: 'PATCH',
+        data: { status: 'inactive' },
+      });
     },
 
     async getCategories(): Promise<CategoryResponse[]> {
-      const body = await request<{ categories: CategoryResponse[] }>(
+      const body = await request<{ items: CategoryResponse[] }>(
         page,
         '/asset-categories/options',
       );
-      return body.categories;
+      return body.items;
+    },
+
+    async listCategories(): Promise<CategoryResponse[]> {
+      const categories: CategoryResponse[] = [];
+      let pageNumber = 1;
+
+      while (true) {
+        const body = await request<ListResponse<CategoryResponse>>(
+          page,
+          `/asset-categories?page=${pageNumber}`,
+        );
+        categories.push(...body.items);
+
+        if (
+          body.items.length === 0 ||
+          pageNumber >= body.meta.totalPages ||
+          categories.length >= body.meta.total
+        ) {
+          return categories;
+        }
+
+        pageNumber += 1;
+      }
     },
 
     async createCategory(
       input: CreateCategoryInput,
     ): Promise<CategoryResponse> {
-      const body = await request<{ category: CategoryResponse }>(
-        page,
-        '/asset-categories',
-        { method: 'POST', data: input },
-      );
-      return body.category;
+      return request<CategoryResponse>(page, '/asset-categories', {
+        method: 'POST',
+        data: input,
+      });
+    },
+
+    async updateCategory(
+      id: string,
+      input: Partial<CreateCategoryInput>,
+    ): Promise<CategoryResponse> {
+      return request<CategoryResponse>(page, `/asset-categories/${id}`, {
+        method: 'PATCH',
+        data: input,
+      });
     },
 
     async deleteCategory(id: string): Promise<void> {
@@ -275,79 +287,114 @@ export function api(page: Page) {
       });
     },
 
-    async getAssets(search?: string): Promise<AssetListItemResponse[]> {
-      const query = new URLSearchParams({ pageSize: '100' });
-
-      if (search) {
-        query.set('search', search);
+    async listAssets(
+      params: {
+        page?: number;
+        search?: string;
+        sort?: string;
+        order?: string;
+        categoryId?: string;
+        status?: AssetStatus;
+        from?: string;
+        to?: string;
+      } = {},
+    ): Promise<ListResponse<AssetResponse>> {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null && value !== '') {
+          query.set(key, String(value));
+        }
       }
 
-      const body = await request<{ items: AssetListItemResponse[] }>(
+      const suffix = query.size > 0 ? `?${query.toString()}` : '';
+      return request<ListResponse<AssetResponse>>(
         page,
-        `/assets?${query.toString()}`,
+        `/assets${suffix}`,
+      );
+    },
+
+    async getAsset(id: string): Promise<AssetResponse> {
+      return request<AssetResponse>(page, `/assets/${id}`);
+    },
+
+    async listMapAssets(params: {
+      search?: string;
+      categoryId?: string;
+      status?: AssetStatus;
+      from?: string;
+      to?: string;
+    } = {}): Promise<MapAssetResponse[]> {
+      const query = new URLSearchParams();
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined && value !== null && value !== '') {
+          query.set(key, String(value));
+        }
+      }
+
+      const suffix = query.size > 0 ? `?${query.toString()}` : '';
+      const body = await request<{ items: MapAssetResponse[] }>(
+        page,
+        `/assets/map${suffix}`,
       );
       return body.items;
     },
 
-    async getAsset(id: string): Promise<AssetResponse> {
-      const body = await request<{ asset: AssetResponse }>(
-        page,
-        `/assets/${id}`,
-      );
-      return body.asset;
-    },
-
     async createAsset(input: CreateAssetInput): Promise<AssetResponse> {
+      if (!input.photo) {
+        return request<AssetResponse>(page, '/assets', {
+          method: 'POST',
+          data: {
+            name: input.name,
+            categoryId: input.categoryId,
+            status: input.status ?? 'good',
+            location: input.location,
+            ...(input.notes !== undefined ? { notes: input.notes } : {}),
+          },
+        });
+      }
+
       const multipart: Record<string, MultipartValue> = {
         name: input.name,
         categoryId: input.categoryId,
         status: input.status ?? 'good',
         location: JSON.stringify(input.location),
-        photo: input.photo ?? photoFile(),
+        photo: input.photo,
       };
 
       if (input.notes !== undefined && input.notes !== null) {
         multipart.notes = input.notes;
       }
 
-      const body = await request<{ asset: AssetResponse }>(page, '/assets', {
+      return request<AssetResponse>(page, '/assets', {
         method: 'POST',
         multipart,
       });
-      return body.asset;
     },
 
     async updateAsset(
       id: string,
       input: UpdateAssetInput,
     ): Promise<AssetResponse> {
-      const multipart: Record<string, MultipartValue> = {};
+      return request<AssetResponse>(page, `/assets/${id}`, {
+        method: 'PATCH',
+        data: input,
+      });
+    },
 
-      if (input.name !== undefined) {
-        multipart.name = input.name;
-      }
-      if (input.categoryId !== undefined) {
-        multipart.categoryId = input.categoryId;
-      }
-      if (input.status !== undefined) {
-        multipart.status = input.status;
-      }
-      if (input.location !== undefined) {
-        multipart.location = JSON.stringify(input.location);
-      }
-      if (input.notes !== undefined && input.notes !== null) {
-        multipart.notes = input.notes;
-      }
-      if (input.photo !== undefined) {
-        multipart.photo = input.photo;
-      }
+    async replaceAssetPhoto(
+      id: string,
+      photo: PhotoPayload = photoFile(),
+    ): Promise<void> {
+      await request<void>(page, `/assets/${id}/photo`, {
+        method: 'POST',
+        multipart: { photo },
+      });
+    },
 
-      const body = await request<{ asset: AssetResponse }>(
-        page,
-        `/assets/${id}`,
-        { method: 'PATCH', multipart },
-      );
-      return body.asset;
+    async removeAssetPhoto(id: string): Promise<void> {
+      await request<void>(page, `/assets/${id}/photo`, {
+        method: 'DELETE',
+      });
     },
 
     async deleteAsset(id: string): Promise<void> {

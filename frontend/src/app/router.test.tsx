@@ -241,8 +241,7 @@ describe('app router', () => {
     ).toBeInTheDocument()
     queryClient.setQueryData(['assets', 'list'], [{ id: 'asset-1' }])
 
-    await user.click(screen.getByRole('button', { name: 'Account menu' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Sign out' }))
+    await user.click(screen.getByRole('button', { name: 'Sign out' }))
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Sign in' }),

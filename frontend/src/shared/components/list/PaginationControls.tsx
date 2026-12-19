@@ -81,7 +81,7 @@ export function PaginationControls({
     <p
       className={
         isBar
-          ? 'text-[12px] text-[var(--color-text-muted)]'
+          ? 'text-[length:var(--pagination-range-font)] text-[var(--pagination-range-fg)]'
           : 'text-sm text-muted-foreground'
       }
       aria-live="polite"
@@ -99,14 +99,18 @@ export function PaginationControls({
 
   const navigation = showNavigation ? (
     <Pagination aria-label={labels.label}>
-      <PaginationContent className={isBar ? 'justify-end gap-1' : undefined}>
+      <PaginationContent
+        className={
+          isBar ? 'justify-end gap-[var(--pagination-pages-gap)]' : undefined
+        }
+      >
         <PaginationItem>
           {isBar ? (
             <Button
               type="button"
               variant="outline"
               size="sm"
-              className="h-[30px] border-[var(--color-border-default)] px-2.5 text-[12.5px]"
+              className="h-[var(--pagination-button-size)] border-[var(--color-border-default)] px-[10px] text-[length:var(--pagination-button-font)]"
               aria-label={labels.previous}
               disabled={page <= 1}
               onClick={() => onPageChange(page - 1)}
@@ -143,7 +147,7 @@ export function PaginationControls({
                 size={isBar ? 'icon-sm' : 'icon'}
                 className={
                   isBar
-                    ? 'h-[30px] w-[30px] rounded-[var(--radius-sm)] text-[12.5px]'
+                    ? 'h-[var(--pagination-button-size)] min-w-[var(--pagination-button-size)] rounded-[var(--pagination-button-radius)] px-[var(--pagination-button-padding-inline)] text-[length:var(--pagination-button-font)]'
                     : undefined
                 }
                 aria-current={item === page ? 'page' : undefined}
@@ -162,7 +166,7 @@ export function PaginationControls({
               type="button"
               variant="outline"
               size="sm"
-              className="h-[30px] border-[var(--color-border-default)] px-2.5 text-[12.5px]"
+              className="h-[var(--pagination-button-size)] border-[var(--color-border-default)] px-[10px] text-[length:var(--pagination-button-font)]"
               aria-label={labels.next}
               disabled={page >= pageCount}
               onClick={() => onPageChange(page + 1)}
@@ -191,7 +195,7 @@ export function PaginationControls({
     return (
       <div
         className={cn(
-          'flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--color-border-default)] px-3.5 py-2.5',
+          'flex flex-wrap items-center justify-between gap-[var(--pagination-gap)] border-t border-[var(--pagination-border)] p-[var(--pagination-padding)]',
           className,
         )}
       >

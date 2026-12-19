@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import * as argon2 from 'argon2';
 import { DataSource } from 'typeorm';
 import { isPointInsideKsa } from '../../src/common/location/ksa-boundary';
+import { normalizeAssetNameForSearch } from '../../src/common/search/asset-name-normalizer';
 import { validatePhotoFile } from '../../src/common/validation/photo';
 import { buildDatabaseOptions } from '../../src/database/typeorm.config';
 import {
@@ -741,6 +742,29 @@ describe('seed:demo', () => {
       SELECT count(DISTINCT created_by_user_id)::int AS count FROM assets
     `);
     expect(creatorRows[0]?.count).toBe(8);
+  });
+
+  it('stores normalized searchable names for seeded assets', async () => {
+    const rows = await dataSource.query<
+      Array<{ name: string; name_search: string }>
+    >(`SELECT name, name_search FROM assets`);
+
+    expect(rows).toHaveLength(10100);
+    expect(
+      rows.every(
+        (row) => row.name_search === normalizeAssetNameForSearch(row.name),
+      ),
+    ).toBe(true);
+    expect(
+      rows.some((row) => row.name.includes('\u0625\u0646\u0627\u0631\u0629')),
+    ).toBe(true);
+    expect(
+      rows.some((row) =>
+        normalizeAssetNameForSearch(row.name).includes(
+          '\u0639\u0645\u0648\u062f \u0627\u0646\u0627\u0631\u0647',
+        ),
+      ),
+    ).toBe(true);
   });
 
   it('stores valid KSA coordinates with a 1,000-asset dense Riyadh cluster and registration dates across 11 months', async () => {

@@ -71,6 +71,7 @@ function makeCategories(count: number, start: number): Category[] {
       nameAr: `فئة ${number}`,
       nameEn: `Category ${number}`,
       description: number % 3 === 0 ? null : `Description ${number}`,
+      assetCount: number === 3 ? 3 : 0,
       createdAt,
       updatedAt: createdAt,
     }
@@ -279,6 +280,14 @@ describe('CategoriesPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Categories' }),
     ).toBeInTheDocument()
+    const header = screen.getByRole('banner')
+    expect(
+      within(header).getByRole('button', { name: 'Add category' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Categories' })
+        .parentElement,
+    ).not.toHaveClass('flex-1')
     expect(screen.getByText('Showing 1–10 of 25')).toBeInTheDocument()
 
     const rows = screen.getAllByRole('row')
@@ -289,14 +298,30 @@ describe('CategoriesPage', () => {
     expect(within(first).getByText('Category 1')).toBeInTheDocument()
     expect(within(first).getByText('Description 1')).toBeInTheDocument()
     expect(within(first).getByText('12/12/2026')).toBeInTheDocument()
-    expect(within(first).getByText('Description 1')).toHaveClass('truncate')
-    expect(within(first).getByText('Description 1')).toHaveAttribute(
-      'title',
-      'Description 1',
+    expect(within(first).getByText('Description 1')).toHaveClass(
+      'max-w-[260px]',
+      'whitespace-normal',
     )
+    expect(screen.getAllByRole('columnheader')).toHaveLength(6)
+    expect(
+      screen.getByRole('columnheader', { name: 'Assets' }),
+    ).toBeInTheDocument()
+    expect(within(rows[1]).getByText('0')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('Unused')).toHaveAttribute(
+      'data-variant',
+      'active',
+    )
+    expect(within(rows[1]).queryByText('In use')).not.toBeInTheDocument()
+    expect(within(rows[1]).queryByText('3')).not.toBeInTheDocument()
 
     expect(within(rows[3]).getByText('Category 3')).toBeInTheDocument()
     expect(within(rows[3]).getByText('No description')).toBeInTheDocument()
+    expect(within(rows[3]).getByText('3')).toBeInTheDocument()
+    expect(within(rows[3]).getByText('In use')).toHaveAttribute(
+      'data-variant',
+      'neutral',
+    )
+    expect(within(rows[3]).queryByText('Unused')).not.toBeInTheDocument()
 
     expect(
       screen.getByRole('columnheader', { name: /Arabic name/ }),
@@ -530,6 +555,19 @@ describe('CategoriesPage', () => {
     expect(screen.queryByText(/Showing/)).not.toBeInTheDocument()
   })
 
+  it('keeps the pagination bar visible for a non-empty list with one page', () => {
+    mockCategoriesPage(5)
+
+    renderPage()
+
+    expect(screen.getByText('Showing 1–5 of 5')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Go to page 1' }),
+    ).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
+  })
+
   it('shows the loading state while categories load', () => {
     mockCategoriesLoading()
 
@@ -632,7 +670,7 @@ describe('CategoriesPage', () => {
     })
   })
 
-  it('edits a category from the row menu and shows a success toast', async () => {
+  it('edits a category from the inline edit action and shows a success toast', async () => {
     const user = userEvent.setup()
     const edits: unknown[] = []
     vi.mocked(useUpdateCategory).mockReturnValue({
@@ -648,8 +686,7 @@ describe('CategoriesPage', () => {
 
     renderPage()
 
-    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
-    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    await user.click(screen.getAllByRole('button', { name: 'Edit' })[0])
     const dialog = await screen.findByRole('dialog')
 
     expect(
@@ -684,6 +721,36 @@ describe('CategoriesPage', () => {
     })
   })
 
+  it('opens the pre-request blocked delete warning with the asset count and no destructive confirm', async () => {
+    const user = userEvent.setup()
+    const mutate = vi.fn()
+    vi.mocked(useDeleteCategory).mockReturnValue({
+      mutate,
+      isPending: false,
+      error: null,
+    } as unknown as ReturnType<typeof useDeleteCategory>)
+
+    await i18n.changeLanguage('en')
+    renderPage('/categories?page=1')
+    const rows = screen.getAllByRole('row')
+    expect(within(rows[3]).getByText('Category 3')).toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[2])
+    const alert = await screen.findByRole('alertdialog')
+
+    expect(within(alert).getByText('Category 3')).toBeInTheDocument()
+    expect(
+      within(alert).getByText(
+        'This category cannot be deleted because 3 asset(s) use it, including soft-deleted assets.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(alert).queryByRole('button', { name: 'Delete' }),
+    ).not.toBeInTheDocument()
+    expect(within(alert).getByRole('button', { name: 'Cancel' })).toBeEnabled()
+    expect(mutate).not.toHaveBeenCalled()
+  })
+
   it('keeps the row and shows the CATEGORY_IN_USE refusal in the delete dialog', async () => {
     const user = userEvent.setup()
     const inUse = new ApiError(
@@ -712,8 +779,7 @@ describe('CategoriesPage', () => {
 
     renderPage()
 
-    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
-    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0])
     const alert = await screen.findByRole('alertdialog')
 
     expect(
@@ -735,6 +801,11 @@ describe('CategoriesPage', () => {
         'This category is still used by assets, including soft-deleted assets, and cannot be deleted.',
       ),
     ).toBeInTheDocument()
+    expect(within(alert).getByText('Category 1')).toBeInTheDocument()
+    expect(
+      within(alert).queryByRole('button', { name: 'Delete' }),
+    ).not.toBeInTheDocument()
+    expect(within(alert).getByRole('button', { name: 'Cancel' })).toBeEnabled()
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
 
     const table = screen.getByRole('table', { hidden: true })
@@ -766,8 +837,7 @@ describe('CategoriesPage', () => {
     expect(screen.getAllByRole('row')).toHaveLength(2)
     expect(screen.getByText('Category 21')).toBeInTheDocument()
 
-    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
-    await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
+    await user.click(screen.getAllByRole('button', { name: 'Delete' })[0])
     const alert = await screen.findByRole('alertdialog')
     await user.click(within(alert).getByRole('button', { name: 'Delete' }))
 
@@ -856,7 +926,10 @@ describe('CategoriesPage', () => {
     expect(screen.getAllByText('Category 1').length).toBeGreaterThan(0)
     expect(screen.getByText('12/12/2026')).toBeInTheDocument()
     expect(
-      screen.getAllByRole('button', { name: 'الإجراءات' }).length,
+      screen.getAllByRole('button', { name: 'تعديل' }).length,
+    ).toBeGreaterThan(0)
+    expect(
+      screen.getAllByRole('button', { name: 'حذف' }).length,
     ).toBeGreaterThan(0)
     expect(
       screen.getByRole('button', { name: 'إضافة تصنيف' }),

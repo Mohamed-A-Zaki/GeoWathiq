@@ -1,6 +1,7 @@
 # EPIC-001: GeoWathiq v2 field asset registry
 
-- **Status:** Active
+- **Status:** Done
+- **Updated:** 2026-12-19 (all four features Done)
 - **Date:** 2026-12-17
 - **Issue:** [#102](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/102)
 

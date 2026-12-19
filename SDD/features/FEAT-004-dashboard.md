@@ -1,8 +1,8 @@
 # FEAT-004: Dashboard
 
-- **Status:** Building
+- **Status:** Done
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-18 (task progress: 2 of 2 tasks Done; moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
+- **Updated:** 2026-12-19 (all 2 of 2 tasks Done; stage moved to Done on 2026-12-19 after the final visual-parity follow-ups [TASK-043](../tasks/TASK-043-asset-form-registration-date-hint.md), [TASK-044](../tasks/TASK-044-mobile-page-header-action-wrap.md), and [TASK-045](../tasks/TASK-045-mobile-topbar-user-chip.md) were Done; moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
 - **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md)
 - **Issue:** [#106](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/106)

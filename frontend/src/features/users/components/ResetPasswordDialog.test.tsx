@@ -137,15 +137,17 @@ describe('ResetPasswordDialog', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('is separate from profile editing and never prefills the passwords', () => {
+  it('is separate from profile editing, shows the info note and context line, and never prefills the passwords', () => {
     renderDialog()
 
     const dialog = screen.getByRole('dialog')
     const inputs = Array.from(dialog.querySelectorAll('input'))
 
+    expect(dialog).toHaveClass('max-w-[var(--dialog-max-width)]')
     expect(inputs).toHaveLength(2)
     expect(inputs.every((input) => input.type === 'password')).toBe(true)
     expect(inputs.every((input) => input.value === '')).toBe(true)
+    expect(inputs.every((input) => !input.hasAttribute('dir'))).toBe(true)
     expect(screen.queryByLabelText(/^Full name/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/^Username/)).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/^Role/)).not.toBeInTheDocument()
@@ -153,6 +155,32 @@ describe('ResetPasswordDialog', () => {
     expect(
       screen.getByText(/Set a new password for Viewer One/),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Separate from editing account data. The new password is stored as an Argon2id hash and never shown again.',
+      ),
+    ).toBeInTheDocument()
+    const contextUsername = screen.getByText('viewer.one')
+    expect(contextUsername.tagName).toBe('BDI')
+    expect(contextUsername.parentElement).toHaveTextContent(
+      'Viewer One · viewer.one',
+    )
+    expect(
+      screen.getByText('8–128 characters, case-sensitive'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('0/128')).toBeInTheDocument()
+    const submit = screen.getByRole('button', { name: 'Reset password' })
+    expect(submit.querySelector('.lucide-key-round')).not.toBeNull()
+  })
+
+  it('updates the new-password counter while typing', async () => {
+    const user = userEvent.setup()
+    renderDialog()
+
+    await fillPasswords(user, 'NewPass123', 'NewPass123')
+
+    expect(screen.getByText('10/128')).toBeInTheDocument()
+    expect(screen.getAllByText('10/128')).toHaveLength(1)
   })
 
   it('blocks an empty submit and focuses the new password field', async () => {

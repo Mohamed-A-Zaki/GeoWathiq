@@ -1,8 +1,8 @@
 # FEAT-002: Asset registry
 
-- **Status:** Building
+- **Status:** Done
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-18 (task progress: 9 of 10 tasks Done; 1 Blocked visual-parity task [TASK-033](../tasks/TASK-033-categories-visual-parity.md); moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
+- **Updated:** 2026-12-19 (all 10 of 10 tasks Done; stage moved to Done on 2026-12-19 after the final visual-parity follow-ups [TASK-043](../tasks/TASK-043-asset-form-registration-date-hint.md), [TASK-044](../tasks/TASK-044-mobile-page-header-action-wrap.md), and [TASK-045](../tasks/TASK-045-mobile-topbar-user-chip.md) were Done; moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
 - **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)
 - **Issue:** [#104](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/104)

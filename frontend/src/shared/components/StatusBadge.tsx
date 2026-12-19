@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/shared/ui/badge'
 import { cn } from '@/shared/lib/cn'
 
-/** Canonical badge variants from the design system (DS-017). */
+/** Canonical badge variants from the design system (DS-017, DS-040). */
 export type StatusBadgeVariant =
   'good' | 'maintenance' | 'out' | 'info' | 'active' | 'inactive'
 
@@ -32,33 +32,38 @@ export interface StatusBadgeStyle {
 const STATUS_STYLES: Record<StatusBadgeVariant, StatusBadgeStyle> = {
   good: {
     icon: CircleCheck,
-    className: 'bg-[var(--badge-bg-good)] text-[var(--badge-fg-good)]',
+    className:
+      'border-[var(--badge-border-good)] bg-[var(--badge-bg-good)] text-[var(--badge-fg-good)]',
     labelKey: 'status.good',
   },
   maintenance: {
     icon: Wrench,
     className:
-      'bg-[var(--badge-bg-maintenance)] text-[var(--badge-fg-maintenance)]',
+      'border-[var(--badge-border-maintenance)] bg-[var(--badge-bg-maintenance)] text-[var(--badge-fg-maintenance)]',
     labelKey: 'status.maintenance',
   },
   out: {
     icon: CircleX,
-    className: 'bg-[var(--badge-bg-out)] text-[var(--badge-fg-out)]',
+    className:
+      'border-[var(--badge-border-out)] bg-[var(--badge-bg-out)] text-[var(--badge-fg-out)]',
     labelKey: 'status.out',
   },
   info: {
     icon: Info,
-    className: 'bg-[var(--badge-bg-info)] text-[var(--badge-fg-info)]',
+    className:
+      'border-[var(--badge-border-info)] bg-[var(--badge-bg-info)] text-[var(--badge-fg-info)]',
     labelKey: 'status.info',
   },
   active: {
     icon: CircleCheck,
-    className: 'bg-[var(--badge-bg-active)] text-[var(--badge-fg-active)]',
+    className:
+      'border-[var(--badge-border-active)] bg-[var(--badge-bg-active)] text-[var(--badge-fg-active)]',
     labelKey: 'status.active',
   },
   inactive: {
     icon: CircleMinus,
-    className: 'bg-[var(--badge-bg-inactive)] text-[var(--badge-fg-inactive)]',
+    className:
+      'border-[var(--badge-border-inactive)] bg-[var(--badge-bg-inactive)] text-[var(--badge-fg-inactive)]',
     labelKey: 'status.inactive',
   },
 }
@@ -89,8 +94,9 @@ export interface StatusBadgeProps extends Omit<
 }
 
 /**
- * Status badge with a distinct color token, glyph, and visible localized text
- * (DS-007, DS-017). Status is never communicated by color alone.
+ * Status badge with a distinct color token, border, glyph, and visible
+ * localized text (DS-007, DS-017, DS-040). Status is never communicated by
+ * color alone.
  */
 export function StatusBadge({
   status,
@@ -111,7 +117,7 @@ export function StatusBadge({
       data-status={variant}
       variant="outline"
       className={cn(
-        'gap-1 rounded-[var(--badge-radius)] border-transparent font-medium',
+        'gap-[var(--badge-gap)] rounded-[var(--badge-radius)] font-semibold',
         statusClassName,
         className,
       )}

@@ -12,6 +12,7 @@ import {
   AssetStatus,
   type GeoJsonPoint,
 } from '../../modules/assets/entities/asset.entity';
+import { normalizeAssetNameForSearch } from '../../common/search/asset-name-normalizer';
 import { AssetCategory } from '../../modules/categories/entities/asset-category.entity';
 import {
   AccountStatus,
@@ -394,7 +395,7 @@ export async function seedDemo(
         pendingRows.push({
           id: assetId,
           name,
-          nameSearch: name,
+          nameSearch: normalizeAssetNameForSearch(name),
           categoryId: category.id,
           status,
           location,
@@ -425,7 +426,7 @@ export async function seedDemo(
         pendingRows.push({
           id: uuidv7(),
           name,
-          nameSearch: name,
+          nameSearch: normalizeAssetNameForSearch(name),
           categoryId: category.id,
           status,
           location,

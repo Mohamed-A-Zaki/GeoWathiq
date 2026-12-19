@@ -6,22 +6,17 @@ import {
   useReactTable,
   type ColumnDef,
 } from '@tanstack/react-table'
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { Pencil, Trash2 } from 'lucide-react'
 import { BidiText } from '@/shared/components/layout/BidiText'
 import { SortableHeader } from '@/shared/components/list/SortableHeader'
 import { getCurrentLanguage } from '@/shared/i18n'
-import { formatDate } from '@/shared/i18n/formatters'
+import { formatDate, formatNumber } from '@/shared/i18n/formatters'
+import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
 import {
   Table,
   TableBody,
+  TableCaption,
   TableCell,
   TableHead,
   TableHeader,
@@ -38,11 +33,17 @@ interface CategoriesTableProps {
   onDelete: (category: Category) => void
 }
 
+const HEADER_CELL_CLASS =
+  'h-auto border-b border-[var(--color-border-default)] bg-[var(--color-surface-subtle)] px-3 py-2.5 text-[12px] font-semibold whitespace-nowrap text-[var(--color-text-secondary)]'
+
+const BODY_CELL_CLASS = 'px-3 py-2.5 align-middle'
+
 /**
- * Bilingual category table (PRD-015, PRD-016, PRD-036, DS-035, DS-037). Both
- * names are visible; the active-language name and the created date are the
- * sortable columns. The description is visually truncated while its full text
- * stays in the DOM for assistive technology.
+ * Bilingual category table (PRD-015, PRD-016, PRD-036, DS-035, DS-037,
+ * DS-040). Columns follow the approved prototype: Arabic name, English name,
+ * wrapping description, assets count with its use-count badge, Riyadh
+ * `DD/MM/YYYY` created date, and inline edit and delete icon actions. The
+ * active-language name and the created date are the sortable columns.
  */
 export function CategoriesTable({
   categories,
@@ -72,7 +73,7 @@ export function CategoriesTable({
             t('columns.nameAr')
           ),
         cell: ({ getValue }) => (
-          <BidiText className="block text-start font-medium">
+          <BidiText className="block text-start font-semibold text-[var(--color-text-primary)]">
             {getValue<string>()}
           </BidiText>
         ),
@@ -92,7 +93,9 @@ export function CategoriesTable({
             t('columns.nameEn')
           ),
         cell: ({ getValue }) => (
-          <BidiText className="block text-start">{getValue<string>()}</BidiText>
+          <BidiText className="block text-start font-medium text-[var(--color-text-primary)]">
+            {getValue<string>()}
+          </BidiText>
         ),
       },
       {
@@ -103,19 +106,36 @@ export function CategoriesTable({
 
           if (!description) {
             return (
-              <span className="text-muted-foreground">
-                {t('noDescription')}
+              <span className="text-[11.5px] text-[var(--color-text-muted)]">
+                <span aria-hidden="true">—</span>
+                <span className="sr-only">{t('noDescription')}</span>
               </span>
             )
           }
 
           return (
-            <span
-              className="block max-w-[16rem] truncate text-muted-foreground"
-              title={description}
-            >
+            <span className="block max-w-[260px] whitespace-normal text-[var(--color-text-primary)]">
               {description}
             </span>
+          )
+        },
+      },
+      {
+        accessorKey: 'assetCount',
+        header: () => t('columns.assets'),
+        cell: ({ getValue }) => {
+          const assetCount = getValue<number>()
+          const inUse = assetCount > 0
+
+          return (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[12px] font-semibold text-[var(--color-text-primary)] tabular-nums">
+                {formatNumber(assetCount, undefined, i18n.language)}
+              </span>
+              <Badge variant={inUse ? 'neutral' : 'active'}>
+                {inUse ? t('inUse') : t('notInUse')}
+              </Badge>
+            </div>
           )
         },
       },
@@ -132,14 +152,14 @@ export function CategoriesTable({
           />
         ),
         cell: ({ getValue }) => (
-          <span className="text-muted-foreground">
+          <span className="text-[12px] whitespace-nowrap text-[var(--color-text-muted)] tabular-nums">
             {formatDate(getValue<string>(), undefined, i18n.language)}
           </span>
         ),
       },
       {
         id: 'actions',
-        header: () => <span className="sr-only">{t('columns.actions')}</span>,
+        header: () => t('columns.actions'),
         cell: ({ row }) => (
           <CategoryRowActions
             category={row.original}
@@ -162,51 +182,61 @@ export function CategoriesTable({
   })
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border bg-[var(--color-surface-default)]">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const sortField = sortFieldForColumn(
-                  header.column.id,
-                  activeNameColumn,
-                )
-                const ariaSort = sortField
-                  ? sortField === sort
-                    ? order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                  : undefined
+    <Table className="w-full min-w-[720px] border-collapse text-[13px]">
+      <TableCaption className="sr-only">{t('tableCaption')}</TableCaption>
+      <TableHeader>
+        {table.getHeaderGroups().map((headerGroup) => (
+          <TableRow
+            key={headerGroup.id}
+            className="border-b border-[var(--color-border-default)] hover:bg-transparent"
+          >
+            {headerGroup.headers.map((header) => {
+              const sortField = sortFieldForColumn(
+                header.column.id,
+                activeNameColumn,
+              )
+              const ariaSort = sortField
+                ? sortField === sort
+                  ? order === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : 'none'
+                : undefined
 
-                return (
-                  <TableHead key={header.id} aria-sort={ariaSort}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                )
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+              return (
+                <TableHead
+                  key={header.id}
+                  scope="col"
+                  aria-sort={ariaSort}
+                  className={HEADER_CELL_CLASS}
+                >
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <TableBody>
+        {table.getRowModel().rows.map((row) => (
+          <TableRow
+            key={row.id}
+            className="border-b border-[var(--color-neutral-200)] last:border-b-0 hover:bg-[var(--color-surface-subtle)]"
+          >
+            {row.getVisibleCells().map((cell) => (
+              <TableCell key={cell.id} className={BODY_CELL_CLASS}>
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }
 
@@ -237,34 +267,31 @@ function CategoryRowActions({
   onDelete,
 }: CategoryRowActionsProps) {
   const { t } = useTranslation('categories')
-  const currentLanguage = getCurrentLanguage()
 
   return (
-    <DropdownMenu dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t('columns.actions')}
-        >
-          <MoreHorizontal aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => onEdit(category)}>
-          <Pencil aria-hidden="true" />
-          {t('actions.edit')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          variant="destructive"
-          onSelect={() => onDelete(category)}
-        >
-          <Trash2 aria-hidden="true" />
-          {t('actions.delete')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex justify-start gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="size-[34px] text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-text-primary)]"
+        aria-label={t('actions.edit')}
+        title={t('actions.edit')}
+        onClick={() => onEdit(category)}
+      >
+        <Pencil className="size-4" aria-hidden="true" />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        className="size-[34px] text-[var(--color-danger-700)] hover:bg-[var(--color-surface-muted)] hover:text-[var(--color-danger-700)]"
+        aria-label={t('actions.delete')}
+        title={t('actions.delete')}
+        onClick={() => onDelete(category)}
+      >
+        <Trash2 className="size-4" aria-hidden="true" />
+      </Button>
+    </div>
   )
 }

@@ -237,8 +237,17 @@ describe('AccountsPage', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('shows 10 of 25 accounts with Riyadh dates, default newest-first sort, and row actions without delete', async () => {
+  it('shows 10 of 25 accounts with prototype columns, badges, info alert, icon actions, and pagination', async () => {
     const user = userEvent.setup()
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
 
     renderPage()
 
@@ -251,8 +260,24 @@ describe('AccountsPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Accounts' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Account data includes no email field · Editing account data never asks for or changes the password.',
+      ),
+    ).toBeInTheDocument()
+    const header = screen.getByRole('banner')
+    const addButton = within(header).getByRole('button', {
+      name: 'Add account',
+    })
+    expect(addButton.querySelector('svg')).not.toBeNull()
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Accounts' }).parentElement,
+    ).not.toHaveClass('flex-1')
     expect(screen.getByText('Showing 1–10 of 25')).toBeInTheDocument()
     expect(screen.getAllByRole('row')).toHaveLength(11)
+    expect(
+      screen.getAllByRole('columnheader').map((header) => header.textContent),
+    ).toEqual(['Full name', 'Username', 'Role', 'Status', 'Created', 'Actions'])
     expect(
       screen.getByRole('columnheader', { name: /Full name/ }),
     ).toHaveAttribute('aria-sort', 'none')
@@ -260,17 +285,80 @@ describe('AccountsPage', () => {
       screen.getByRole('columnheader', { name: /Created/ }),
     ).toHaveAttribute('aria-sort', 'descending')
 
+    const table = screen.getByRole('table')
+    const card = table.closest('[data-slot="card"]')
+    expect(card).toHaveClass(
+      'rounded-[var(--card-radius)]',
+      'border-[var(--card-border)]',
+    )
+    const paginationBar = screen
+      .getByRole('navigation', { name: 'Account list pages' })
+      .closest('div.flex.flex-wrap')
+    expect(paginationBar).toHaveClass(
+      'border-t',
+      'p-[var(--pagination-padding)]',
+    )
+
     const rows = screen.getAllByRole('row')
-    expect(within(rows[1]).getByText('User 1')).toBeInTheDocument()
-    expect(within(rows[1]).getByText('user.1')).toBeInTheDocument()
-    expect(within(rows[1]).getByText('Viewer')).toBeInTheDocument()
-    expect(within(rows[1]).getByText('Active')).toBeInTheDocument()
-    expect(within(rows[1]).getByText('12/12/2026')).toBeInTheDocument()
-    expect(within(rows[2]).getByText('System Admin')).toBeInTheDocument()
+    const selfRow = rows[1]
+    expect(within(selfRow).getByText('User 1').closest('div')).toHaveClass(
+      'font-semibold',
+    )
+    const selfBadge = within(selfRow).getByText('You')
+    expect(selfBadge).toHaveAttribute('data-variant', 'role')
+    expect(selfBadge).toHaveClass('rounded-[var(--badge-radius)]')
+    const username = within(selfRow).getByText('user.1')
+    expect(username.tagName).toBe('BDI')
+    expect(within(selfRow).getByText('Viewer')).toHaveAttribute(
+      'data-variant',
+      'role',
+    )
+    expect(within(selfRow).getByText('Active')).toBeInTheDocument()
+    expect(within(selfRow).getByText('12/12/2026')).toBeInTheDocument()
+    const roleBadge = within(rows[2]).getByText('System Admin')
+    expect(roleBadge).toHaveAttribute('data-variant', 'role')
     expect(within(rows[3]).getByText('Inactive')).toBeInTheDocument()
     expect(
       within(rows[1]).getByText('Active').closest('[data-status]'),
     ).toHaveAttribute('data-status', 'active')
+    expect(
+      within(rows[1]).getByText('Active').closest('[data-status]'),
+    ).toHaveClass('bg-[var(--badge-bg-active)]')
+    expect(
+      within(rows[3]).getByText('Inactive').closest('[data-status]'),
+    ).toHaveAttribute('data-status', 'inactive')
+
+    const editButton = within(selfRow).getByRole('button', {
+      name: 'Edit User 1',
+    })
+    expect(editButton).toHaveAttribute('title', 'Edit User 1')
+    expect(editButton).toHaveClass(
+      'touch-hit-area',
+      'size-[var(--button-icon-size)]',
+    )
+    expect(editButton.querySelector('svg')).not.toBeNull()
+    const resetButton = within(selfRow).getByRole('button', {
+      name: 'Reset password for User 1',
+    })
+    expect(resetButton).toHaveAttribute('title', 'Reset password for User 1')
+    expect(resetButton.querySelector('svg')).not.toBeNull()
+    const selfToggle = within(selfRow).getByRole('button', {
+      name: 'Disable User 1',
+    })
+    expect(selfToggle).toBeDisabled()
+    expect(selfToggle).toHaveAttribute(
+      'title',
+      'You cannot disable your own account or change your own role.',
+    )
+    expect(selfToggle).toHaveClass('text-[var(--color-danger-700)]')
+    expect(
+      within(rows[1]).queryByRole('button', { name: /delete/i }),
+    ).not.toBeInTheDocument()
+    const otherToggle = within(rows[3]).getByRole('button', {
+      name: 'Enable User 3',
+    })
+    expect(otherToggle).toBeEnabled()
+    expect(otherToggle).toHaveClass('text-[var(--color-success-700)]')
 
     expect(
       screen.getByRole('button', { name: 'Go to page 1' }),
@@ -281,16 +369,41 @@ describe('AccountsPage', () => {
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled()
 
-    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
+    await user.click(editButton)
+    const editDialog = await screen.findByRole('dialog')
     expect(
-      await screen.findByRole('menuitem', { name: 'Edit' }),
+      within(editDialog).getByRole('heading', { name: 'Edit account' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('menuitem', { name: 'Reset password' }),
+      within(editDialog).getByText(
+        'Editing account data never asks for or changes the password.',
+      ),
     ).toBeInTheDocument()
     expect(
-      screen.queryByRole('menuitem', { name: /delete/i }),
-    ).not.toBeInTheDocument()
+      within(editDialog).getByText(
+        'You cannot disable your own account or change your own role.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('opens the reset password dialog from the key icon action', async () => {
+    const user = userEvent.setup()
+
+    renderPage()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Reset password for User 1' }),
+    )
+    const resetDialog = await screen.findByRole('dialog')
+
+    expect(
+      within(resetDialog).getByRole('heading', { name: 'Reset password' }),
+    ).toBeInTheDocument()
+    expect(
+      within(resetDialog).getByText(
+        'Separate from editing account data. The new password is stored as an Argon2id hash and never shown again.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('shows the remaining five accounts on the last page', () => {
@@ -522,8 +635,7 @@ describe('AccountsPage', () => {
 
     renderPage()
 
-    await user.click(screen.getAllByRole('button', { name: 'Actions' })[0])
-    await user.click(await screen.findByRole('menuitem', { name: 'Edit' }))
+    await user.click(screen.getByRole('button', { name: 'Edit User 1' }))
     const dialog = await screen.findByRole('dialog')
     await user.click(
       within(dialog).getByRole('button', { name: 'Save changes' }),
@@ -570,6 +682,15 @@ describe('AccountsPage', () => {
   })
 
   it('renders Arabic labels and mirrored pagination chevrons', async () => {
+    useSessionStore.setState({
+      user: {
+        ...ADMIN_SESSION,
+        id: 'user-1',
+        name: 'User 1',
+        username: 'user.1',
+      },
+      status: 'authenticated',
+    })
     await i18n.changeLanguage('ar')
 
     renderPage()
@@ -577,19 +698,34 @@ describe('AccountsPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'الحسابات' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'بيانات الحساب لا تشمل البريد الإلكتروني · تعديل بيانات الحساب لا يتطلب تغيير كلمة المرور ولا يعرض حقل كلمة المرور.',
+      ),
+    ).toBeInTheDocument()
     expect(screen.getByText('عرض 1–10 من 25')).toBeInTheDocument()
     expect(
       screen.getByRole('columnheader', { name: /الاسم الكامل/ }),
     ).toBeInTheDocument()
     expect(screen.getAllByText('مستخدم الاستعراض').length).toBeGreaterThan(0)
     expect(screen.getAllByText('نشط').length).toBeGreaterThan(0)
+    expect(screen.getByText('حسابك')).toBeInTheDocument()
     expect(screen.getByText('12/12/2026')).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'ترتيب حسب الاسم الكامل' }),
     ).toBeInTheDocument()
     expect(
-      screen.getAllByRole('button', { name: 'الإجراءات' }).length,
-    ).toBeGreaterThan(0)
+      screen.getByRole('button', { name: 'تعديل User 1' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'إعادة تعيين كلمة المرور لـ User 1' }),
+    ).toBeInTheDocument()
+    const selfToggle = screen.getByRole('button', { name: 'تعطيل User 1' })
+    expect(selfToggle).toBeDisabled()
+    expect(selfToggle).toHaveAttribute(
+      'title',
+      'لا يمكنك تعطيل حسابك أو تغيير دورك.',
+    )
 
     const previous = screen.getByRole('button', { name: 'الصفحة السابقة' })
     const next = screen.getByRole('button', { name: 'الصفحة التالية' })

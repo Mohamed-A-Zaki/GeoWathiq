@@ -8,6 +8,11 @@
   "errorTitle": "Could not load accounts",
   "errorMessage": "Something went wrong while loading the accounts.",
   "range": "Showing {{from}}–{{to}} of {{total}}",
+  "info": {
+    "neverLogged": "Account data includes no email field",
+    "editNoPassword": "Editing account data never asks for or changes the password."
+  },
+  "selfBadge": "You",
   "columns": {
     "name": "Full name",
     "username": "Username",
@@ -27,21 +32,35 @@
   },
   "actions": {
     "edit": "Edit",
-    "resetPassword": "Reset password"
+    "resetPassword": "Reset password",
+    "editNamed": "Edit {{name}}",
+    "resetPasswordNamed": "Reset password for {{name}}",
+    "disableNamed": "Disable {{name}}",
+    "enableNamed": "Enable {{name}}"
+  },
+  "alerts": {
+    "editNoPassword": "Editing account data never asks for or changes the password.",
+    "selfWarning": "You cannot disable your own account or change your own role.",
+    "resetNote": "Separate from editing account data. The new password is stored as an Argon2id hash and never shown again.",
+    "cannotSelfDisable": "You cannot disable your own account or change your own role."
   },
   "fields": {
     "name": "Full name",
     "namePlaceholder": "e.g. Field Inspector",
+    "nameHint": "1–100 characters",
     "username": "Username",
     "usernamePlaceholder": "e.g. field.inspector",
+    "usernameHint": "3–50 characters: A-Z a-z 0-9 . _ -",
     "role": "Role",
     "rolePlaceholder": "Select a role",
     "status": "Status",
     "statusPlaceholder": "Select a status",
     "password": "Initial password",
     "passwordPlaceholder": "Enter the initial password",
+    "passwordHint": "8–128 characters, case-sensitive",
     "newPassword": "New password",
     "newPasswordPlaceholder": "Enter the new password",
+    "newPasswordHint": "8–128 characters, case-sensitive",
     "confirmPassword": "Confirm password",
     "confirmPasswordPlaceholder": "Re-enter the new password",
     "selfRoleHint": "You cannot change your own role.",
@@ -61,6 +80,7 @@
   "reset": {
     "title": "Reset password",
     "description": "Set a new password for {{name}}. This does not change the account's profile.",
+    "context": "{{name}} · {{username}}",
     "submit": "Reset password"
   },
   "validation": {

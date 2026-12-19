@@ -10,7 +10,7 @@ import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../../src/app.module';
 import { configureApp } from '../../../src/main';
-import { normalizeAssetNameForSearch } from '../../../src/modules/assets/asset-name-normalizer';
+import { normalizeAssetNameForSearch } from '../../../src/common/search/asset-name-normalizer';
 import {
   buildAssetCountSql,
   buildAssetListSql,

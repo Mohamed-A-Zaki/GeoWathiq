@@ -152,7 +152,7 @@ export function CategoriesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col">
       <PageHeader
         title={t('title')}
         subtitle={t('subtitle')}
@@ -164,56 +164,60 @@ export function CategoriesPage() {
         }
       />
 
-      {authErrorKey ? (
-        <Alert variant="error">
-          <ShieldAlert aria-hidden="true" />
-          <AlertDescription>{tValidation(authErrorKey)}</AlertDescription>
-        </Alert>
-      ) : null}
+      <div className="flex flex-col gap-[18px]">
+        {authErrorKey ? (
+          <Alert variant="error">
+            <ShieldAlert aria-hidden="true" />
+            <AlertDescription>{tValidation(authErrorKey)}</AlertDescription>
+          </Alert>
+        ) : null}
 
-      {isError && !authErrorKey ? (
-        <ErrorState
-          title={t('errorTitle')}
-          message={t('errorMessage')}
-          retryLabel={t('retry')}
-          onRetry={() => void refetch()}
-        />
-      ) : null}
-
-      {isLoading ? (
-        <LoadingState label={t('states.loading', { ns: 'common' })} />
-      ) : null}
-
-      {!isLoading && !isError && data && data.items.length === 0 ? (
-        <EmptyState message={t('empty')} />
-      ) : null}
-
-      {!isLoading && !isError && data && data.items.length > 0 ? (
-        <div className="flex flex-col gap-4">
-          <CategoriesTable
-            categories={data.items}
-            sort={sort}
-            order={order}
-            onSort={handleSort}
-            onEdit={setEditCategory}
-            onDelete={setDeleteCategory}
+        {isError && !authErrorKey ? (
+          <ErrorState
+            title={t('errorTitle')}
+            message={t('errorMessage')}
+            retryLabel={t('retry')}
+            onRetry={() => void refetch()}
           />
-          <PaginationControls
-            page={data.meta.page}
-            pageCount={pageCount}
-            onPageChange={handlePageChange}
-            range={{ from, to, total: data.meta.total }}
-            labels={{
-              label: t('pagination.label'),
-              previous: t('pagination.previous'),
-              next: t('pagination.next'),
-              goToPage: (pageNumber) =>
-                t('pagination.goToPage', { page: pageNumber }),
-              range: (values) => t('range', values),
-            }}
-          />
-        </div>
-      ) : null}
+        ) : null}
+
+        {isLoading ? (
+          <LoadingState label={t('states.loading', { ns: 'common' })} />
+        ) : null}
+
+        {!isLoading && !isError && data && data.items.length === 0 ? (
+          <EmptyState message={t('empty')} />
+        ) : null}
+
+        {!isLoading && !isError && data && data.items.length > 0 ? (
+          <section className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)]">
+            <CategoriesTable
+              categories={data.items}
+              sort={sort}
+              order={order}
+              onSort={handleSort}
+              onEdit={setEditCategory}
+              onDelete={setDeleteCategory}
+            />
+            <PaginationControls
+              page={data.meta.page}
+              pageCount={pageCount}
+              onPageChange={handlePageChange}
+              range={{ from, to, total: data.meta.total }}
+              labels={{
+                label: t('pagination.label'),
+                previous: t('pagination.previous'),
+                next: t('pagination.next'),
+                goToPage: (pageNumber) =>
+                  t('pagination.goToPage', { page: pageNumber }),
+                range: (values) => t('range', values),
+              }}
+              variant="bar"
+              showNavigationWhenSinglePage
+            />
+          </section>
+        ) : null}
+      </div>
 
       {createOpen ? <CategoryDialog open onOpenChange={setCreateOpen} /> : null}
 

@@ -9,8 +9,9 @@ export interface SortableHeaderProps {
 }
 
 /**
- * Sortable table-header control. Feature tables pass their translated label
- * and accessible name; the surrounding TableHead keeps aria-sort (DS-016).
+ * Sortable table-header control (DS-016, DS-040). Feature tables pass their
+ * translated label and accessible name; the surrounding TableHead keeps
+ * aria-sort.
  */
 export function SortableHeader({
   label,
@@ -24,14 +25,16 @@ export function SortableHeader({
   return (
     <button
       type="button"
-      className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] text-start font-medium"
+      className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] text-start font-semibold text-[var(--table-header-fg)] transition-colors duration-fast hover:text-[var(--color-primary-700)]"
       aria-label={ariaLabel}
       onClick={onSort}
     >
       <span>{label}</span>
       <Icon
         className={
-          active ? 'size-3.5 text-foreground' : 'size-3.5 text-muted-foreground'
+          active
+            ? 'size-3.5 text-[var(--color-text-secondary)]'
+            : 'size-3.5 text-[var(--color-text-muted)]'
         }
         aria-hidden="true"
       />

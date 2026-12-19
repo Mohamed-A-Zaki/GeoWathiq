@@ -1,134 +1,116 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from '@playwright/test';
 import {
   api,
   createCleanup,
-  photoFile,
   signInAsAdmin,
+  selectComboboxOption,
   uniqueName,
   useEnglish,
-} from "./support";
+} from './support';
 
-test.describe("asset map", () => {
-  test.beforeEach(async ({ page }) => {
-    await useEnglish(page);
-  });
+test.beforeEach(async ({ page }) => {
+  await useEnglish(page);
+});
 
-  test("shows status markers, details, and filtered results", async ({
-    page,
-  }) => {
-    test.setTimeout(90_000);
-    const cleanup = createCleanup();
-    const token = uniqueName("Map pair");
-    const categoryName = uniqueName("Map category");
-    const goodName = `${token} good`;
-    const outName = `${token} out of service`;
-    let categoryId: string | undefined;
-    let goodId: string | undefined;
-    let outId: string | undefined;
-    let goodAssetNumber = "";
-    let outAssetNumber = "";
+test('map markers, details panel, filters, legend, and deep link', async ({
+  page,
+}) => {
+  const cleanup = createCleanup();
 
-    try {
-      await signInAsAdmin(page);
-      const adminApi = api(page);
+  try {
+    await signInAsAdmin(page);
+    const client = api(page);
 
-      const category = await adminApi.createCategory({ name: categoryName });
-      categoryId = cleanup.category(category.id);
-
-      const good = await adminApi.createAsset({
-        name: goodName,
-        categoryId: category.id,
-        status: "good",
-        location: { lat: 24.7136, lng: 46.6753 },
-        photo: photoFile(),
-      });
-      goodId = cleanup.asset(good.id);
-      goodAssetNumber = good.assetNumber;
-
-      const out = await adminApi.createAsset({
-        name: outName,
-        categoryId: category.id,
-        status: "out_of_service",
-        location: { lat: 24.8, lng: 46.7 },
-        photo: photoFile(),
-      });
-      outId = cleanup.asset(out.id);
-      outAssetNumber = out.assetNumber;
-
-      await page.goto("/map");
-
-      await expect(
-        page.getByRole("application", { name: "Asset map" }),
-      ).toBeVisible();
-      const legend = page.getByRole("region", { name: "Status legend" });
-      await expect(legend).toBeVisible();
-      for (const status of ["Good", "Needs maintenance", "Out of service"]) {
-        await expect(legend.getByText(status, { exact: true })).toBeVisible();
-      }
-
-      const goodMarker = page.getByLabel(
-        `${goodAssetNumber} \u2014 ${goodName}`,
-        { exact: true },
-      );
-      const outMarker = page.getByLabel(`${outAssetNumber} \u2014 ${outName}`, {
-        exact: true,
-      });
-      const searchInput = page.getByLabel("Search assets");
-
-      await searchInput.fill(goodName);
-      await expect(page.getByText("Assets shown: 1")).toBeVisible();
-      await expect(goodMarker).toBeVisible();
-      await expect(outMarker).toHaveCount(0);
-
-      // The demo seed (TASK-066) adds 300 assets, so search by the shared token
-      // instead of clearing the search and expecting a globally empty feed.
-      await searchInput.fill(token);
-      await expect(page.getByText("Assets shown: 2")).toBeVisible();
-      await expect(goodMarker).toBeVisible();
-      await expect(outMarker).toBeVisible();
-
-      await goodMarker.click();
-      const details = page.getByRole("dialog", { name: "Asset details" });
-      await expect(details).toBeVisible();
-      await expect(details.getByText(goodAssetNumber)).toBeVisible();
-      await expect(details.getByText(goodName)).toBeVisible();
-      await expect(details.getByText(categoryName)).toBeVisible();
-      await expect(details.getByText("Good", { exact: true })).toBeVisible();
-
-      await details.getByRole("button", { name: "Close" }).click();
-      await expect(details).toHaveCount(0);
-
-      await page.getByRole("combobox", { name: "Status" }).click();
-      await page.getByRole("option", { name: "Out of service" }).click();
-      await expect(page.getByText("Assets shown: 1")).toBeVisible();
-      await expect(outMarker).toBeVisible();
-      await expect(goodMarker).toHaveCount(0);
-
-      // Keep the shared search token applied so only the two test assets return.
-      await page.getByRole("combobox", { name: "Status" }).click();
-      await page.getByRole("option", { name: "All statuses" }).click();
-      await expect(page.getByText("Assets shown: 2")).toBeVisible();
-      await expect(goodMarker).toBeVisible();
-      await expect(outMarker).toBeVisible();
-
-      await searchInput.fill(uniqueName("No map match"));
-      await expect(
-        page.getByText("No assets match these filters."),
-      ).toBeVisible();
-      await expect(goodMarker).toHaveCount(0);
-      await expect(outMarker).toHaveCount(0);
-    } finally {
-      await cleanup.run(page);
-    }
-
-    const adminApi = api(page);
-    await expect(adminApi.getAsset(goodId!)).rejects.toMatchObject({
-      status: 404,
+    const category = await client.createCategory({
+      nameAr: `\u0641\u0626\u0629 \u062e\u0631\u064a\u0637\u0629 ${Date.now()}`,
+      nameEn: uniqueName('E2E Map Category'),
+      description: 'Temporary category for map checks',
     });
-    await expect(adminApi.getAsset(outId!)).rejects.toMatchObject({
-      status: 404,
+    cleanup.category(category.id);
+
+    const assetName = uniqueName('E2E Map Asset');
+    const asset = await client.createAsset({
+      name: assetName,
+      categoryId: category.id,
+      status: 'needs_maintenance',
+      location: { latitude: 24.7136, longitude: 46.6753 },
+      notes: 'Map notes for the details panel',
     });
-    const categories = await adminApi.getCategories();
-    expect(categories.map((category) => category.id)).not.toContain(categoryId);
-  });
+    cleanup.asset(asset.id);
+
+    // Filter to the single temporary asset so the marker is unambiguous.
+    await page.goto(`/map?search=${encodeURIComponent(assetName)}`);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Asset map' }),
+    ).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Status legend' })).toBeVisible();
+    await expect(
+      page.getByRole('application', { name: 'Asset map' }),
+    ).toBeVisible();
+    await expect(page.getByText('1 assets on the map')).toBeVisible();
+
+    const marker = page.locator(
+      `[data-marker-label*="${assetName}"]`,
+    ).first();
+    await expect(marker).toBeVisible({ timeout: 15_000 });
+    await expect(marker).toHaveAttribute(
+      'data-marker-label',
+      `${asset.assetNumber} \u2014 ${assetName} \u2014 Needs maintenance`,
+    );
+    await marker.click();
+
+    await expect(page).toHaveURL(new RegExp(`asset=${asset.id}`));
+    const details = page.getByRole('complementary', { name: 'Asset details' });
+    await expect(details).toBeVisible();
+    await expect(details.getByText(assetName)).toBeVisible();
+    await expect(details.getByText(asset.assetNumber)).toBeVisible();
+    await expect(details.getByText('Needs maintenance')).toBeVisible();
+    await expect(details.getByText(category.nameEn)).toBeVisible();
+    await expect(
+      details.getByText('Map notes for the details panel'),
+    ).toBeVisible();
+    await expect(details.getByText('No photo')).toBeVisible();
+    await expect(
+      details.getByText(
+        'Read-only mode: adding, editing, and deleting assets is disabled.',
+      ),
+    ).toBeVisible();
+
+    // Closing the panel clears the asset query parameter.
+    await details.getByRole('button', { name: 'Close' }).click();
+    await expect(page).not.toHaveURL(/asset=/);
+    await expect(
+      details.getByText('Select an asset on the map'),
+    ).toBeVisible();
+
+    // Deep link opens the details panel directly.
+    await page.goto(`/map?search=${encodeURIComponent(assetName)}&asset=${asset.id}`);
+    await expect(details.getByText(assetName)).toBeVisible();
+
+    // Filters are shared with the list: status and category narrow the feed.
+    await page.goto('/map');
+    const outOfServiceTotal = (
+      await client.listAssets({ status: 'out_of_service' })
+    ).meta.total;
+    await selectComboboxOption(page, 'Status', 'Out of service');
+    await expect(page).toHaveURL(/status=out_of_service/);
+    await expect(
+      page.getByText(`${outOfServiceTotal} assets on the map`),
+    ).toBeVisible();
+
+    await selectComboboxOption(page, 'Category', category.nameEn);
+    await expect(page).toHaveURL(/categoryId=/);
+    await expect(
+      page.getByText('No matching assets on the map'),
+    ).toBeVisible();
+
+    const allAssetsTotal = (await client.listAssets()).meta.total;
+    await page.getByRole('button', { name: 'Clear filters' }).first().click();
+    await expect(page).not.toHaveURL(/status=/);
+    await expect(
+      page.getByText(`${allAssetsTotal} assets on the map`),
+    ).toBeVisible();
+  } finally {
+    await cleanup.run(page);
+  }
 });

@@ -22,7 +22,7 @@ interface LanguageSwitchProps {
 }
 
 /**
- * Single target-language toggle (PRD-004, DS-031). The button shows the
+ * Single target-language toggle (PRD-004, DS-031, DS-040). The button shows the
  * language it will switch to, labelled in that language, while its accessible
  * name is localized in the active language.
  */
@@ -40,14 +40,18 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
   return (
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="sm"
-      className={className}
-      aria-label={t('language.switchTo')}
+      className={
+        className
+          ? `h-[var(--shell-lang-btn-height)] gap-[var(--shell-lang-btn-gap)] border-[var(--shell-lang-btn-border)] bg-[var(--shell-lang-btn-bg)] px-[var(--shell-lang-btn-padding-inline)] text-[length:var(--shell-lang-btn-font)] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--shell-lang-btn-hover-bg)] ${className}`
+          : 'h-[var(--shell-lang-btn-height)] gap-[var(--shell-lang-btn-gap)] border-[var(--shell-lang-btn-border)] bg-[var(--shell-lang-btn-bg)] px-[var(--shell-lang-btn-padding-inline)] text-[length:var(--shell-lang-btn-font)] font-medium text-[var(--color-text-secondary)] hover:bg-[var(--shell-lang-btn-hover-bg)]'
+      }
+      aria-label={`${t('language.switchTo')} ${LANGUAGE_NAMES[targetLanguage]}`}
       data-current-language={currentLanguage}
       onClick={() => setLanguage(targetLanguage)}
     >
-      <Languages aria-hidden="true" className="size-4" />
+      <Languages aria-hidden="true" className="size-[var(--icon-size-sm)]" />
       <bdi
         lang={targetLanguage}
         dir={targetDirection}

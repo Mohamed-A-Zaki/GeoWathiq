@@ -33,7 +33,6 @@ export function MapLegend({ id, className }: MapLegendProps) {
       <ul className="geo-map-legend__list">
         {ASSET_STATUS_OPTIONS.map(({ value }) => {
           const definition = getStatusMarkerDefinition(value)
-          const Icon = definition.icon
 
           return (
             <li
@@ -47,8 +46,9 @@ export function MapLegend({ id, className }: MapLegendProps) {
                   'geo-map-legend__swatch',
                   definition.modifierClassName,
                 )}
-              >
-                <Icon aria-hidden="true" />
+              />
+              <span aria-hidden="true" className="geo-map-legend__glyph">
+                {definition.glyph}
               </span>
               <span>{t(definition.labelKey)}</span>
             </li>

@@ -32,9 +32,9 @@
     margin: 0;
     background-color: var(--color-surface-subtle);
     color: var(--color-text-primary);
-    font-family: var(--font-arabic);
+    font-family: var(--font-ar);
     font-size: var(--text-base);
-    line-height: var(--text-base--line-height-ar);
+    line-height: var(--text-base--line-height);
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -71,20 +71,26 @@
     margin-block: 0;
   }
 
-  /* Arabic uses the Arabic line-height tokens; English uses the Latin ones. */
+  /* Arabic body uses the Arabic family; English switches to the Latin family.
+     Both share the same fixed pixel type scale (DS-040). */
   html[lang='ar'] body {
-    font-family: var(--font-arabic);
-    line-height: var(--text-base--line-height-ar);
+    font-family: var(--font-ar);
+    line-height: var(--text-base--line-height);
   }
 
   html[lang='en'] body {
-    font-family: var(--font-latin);
+    font-family: var(--font-en);
     line-height: var(--text-base--line-height);
   }
 
   html[lang='ar'] {
     letter-spacing: normal;
     text-transform: none;
+  }
+
+  /* DS-040: smooth scrolling on the main scroll container. */
+  main {
+    scroll-behavior: smooth;
   }
 }
 
@@ -121,16 +127,55 @@
   .custom-scrollbar::-webkit-scrollbar-corner {
     background-color: var(--scrollbar-track);
   }
+
+  /* DS-040 skeleton shimmer. */
+  .skeleton-shimmer {
+    background-image: var(--skeleton-gradient);
+    background-size: 400% 100%;
+    animation: sh var(--skeleton-duration) infinite;
+  }
+}
+
+@keyframes sh {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* DS-040 directional icon helper: mirrors the icon in RTL. */
+html[dir='rtl'] .flip {
+  transform: scaleX(-1);
+}
+
+/*
+ * DS-040 touch target guarantee: on pointer-coarse devices, controls smaller
+ * than 44px keep their visual size but expose an invisible 44x44 hit area.
+ * The control itself must be positioned (shared primitives include `relative`).
+ */
+@media (pointer: coarse) {
+  .touch-hit-area::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--layout-touch-target-min));
+    height: max(100%, var(--layout-touch-target-min));
+    transform: translate(-50%, -50%);
+  }
 }
 
 /*
  * Unlayered on purpose: shadcn primitives use outline-none utilities, and this
- * rule must win over the utilities layer so the DS-017 focus indicator is never
- * suppressed. DS-024 draws it inside the element (no external halo).
+ * rule must win over the utilities layer so the DS-040 focus indicator is never
+ * suppressed.
  */
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus-ring);
-  outline-offset: calc(-1 * var(--focus-width));
+  outline-offset: var(--focus-offset);
+  border-radius: var(--focus-radius);
 }
 
 @media (prefers-reduced-motion: reduce) {

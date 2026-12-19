@@ -9,6 +9,7 @@ import {
   isApiErrorDetail,
   localizeDetailCode,
 } from '@/shared/lib/api/error-messages'
+import { cn } from '@/shared/lib/cn'
 import { ApiError } from '@/shared/types/api'
 import { Alert, AlertDescription } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
@@ -32,6 +33,10 @@ import {
 import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import {
+  CATEGORY_DESCRIPTION_MAX_LENGTH,
+  CATEGORY_NAME_AR_MAX_LENGTH,
+  CATEGORY_NAME_EN_MAX_LENGTH,
+  countCodePoints,
   getCategoryDescriptionError,
   getCategoryNameArError,
   getCategoryNameEnError,
@@ -68,10 +73,19 @@ function isCategoryField(field: string): field is keyof CategoryFormValues {
   return FIELD_ORDER.includes(field as keyof CategoryFormValues)
 }
 
+function counterClassName(overLimit: boolean): string {
+  return cn(
+    'shrink-0 text-[11px] leading-[1.5] text-[var(--color-text-muted)] tabular-nums',
+    overLimit && 'font-semibold text-[var(--color-danger-700)]',
+  )
+}
+
 /**
  * System Admin create/edit dialog for a bilingual asset category (PRD-015,
- * PRD-016, DS-035). Both names are required, the description is optional, and
- * names are never translated or overwritten from the other language.
+ * PRD-016, DS-035, DS-040). Both names are required, the description is
+ * optional, each field shows its help text and live character counter, and
+ * names are never translated or overwritten from the other language. Inputs
+ * follow the page direction with no forced `dir` attribute.
  */
 export function CategoryDialog({
   open,
@@ -256,7 +270,7 @@ export function CategoryDialog({
           <DialogTitle>
             {isEdit ? t('edit.title') : t('create.title')}
           </DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="sr-only">
             {isEdit ? t('edit.description') : t('create.description')}
           </DialogDescription>
         </DialogHeader>
@@ -271,74 +285,119 @@ export function CategoryDialog({
           <form
             noValidate
             onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3.5"
           >
             <FormField
               control={form.control}
               name="nameAr"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required>{t('fields.nameAr')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      dir="rtl"
-                      lang="ar"
-                      autoComplete="off"
-                      spellCheck={false}
-                      disabled={mutation.isPending}
-                      placeholder={t('fields.nameArPlaceholder')}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const length = countCodePoints(field.value)
+
+                return (
+                  <FormItem className="mb-0">
+                    <FormLabel required>{t('fields.nameAr')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        lang="ar"
+                        autoComplete="off"
+                        spellCheck={false}
+                        disabled={mutation.isPending}
+                        placeholder={t('fields.nameArPlaceholder')}
+                      />
+                    </FormControl>
+                    <div className="flex items-start justify-between gap-2.5">
+                      <FormDescription>
+                        {t('fields.nameArHint')}
+                      </FormDescription>
+                      <span
+                        className={counterClassName(
+                          length > CATEGORY_NAME_AR_MAX_LENGTH,
+                        )}
+                        data-testid="name-ar-counter"
+                        aria-live="polite"
+                      >
+                        {t('format.nameCounter', { count: length })}
+                      </span>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
             <FormField
               control={form.control}
               name="nameEn"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required>{t('fields.nameEn')}</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      dir="ltr"
-                      lang="en"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      disabled={mutation.isPending}
-                      placeholder={t('fields.nameEnPlaceholder')}
-                    />
-                  </FormControl>
-                  <FormDescription>{t('fields.namesHint')}</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const length = countCodePoints(field.value)
+
+                return (
+                  <FormItem className="mb-0">
+                    <FormLabel required>{t('fields.nameEn')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        lang="en"
+                        autoComplete="off"
+                        spellCheck={false}
+                        disabled={mutation.isPending}
+                        placeholder={t('fields.nameEnPlaceholder')}
+                      />
+                    </FormControl>
+                    <div className="flex items-start justify-between gap-2.5">
+                      <FormDescription>
+                        {t('fields.nameEnHint')}
+                      </FormDescription>
+                      <span
+                        className={counterClassName(
+                          length > CATEGORY_NAME_EN_MAX_LENGTH,
+                        )}
+                        data-testid="name-en-counter"
+                        aria-live="polite"
+                      >
+                        {t('format.nameCounter', { count: length })}
+                      </span>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
             <FormField
               control={form.control}
               name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('fields.description')}</FormLabel>
-                  <FormControl>
-                    <Textarea
-                      {...field}
-                      dir="auto"
-                      rows={3}
-                      disabled={mutation.isPending}
-                      placeholder={t('fields.descriptionPlaceholder')}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    {t('fields.descriptionHint')}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const length = countCodePoints(field.value)
+
+                return (
+                  <FormItem className="mb-0">
+                    <FormLabel>{t('fields.description')}</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        {...field}
+                        rows={3}
+                        disabled={mutation.isPending}
+                        placeholder={t('fields.descriptionPlaceholder')}
+                      />
+                    </FormControl>
+                    <div className="flex items-start justify-between gap-2.5">
+                      <FormDescription>
+                        {t('fields.descriptionHint')}
+                      </FormDescription>
+                      <span
+                        className={counterClassName(
+                          length > CATEGORY_DESCRIPTION_MAX_LENGTH,
+                        )}
+                        data-testid="description-counter"
+                        aria-live="polite"
+                      >
+                        {t('format.descriptionCounter', { count: length })}
+                      </span>
+                    </div>
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
             <DialogFooter>
               <Button

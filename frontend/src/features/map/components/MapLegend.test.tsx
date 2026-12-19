@@ -17,19 +17,19 @@ const EXPECTED_ITEMS = [
     status: 'good',
     label: 'Good',
     modifier: 'geo-map-marker--good',
-    glyph: 'lucide-circle-check',
+    glyph: '✓',
   },
   {
     status: 'needs_maintenance',
     label: 'Needs maintenance',
     modifier: 'geo-map-marker--maintenance',
-    glyph: 'lucide-wrench',
+    glyph: '!',
   },
   {
     status: 'out_of_service',
     label: 'Out of service',
     modifier: 'geo-map-marker--out',
-    glyph: 'lucide-circle-x',
+    glyph: '×',
   },
 ] as const
 
@@ -61,9 +61,10 @@ describe('MapLegend', () => {
       expect(swatch).toHaveClass(expected.modifier)
       expect(swatch).toHaveAttribute('aria-hidden', 'true')
 
-      const glyph = item.querySelector('svg')
-      expect(glyph).toHaveClass(expected.glyph)
+      const glyph = item.querySelector('.geo-map-legend__glyph')
+      expect(glyph).toHaveTextContent(expected.glyph)
       expect(glyph).toHaveAttribute('aria-hidden', 'true')
+      expect(item.querySelector('svg')).toBeNull()
     })
   })
 
@@ -95,7 +96,10 @@ describe('MapLegend', () => {
       expect(item?.querySelector('.geo-map-legend__swatch')).toHaveClass(
         expected.modifier,
       )
-      expect(item?.querySelector('svg')).toHaveClass(expected.glyph)
+      const glyph = item?.querySelector('.geo-map-legend__glyph')
+      expect(glyph).toHaveTextContent(expected.glyph)
+      expect(glyph).toHaveAttribute('aria-hidden', 'true')
+      expect(item?.querySelector('svg')).toBeNull()
     })
 
     const legend = screen

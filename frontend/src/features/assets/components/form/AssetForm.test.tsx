@@ -317,8 +317,11 @@ describe('AssetForm', () => {
 
     expect(screen.getByTestId('asset-number-readonly')).toHaveTextContent('—')
     expect(screen.getByTestId('registration-date-readonly')).toHaveTextContent(
-      '—',
+      'Automatic, Gregorian date in Riyadh time',
     )
+    expect(
+      screen.getByTestId('registration-date-readonly'),
+    ).not.toHaveTextContent('—')
     expect(screen.queryByLabelText(/Asset number/i)).not.toBeInTheDocument()
     expect(
       screen.queryByLabelText(/Registration date/i),
@@ -473,6 +476,15 @@ describe('AssetForm', () => {
     expect(screen.getByRole('heading', { name: 'Edit asset' })).toBeVisible()
     expect(screen.getAllByText('AST-000123').length).toBeGreaterThanOrEqual(2)
     expect(screen.getAllByText('11/12/2026').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByTestId('asset-number-readonly')).toHaveTextContent(
+      'AST-000123',
+    )
+    expect(screen.getByTestId('registration-date-readonly')).toHaveTextContent(
+      '11/12/2026',
+    )
+    expect(
+      screen.getByTestId('registration-date-readonly'),
+    ).not.toHaveTextContent('Automatic, Gregorian date in Riyadh time')
 
     expect(nameInput()).toHaveValue('Street light 12')
     expect(notesInput()).toHaveValue('Near the gate')
@@ -824,6 +836,24 @@ describe('AssetForm', () => {
 
     expect(categoryCombobox()).toBeDisabled()
     expect(categoryCombobox()).toHaveTextContent('Loading categories…')
+  })
+
+  it('shows the localized automatic hint in the create-mode registration-date field without changing the asset-number fallback', async () => {
+    renderForm({ mode: 'create' })
+
+    const englishField = screen.getByTestId('registration-date-readonly')
+    expect(englishField).toHaveTextContent(
+      'Automatic, Gregorian date in Riyadh time',
+    )
+    expect(englishField).not.toHaveTextContent('—')
+    expect(screen.getByTestId('asset-number-readonly')).toHaveTextContent('—')
+
+    await i18n.changeLanguage('ar')
+
+    const arabicField = screen.getByTestId('registration-date-readonly')
+    expect(arabicField).toHaveTextContent('تلقائي، تاريخ ميلادي بتوقيت الرياض')
+    expect(arabicField).not.toHaveTextContent('—')
+    expect(screen.getByTestId('asset-number-readonly')).toHaveTextContent('—')
   })
 
   it('renders the Arabic form copy and supports Arabic interaction labels', async () => {

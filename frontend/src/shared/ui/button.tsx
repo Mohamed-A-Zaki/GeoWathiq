@@ -5,38 +5,41 @@ import { cn } from '@/shared/lib/cn'
 import { Slot } from 'radix-ui'
 
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-[var(--button-radius)] text-sm font-medium whitespace-nowrap transition-colors duration-fast outline-none disabled:pointer-events-none disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "touch-hit-area relative inline-flex shrink-0 items-center justify-center gap-[var(--button-gap)] rounded-[var(--button-radius)] border text-[length:var(--button-font-md)] font-medium whitespace-nowrap transition-colors duration-fast ease-out outline-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-[var(--button-disabled-opacity)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-[var(--icon-size-sm)]",
   {
     variants: {
       variant: {
-        // Primary action (DS-016 Button: primary is the default variant).
+        // Primary action (DS-040 Button: primary is the default variant).
         default:
-          'bg-[var(--button-primary-bg)] text-[var(--button-primary-fg)] hover:bg-[var(--button-primary-bg-hover)] active:bg-[var(--color-action-primary-active)] disabled:bg-[var(--color-action-primary-disabled)] disabled:text-[var(--color-text-disabled)]',
+          'border-[var(--button-primary-bg)] bg-[var(--button-primary-bg)] text-[var(--button-primary-fg)] hover:border-[var(--button-primary-bg-hover)] hover:bg-[var(--button-primary-bg-hover)] active:border-[var(--button-primary-bg-active)] active:bg-[var(--button-primary-bg-active)]',
         primary:
-          'bg-[var(--button-primary-bg)] text-[var(--button-primary-fg)] hover:bg-[var(--button-primary-bg-hover)] active:bg-[var(--color-action-primary-active)] disabled:bg-[var(--color-action-primary-disabled)] disabled:text-[var(--color-text-disabled)]',
+          'border-[var(--button-primary-bg)] bg-[var(--button-primary-bg)] text-[var(--button-primary-fg)] hover:border-[var(--button-primary-bg-hover)] hover:bg-[var(--button-primary-bg-hover)] active:border-[var(--button-primary-bg-active)] active:bg-[var(--button-primary-bg-active)]',
         // Secondary action is the outline style, mapped to the secondary tokens.
         secondary:
-          'border border-[var(--button-secondary-border)] bg-[var(--button-secondary-bg)] text-[var(--button-secondary-fg)] hover:bg-[var(--color-surface-muted)] disabled:border-[var(--color-border-default)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)]',
+          'border-[var(--button-secondary-border)] bg-[var(--button-secondary-bg)] text-[var(--button-secondary-fg)] hover:border-[var(--button-secondary-border-hover)] hover:bg-[var(--button-secondary-bg-hover)] active:bg-[var(--color-neutral-100)]',
         outline:
-          'border border-[var(--button-secondary-border)] bg-[var(--button-secondary-bg)] text-[var(--button-secondary-fg)] hover:bg-[var(--color-surface-muted)] disabled:border-[var(--color-border-default)] disabled:bg-[var(--color-surface-muted)] disabled:text-[var(--color-text-disabled)]',
+          'border-[var(--button-secondary-border)] bg-[var(--button-secondary-bg)] text-[var(--button-secondary-fg)] hover:border-[var(--button-secondary-border-hover)] hover:bg-[var(--button-secondary-bg-hover)] active:bg-[var(--color-neutral-100)]',
         ghost:
-          'hover:bg-accent hover:text-accent-foreground disabled:text-[var(--color-text-disabled)]',
+          'border-transparent bg-transparent text-[var(--button-ghost-fg)] hover:bg-[var(--button-ghost-bg-hover)] hover:text-[var(--color-text-primary)]',
+        danger:
+          'border-[var(--button-destructive-bg)] bg-[var(--button-destructive-bg)] text-[var(--button-destructive-fg)] hover:border-[var(--button-destructive-bg-hover)] hover:bg-[var(--button-destructive-bg-hover)] active:bg-[var(--color-action-destructive)]',
         destructive:
-          'bg-[var(--button-destructive-bg)] text-[var(--button-destructive-fg)] hover:bg-[var(--color-action-destructive-hover)] disabled:bg-[var(--color-action-primary-disabled)] disabled:text-[var(--color-text-disabled)]',
-        link: 'text-primary underline-offset-4 hover:underline disabled:text-[var(--color-text-disabled)]',
+          'border-[var(--button-destructive-bg)] bg-[var(--button-destructive-bg)] text-[var(--button-destructive-fg)] hover:border-[var(--button-destructive-bg-hover)] hover:bg-[var(--button-destructive-bg-hover)] active:bg-[var(--color-action-destructive)]',
+        link: 'border-transparent bg-transparent px-0 text-[var(--color-text-link)] underline-offset-4 hover:text-[var(--color-text-link-hover)] hover:underline',
       },
       size: {
         // md is the design-system name; default keeps the shadcn default API.
-        default: 'h-[var(--button-height-md)] px-4 py-2 has-[>svg]:px-3',
-        md: 'h-[var(--button-height-md)] px-4 py-2 has-[>svg]:px-3',
-        xs: "h-6 gap-1 rounded-[var(--button-radius)] px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-[var(--button-height-sm)] gap-1.5 rounded-[var(--button-radius)] px-3 has-[>svg]:px-2.5',
-        lg: 'h-10 rounded-[var(--button-radius)] px-6 has-[>svg]:px-4',
-        icon: 'size-9',
+        default:
+          'h-[var(--button-height-md)] px-[var(--button-padding-inline-md)]',
+        md: 'h-[var(--button-height-md)] px-[var(--button-padding-inline-md)]',
+        xs: "h-6 gap-1 rounded-[var(--button-radius)] px-2 text-[length:var(--text-xs)] [&_svg:not([class*='size-'])]:size-3",
+        sm: 'h-[var(--button-height-sm)] rounded-[var(--button-radius)] px-[var(--button-padding-inline-sm)] text-[length:var(--button-font-sm)]',
+        lg: 'h-10 rounded-[var(--button-radius)] px-6',
+        icon: 'size-[var(--button-icon-size)] p-0',
         'icon-xs':
-          "size-6 rounded-[var(--button-radius)] [&_svg:not([class*='size-'])]:size-3",
-        'icon-sm': 'size-8',
-        'icon-lg': 'size-10',
+          "size-6 rounded-[var(--button-radius)] p-0 [&_svg:not([class*='size-'])]:size-3",
+        'icon-sm': 'size-[var(--button-icon-size)] p-0',
+        'icon-lg': 'size-10 p-0',
       },
     },
     defaultVariants: {

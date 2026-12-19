@@ -169,8 +169,14 @@ describe('MapCanvas', () => {
     expect(describedBy).toBeTruthy()
     const legend = document.getElementById(describedBy as string)
     expect(legend).toBeInTheDocument()
+    expect(legend).toHaveClass('geo-map-legend', 'geo-map-legend--overlay')
     expect(legend).toHaveTextContent('Status legend')
     expect(legend?.querySelectorAll('li')).toHaveLength(3)
+
+    expect(
+      document.querySelector('.map-attrib, .map-hint, .picker-hint'),
+    ).toBeNull()
+    expect(document.querySelector('.geo-map-canvas > svg')).toBeNull()
 
     await waitFor(() => {
       expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
@@ -215,8 +221,12 @@ describe('MapCanvas', () => {
     expect(items[2]?.querySelector('.geo-map-legend__swatch')).toHaveClass(
       'geo-map-marker--out',
     )
-    items.forEach((item) => {
-      expect(item.querySelector('svg')).not.toBeNull()
+    const expectedGlyphs = ['✓', '!', '×']
+    items.forEach((item, index) => {
+      expect(item.querySelector('.geo-map-legend__glyph')).toHaveTextContent(
+        expectedGlyphs[index],
+      )
+      expect(item.querySelector('svg')).toBeNull()
     })
 
     await waitFor(() => {

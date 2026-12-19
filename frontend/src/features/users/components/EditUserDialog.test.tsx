@@ -147,8 +147,33 @@ describe('EditUserDialog', () => {
     const mutate = mockUpdateUser()
     const { container, onOpenChange } = renderDialog()
 
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveClass(
+      'max-w-[var(--dialog-max-width)]',
+      'shadow-[var(--dialog-shadow)]',
+    )
     expect(container.querySelector('input[type="password"]')).toBeNull()
     expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Editing account data never asks for or changes the password.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        'You cannot disable your own account or change your own role.',
+      ),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('1–100 characters')).toBeInTheDocument()
+    expect(
+      screen.getByText('3–50 characters: A-Z a-z 0-9 . _ -'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('10/100')).toBeInTheDocument()
+    expect(screen.getByText('10/50')).toBeInTheDocument()
+    expect(within(dialog).getByText('Role').closest('div')).toHaveClass('mb-0')
+    expect(
+      dialog.querySelector('input[dir], textarea[dir], select[dir]'),
+    ).toBeNull()
     expect(screen.getByLabelText(/^Full name/)).toHaveValue(TARGET.name)
     expect(screen.getByLabelText(/^Username/)).toHaveValue(TARGET.username)
 
@@ -261,6 +286,16 @@ describe('EditUserDialog', () => {
     ).toBeInTheDocument()
     expect(
       screen.getByText('You cannot deactivate your own account.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Editing account data never asks for or changes the password.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'You cannot disable your own account or change your own role.',
+      ),
     ).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }))

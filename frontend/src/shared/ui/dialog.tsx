@@ -49,28 +49,53 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const openerRef = React.useRef<HTMLElement | null>(null)
+
+  function handleOpenAutoFocus(event: Event) {
+    const active = document.activeElement
+    if (active instanceof HTMLElement) {
+      openerRef.current = active
+    }
+    onOpenAutoFocus?.(event)
+  }
+
+  function handleCloseAutoFocus(event: Event) {
+    if (onCloseAutoFocus) {
+      onCloseAutoFocus(event)
+      if (event.defaultPrevented) {
+        return
+      }
+    }
+    event.preventDefault()
+    openerRef.current?.focus()
+  }
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'fixed top-[50%] left-[50%] z-[var(--z-modal)] grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-[var(--dialog-radius)] border bg-popover p-6 shadow-[var(--dialog-shadow)] duration-base outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 sm:max-w-lg',
+          'fixed top-[50%] left-[50%] z-[var(--z-modal)] flex max-h-[90vh] w-[calc(100%-2rem)] max-w-[var(--dialog-max-width)] translate-x-[-50%] translate-y-[-50%] flex-col gap-0 overflow-y-auto rounded-[var(--dialog-radius)] border border-[var(--color-border-default)] bg-popover px-[18px] pt-4 pb-3.5 text-card-foreground shadow-[var(--dialog-shadow)] duration-base outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
           className,
         )}
+        onOpenAutoFocus={handleOpenAutoFocus}
+        onCloseAutoFocus={handleCloseAutoFocus}
         {...props}
       >
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity duration-fast hover:opacity-100 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+            className="touch-hit-area absolute top-3 end-3 inline-flex size-[var(--button-icon-size)] items-center justify-center rounded-[var(--button-radius)] border border-transparent text-[var(--color-text-secondary)] transition-colors duration-fast ease-out hover:bg-[var(--color-neutral-100)] hover:text-[var(--color-text-primary)] disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
-            <XIcon />
+            <XIcon aria-hidden="true" />
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}
@@ -83,7 +108,10 @@ function DialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn('flex flex-col gap-2 text-center sm:text-start', className)}
+      className={cn(
+        '-mx-[18px] flex flex-col gap-1.5 px-[18px] pb-2.5 pe-10 text-center sm:text-start',
+        className,
+      )}
       {...props}
     />
   )
@@ -101,7 +129,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+        '-mx-[18px] -mb-3.5 mt-2 flex flex-col-reverse gap-[var(--dialog-foot-gap)] rounded-b-[var(--dialog-radius)] border-t border-[var(--color-border-default)] bg-[var(--dialog-foot-bg)] px-[18px] py-3 sm:flex-row sm:justify-end',
         className,
       )}
       {...props}
@@ -123,7 +151,10 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('text-lg leading-none font-semibold', className)}
+      className={cn(
+        'text-[length:var(--dialog-title-size)] leading-snug font-bold',
+        className,
+      )}
       {...props}
     />
   )
@@ -136,7 +167,10 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn(
+        'text-[length:var(--text-md)] text-muted-foreground',
+        className,
+      )}
       {...props}
     />
   )

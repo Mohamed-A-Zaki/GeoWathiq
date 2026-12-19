@@ -19,7 +19,7 @@ import {
   type PhotoUpload,
   type StorageService,
 } from '../storage/storage.service';
-import { normalizeAssetNameForSearch } from './asset-name-normalizer';
+import { normalizeAssetNameForSearch } from '../../common/search/asset-name-normalizer';
 import type { CreateAssetDto } from './dto/create-asset.dto';
 import type { UpdateAssetDto } from './dto/update-asset.dto';
 import { AssetStatus } from './entities/asset.entity';

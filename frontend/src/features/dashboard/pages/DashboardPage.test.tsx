@@ -264,6 +264,23 @@ describe('DashboardPage', () => {
     expect(screen.getByTestId('quick-accounts')).toHaveFocus()
   })
 
+  it('gives quick-access links accessible names that include visible titles and descriptions', () => {
+    renderPage()
+
+    expect(screen.getByTestId('quick-assets')).toHaveAccessibleName(
+      /Asset registry\s+Search and filter registered assets by name, number, category, status, or registration date/,
+    )
+    expect(screen.getByTestId('quick-map')).toHaveAccessibleName(
+      /Open map\s+Browse assets by status/,
+    )
+    expect(screen.getByTestId('quick-categories')).toHaveAccessibleName(
+      /Manage categories\s+Arabic and English names/,
+    )
+    expect(screen.getByTestId('quick-accounts')).toHaveAccessibleName(
+      /Manage accounts\s+Create, edit, and disable accounts/,
+    )
+  })
+
   it('shows four KPI tiles and the fixed-order status breakdown from the summary', () => {
     renderPage()
 
@@ -444,6 +461,12 @@ describe('DashboardPage', () => {
 
     const categoryTable = within(categoryRegion).getByRole('table')
     expect(categoryTable).toHaveAttribute('data-testid', 'category-table')
+    expect(categoryTable.closest('[data-slot="table-container"]')).toHaveClass(
+      'overflow-visible',
+    )
+    expect(
+      categoryTable.closest('[data-slot="table-container"]'),
+    ).not.toHaveClass('overflow-x-auto')
     expect(
       within(categoryTable).getByText('Exact asset counts by category'),
     ).toBeInTheDocument()
@@ -459,6 +482,12 @@ describe('DashboardPage', () => {
 
     const statusTable = within(statusRegion).getByRole('table')
     expect(statusTable).toHaveAttribute('data-testid', 'status-table')
+    expect(statusTable.closest('[data-slot="table-container"]')).toHaveClass(
+      'overflow-visible',
+    )
+    expect(
+      statusTable.closest('[data-slot="table-container"]'),
+    ).not.toHaveClass('overflow-x-auto')
     expect(
       within(statusTable).getByText('Exact asset counts by status'),
     ).toBeInTheDocument()
@@ -490,6 +519,8 @@ describe('DashboardPage', () => {
 
     const list = screen.getByTestId('category-list')
     expect(list).toHaveClass('max-h-[260px]', 'overflow-y-auto')
+    expect(list).toHaveAttribute('tabindex', '0')
+    expect(list).toHaveAccessibleName('Assets by category')
     expect(within(list).getAllByRole('listitem')).toHaveLength(25)
     expect(within(list).getByText('Category 25')).toBeInTheDocument()
     expect(screen.getByTestId('category-bar-cat-1')).toHaveStyle({

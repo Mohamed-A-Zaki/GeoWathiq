@@ -600,7 +600,7 @@ export function AssetForm({ mode, asset }: AssetFormProps) {
                         {formatDate(editAsset.createdAt, undefined, language)}
                       </span>
                     ) : (
-                      <span>—</span>
+                      <span>{t('fields.registrationDateHint')}</span>
                     )}
                   </div>
                   <p className="asset-form__readonly-hint">

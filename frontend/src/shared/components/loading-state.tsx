@@ -10,8 +10,8 @@ export interface LoadingStateProps {
 }
 
 /**
- * Explicit loading state for list tables (DS-038): neutral pulse rows that
- * mirror the final layout plus a screen-reader status announcement.
+ * Explicit loading state for list tables (DS-038): neutral shimmer rows that
+ * mirror the compact table density plus a screen-reader status announcement.
  */
 export function LoadingState({
   label,
@@ -25,7 +25,7 @@ export function LoadingState({
       </span>
       <div aria-hidden="true" className={cn('flex flex-col gap-2', className)}>
         {Array.from({ length: rows }, (_, index) => (
-          <Skeleton key={index} className="h-11 w-full" />
+          <Skeleton key={index} className="h-8 w-full" />
         ))}
       </div>
     </>

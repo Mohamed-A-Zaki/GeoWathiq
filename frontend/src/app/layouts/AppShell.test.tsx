@@ -67,6 +67,10 @@ function setUser(role: SystemRole, name = 'Test User', username = 'test.user') {
   })
 }
 
+function getNavigation() {
+  return screen.getByRole('navigation', { name: 'Main navigation' })
+}
+
 describe('AppShell', () => {
   beforeEach(async () => {
     window.localStorage.clear()
@@ -95,9 +99,12 @@ describe('AppShell', () => {
       'href',
       '/accounts',
     )
+    expect(
+      screen.getByRole('button', { name: 'تسجيل الخروج' }),
+    ).toBeInTheDocument()
 
     await user.click(
-      screen.getByRole('button', { name: 'التبديل إلى الإنجليزية' }),
+      screen.getByRole('button', { name: 'التبديل إلى الإنجليزية English' }),
     )
 
     await waitFor(() => {
@@ -124,16 +131,85 @@ describe('AppShell', () => {
       screen.getByRole('navigation', { name: 'Main navigation' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Switch to Arabic' }),
+      screen.getByRole('button', { name: 'Switch to Arabic العربية' }),
     ).toBeInTheDocument()
   })
 
-  it('shows all five navigation entries with localized labels for a System Admin', async () => {
+  it('restyles the desktop topbar, sidebar, and main limits with prototype order and tokens', () => {
+    const { container } = renderShell()
+
+    const header = screen.getByRole('banner')
+    const main = screen.getByRole('main')
+    const aside = container.querySelector('aside')
+    const brand = screen.getByRole('link', { name: /GeoWathiq/ })
+    const languageButton = screen.getByRole('button', {
+      name: 'Switch to Arabic العربية',
+    })
+    const userChip = container.querySelector('[data-slot="user-chip"]')
+    const logoutButton = screen.getByRole('button', { name: 'Sign out' })
+
+    expect(header).toHaveClass(
+      'h-[var(--shell-topbar-height)]',
+      'gap-[var(--shell-topbar-gap)]',
+      'border-b',
+      'border-[var(--shell-topbar-border)]',
+      'bg-[var(--shell-topbar-bg)]',
+      'px-[var(--shell-topbar-padding-inline)]',
+      'max-mobile:px-[10px]',
+      'z-[var(--shell-topbar-z)]',
+      'shrink-0',
+    )
+    expect(header).not.toHaveClass('sticky')
+    expect(brand).toHaveClass(
+      'gap-[var(--shell-brand-gap)]',
+      'text-[length:var(--shell-brand-size)]',
+      'font-bold',
+    )
+    expect(within(brand).getByText('Field Asset Registry')).toHaveClass(
+      'text-[length:var(--shell-brand-sublabel-size)]',
+      'text-[var(--shell-brand-sublabel-fg)]',
+      'max-mobile:hidden',
+    )
+
+    expect(languageButton).toBeInTheDocument()
+    expect(userChip).not.toBeNull()
+    expect(logoutButton).toBeInTheDocument()
+
+    const order = [brand, languageButton, userChip!, logoutButton]
+    for (let index = 0; index < order.length - 1; index += 1) {
+      expect(
+        order[index]!.compareDocumentPosition(order[index + 1]!) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+
+    expect(aside).toHaveClass(
+      'w-[var(--shell-sidebar-width)]',
+      'border-e',
+      'border-[var(--shell-sidebar-border)]',
+      'bg-[var(--shell-sidebar-bg)]',
+      'p-[var(--shell-sidebar-padding)]',
+      'gap-[var(--shell-sidebar-gap)]',
+      'flex-col',
+      'max-compact:w-[var(--shell-sidebar-width-compact)]',
+      'max-compact:p-[var(--shell-sidebar-padding-compact)]',
+      'shrink-0',
+    )
+    expect(main).toHaveClass(
+      'p-[var(--shell-main-padding)]',
+      'max-mobile:p-[var(--shell-main-padding-mobile)]',
+    )
+    expect(main.firstElementChild).toHaveClass(
+      'mx-auto',
+      'w-full',
+      'max-w-[var(--shell-main-inner-max)]',
+    )
+  })
+
+  it('shows all five navigation entries with localized labels for a System Admin and active styling', async () => {
     renderShell()
 
-    const navigation = screen.getByRole('navigation', {
-      name: 'Main navigation',
-    })
+    const navigation = getNavigation()
     const linkSummary = () =>
       within(navigation)
         .getAllByRole('link')
@@ -149,9 +225,26 @@ describe('AppShell', () => {
       { name: 'Categories', href: '/categories' },
       { name: 'Accounts', href: '/accounts' },
     ])
-    expect(
-      within(navigation).getByRole('link', { name: 'Dashboard' }),
-    ).toHaveAttribute('aria-current', 'page')
+
+    const dashboard = within(navigation).getByRole('link', {
+      name: 'Dashboard',
+    })
+    const assets = within(navigation).getByRole('link', { name: 'Assets' })
+
+    expect(dashboard).toHaveAttribute('aria-current', 'page')
+    expect(dashboard).toHaveClass(
+      'border-[var(--shell-nav-item-active-border)]',
+      'bg-[var(--shell-nav-item-active-bg)]',
+      'text-[var(--shell-nav-item-active-fg)]',
+      'font-semibold',
+    )
+    expect(assets).not.toHaveAttribute('aria-current')
+    expect(assets).toHaveClass(
+      'border-transparent',
+      'font-medium',
+      'text-[var(--shell-nav-item-fg)]',
+      'hover:bg-[var(--shell-nav-item-hover-bg)]',
+    )
     expect(
       within(navigation).queryByRole('link', { name: 'Users' }),
     ).not.toBeInTheDocument()
@@ -176,13 +269,11 @@ describe('AppShell', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('shows only Dashboard, Assets, and Map for an authenticated Viewer', () => {
+  it('shows only Dashboard, Assets, and Map for an authenticated Viewer but keeps account controls', () => {
     setUser('viewer', 'Test Viewer')
-    renderShell()
+    const { container } = renderShell()
 
-    const navigation = screen.getByRole('navigation', {
-      name: 'Main navigation',
-    })
+    const navigation = getNavigation()
     const links = within(navigation).getAllByRole('link')
 
     expect(
@@ -201,14 +292,23 @@ describe('AppShell', () => {
     expect(
       within(navigation).queryByRole('link', { name: 'Accounts' }),
     ).not.toBeInTheDocument()
+
+    expect(
+      screen.getByRole('button', { name: 'Switch to Arabic العربية' }),
+    ).toBeInTheDocument()
+    expect(
+      container.querySelector('[data-slot="user-chip"]'),
+    ).toHaveTextContent('Test Viewer')
+    expect(
+      container.querySelector('[data-slot="user-chip"]'),
+    ).toHaveTextContent('Viewer')
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument()
   })
 
   it('accepts an explicit role prop and keeps Assets active on nested routes', () => {
     renderShell({ role: 'viewer', initialEntries: ['/assets/new'] })
 
-    const navigation = screen.getByRole('navigation', {
-      name: 'Main navigation',
-    })
+    const navigation = getNavigation()
 
     expect(within(navigation).getAllByRole('link')).toHaveLength(3)
     expect(
@@ -219,7 +319,100 @@ describe('AppShell', () => {
     ).not.toHaveAttribute('aria-current')
   })
 
-  it('keeps the main region as the only scroll and clipping container', () => {
+  it('renders a compact icon rail with hidden labels, localized names, and tooltips', async () => {
+    renderShell()
+
+    const navigation = getNavigation()
+    const navLabel = within(navigation).getByText('Main navigation')
+    const links = within(navigation).getAllByRole('link')
+
+    expect(navLabel).toHaveClass('max-compact:hidden')
+    expect(navLabel).toHaveClass(
+      'text-[length:var(--shell-nav-label-size)]',
+      'text-[var(--shell-nav-label-fg)]',
+      'tracking-[var(--shell-nav-label-tracking)]',
+      'p-[var(--shell-nav-label-padding)]',
+    )
+
+    for (const link of links) {
+      expect(link).toHaveClass(
+        'touch-hit-area',
+        'relative',
+        'gap-[var(--shell-nav-item-gap)]',
+        'rounded-[var(--shell-nav-item-radius)]',
+        'p-[var(--shell-nav-item-padding)]',
+        'max-compact:justify-center',
+        'max-compact:p-[10px]',
+      )
+      expect(link).toHaveAttribute('aria-label')
+      expect(link).toHaveAttribute('title', link.getAttribute('aria-label'))
+      expect(link.querySelector('span')).toHaveClass('max-compact:hidden')
+      expect(link.querySelector('svg')).toHaveClass(
+        'size-[var(--icon-size-md)]',
+      )
+      expect(link.tabIndex).toBe(0)
+    }
+
+    await i18n.changeLanguage('ar')
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('link', { name: 'لوحة المؤشرات' }),
+      ).toHaveAttribute('title', 'لوحة المؤشرات')
+    })
+    expect(screen.getByRole('link', { name: 'الحسابات' })).toHaveAttribute(
+      'title',
+      'الحسابات',
+    )
+
+    await i18n.changeLanguage('en')
+  })
+
+  it('hides the whole user chip on mobile while keeping language switch and logout available', () => {
+    const { container } = renderShell()
+    const userChip = container.querySelector<HTMLElement>(
+      '[data-slot="user-chip"]',
+    )!
+    const avatar = within(userChip).getByText('Te')
+    const chipText = within(userChip).getByText('Test Admin').parentElement
+    const languageButton = screen.getByRole('button', {
+      name: 'Switch to Arabic العربية',
+    })
+    const logoutButton = screen.getByRole('button', { name: 'Sign out' })
+
+    expect(screen.getByText('Field Asset Registry')).toHaveClass(
+      'max-mobile:hidden',
+    )
+    expect(userChip).toHaveClass('max-mobile:hidden')
+    expect(userChip).not.toHaveClass('hidden', 'max-compact:hidden')
+    expect(userChip).toHaveTextContent('Te')
+    expect(within(userChip).getByText('Test Admin')).toBeInTheDocument()
+    expect(within(userChip).getByText('System Admin')).toBeInTheDocument()
+    expect(chipText).not.toHaveClass('max-mobile:hidden')
+    expect(avatar).not.toHaveClass('max-mobile:hidden')
+    expect(avatar).toHaveClass(
+      'size-[var(--shell-avatar-size)]',
+      'bg-[var(--shell-avatar-bg)]',
+      'text-[var(--shell-avatar-fg)]',
+    )
+    expect(languageButton).not.toHaveClass('max-mobile:hidden')
+    expect(logoutButton).not.toHaveClass('max-mobile:hidden')
+
+    const header = screen.getByRole('banner')
+    const main = screen.getByRole('main')
+    const root = container.firstElementChild
+
+    expect(header).toHaveClass('max-mobile:px-[10px]')
+    expect(main).toHaveClass(
+      'p-[var(--shell-main-padding)]',
+      'max-mobile:p-[var(--shell-main-padding-mobile)]',
+      'min-w-0',
+    )
+    expect(root).toHaveClass('overflow-hidden')
+    expect(main.firstElementChild).toHaveClass('w-full', 'min-w-0')
+  })
+
+  it('keeps the main region as the content scroll container and lets the sidebar scroll vertically', () => {
     const { container } = renderShell({
       children: <div style={{ minHeight: '3000px' }}>Long page content</div>,
     })
@@ -235,15 +428,33 @@ describe('AppShell', () => {
     expect(skipLink).toHaveAttribute('href', '#main-content')
     expect(main).toHaveAttribute('id', 'main-content')
     expect(main).toHaveAttribute('tabindex', '0')
-    expect(main).toHaveClass('overflow-y-auto', 'custom-scrollbar', 'relative')
+    expect(main).toHaveClass(
+      'overflow-y-auto',
+      'overscroll-contain',
+      'custom-scrollbar',
+      'relative',
+      'flex-1',
+      'min-w-0',
+    )
     expect(root).toHaveClass('flex', 'h-dvh', 'flex-col', 'overflow-hidden')
     expect(header).not.toHaveClass('sticky')
     expect(header).toHaveClass('shrink-0')
-    expect(aside).toHaveClass('hidden', 'shrink-0', 'border-e')
+    expect(aside).toHaveClass(
+      'overflow-y-auto',
+      'overscroll-contain',
+      'shrink-0',
+      'border-e',
+    )
+    expect(aside).not.toHaveClass('hidden')
     expect(main.parentElement).toBe(aside?.parentElement)
-    expect(main.parentElement).toHaveClass('flex', 'min-h-0', 'flex-1')
+    expect(main.parentElement).toHaveClass(
+      'flex',
+      'min-h-0',
+      'min-w-0',
+      'flex-1',
+    )
     expect(root?.querySelectorAll('.custom-scrollbar')).toHaveLength(1)
-    expect(root?.querySelectorAll('.overflow-y-auto')).toHaveLength(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('renders the page header slots above page content', () => {
@@ -277,86 +488,35 @@ describe('AppShell', () => {
     ).toBeTruthy()
   })
 
-  it('opens an accessible drawer with 44px controls and returns focus when closed', async () => {
-    const user = userEvent.setup()
-    renderShell()
-
-    const openButton = screen.getByRole('button', {
-      name: 'Open navigation menu',
-    })
-    expect(openButton).toHaveClass('min-h-[var(--layout-touch-target-min)]')
-    expect(openButton).toHaveClass('min-w-[var(--layout-touch-target-min)]')
-
-    await user.click(openButton)
-
-    const dialog = await screen.findByRole('dialog', { name: 'Navigation' })
-    const drawerNavigation = within(dialog).getByRole('navigation', {
-      name: 'Main navigation',
-    })
-    const links = within(drawerNavigation).getAllByRole('link')
-
-    expect(links.map((link) => link.textContent)).toEqual([
-      'Dashboard',
-      'Assets',
-      'Map',
-      'Categories',
-      'Accounts',
-    ])
-    for (const link of links) {
-      expect(link).toHaveClass('min-h-[var(--layout-touch-target-min)]')
-      expect(link).not.toHaveClass('lg:min-h-0')
-    }
-
-    const closeButton = within(dialog).getByRole('button', {
-      name: 'Close navigation menu',
-    })
-    expect(closeButton).toHaveClass('min-h-[var(--layout-touch-target-min)]')
-    expect(closeButton).toHaveClass('min-w-[var(--layout-touch-target-min)]')
-
-    await user.keyboard('{Escape}')
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-    expect(openButton).toHaveFocus()
-
-    await user.click(openButton)
-    const reopened = await screen.findByRole('dialog', { name: 'Navigation' })
-    await user.click(
-      within(reopened).getByRole('button', { name: 'Close navigation menu' }),
-    )
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-    expect(openButton).toHaveFocus()
-  })
-
-  it('isolates Latin usernames inside Arabic text without changing page direction', async () => {
-    const user = userEvent.setup()
+  it('isolates Latin usernames inside Arabic text without forcing element direction', async () => {
     await i18n.changeLanguage('ar')
     setUser('system_admin', 'Field Inspector 12', 'field.inspector12')
-    renderShell()
+    const { container } = renderShell()
 
-    const accountButton = screen.getByRole('button', {
-      name: 'قائمة الحساب',
-    })
-    const name = within(accountButton).getByText('Field Inspector 12')
+    const userChip = container.querySelector<HTMLElement>(
+      '[data-slot="user-chip"]',
+    )!
+    const name = within(userChip).getByText('Field Inspector 12')
+    const role = within(userChip).getByText('مدير النظام')
 
     expect(name.tagName).toBe('BDI')
     expect(name).toHaveClass('[unicode-bidi:isolate]')
-    expect(accountButton).toHaveTextContent('Field Inspector 12')
+    expect(name).not.toHaveAttribute('dir')
+    expect(role).toBeInTheDocument()
+    expect(userChip).not.toHaveAttribute('dir')
     expect(document.documentElement.dir).toBe('rtl')
 
-    await user.click(accountButton)
-
-    const username = await screen.findByText('field.inspector12')
-    expect(username.tagName).toBe('BDI')
-    expect(username).toHaveClass('[unicode-bidi:isolate]')
+    expect(screen.getByText('منصة إدارة الأصول الميدانية')).toBeInTheDocument()
     expect(
-      screen.getByText(i18n.t('roles.systemAdmin', { ns: 'common' })),
+      screen.getByRole('button', { name: 'تسجيل الخروج' }),
     ).toBeInTheDocument()
-    expect(document.documentElement.dir).toBe('rtl')
+    expect(
+      screen.getByRole('button', { name: 'التبديل إلى الإنجليزية English' }),
+    ).toBeInTheDocument()
+    expect(container.firstElementChild).not.toHaveAttribute('dir')
+    expect(screen.getByRole('main')).not.toHaveAttribute('dir')
+
+    await i18n.changeLanguage('en')
   })
 
   it('renders routed content through the Outlet fallback', () => {

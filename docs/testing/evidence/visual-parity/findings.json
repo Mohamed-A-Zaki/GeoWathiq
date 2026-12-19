@@ -1,0 +1,398 @@
+{
+  "task": "TASK-035",
+  "date": "2026-12-19",
+  "reference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html",
+  "decision": "DS-040",
+  "matrix": {
+    "cells": 11,
+    "locales": [
+      "ar",
+      "en"
+    ],
+    "viewports": [
+      {
+        "id": "desktop",
+        "width": 1440,
+        "height": 900,
+        "breakpoint": ">980px"
+      },
+      {
+        "id": "compact",
+        "width": 900,
+        "height": 900,
+        "breakpoint": "<=980px"
+      },
+      {
+        "id": "mobile",
+        "width": 390,
+        "height": 844,
+        "breakpoint": "<=640px"
+      }
+    ],
+    "appScreenshots": 66,
+    "prototypeScreenshots": 66,
+    "manifestEntries": 132,
+    "entriesWithPageErrors": 0,
+    "comparisonSheets": 22
+  },
+  "summary": {
+    "appScreenshotsClean": 66,
+    "appScreenshotsWithFindings": 0,
+    "status": "pass"
+  },
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "medium",
+      "status": "resolved_fixed",
+      "title": "Create-mode asset form registration-date read-only field shows '-' instead of the prototype hint value",
+      "screens": [
+        "asset-form"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ],
+      "prototype": "Read-only Registration date input displays the hint text 'Automatic, Gregorian date in Riyadh time' (en) / 'تلقائي، تاريخ ميلادي بتوقيت الرياض' (ar), with the same text repeated as helper text below.",
+      "app": "Read-only Registration date box displays '-' while the helper text below shows the same hint text.",
+      "expectedReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html line 977 (input value = registration_date_hint in create mode); SDD/design-system/components.md Form field: create-mode registration-date shows the prototype hint value; SDD/open-questions/ANSWERS-2026-12-18-visual-parity.md: 'the create-mode registration-date field shows the prototype hint'.",
+      "reproduction": "Open /assets/new as System Admin in Arabic or English at any viewport and inspect the Registration date read-only field next to Asset number.",
+      "evidence": [
+        "docs/testing/evidence/visual-parity/screenshots/app/asset-form/ar/desktop.png",
+        "docs/testing/evidence/visual-parity/screenshots/app/asset-form/en/desktop.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/asset-form/ar/desktop.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/asset-form/en/desktop.png",
+        "docs/testing/evidence/visual-parity/comparison/asset-form__ar.png",
+        "docs/testing/evidence/visual-parity/comparison/asset-form__en.png"
+      ],
+      "routedTo": "TASK-043",
+      "resolvedBy": "TASK-043",
+      "resolvedAt": "2026-12-19",
+      "resolution": "Create-mode Registration date now renders asset-form:fields.registrationDateHint; the asset-form cell was recaptured in ar and en at desktop, compact, and mobile with 0 page errors and comparison sheets asset-form__ar.png / asset-form__en.png regenerated."
+    },
+    {
+      "id": "F-02",
+      "severity": "low",
+      "status": "resolved_fixed",
+      "title": "Mobile page-header action stays beside the title instead of wrapping to its own row on Categories and Accounts",
+      "screens": [
+        "categories",
+        "accounts"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "mobile"
+      ],
+      "prototype": "At 390px the primary Add action wraps onto its own row below the title and subtitle because .page-head lets the title block size to content and wrap.",
+      "app": "At 390px the title block uses flex-1/min-w-0, so the title/subtitle shrink and the primary Add action stays on the same row beside the title on Categories and Accounts.",
+      "expectedReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html .page-head CSS line 88 and page-actions markup lines 1234/1332; SDD/design-system/components.md Page header; DS-040 binding visual reference.",
+      "reproduction": "Open /categories and /accounts as System Admin at 390x844 in Arabic and English.",
+      "evidence": [
+        "docs/testing/evidence/visual-parity/screenshots/app/categories/en/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/categories/en/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/app/categories/ar/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/categories/ar/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/app/accounts/en/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/accounts/en/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/app/accounts/ar/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/accounts/ar/mobile.png",
+        "docs/testing/evidence/visual-parity/comparison/categories__ar.png",
+        "docs/testing/evidence/visual-parity/comparison/categories__en.png",
+        "docs/testing/evidence/visual-parity/comparison/accounts__ar.png",
+        "docs/testing/evidence/visual-parity/comparison/accounts__en.png"
+      ],
+      "routedTo": "TASK-044",
+      "resolvedBy": "TASK-044",
+      "resolvedAt": "2026-12-19",
+      "resolution": "PageHeader now uses justify-between and, without a back link, a non-growing title block and wrapping action slot so the Categories and Accounts Add action wraps below the title/subtitle at 390px like the prototype; categories and accounts cells were recaptured in ar and en at desktop, compact, and mobile with 0 page errors and comparison sheets categories__ar/en.png and accounts__ar/en.png regenerated."
+    },
+    {
+      "id": "F-03",
+      "severity": "low",
+      "status": "resolved_fixed",
+      "title": "Mobile topbar keeps the user-chip avatar while the prototype hides the whole user chip at <=640px",
+      "screens": [
+        "dashboard-admin",
+        "dashboard-viewer",
+        "asset-registry-admin",
+        "asset-registry-viewer",
+        "asset-form",
+        "interactive-map-admin",
+        "interactive-map-viewer",
+        "categories",
+        "accounts"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "mobile"
+      ],
+      "prototype": "The whole .user-chip element carries hide-sm and is hidden at <=640px; the mobile topbar shows only brand, language switch, and logout.",
+      "app": "Only the user-chip name and role text spans are hidden at mobile; the 28px avatar circle remains visible between the language switch and logout button on every authenticated shell screen.",
+      "expectedReference": "SDD/product-design/prototype/geo-wathiq-v2-prototype.html CSS line 259 (.hide-sm display none at <=640px) and shell markup line 687 (<div class=\"user-chip hide-sm\">); DS-040 binding visual reference. SDD/design-system/components.md Shell topbar wording was aligned to the prototype on 2026-12-19 after the owner chose option A (whole user chip hidden <=640px).",
+      "reproduction": "Open any authenticated shell screen at 390x844 in Arabic or English and inspect the topbar-end controls.",
+      "evidence": [
+        "docs/testing/evidence/visual-parity/screenshots/app/dashboard-admin/en/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/dashboard-admin/en/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/app/categories/ar/mobile.png",
+        "docs/testing/evidence/visual-parity/screenshots/prototype/categories/ar/mobile.png",
+        "docs/testing/evidence/visual-parity/comparison/dashboard-admin__en.png",
+        "docs/testing/evidence/visual-parity/comparison/dashboard-viewer__en.png",
+        "docs/testing/evidence/visual-parity/comparison/asset-registry-admin__en.png",
+        "docs/testing/evidence/visual-parity/comparison/asset-registry-viewer__en.png",
+        "docs/testing/evidence/visual-parity/comparison/interactive-map-admin__en.png",
+        "docs/testing/evidence/visual-parity/comparison/interactive-map-viewer__en.png"
+      ],
+      "routedTo": "TASK-045",
+      "resolvedBy": "TASK-045",
+      "resolvedAt": "2026-12-19",
+      "resolution": "The whole data-slot=user-chip element now carries max-mobile:hidden (the inner text span no longer hides separately), so at <=640px the topbar shows only brand, language switch, and logout; compact and desktop keep the chip. All nine authenticated shell cells were recaptured in ar and en at desktop, compact, and mobile with 0 page errors and 18 comparison sheets regenerated."
+    }
+  ],
+  "acceptedOrIntentionalDifferences": [
+    {
+      "id": "A-01",
+      "title": "Not-authorized 403 code is darker than the prototype",
+      "detail": "The prototype and components.md show color.secondary.200 (#B0C0D0); the app intentionally uses color.secondary.600 (#36566F) to meet WCAG 2.2 AA large-text contrast. This is already an approved Fix task deviation (TASK-040, owner answer 2026-12-19 in SDD/open-questions/ANSWERS-2026-12-19-task-039-040.md). TASK-040's follow-up to sync DS-040/tokens.md notes remains pending; no new task was created.",
+      "screens": [
+        "not-authorized"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ]
+    },
+    {
+      "id": "A-02",
+      "title": "Language switch uses Lucide Languages instead of a globe glyph",
+      "detail": "The prototype draws its own globe symbol; SDD/design-system/iconography.md maps 'globe' to Lucide 'languages / globe', so the app's Languages icon is a permitted mapping.",
+      "screens": [
+        "sign-in",
+        "dashboard-admin",
+        "dashboard-viewer",
+        "asset-registry-admin",
+        "asset-registry-viewer",
+        "asset-form",
+        "interactive-map-admin",
+        "interactive-map-viewer",
+        "categories",
+        "accounts"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ]
+    },
+    {
+      "id": "A-03",
+      "title": "Categories navigation uses Lucide Tags instead of layers",
+      "detail": "The prototype uses 'layers'; SDD/design-system/iconography.md maps the Categories symbol to Lucide 'layers / tags', so Tags is a permitted mapping.",
+      "screens": [
+        "categories",
+        "accounts",
+        "asset-form",
+        "asset-registry-admin",
+        "dashboard-admin",
+        "interactive-map-admin",
+        "not-authorized"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ]
+    },
+    {
+      "id": "A-04",
+      "title": "Create-mode asset number shows '-' instead of the prototype sample AST-000000",
+      "detail": "DS-040's written ambiguity resolution names only the registration-date field as showing the prototype hint; the prototype's AST-000000 is a sample asset number, and the asset-number helper text matches. TASK-043 scopes only the registration-date hint; the owner may expand it if desired.",
+      "screens": [
+        "asset-form"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ]
+    },
+    {
+      "id": "A-05",
+      "title": "Dataset differences in counts, rows, truncation, and names",
+      "detail": "The capture stack used the local database with demo data plus E2E/load-test residue (observed 10,192 assets, 62 categories, and 70 accounts), while the prototype uses its small in-page demo fixture. Counts, table rows, truncation, account/category names, newest-first ordering, and dashboard values therefore differ from the prototype and are data artifacts, not visual gaps.",
+      "screens": [
+        "dashboard-admin",
+        "dashboard-viewer",
+        "asset-registry-admin",
+        "asset-registry-viewer",
+        "categories",
+        "accounts",
+        "interactive-map-admin",
+        "interactive-map-viewer"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ]
+    },
+    {
+      "id": "A-06",
+      "title": "Excluded demo-only elements and approved intentional differences",
+      "detail": "Excluded per SDD/design-system/components.md and SDD/open-questions/ANSWERS-2026-12-18-visual-parity.md: role switcher, demo login buttons/credentials/error trigger, demo loading/error controls, brand/shell/sidebar demo footers, demo-note alert, demo toasts (including GPS demo toast), demo map hint, illustrative SVG map. Intentional/approved: real Leaflet tiles and GPS, PRD product copy wins over shorter demo labels (for example Accounts title/subtitle, Categories subtitle, shell nav label), TASK-034 marker/cluster text glyphs and visually hidden legend heading, TASK-032 no status select in Create account, TASK-031 not-authorized heading level, and responsive horizontal table scrolling.",
+      "screens": [
+        "all"
+      ],
+      "locales": [
+        "ar",
+        "en"
+      ],
+      "viewports": [
+        "desktop",
+        "compact",
+        "mobile"
+      ]
+    }
+  ],
+  "cells": [
+    {
+      "cell": "sign-in",
+      "screen": "Sign in",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "dashboard-admin",
+      "screen": "Dashboard home (System Admin)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "dashboard-viewer",
+      "screen": "Dashboard home (Viewer)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "asset-registry-admin",
+      "screen": "Asset registry list (System Admin)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "asset-registry-viewer",
+      "screen": "Asset registry list (Viewer)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "asset-form",
+      "screen": "Asset form (System Admin, create mode)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "interactive-map-admin",
+      "screen": "Interactive map (System Admin)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "interactive-map-viewer",
+      "screen": "Interactive map (Viewer)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "categories",
+      "screen": "Categories (System Admin)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "accounts",
+      "screen": "Accounts (System Admin)",
+      "ar": "Pass",
+      "en": "Pass"
+    },
+    {
+      "cell": "not-authorized",
+      "screen": "Not-authorized (Viewer opening admin route)",
+      "ar": "Pass with accepted deviation A-01",
+      "en": "Pass with accepted deviation A-01"
+    }
+  ],
+  "lastRecapture": {
+    "task": "TASK-045",
+    "date": "2026-12-19",
+    "cells": [
+      "dashboard-admin",
+      "dashboard-viewer",
+      "asset-registry-admin",
+      "asset-registry-viewer",
+      "asset-form",
+      "interactive-map-admin",
+      "interactive-map-viewer",
+      "categories",
+      "accounts"
+    ],
+    "screenshots": 108,
+    "pageErrors": 0,
+    "prior": [
+      {
+        "task": "TASK-044",
+        "cells": [
+          "categories",
+          "accounts"
+        ],
+        "screenshots": 24,
+        "pageErrors": 0
+      },
+      {
+        "task": "TASK-043",
+        "cells": [
+          "asset-form"
+        ],
+        "screenshots": 12,
+        "pageErrors": 0
+      }
+    ]
+  },
+  "followUpAnswers": {
+    "file": "SDD/open-questions/ANSWERS-2026-12-19-visual-parity-follow-ups.md",
+    "answeredAt": "2026-12-19",
+    "owner": "Technical owner",
+    "outcome": "Q1 option A approved for all three findings; Q4 option A keeps the create-mode asset number as the dash placeholder plus helper text; F-01 resolved by TASK-043, F-02 resolved by TASK-044, F-03 resolved by TASK-045."
+  }
+}

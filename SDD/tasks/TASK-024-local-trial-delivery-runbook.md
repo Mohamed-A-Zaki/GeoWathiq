@@ -1,11 +1,11 @@
 # TASK-024: Create the clean-machine local trial runbook, placeholder environment templates, and verification checklist
 
-- **Status:** Blocked
+- **Status:** Done
 - **Date:** 2026-12-17
 - **Feature:** None (project-wide)
 - **Kind:** Build
 - **Depends on:** [TASK-010](TASK-010-bootstrap-and-demo-seeds.md), [TASK-022](TASK-022-backup-restore-and-log-operations.md), [TASK-023](TASK-023-test-harness-and-measurement.md)
-- **Blocked by:** Dependency not Done: [TASK-023](TASK-023-test-harness-and-measurement.md); clear when it is `Done` (see [tasks/README.md ?6](README.md#6-execution-gate)).
+- **Blocked by:** None; all listed dependencies are `Done` and the execution gate is met.
 - **Sources:** [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-043](../prds/PRD-043-initial-category-data.md), [PRD-044](../prds/PRD-044-business-audit-and-technical-logging.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-013](../tdrs/TDR-013-typeorm-migrations.md), [TDR-014](../tdrs/TDR-014-stateless-jwt-cookie.md), [TDR-016](../tdrs/TDR-016-photo-storage-local-disk.md), [TDR-017](../tdrs/TDR-017-local-only-deferred-hosting.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [ARCH-027](../ARCHITECTURE.md#arch-027), [ARCH-038](../ARCHITECTURE.md#arch-038), [DB-012](../DATABASE.md#db-012), [DB-014](../DATABASE.md#db-014), DELIVERY-AND-OPERATIONS, TEST-CONDITIONS
 - **Touches:** docs/operations/local-trial-runbook.md, docs/operations/trial-verification.md, backend/.env.example, frontend/.env.example
 - **Thread:** None
@@ -41,7 +41,7 @@ Produce a verified clean-machine runbook with placeholder environment templates 
 
 ## Blockers
 
-- Dependency not Done: [TASK-023](TASK-023-test-harness-and-measurement.md); it must become `Done` before this task can start (see [tasks/README.md ?6](README.md#6-execution-gate)).
+None. All listed dependencies are `Done` and the execution gate is met (see [tasks/README.md section 6](README.md#6-execution-gate)).
 
 ## Open questions
 
@@ -62,3 +62,40 @@ None
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-19
+- **Finished:** 2026-12-19
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| [backend/.env.example](../../backend/.env.example) | Modified | Placeholder-only template for every validated backend variable, secrets marked with generation commands, commented seed/operations variables, git-ignore note (How step 1) |
+| [frontend/.env.example](../../frontend/.env.example) | Created | Placeholder-only template for `VITE_API_BASE_URL`, `VITE_TILE_URL`, `VITE_TILE_ATTRIBUTION` with public build-time warning (How step 1) |
+| [docs/operations/local-trial-runbook.md](../../docs/operations/local-trial-runbook.md) | Created | Ordered clean-machine runbook: prerequisites, install, env, database/directories, migrations, setup seed, opt-in demo seed, build/start, verification, stop/reset, tests/backup links, troubleshooting, local-trial boundary, production gaps, excluded features (How steps 2, 3, 6) |
+| [docs/operations/trial-verification.md](../../docs/operations/trial-verification.md) | Created | Verification checklist (A-P) with expected and observed results, verification record, recorded deviations, open issues, evidence links, and appendices A/B (How steps 4, 5) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a clean machine meeting the prerequisites, When an operator follows the runbook from the top, Then dependencies install, the database migrates, `seed:setup` creates one active System Admin and the three bilingual categories, both apps start, health returns 200, and the operator can sign in using the bootstrap credentials supplied only through environment variables | Dry run on Windows 11 / Node v26.15.0 / PostgreSQL 19.0: migrations applied in 20.36 s and re-run reported none pending; `seed:setup` first run `adminCreated:true` + 3 categories, second run idempotent; production builds exit 0; API `:3000` and static trial server `:5173` started; `/api/v1/health` returned 200 `{"status":"ok","database":"up"}` directly and through the proxy; admin sign-in 200 with bootstrap-only credentials; dependencies were already installed with committed lockfiles (from-scratch install not re-executed); `CREATE ROLE`/`CREATE DATABASE` was Blocked on this machine (no `CREATEDB`, superuser password unavailable) and a disposable `geowathiq_test` database was used instead - recorded as deviation 1 in the verification record | Pass (with recorded deviation) |
+| 2 | Given `backend/.env.example` and `frontend/.env.example`, When inspected, Then they contain placeholders only, use the exact documented variable names, mark which are secrets, and include no working password, JWT secret, or database credential | Templates reviewed against the validated backend env schema, seed/ops scripts, and frontend `VITE_*` usage; secrets marked `SECRET` with local generation commands; grep/secret scan of the templates and docs found no real credential, password, cookie, or token | Pass |
+| 3 | Given the verification checklist, When executed with a System Admin and a Viewer, Then every listed role flow, bilingual/RTL check, error/security check, backup/restore reference, and performance/accessibility/browser evidence link has an expected result and a recorded observed result or explicit blocked status | Checklist sections A-P each carry Expected, Observed, and Result; role/security/logging checks executed via API/browser script (36/36 checks passed), full Playwright Chromium suite on the production trial stack 17/17 passed (1.7 m), backup created and restore drill completed with matching counts and 500 files, restore refusals verified, security/log scans clean; blocked DB creation row and the demo-photo defect rows recorded honestly as `Blocked`/`Fail` | Pass |
+| 4 | Given the opt-in demo seed and test harness instructions, When read, Then they clearly label the data and credentials as local/test-only, state that demo seeding refuses `NODE_ENV=production`, and link to the [TASK-022](TASK-022-backup-restore-and-log-operations.md) operations guide and [TASK-023](TASK-023-test-harness-and-measurement.md) evidence commands | Runbook section 8 labels demo data/test-only, documents the `NODE_ENV=production` refusal and fresh-empty-database requirement (both verified: exit 1), and links to [backup-restore-and-logs.md](../../docs/operations/backup-restore-and-logs.md) and [e2e/README.md](../../e2e/README.md) / [2026-12-19 evidence](../../docs/testing/evidence/2026-12-19/README.md) | Pass |
+| 5 | Given the runbook documentation, When reviewed for scope, Then it explicitly states the local-trial-only boundary, lists production gaps, and lists excluded features without claiming any production or paid service commitment | Runbook section 14 states the boundary, production gaps (HTTPS/secure cookies, secret manager, managed/scheduled backups, KSA tile endpoint, centralized logging, hardening, security/privacy review), and excluded features (self-registration, recovery, business audit, import/export, soft-delete restore/purge) | Pass |
+| 6 | Given the verification record, When completed from the actual dry run, Then it records date, operator, environment, commit, and evidence references with no secrets, cookies, tokens, or passwords anywhere in the docs or examples | Verification record has date 2026-12-19, operator, OS, Node/Yarn, PostgreSQL/PostGIS/pg_trgm, browser versions, commit `3da227cf3750fbe83e665197d248264b55001f75`, dataset appendices, evidence links, and result; secret scan of the four deliverables and the [TASK-022](TASK-022-backup-restore-and-log-operations.md) guide found 0 leaks; temporary env file and credentials deleted | Pass |
+
+Commands run: production builds (`yarn --cwd backend build`, `yarn --cwd frontend build` with trial `VITE_*` values) exit 0; migrations + `seed:setup` (twice) + `seed:demo` refusal checks; production stack (`start:prod`, `node e2e/serve-dist.mjs`) with health checks; browser/API phase-A script 36/36 PASS; demo seed on reset `geowathiq_test`; Chromium Playwright suite 17/17 passed; backup + restore drill + restore refusals; secret scan 0 leaks; `sdd_check.py linkify` / `check` 0 errors.
+
+### Deviations
+- `CREATE ROLE`/`CREATE DATABASE` as administrator could not be executed (the local role lacks `CREATEDB` and the superuser password was unavailable); the dry run used the existing disposable `geowathiq_test` database and reset it between phases. Recorded as deviation 1-3 in [trial-verification.md](../../docs/operations/trial-verification.md).
+- A separate throwaway env file outside the repository was used instead of the stale local `backend/.env`, then deleted (deviation 2).
+- One first demo-seed attempt failed with `DEMO_PASSWORD: PASSWORD_REQUIRED` due to an operator command error; the re-run succeeded (deviation 4).
+- The first automated suite attempt ran against the setup-only database and failed for missing demo accounts; after demo seeding the recorded Chromium run passed 17/17 (deviation 5).
+- The backup was taken after the automated suite, so its manifest reflects the suite's added rows (52 users / 15 categories / 10,109 assets) rather than the clean demo baseline; the restore matched the manifest exactly (deviation 6).
+- **Open defect found, not fixed here:** demo-seeded photos are stored under nested `assets/<asset-id>/<uuid>.<ext>` keys that the flat `/api/v1/photos/:key` route and storage adapter do not serve, so demo photo URLs return 404; uploaded photos work (200 with session, 401 anonymous). Recorded as open issue 1 with rows G7 and N7 marked `Fail`.
+
+### Follow-ups
+- Route the demo-seed photo-path defect to a Fix task through `task-planner` (align the demo seed photo layout with the storage contract, or extend storage to serve the documented nested layout), then re-verify rows G7 and N7.

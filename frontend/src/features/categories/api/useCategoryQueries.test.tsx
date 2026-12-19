@@ -32,6 +32,7 @@ const category: Category = {
   nameAr: 'أعمدة الإنارة',
   nameEn: 'Light poles',
   description: 'Lighting poles across the city',
+  assetCount: 0,
   createdAt: '2026-12-17T08:00:00.000Z',
   updatedAt: '2026-12-17T08:00:00.000Z',
 }

@@ -1,8 +1,8 @@
 # FEAT-001: Foundation access
 
-- **Status:** Building
+- **Status:** Done
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-18 (task progress: 12 of 16 tasks Done; [TASK-029](../tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md) Ready and 3 Blocked visual-parity tasks [TASK-030](../tasks/TASK-030-app-shell-visual-parity.md) to [TASK-032](../tasks/TASK-032-accounts-visual-parity.md); moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
+- **Updated:** 2026-12-19 (all 17 of 17 tasks Done; stage moved to Done on 2026-12-19 after the final visual-parity follow-ups [TASK-043](../tasks/TASK-043-asset-form-registration-date-hint.md), [TASK-044](../tasks/TASK-044-mobile-page-header-action-wrap.md), and [TASK-045](../tasks/TASK-045-mobile-topbar-user-chip.md) were Done; moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
 - **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** None
 - **Issue:** [#103](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/103)

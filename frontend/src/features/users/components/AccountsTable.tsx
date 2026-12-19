@@ -6,21 +6,16 @@ import {
   useReactTable,
   type ColumnDef,
 } from '@tanstack/react-table'
-import { KeyRound, MoreHorizontal, Pencil } from 'lucide-react'
+import { KeyRound, Pencil, Power } from 'lucide-react'
 import { BidiText } from '@/shared/components/layout/BidiText'
 import { SortableHeader } from '@/shared/components/list/SortableHeader'
 import { StatusBadge } from '@/shared/components/StatusBadge'
-import { getCurrentLanguage } from '@/shared/i18n'
 import { formatDate } from '@/shared/i18n/formatters'
+import { cn } from '@/shared/lib/cn'
 import { roleLabelKey } from '@/shared/lib/roles'
+import { useSessionStore } from '@/shared/stores/session.store'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/shared/ui/dropdown-menu'
 import {
   Table,
   TableBody,
@@ -46,12 +41,14 @@ interface AccountsTableProps {
   onSort: (field: UserSortField) => void
   onEdit: (user: User) => void
   onResetPassword: (user: User) => void
+  onToggleStatus: (user: User) => void
 }
 
 /**
  * Account table with sortable full name and created date, read-only role and
- * status cells, and row actions for editing or resetting a password (PRD-036,
- * PRD-047). There is no account delete action (PRD-003).
+ * status cells, self badge, and prototype inline row actions for editing,
+ * resetting a password, or toggling status (PRD-036, PRD-047, DS-040). There
+ * is no account delete action (PRD-003).
  */
 export function AccountsTable({
   users,
@@ -60,9 +57,11 @@ export function AccountsTable({
   onSort,
   onEdit,
   onResetPassword,
+  onToggleStatus,
 }: AccountsTableProps) {
   const { t, i18n } = useTranslation('users')
   const { t: tCommon } = useTranslation('common')
+  const currentUserId = useSessionStore((state) => state.user?.id)
 
   const columns = useMemo<ColumnDef<User>[]>(
     () => [
@@ -77,19 +76,29 @@ export function AccountsTable({
             onSort={() => onSort('name')}
           />
         ),
+        cell: ({ row }) => (
+          <div className="flex flex-wrap items-center gap-1 font-semibold text-[var(--color-text-primary)]">
+            <span>{row.original.name}</span>
+            {row.original.id === currentUserId ? (
+              <Badge variant="role">{t('selfBadge')}</Badge>
+            ) : null}
+          </div>
+        ),
       },
       {
         accessorKey: 'username',
         header: () => t('columns.username'),
         cell: ({ getValue }) => (
-          <BidiText className="block text-start">{getValue<string>()}</BidiText>
+          <BidiText className="block whitespace-nowrap text-start text-[13px] text-[var(--color-text-primary)] tabular-nums">
+            {getValue<string>()}
+          </BidiText>
         ),
       },
       {
         accessorKey: 'role',
         header: () => t('columns.role'),
         cell: ({ getValue }) => (
-          <Badge variant="secondary">
+          <Badge variant="role">
             {tCommon(roleLabelKey(getValue<UserRole>()))}
           </Badge>
         ),
@@ -112,24 +121,37 @@ export function AccountsTable({
           />
         ),
         cell: ({ getValue }) => (
-          <span className="text-muted-foreground">
+          <span className="whitespace-nowrap text-[length:var(--table-num-font)] text-[var(--table-num-fg)] tabular-nums">
             {formatDate(getValue<string>(), undefined, i18n.language)}
           </span>
         ),
       },
       {
         id: 'actions',
-        header: () => <span className="sr-only">{t('columns.actions')}</span>,
+        header: () => t('columns.actions'),
         cell: ({ row }) => (
           <AccountRowActions
             user={row.original}
+            isSelf={row.original.id === currentUserId}
             onEdit={onEdit}
             onResetPassword={onResetPassword}
+            onToggleStatus={onToggleStatus}
           />
         ),
       },
     ],
-    [t, tCommon, i18n.language, onEdit, onResetPassword, onSort, order, sort],
+    [
+      currentUserId,
+      t,
+      tCommon,
+      i18n.language,
+      onEdit,
+      onResetPassword,
+      onToggleStatus,
+      onSort,
+      order,
+      sort,
+    ],
   )
 
   // TanStack Table opts out of React Compiler memoization by design; its
@@ -142,48 +164,46 @@ export function AccountsTable({
   })
 
   return (
-    <div className="overflow-hidden rounded-[var(--radius-md)] border bg-[var(--color-surface-default)]">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const sortField = sortFieldForColumn(header.column.id)
-                const ariaSort = sortField
-                  ? sortField === sort
-                    ? order === 'asc'
-                      ? 'ascending'
-                      : 'descending'
-                    : 'none'
-                  : undefined
+    <Table>
+      <TableHeader>
+        {table.getHeaderGroups().map((headerGroup) => (
+          <TableRow key={headerGroup.id}>
+            {headerGroup.headers.map((header) => {
+              const sortField = sortFieldForColumn(header.column.id)
+              const ariaSort = sortField
+                ? sortField === sort
+                  ? order === 'asc'
+                    ? 'ascending'
+                    : 'descending'
+                  : 'none'
+                : undefined
 
-                return (
-                  <TableHead key={header.id} aria-sort={ariaSort}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                  </TableHead>
-                )
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <TableCell key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+              return (
+                <TableHead key={header.id} aria-sort={ariaSort}>
+                  {header.isPlaceholder
+                    ? null
+                    : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext(),
+                      )}
+                </TableHead>
+              )
+            })}
+          </TableRow>
+        ))}
+      </TableHeader>
+      <TableBody>
+        {table.getRowModel().rows.map((row) => (
+          <TableRow key={row.id}>
+            {row.getVisibleCells().map((cell) => (
+              <TableCell key={cell.id}>
+                {flexRender(cell.column.columnDef.cell, cell.getContext())}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }
 
@@ -195,40 +215,66 @@ function sortFieldForColumn(columnId: string): UserSortField | null {
 
 interface AccountRowActionsProps {
   user: User
+  isSelf: boolean
   onEdit: (user: User) => void
   onResetPassword: (user: User) => void
+  onToggleStatus: (user: User) => void
 }
 
 function AccountRowActions({
   user,
+  isSelf,
   onEdit,
   onResetPassword,
+  onToggleStatus,
 }: AccountRowActionsProps) {
   const { t } = useTranslation('users')
-  const currentLanguage = getCurrentLanguage()
+  const editLabel = t('actions.editNamed', { name: user.name })
+  const resetLabel = t('actions.resetPasswordNamed', { name: user.name })
+  const toggleLabel =
+    user.status === 'active'
+      ? t('actions.disableNamed', { name: user.name })
+      : t('actions.enableNamed', { name: user.name })
 
   return (
-    <DropdownMenu dir={currentLanguage === 'ar' ? 'rtl' : 'ltr'}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label={t('columns.actions')}
-        >
-          <MoreHorizontal aria-hidden="true" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => onEdit(user)}>
-          <Pencil aria-hidden="true" />
-          {t('actions.edit')}
-        </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => onResetPassword(user)}>
-          <KeyRound aria-hidden="true" />
-          {t('actions.resetPassword')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center justify-start gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={editLabel}
+        title={editLabel}
+        onClick={() => onEdit(user)}
+      >
+        <Pencil aria-hidden="true" strokeWidth={1.8} />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={resetLabel}
+        title={resetLabel}
+        onClick={() => onResetPassword(user)}
+      >
+        <KeyRound aria-hidden="true" strokeWidth={1.8} />
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        aria-label={toggleLabel}
+        title={isSelf ? t('alerts.cannotSelfDisable') : toggleLabel}
+        disabled={isSelf}
+        className={cn(
+          'hover:text-[var(--color-text-primary)]',
+          user.status === 'active'
+            ? 'text-[var(--color-danger-700)]'
+            : 'text-[var(--color-success-700)]',
+        )}
+        onClick={() => onToggleStatus(user)}
+      >
+        <Power aria-hidden="true" strokeWidth={1.8} />
+      </Button>
+    </div>
   )
 }

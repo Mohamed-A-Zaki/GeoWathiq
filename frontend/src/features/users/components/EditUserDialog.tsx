@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Loader2 } from 'lucide-react'
+import { Check, Loader2, Lock, TriangleAlert } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/shared/ui/toast'
@@ -34,7 +34,12 @@ import {
 } from '@/shared/ui/select'
 import { roleLabelKey } from '@/shared/lib/roles'
 import { useSessionStore } from '@/shared/stores/session.store'
-import { getFullNameError, getUsernameError } from '@/shared/validation'
+import {
+  FULL_NAME_MAX_LENGTH,
+  USERNAME_MAX_LENGTH,
+  getFullNameError,
+  getUsernameError,
+} from '@/shared/validation'
 import { useUpdateUser } from '../api/useUpdateUser'
 import { usersErrorKey, type UsersErrorKey } from '../errorMessages'
 import {
@@ -44,6 +49,7 @@ import {
   type UserRole,
   type UserStatus,
 } from '../types'
+import { CharacterCounter } from './CharacterCounter'
 
 interface EditUserDialogProps {
   open: boolean
@@ -66,9 +72,10 @@ const FIELD_ORDER: readonly (keyof EditUserFormValues)[] = [
 ]
 
 /**
- * System Admin account edit dialog (PRD-003, PRD-047): full name, username,
- * role, and status only. There is no password field and the PATCH body never
- * contains a password; password changes use the separate reset dialog.
+ * System Admin account edit dialog (PRD-003, PRD-047, DS-040): full name,
+ * username, role, and status only. There is no password field and the PATCH
+ * body never contains a password; password changes use the separate reset
+ * dialog. The dialog states that separation and warns when editing self.
  */
 export function EditUserDialog({
   open,
@@ -171,8 +178,18 @@ export function EditUserDialog({
           <DialogTitle>{t('edit.title')}</DialogTitle>
           <DialogDescription>{t('edit.description')}</DialogDescription>
         </DialogHeader>
+        <Alert variant="info" role="status" className="mb-3">
+          <Lock aria-hidden="true" />
+          <AlertDescription>{t('alerts.editNoPassword')}</AlertDescription>
+        </Alert>
+        {isSelf ? (
+          <Alert variant="warning" role="status" className="mb-3">
+            <TriangleAlert aria-hidden="true" />
+            <AlertDescription>{t('alerts.selfWarning')}</AlertDescription>
+          </Alert>
+        ) : null}
         {topError ? (
-          <Alert variant="error">
+          <Alert variant="error" className="mb-3">
             <AlertDescription>{errorText(topError)}</AlertDescription>
           </Alert>
         ) : null}
@@ -180,13 +197,13 @@ export function EditUserDialog({
           <form
             noValidate
             onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3.5"
           >
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.name')}</FormLabel>
                   <FormControl>
                     <Input
@@ -196,6 +213,13 @@ export function EditUserDialog({
                       placeholder={t('fields.namePlaceholder')}
                     />
                   </FormControl>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <FormDescription>{t('fields.nameHint')}</FormDescription>
+                    <CharacterCounter
+                      value={field.value}
+                      max={FULL_NAME_MAX_LENGTH}
+                    />
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -204,7 +228,7 @@ export function EditUserDialog({
               control={form.control}
               name="username"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.username')}</FormLabel>
                   <FormControl>
                     <Input
@@ -217,80 +241,91 @@ export function EditUserDialog({
                       placeholder={t('fields.usernamePlaceholder')}
                     />
                   </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="role"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required>{t('fields.role')}</FormLabel>
-                  <Select
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={isSelf || updateUser.isPending}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue
-                          placeholder={t('fields.rolePlaceholder')}
-                        />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent className="z-[calc(var(--z-modal)+1)]">
-                      {USER_ROLES.map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {tCommon(roleLabelKey(role))}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {isSelf ? (
+                  <div className="flex items-start justify-between gap-2.5">
                     <FormDescription>
-                      {t('fields.selfRoleHint')}
+                      {t('fields.usernameHint')}
                     </FormDescription>
-                  ) : null}
+                    <CharacterCounter
+                      value={field.value}
+                      max={USERNAME_MAX_LENGTH}
+                    />
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel required>{t('fields.status')}</FormLabel>
-                  <Select
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={isSelf || updateUser.isPending}
-                  >
-                    <FormControl>
-                      <SelectTrigger className="w-full">
-                        <SelectValue
-                          placeholder={t('fields.statusPlaceholder')}
-                        />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent className="z-[calc(var(--z-modal)+1)]">
-                      {USER_STATUSES.map((status) => (
-                        <SelectItem key={status} value={status}>
-                          {tCommon(`status.${status}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {isSelf ? (
-                    <FormDescription>
-                      {t('fields.selfStatusHint')}
-                    </FormDescription>
-                  ) : null}
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem className="mb-0">
+                    <FormLabel required>{t('fields.role')}</FormLabel>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isSelf || updateUser.isPending}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue
+                            placeholder={t('fields.rolePlaceholder')}
+                          />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="z-[calc(var(--z-modal)+1)]">
+                        {USER_ROLES.map((role) => (
+                          <SelectItem key={role} value={role}>
+                            {tCommon(roleLabelKey(role))}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {isSelf ? (
+                      <FormDescription>
+                        {t('fields.selfRoleHint')}
+                      </FormDescription>
+                    ) : null}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="status"
+                render={({ field }) => (
+                  <FormItem className="mb-0">
+                    <FormLabel required>{t('fields.status')}</FormLabel>
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isSelf || updateUser.isPending}
+                    >
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue
+                            placeholder={t('fields.statusPlaceholder')}
+                          />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent className="z-[calc(var(--z-modal)+1)]">
+                        {USER_STATUSES.map((status) => (
+                          <SelectItem key={status} value={status}>
+                            {tCommon(`status.${status}`)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {isSelf ? (
+                      <FormDescription>
+                        {t('fields.selfStatusHint')}
+                      </FormDescription>
+                    ) : null}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <DialogFooter>
               <Button
                 type="button"

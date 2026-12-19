@@ -1,203 +1,239 @@
 import { expect, test } from '@playwright/test';
 import {
-  adminEmail,
   api,
   createCleanup,
-  photoFile,
-  signIn,
+  selectComboboxOption,
   signInAsAdmin,
-  signOut,
-  uniqueEmail,
   uniqueName,
+  uniqueUsername,
   useEnglish,
 } from './support';
 
-test.describe('user management', () => {
-  test.beforeEach(async ({ page }) => {
-    await useEnglish(page);
-  });
+const INITIAL_PASSWORD = 'InitialPass#2026';
+const NEW_PASSWORD = 'ResetPass#2026x';
 
-  test('the last System Admin cannot be deleted', async ({ page }) => {
-    const cleanup = createCleanup();
+test.beforeEach(async ({ page }) => {
+  await useEnglish(page);
+});
 
+test('account create, duplicate username, edit, self-edit guards, password reset, and pagination', async ({
+  page,
+  browser,
+}) => {
+  const cleanup = createCleanup();
+
+  try {
+    await signInAsAdmin(page);
+    const client = api(page);
+    const fullName = uniqueName('E2E Inspector');
+    const username = uniqueUsername('e2e.inspector');
+
+    await page.goto('/accounts');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Accounts' }),
+    ).toBeVisible();
+
+    // Validation errors on empty submit.
+    await page.getByRole('button', { name: 'Add account' }).click();
+    const createDialog = page.getByRole('dialog');
+    await expect(
+      createDialog.getByRole('heading', { name: 'Add account' }),
+    ).toBeVisible();
+    await createDialog.getByRole('button', { name: 'Create account' }).click();
+    await expect(createDialog.getByText('Full name is required.')).toBeVisible();
+    await expect(createDialog.getByText('Username is required.')).toBeVisible();
+    await expect(createDialog.getByText('Password is required.')).toBeVisible();
+
+    // Create a viewer account.
+    await createDialog.getByLabel(/^Full name/).fill(fullName);
+    await createDialog.getByLabel(/^Username/).fill(username);
+    await createDialog.getByLabel(/^Initial password/).fill(INITIAL_PASSWORD);
+    await createDialog
+      .getByRole('button', { name: 'Create account' })
+      .click();
+    await expect(page.getByText('Account created.')).toBeVisible();
+    const row = page.locator('tbody tr').filter({ hasText: username });
+    await expect(row).toBeVisible();
+    await expect(row).toContainText(fullName);
+    await expect(row).toContainText('Viewer');
+    await expect(row).toContainText('Active');
+
+    const created = (await client.listUsers()).find(
+      (user) => user.username === username,
+    );
+    expect(created).toBeTruthy();
+    cleanup.user(created!.id);
+    expect(created!.role).toBe('viewer');
+    expect(created!.status).toBe('active');
+
+    // Duplicate username is rejected inline without losing the dialog.
+    await page.getByRole('button', { name: 'Add account' }).click();
+    const duplicateDialog = page.getByRole('dialog');
+    await duplicateDialog
+      .getByLabel(/^Full name/)
+      .fill(uniqueName('E2E Duplicate'));
+    await duplicateDialog.getByLabel(/^Username/).fill(username);
+    await duplicateDialog
+      .getByLabel(/^Initial password/)
+      .fill(INITIAL_PASSWORD);
+    await duplicateDialog
+      .getByRole('button', { name: 'Create account' })
+      .click();
+    await expect(
+      duplicateDialog.getByText('This username is already in use.'),
+    ).toBeVisible();
+    await expect(duplicateDialog.getByLabel(/^Initial password/)).toHaveValue('');
+    await duplicateDialog.getByRole('button', { name: 'Cancel' }).click();
+
+    // Edit the account: name, role, and status.
+    const updatedName = `${fullName} Updated`;
+    await row.getByRole('button', { name: /^Edit / }).click();
+    const editDialog = page.getByRole('dialog');
+    await expect(
+      editDialog.getByRole('heading', { name: 'Edit account' }),
+    ).toBeVisible();
+    await editDialog.getByLabel(/^Full name/).fill(updatedName);
+    await selectComboboxOption(page, 'Role', 'System Admin');
+    await selectComboboxOption(page, 'Status', 'Inactive');
+    await editDialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Account updated.')).toBeVisible();
+
+    const updatedRow = page.locator('tbody tr').filter({ hasText: username });
+    await expect(updatedRow).toContainText(updatedName);
+    await expect(updatedRow).toContainText('System Admin');
+    await expect(updatedRow).toContainText('Inactive');
+    const updated = (await client.listUsers()).find(
+      (user) => user.id === created!.id,
+    );
+    expect(updated).toMatchObject({
+      name: updatedName,
+      role: 'system_admin',
+      status: 'inactive',
+    });
+
+    // Reset password through the dedicated dialog.
+    await updatedRow.getByRole('button', { name: /^Reset password for / }).click();
+    const resetDialog = page.getByRole('dialog');
+    await expect(
+      resetDialog.getByRole('heading', { name: 'Reset password' }),
+    ).toBeVisible();
+    await resetDialog.getByLabel(/^New password/).fill(NEW_PASSWORD);
+    await resetDialog.getByLabel(/^Confirm password/).fill('Mismatch#2026x');
+    await resetDialog.getByRole('button', { name: 'Reset password' }).click();
+    await expect(
+      resetDialog.getByText('The passwords do not match.'),
+    ).toBeVisible();
+    await resetDialog.getByLabel(/^Confirm password/).fill(NEW_PASSWORD);
+    await resetDialog.getByRole('button', { name: 'Reset password' }).click();
+    await expect(page.getByText('Password reset.')).toBeVisible();
+
+    // Reactivate the account so the reset password can be verified by sign-in.
+    await client.updateUser(created!.id, { status: 'active' });
+    const freshContext = await browser.newContext();
     try {
-      await signInAsAdmin(page);
-
-      const users = await api(page).listUsers();
-      const admins = users.filter((user) => user.role === 'system_admin');
-      test.skip(
-        admins.length !== 1,
-        'The local database has more than one System Admin; skipping to avoid deleting a real account.',
-      );
-
-      await page.goto('/users');
-      const row = page.getByRole('row').filter({ hasText: adminEmail() });
-      await expect(row).toHaveCount(1);
-
-      await row.getByRole('button', { name: 'Actions' }).click();
-      await page.getByRole('menuitem', { name: 'Delete' }).click();
-
-      const dialog = page.getByRole('alertdialog');
-      await dialog.getByRole('button', { name: 'Delete' }).click();
-
+      const freshPage = await freshContext.newPage();
+      await useEnglish(freshPage);
+      await freshPage.goto('/login');
+      await freshPage.getByLabel(/^Username/).fill(username);
+      await freshPage.getByLabel(/^Password/).fill(NEW_PASSWORD);
+      await freshPage.getByRole('button', { name: 'Sign in' }).click();
       await expect(
-        dialog.getByText('At least one active System Admin is required.'),
+        freshPage.getByRole('heading', { level: 1, name: /^Welcome, / }),
       ).toBeVisible();
-      await dialog.getByRole('button', { name: 'Cancel' }).click();
-      await expect(row).toHaveCount(1);
     } finally {
-      await cleanup.run(page);
+      await freshContext.close();
     }
-  });
 
-  test('admin manages accounts and protected deletions', async ({ page }) => {
-    test.setTimeout(120_000);
-    const cleanup = createCleanup();
-    const viewerName = uniqueName('Temporary viewer');
-    const updatedViewerName = uniqueName('Updated viewer');
-    const viewerEmail = uniqueEmail('viewer');
-    const viewerPassword = 'viewer-initial-password';
-    const resetPassword = 'viewer-reset-password';
-    const assetAdminEmail = uniqueEmail('asset-admin');
-    const assetAdminPassword = 'asset-admin-initial-password';
-    const categoryName = uniqueName('Protected category');
-    const assetName = uniqueName('Protected asset');
-    let viewerId: string | undefined;
-    let assetAdminId: string | undefined;
-    let categoryId: string | undefined;
-    let assetId: string | undefined;
+    // Self-edit guards: the signed-in admin cannot change own role or status.
+    const allUsers = await client.listUsers();
+    const lastPage = Math.ceil(allUsers.length / 10);
+    await page.goto(`/accounts?page=${lastPage}`);
+    const selfRow = page.locator('tbody tr').filter({ hasText: 'admin.01' });
+    await expect(selfRow).toBeVisible();
+    await selfRow.getByRole('button', { name: /^Edit / }).click();
+    const selfDialog = page.getByRole('dialog');
+    await expect(
+      selfDialog.getByText('You cannot change your own role.'),
+    ).toBeVisible();
+    await expect(
+      selfDialog.getByText('You cannot deactivate your own account.'),
+    ).toBeVisible();
+    await expect(
+      selfDialog.getByRole('combobox', { name: 'Role' }),
+    ).toBeDisabled();
+    await expect(
+      selfDialog.getByRole('combobox', { name: 'Status' }),
+    ).toBeDisabled();
+    await selfDialog.getByRole('button', { name: 'Cancel' }).click();
 
-    try {
-      await signInAsAdmin(page);
-      await page.goto('/users');
-      await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+    // Pagination controls navigate between account pages.
+    await page.goto('/accounts');
+    await expect(page.getByText(/Showing 1.10 of \d+/)).toBeVisible();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect(page.getByText(/Showing 11.20 of \d+/)).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Account list pages' })
+      .getByRole('button', { name: 'Go to page 1', exact: true })
+      .click();
+    await expect(page).not.toHaveURL(/page=/);
+  } finally {
+    await cleanup.run(page);
+  }
+});
 
-      await page.getByRole('button', { name: 'Add user' }).click();
-      const createDialog = page.getByRole('dialog');
-      await createDialog.getByLabel(/^Full name/).fill(viewerName);
-      await createDialog.getByLabel(/^Email/).fill(viewerEmail);
-      await createDialog.getByRole('combobox').click();
-      await page.getByRole('option', { name: 'Viewer' }).click();
-      await createDialog.getByLabel(/^Password/).fill(viewerPassword);
-      await createDialog.getByRole('button', { name: 'Create user' }).click();
-      await expect(createDialog).toHaveCount(0);
+test('edit account maps LAST_ACTIVE_ADMIN to a localized dialog alert', async ({
+  page,
+}) => {
+  const cleanup = createCleanup();
 
-      const row = page.getByRole('row').filter({ hasText: viewerEmail });
-      await expect(row).toHaveCount(1);
+  try {
+    await signInAsAdmin(page);
+    const client = api(page);
+    const username = uniqueUsername('e2e.lastadmin');
+    const created = await client.createUser({
+      name: uniqueName('E2E Last Admin Guard'),
+      username,
+      password: INITIAL_PASSWORD,
+      role: 'system_admin',
+    });
+    cleanup.user(created.id);
 
-      const created = (await api(page).listUsers()).find(
-        (user) => user.email === viewerEmail,
-      );
+    await page.goto('/accounts');
+    const row = page.locator('tbody tr').filter({ hasText: username });
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: /^Edit / }).click();
+    const editDialog = page.getByRole('dialog');
+    await expect(
+      editDialog.getByRole('heading', { name: 'Edit account' }),
+    ).toBeVisible();
 
-      if (!created) {
-        throw new Error(`Created user ${viewerEmail} was not found`);
+    await page.route(`**/api/v1/users/${created.id}`, (route) => {
+      if (route.request().method() !== 'PATCH') {
+        return route.continue();
       }
-
-      viewerId = cleanup.user(created.id);
-
-      await row.getByRole('button', { name: 'Actions' }).click();
-      await page.getByRole('menuitem', { name: 'Edit' }).click();
-      const editDialog = page.getByRole('dialog');
-      await editDialog.getByLabel(/^Full name/).fill(updatedViewerName);
-      await editDialog.getByRole('button', { name: 'Save changes' }).click();
-      await expect(editDialog).toHaveCount(0);
-      await expect(
-        page.getByText(updatedViewerName, { exact: true }),
-      ).toBeVisible();
-
-      await row.getByRole('button', { name: 'Actions' }).click();
-      await page.getByRole('menuitem', { name: 'Reset password' }).click();
-      const resetDialog = page.getByRole('dialog');
-      await resetDialog.getByLabel(/^Password/).fill(resetPassword);
-      await resetDialog
-        .getByRole('button', { name: 'Reset password' })
-        .click();
-      await expect(resetDialog).toHaveCount(0);
-
-      await signOut(page);
-      expect(await signIn(page, viewerEmail, resetPassword)).toBe('signed-in');
-      await expect(
-        page.getByRole('navigation', { name: 'Main navigation' }),
-      ).toBeVisible();
-
-      await signOut(page);
-      await signInAsAdmin(page);
-      await page.goto('/users');
-      await expect(row).toHaveCount(1);
-
-      await row.getByRole('button', { name: 'Actions' }).click();
-      await page.getByRole('menuitem', { name: 'Delete' }).click();
-      const deleteDialog = page.getByRole('alertdialog');
-      await deleteDialog.getByRole('button', { name: 'Delete' }).click();
-      await expect(deleteDialog).toHaveCount(0);
-      await expect(row).toHaveCount(0);
-
-      await signOut(page);
-      expect(await signIn(page, viewerEmail, resetPassword)).toBe('failed');
-      await signInAsAdmin(page);
-
-      const assetAdmin = await api(page).createUser({
-        name: uniqueName('Asset admin'),
-        email: assetAdminEmail,
-        password: assetAdminPassword,
-        role: 'system_admin',
+      return route.fulfill({
+        status: 409,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: {
+            code: 'LAST_ACTIVE_ADMIN',
+            message: 'At least one active System Admin must remain',
+          },
+        }),
       });
-      assetAdminId = cleanup.user(assetAdmin.id);
+    });
 
-      const category = await api(page).createCategory({ name: categoryName });
-      categoryId = cleanup.category(category.id);
-
-      await signOut(page);
-      expect(await signIn(page, assetAdminEmail, assetAdminPassword)).toBe(
-        'signed-in',
-      );
-
-      const asset = await api(page).createAsset({
-        name: assetName,
-        categoryId: category.id,
-        location: { lat: 24.7136, lng: 46.6753 },
-        photo: photoFile(),
-      });
-      assetId = cleanup.asset(asset.id);
-
-      await signOut(page);
-      await signInAsAdmin(page);
-      await page.goto('/users');
-
-      const assetAdminRow = page
-        .getByRole('row')
-        .filter({ hasText: assetAdminEmail });
-      await expect(assetAdminRow).toHaveCount(1);
-
-      await assetAdminRow.getByRole('button', { name: 'Actions' }).click();
-      await page.getByRole('menuitem', { name: 'Delete' }).click();
-      const protectedDialog = page.getByRole('alertdialog');
-      await protectedDialog.getByRole('button', { name: 'Delete' }).click();
-
-      await expect(
-        protectedDialog.getByText(
-          'This user created assets and cannot be deleted.',
-        ),
-      ).toBeVisible();
-      await protectedDialog
-        .getByRole('button', { name: 'Cancel' })
-        .click();
-      await expect(assetAdminRow).toHaveCount(1);
-    } finally {
-      await cleanup.run(page);
-    }
-
-    expect(viewerId && assetAdminId && categoryId && assetId).toBeTruthy();
-
-    const adminApi = api(page);
-    const [assets, categories, users] = await Promise.all([
-      adminApi.getAssets(assetName),
-      adminApi.getCategories(),
-      adminApi.listUsers(),
-    ]);
-    expect(assets.some((asset) => asset.id === assetId)).toBeFalsy();
-    expect(categories.some((category) => category.id === categoryId)).toBeFalsy();
-    expect(users.some((user) => user.id === viewerId)).toBeFalsy();
-    expect(users.some((user) => user.id === assetAdminId)).toBeFalsy();
-  });
+    await editDialog.getByRole('button', { name: 'Save changes' }).click();
+    await expect(
+      editDialog.getByRole('alert').getByText(
+        'At least one active System Admin must remain.',
+      ),
+    ).toBeVisible();
+    await expect(editDialog).toBeVisible();
+    await page.unroute(`**/api/v1/users/${created.id}`);
+    await editDialog.getByRole('button', { name: 'Cancel' }).click();
+  } finally {
+    await cleanup.run(page);
+  }
 });

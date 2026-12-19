@@ -38,7 +38,7 @@ export function CountTable({
   const { i18n } = useTranslation('dashboard')
 
   return (
-    <Table data-testid={testId}>
+    <Table data-testid={testId} containerClassName="overflow-visible">
       <TableCaption>{caption}</TableCaption>
       <TableHeader>
         <TableRow>

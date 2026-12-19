@@ -21,6 +21,13 @@ export class CategoryResponseDto {
   })
   description: string | null;
 
+  @ApiProperty({
+    example: 3,
+    description:
+      'Number of assets in this category, including soft-deleted assets',
+  })
+  assetCount: number;
+
   @ApiProperty({ format: 'date-time', example: '2026-12-17T08:00:00.000Z' })
   createdAt: string;
 

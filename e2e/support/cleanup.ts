@@ -3,7 +3,8 @@ import { ApiError, api, authenticateAdmin } from './api';
 
 /**
  * Tracks temporary records and removes them in FK-safe order: assets, then
- * categories, then users. Safe to call from `finally` after any session.
+ * categories, then accounts (deactivated because there is no user delete
+ * endpoint). Safe to call from `finally` after any session.
  */
 export interface Cleanup {
   asset(id: string | undefined): string | undefined;
@@ -80,7 +81,7 @@ export function createCleanup(): Cleanup {
       }
 
       for (const id of [...userIds].reverse()) {
-        await remove(() => client.deleteUser(id), `user ${id}`);
+        await remove(() => client.deactivateUser(id), `user ${id}`);
       }
 
       assetIds.length = 0;

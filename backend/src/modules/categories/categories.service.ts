@@ -21,6 +21,7 @@ export interface CategoryResponse {
   nameAr: string;
   nameEn: string;
   description: string | null;
+  assetCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -57,12 +58,16 @@ const ARABIC_NAME_UNIQUE_INDEX = 'uix_asset_categories_name_ar';
 const ENGLISH_NAME_UNIQUE_INDEX = 'uix_asset_categories_name_en_lower';
 const CATEGORY_IN_USE_FK = 'fk_assets_category';
 
-function toCategoryResponse(category: AssetCategory): CategoryResponse {
+function toCategoryResponse(
+  category: AssetCategory,
+  assetCount = 0,
+): CategoryResponse {
   return {
     id: category.id,
     nameAr: category.nameAr,
     nameEn: category.nameEn,
     description: category.description,
+    assetCount,
     createdAt: category.createdAt.toISOString(),
     updatedAt: category.updatedAt.toISOString(),
   };
@@ -214,7 +219,47 @@ export class CategoriesService {
       .orderBy('category.createdAt', 'ASC')
       .addOrderBy('category.id', 'ASC')
       .getMany();
-    return categories.map(toCategoryResponse);
+    const counts = await this.assetCountsByCategory(
+      categories.map((category) => category.id),
+      manager,
+    );
+    return categories.map((category) =>
+      toCategoryResponse(category, counts.get(category.id) ?? 0),
+    );
+  }
+
+  /**
+   * Counts every asset row per category, including soft-deleted assets, so the
+   * in-use indicator matches the deletion rule (PRD-019).
+   */
+  private async assetCountsByCategory(
+    categoryIds: string[],
+    manager?: EntityManager,
+  ): Promise<Map<string, number>> {
+    if (categoryIds.length === 0) {
+      return new Map();
+    }
+    const query = `SELECT "category_id" AS "categoryId", COUNT(*)::int AS "assetCount"
+       FROM "assets"
+       WHERE "category_id" = ANY($1::uuid[])
+       GROUP BY "category_id"`;
+    const rows: Array<{ categoryId: string; assetCount: number | string }> =
+      manager
+        ? await manager.query(query, [categoryIds])
+        : await this.dataSource.query(query, [categoryIds]);
+    return new Map(
+      rows.map((row) => [row.categoryId, Number(row.assetCount) || 0]),
+    );
+  }
+
+  private async assetCountForCategory(categoryId: string): Promise<number> {
+    const rows = await this.dataSource.query<
+      Array<{ assetCount: number | string }>
+    >(
+      `SELECT COUNT(*)::int AS "assetCount" FROM "assets" WHERE "category_id" = $1`,
+      [categoryId],
+    );
+    return Number(rows[0]?.assetCount) || 0;
   }
 
   /** Complete unpaginated category options for both authenticated roles. */
@@ -256,8 +301,13 @@ export class CategoriesService {
       .take(PAGE_SIZE)
       .getMany();
 
+    const counts = await this.assetCountsByCategory(
+      categories.map((category) => category.id),
+    );
     return {
-      items: categories.map(toCategoryResponse),
+      items: categories.map((category) =>
+        toCategoryResponse(category, counts.get(category.id) ?? 0),
+      ),
       meta: { page, pageSize: PAGE_SIZE, total, totalPages },
     };
   }
@@ -359,7 +409,8 @@ export class CategoriesService {
         clientIp: context.clientIp,
       });
 
-      return toCategoryResponse(updated);
+      const assetCount = await this.assetCountForCategory(updated.id);
+      return toCategoryResponse(updated, assetCount);
     } catch (error) {
       const conflict = categoryNameConflict(error);
       if (conflict) {

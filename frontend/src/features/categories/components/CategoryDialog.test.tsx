@@ -41,6 +41,7 @@ const category: Category = {
   nameAr: 'أعمدة الإنارة',
   nameEn: 'Light poles',
   description: 'Lighting poles across the city',
+  assetCount: 0,
   createdAt: '2026-12-17T08:00:00.000Z',
   updatedAt: '2026-12-17T08:00:00.000Z',
 }
@@ -172,12 +173,19 @@ describe('CategoryDialog', () => {
 
     expect(screen.getByRole('heading', { name: 'Add category' })).toBeVisible()
     expect(nameArField()).toHaveValue('')
-    expect(nameArField()).toHaveAttribute('dir', 'rtl')
+    expect(nameArField()).not.toHaveAttribute('dir')
     expect(nameEnField()).toHaveValue('')
-    expect(nameEnField()).toHaveAttribute('dir', 'ltr')
+    expect(nameEnField()).not.toHaveAttribute('dir')
     expect(descriptionField()).toHaveValue('')
+    expect(descriptionField()).not.toHaveAttribute('dir')
+    expect(screen.getByTestId('name-ar-counter')).toHaveTextContent('0/100')
+    expect(screen.getByTestId('name-en-counter')).toHaveTextContent('0/100')
+    expect(screen.getByTestId('description-counter')).toHaveTextContent('0/500')
+    expect(screen.getAllByText('Required, up to 100 characters.')).toHaveLength(
+      2,
+    )
     expect(
-      screen.getByText(/Enter the Arabic and English names separately/),
+      screen.getByText('Optional, up to 500 characters.'),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Create category' }),

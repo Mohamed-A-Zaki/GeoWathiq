@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Loader2 } from 'lucide-react'
+import { KeyRound, Loader2 } from 'lucide-react'
 import { useForm, type FieldErrors } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/shared/ui/toast'
@@ -18,16 +18,19 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
-import { getPasswordError } from '@/shared/validation'
+import { BidiText } from '@/shared/components/layout/BidiText'
+import { PASSWORD_MAX_LENGTH, getPasswordError } from '@/shared/validation'
 import { useResetPassword } from '../api/useResetPassword'
 import { usersErrorKey, type UsersErrorKey } from '../errorMessages'
 import type { User } from '../types'
+import { CharacterCounter } from './CharacterCounter'
 
 interface ResetPasswordDialogProps {
   open: boolean
@@ -46,9 +49,11 @@ const FIELD_ORDER: readonly (keyof ResetPasswordFormValues)[] = [
 ]
 
 /**
- * Separate account password reset dialog (PRD-011, PRD-047). It sends only
- * the new password to the reset endpoint, never prefills or displays it, and
- * leaves the account profile fields unchanged.
+ * Separate account password reset dialog (PRD-011, PRD-047, DS-040). It
+ * shows the prototype info alert, account name/username context line, a
+ * new-password field with help text and counter, and confirmation. It sends
+ * only the new password to the reset endpoint, never prefills or displays it,
+ * and leaves the account profile fields unchanged.
  */
 export function ResetPasswordDialog({
   open,
@@ -146,8 +151,15 @@ export function ResetPasswordDialog({
             {t('reset.description', { name: user.name })}
           </DialogDescription>
         </DialogHeader>
+        <Alert variant="info" role="status" className="mb-3">
+          <KeyRound aria-hidden="true" />
+          <AlertDescription>{t('alerts.resetNote')}</AlertDescription>
+        </Alert>
+        <p className="mb-2.5 text-[12.5px] text-[var(--color-text-muted)]">
+          {user.name} · <BidiText>{user.username}</BidiText>
+        </p>
         {errorKey ? (
-          <Alert variant="error">
+          <Alert variant="error" className="mb-3">
             <AlertDescription>{errorText(errorKey)}</AlertDescription>
           </Alert>
         ) : null}
@@ -155,13 +167,13 @@ export function ResetPasswordDialog({
           <form
             noValidate
             onSubmit={form.handleSubmit(onSubmit, onInvalid)}
-            className="flex flex-col gap-4"
+            className="flex flex-col gap-3.5"
           >
             <FormField
               control={form.control}
               name="newPassword"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.newPassword')}</FormLabel>
                   <FormControl>
                     <Input
@@ -172,6 +184,15 @@ export function ResetPasswordDialog({
                       placeholder={t('fields.newPasswordPlaceholder')}
                     />
                   </FormControl>
+                  <div className="flex items-start justify-between gap-2.5">
+                    <FormDescription>
+                      {t('fields.newPasswordHint')}
+                    </FormDescription>
+                    <CharacterCounter
+                      value={field.value}
+                      max={PASSWORD_MAX_LENGTH}
+                    />
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -180,7 +201,7 @@ export function ResetPasswordDialog({
               control={form.control}
               name="confirmPassword"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="mb-0">
                   <FormLabel required>{t('fields.confirmPassword')}</FormLabel>
                   <FormControl>
                     <Input
@@ -212,7 +233,7 @@ export function ResetPasswordDialog({
                 {resetPassword.isPending ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Check className="size-4" aria-hidden="true" />
+                  <KeyRound className="size-4" aria-hidden="true" />
                 )}
                 <span>{t('reset.submit')}</span>
               </Button>
