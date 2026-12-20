@@ -1,6 +1,6 @@
 # GeoWathiq (جيو واثق)
 
-> **Baseline reset in progress (v2).** The product specification is being re-confirmed with the client/business owner before implementation. The code in this repository is a frozen prototype of the v1 baseline; the v1 specs are archived at tag [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline). See [SDD/PROCESS.md](SDD/PROCESS.md).
+> **v2 baseline.** The product specification was re-confirmed with the client/business owner under a written-answer gate, and the v2 baseline is complete: all 59 tasks are done and released as `v2.0.0`. The v1 specification set and prototype are archived at tag [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline). See [SDD/PROCESS.md](SDD/PROCESS.md), and [DEMO-LOGIN.md](DEMO-LOGIN.md) for the local demo accounts.
 
 A web application for a government entity to register and manage **field assets**
 (light poles, trees, guide signs, …), view them on an interactive map, and track
@@ -191,11 +191,12 @@ See [`e2e/README.md`](e2e/README.md) for details.
 
 ## Project specifications
 
-The project is being rebuilt from the business under a written-confirmation gate:
+The v2 baseline was built from the business under a written-confirmation gate:
 
 - [Process record (baseline reset)](SDD/PROCESS.md)
 - [Business brief](SDD/BUSINESS-BRIEF.md)
 - [SDD index](SDD/README.md)
+- [Demo login accounts](DEMO-LOGIN.md)
 
 The v1 specification set and task plan are archived at tag
 [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline).
