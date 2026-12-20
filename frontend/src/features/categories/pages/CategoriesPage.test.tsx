@@ -294,6 +294,11 @@ describe('CategoriesPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Categories' }),
     ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Create and maintain the asset categories. The asset count includes soft-deleted assets, which still block deleting the category.',
+      ),
+    ).toBeInTheDocument()
     const header = screen.getByRole('banner')
     expect(
       within(header).getByRole('button', { name: 'Add category' }),
@@ -368,6 +373,34 @@ describe('CategoriesPage', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Next page' })).toBeEnabled()
+  })
+
+  it('shows the total asset count including soft-deleted assets with the In use badge', () => {
+    vi.mocked(useCategoriesPage).mockReturnValue({
+      data: {
+        items: [
+          {
+            ...CATEGORIES[0],
+            assetCount: 1010,
+          },
+        ],
+        meta: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useCategoriesPage>)
+
+    renderPage()
+
+    const row = screen.getAllByRole('row')[1]
+    expect(within(row).getByText('1,010')).toBeInTheDocument()
+    expect(within(row).getByText('In use')).toHaveAttribute(
+      'data-variant',
+      'neutral',
+    )
+    expect(within(row).queryByText('Unused')).not.toBeInTheDocument()
   })
 
   it('shows the remaining five categories on the last page', () => {
@@ -932,6 +965,11 @@ describe('CategoriesPage', () => {
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'التصنيفات' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'إنشاء تصنيفات الأصول وصيانتها. يشمل عدد الأصول الأصول المحذوفة مؤقتاً، والتي لا تزال تمنع حذف التصنيف.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByText('عرض 1–10 من 25')).toBeInTheDocument()
     expect(

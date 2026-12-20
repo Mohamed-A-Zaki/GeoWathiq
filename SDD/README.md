@@ -23,7 +23,7 @@ The v1 baseline (37 PRDs, the full design set, 92 tasks, and the prototype) is a
 | 3 | Database Design | [`DATABASE.md`](DATABASE.md) | 18 | 18 | 0 | 0 | passed |
 | 4 | Design System | [`design-system/README.md`](design-system/README.md) | 45 | 44 | 0 | 0 | passed |
 | 5 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) | 44 | 44 | 0 | 0 | passed |
-| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 57 | 0 ready / 57 done | 0 | 0 | passed |
+| 6 | Tasks | [`tasks/README.md`](tasks/README.md) | 58 | 0 ready / 58 done | 0 | 0 | passed |
 | 7 | Implementation | code at the project root | - | - | - | - | tracked per task in [`tasks/README.md`](tasks/README.md) |
 
 | Epic | Status | Features done/total |

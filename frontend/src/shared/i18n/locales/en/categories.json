@@ -1,6 +1,6 @@
 {
   "title": "Categories",
-  "subtitle": "Create and maintain the asset categories.",
+  "subtitle": "Create and maintain the asset categories. The asset count includes soft-deleted assets, which still block deleting the category.",
   "add": "Add category",
   "retry": "Try again",
   "cancel": "Cancel",
