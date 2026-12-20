@@ -133,7 +133,12 @@ function setRole(role: 'system_admin' | 'viewer') {
 
 function LocationDisplay() {
   const location = useLocation()
-  return <div data-testid="location">{location.search}</div>
+  return (
+    <>
+      <div data-testid="location">{location.search}</div>
+      <div data-testid="pathname">{location.pathname}</div>
+    </>
+  )
 }
 
 function renderPage(
@@ -159,6 +164,10 @@ function renderPage(
             <MemoryRouter initialEntries={[initialEntry]}>
               <Routes>
                 <Route path="/assets" element={<AssetsPage />} />
+                <Route
+                  path="/assets/:id"
+                  element={<div>Asset details page</div>}
+                />
                 <Route path="/map" element={<div>Map page</div>} />
               </Routes>
               <LocationDisplay />
@@ -522,8 +531,10 @@ describe('AssetsPage', () => {
     expect(screen.getByRole('table')).toBeInTheDocument()
 
     await user.click(screen.getAllByRole('button', { name: 'View details' })[0])
-    expect(currentParams().get('asset')).toBe('asset-1')
-    expect(screen.getByText('Map page')).toBeInTheDocument()
+    expect(screen.getByTestId('pathname')).toHaveTextContent('/assets/asset-1')
+    expect(screen.getByTestId('location')).toHaveTextContent('')
+    expect(screen.getByText('Asset details page')).toBeInTheDocument()
+    expect(screen.queryByText('Map page')).not.toBeInTheDocument()
   })
 
   it('gives System Admins add, edit, and delete actions and cancels delete without a request', async () => {

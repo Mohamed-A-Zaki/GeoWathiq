@@ -1,7 +1,7 @@
 # EPIC-001: GeoWathiq v2 field asset registry
 
-- **Status:** Active
-- **Updated:** 2026-12-19 ([FEAT-001](../features/FEAT-001-foundation-access.md) reopened to Building for the Ready UI-adjustment task [TASK-049](../tasks/TASK-049-account-status-confirm-dialog.md))
+- **Status:** Done
+- **Updated:** 2026-12-20 (all four features [FEAT-001](../features/FEAT-001-foundation-access.md), [FEAT-002](../features/FEAT-002-asset-registry.md), [FEAT-003](../features/FEAT-003-geo-map.md), and [FEAT-004](../features/FEAT-004-dashboard.md) are Done; [TASK-056](../tasks/TASK-056-map-locate-selected-asset.md) was the final task)
 - **Date:** 2026-12-17
 - **Issue:** [#102](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/102)
 

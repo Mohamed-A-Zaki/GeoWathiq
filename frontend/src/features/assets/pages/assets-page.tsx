@@ -184,7 +184,7 @@ export function AssetsPage() {
   }
 
   function handleViewDetails(asset: AssetRegistryItem) {
-    navigate(`/map?asset=${encodeURIComponent(asset.id)}`)
+    navigate(`/assets/${encodeURIComponent(asset.id)}`)
   }
 
   return (

@@ -83,10 +83,17 @@ class ErrorBoundary extends Component<
   }
 }
 
-function renderCanvas(onSelect: (assetId: string) => void = vi.fn()) {
+function renderCanvas(
+  onSelect: (assetId: string) => void = vi.fn(),
+  selectedAssetId: string | null = null,
+) {
   return render(
     <I18nextProvider i18n={i18n}>
-      <MapCanvas assets={TEST_ASSETS} onSelect={onSelect} />
+      <MapCanvas
+        assets={TEST_ASSETS}
+        onSelect={onSelect}
+        selectedAssetId={selectedAssetId}
+      />
     </I18nextProvider>,
   )
 }
@@ -186,6 +193,25 @@ describe('MapCanvas', () => {
     expect(
       screen.queryByRole('button', { name: /edit|delete/i }),
     ).not.toBeInTheDocument()
+  })
+
+  it('zooms to and highlights the selected asset marker when a selected asset id is provided', async () => {
+    stubTileEnv()
+    renderCanvas(vi.fn(), 'asset-2')
+
+    const marker = await screen.findByRole('button', {
+      name: 'AST-002 — Pump two — Needs maintenance',
+    })
+
+    await waitFor(() => {
+      expect(marker).toHaveClass('geo-map-marker--selected')
+    })
+    expect(marker).toHaveAttribute('aria-current', 'true')
+    expect(marker).toBeVisible()
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      1,
+    )
+    expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(0)
   })
 
   it('keeps the unmirrored map, tiles, bounds, and legend translated in Arabic RTL mode', async () => {

@@ -1,5 +1,6 @@
 import i18n, { type InitOptions } from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import arAssetDetails from './locales/ar/asset-details.json'
 import arAssetForm from './locales/ar/asset-form.json'
 import arAssets from './locales/ar/assets.json'
 import arAssetsLocation from './locales/ar/assets-location.json'
@@ -12,6 +13,7 @@ import arMapPage from './locales/ar/map-page.json'
 import arShell from './locales/ar/shell.json'
 import arUsers from './locales/ar/users.json'
 import arValidation from './locales/ar/validation.json'
+import enAssetDetails from './locales/en/asset-details.json'
 import enAssetForm from './locales/en/asset-form.json'
 import enAssets from './locales/en/assets.json'
 import enAssetsLocation from './locales/en/assets-location.json'
@@ -42,6 +44,7 @@ export const resources = {
     auth: arAuth,
     categories: arCategories,
     assets: arAssets,
+    'asset-details': arAssetDetails,
     'asset-form': arAssetForm,
     'assets-location': arAssetsLocation,
     map: arMap,
@@ -56,6 +59,7 @@ export const resources = {
     auth: enAuth,
     categories: enCategories,
     assets: enAssets,
+    'asset-details': enAssetDetails,
     'asset-form': enAssetForm,
     'assets-location': enAssetsLocation,
     map: enMap,
@@ -150,6 +154,7 @@ void i18n.use(initReactI18next).init({
     'auth',
     'categories',
     'assets',
+    'asset-details',
     'asset-form',
     'assets-location',
     'map',

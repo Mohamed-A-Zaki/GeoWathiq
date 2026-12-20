@@ -17,6 +17,12 @@ export interface MarkerClusterLayerOptions {
 
 const SELECTED_MARKER_CLASS = 'geo-map-marker--selected'
 const EXPANDED_CLUSTER_CLASS = 'geo-map-cluster--expanded'
+/**
+ * Readable zoom used when revealing a selected asset that is clustered or off
+ * screen. Clusters are small at this level, so expanding the visible cluster
+ * only spiderfies a handful of nearby markers; the map's own max zoom caps it.
+ */
+const REVEAL_ZOOM = 18
 
 function setMarkerSelectedState(element: HTMLElement, selected: boolean): void {
   element.classList.toggle(SELECTED_MARKER_CLASS, selected)
@@ -57,6 +63,8 @@ export function useMarkerClusterGroup({
     selectedAssetId,
   })
   const markersByIdRef = useRef(new Map<string, L.Marker>())
+  const groupRef = useRef<L.MarkerClusterGroup | null>(null)
+  const focusedAssetIdRef = useRef<string | null>(null)
 
   useEffect(() => {
     callbacksRef.current = {
@@ -165,6 +173,7 @@ export function useMarkerClusterGroup({
 
     group.addLayers(markers)
     group.addTo(map)
+    groupRef.current = group
 
     return () => {
       for (const binding of bindings) {
@@ -175,6 +184,9 @@ export function useMarkerClusterGroup({
       }
 
       markersById.clear()
+      if (groupRef.current === group) {
+        groupRef.current = null
+      }
       group.off('spiderfied', handleSpiderfied)
       group.off('unspiderfied', handleUnspiderfied)
 
@@ -189,11 +201,72 @@ export function useMarkerClusterGroup({
 
   // Selection only toggles marker classes and never rebuilds the cluster group.
   useEffect(() => {
-    for (const [assetId, marker] of markersByIdRef.current) {
+    const selectedId = selectedAssetId
+    const markersById = markersByIdRef.current
+
+    for (const [assetId, marker] of markersById) {
       const element = marker.getElement()
       if (element) {
-        setMarkerSelectedState(element, selectedAssetId === assetId)
+        setMarkerSelectedState(element, selectedId === assetId)
       }
     }
-  }, [selectedAssetId, assets, language])
+
+    if (!selectedId) {
+      focusedAssetIdRef.current = null
+      return
+    }
+
+    const marker = markersById.get(selectedId)
+    const group = groupRef.current
+
+    if (!marker || !group) {
+      if (focusedAssetIdRef.current !== selectedId) {
+        focusedAssetIdRef.current = null
+      }
+      return
+    }
+
+    if (focusedAssetIdRef.current === selectedId) {
+      return
+    }
+
+    // One-shot reveal per selected id: only move the map when the selected
+    // marker is hidden in a cluster or outside the viewport. A marker that is
+    // already visible (for example the marker the user just clicked) only
+    // toggles its selected state.
+    focusedAssetIdRef.current = selectedId
+
+    const finishReveal = () => {
+      if (callbacksRef.current.selectedAssetId !== selectedId) {
+        return
+      }
+      const element = marker.getElement()
+      if (element) {
+        setMarkerSelectedState(element, true)
+      }
+    }
+
+    const latLng = marker.getLatLng()
+    if (marker.getElement() && map.getBounds().contains(latLng)) {
+      finishReveal()
+      return
+    }
+
+    const maxZoom = map.getMaxZoom()
+    const currentZoom = Math.round(map.getZoom())
+    const targetZoom = Number.isFinite(maxZoom)
+      ? Math.min(maxZoom, Math.max(currentZoom, REVEAL_ZOOM))
+      : Math.max(currentZoom, REVEAL_ZOOM)
+
+    map.setView(latLng, targetZoom, { animate: false })
+
+    // At the readable zoom the marker is either rendered directly or still
+    // inside the cluster currently shown for its position; spiderfy that
+    // visible cluster so the selected marker is expanded into view.
+    const visibleParent = group.getVisibleParent(marker)
+    if (visibleParent && visibleParent !== marker) {
+      ;(visibleParent as L.MarkerCluster).spiderfy()
+    }
+    finishReveal()
+  }, [selectedAssetId, assets, language, map])
 }

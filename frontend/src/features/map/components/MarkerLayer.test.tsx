@@ -44,6 +44,33 @@ const TEST_ASSETS: AssetMapPoint[] = [
   },
 ]
 
+const CLOSE_ASSETS: AssetMapPoint[] = [
+  {
+    id: 'close-1',
+    assetNumber: 'AST-101',
+    name: 'Close one',
+    status: 'good',
+    lat: 24.71,
+    lng: 46.675,
+  },
+  {
+    id: 'close-2',
+    assetNumber: 'AST-102',
+    name: 'Close two',
+    status: 'needs_maintenance',
+    lat: 24.71005,
+    lng: 46.67505,
+  },
+  {
+    id: 'close-3',
+    assetNumber: 'AST-103',
+    name: 'Close three',
+    status: 'out_of_service',
+    lat: 24.70995,
+    lng: 46.67495,
+  },
+]
+
 const clientWidthDescriptor = Object.getOwnPropertyDescriptor(
   Element.prototype,
   'clientWidth',
@@ -333,27 +360,31 @@ describe('MarkerLayer', () => {
     ).toBeInTheDocument()
   })
 
-  it('highlights only the selected marker, keeps it highlighted after cluster expansion, and toggles without rebuilding the group', async () => {
+  it('highlights only the selected marker, reveals it from its cluster, and toggles without rebuilding the group', async () => {
     const groupSpy = vi.spyOn(L, 'markerClusterGroup')
     const label = 'AST-002 — Pump two — Needs maintenance'
     const { rerender } = renderLayer(TEST_ASSETS, vi.fn(), 'asset-2')
 
+    // Opening with a selected asset zooms past the KSA overview cluster and
+    // highlights only the revealed marker.
     await waitFor(() => {
-      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+      const selected = screen.getByRole('button', { name: label })
+      expect(selected).toHaveClass('geo-map-marker--selected')
+      expect(selected).toHaveAttribute('aria-current', 'true')
     })
-
-    zoomTo(14)
-
-    await waitFor(() => {
-      expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
-    })
-
-    const selected = screen.getByRole('button', { name: label })
-    expect(selected).toHaveClass('geo-map-marker--selected')
-    expect(selected).toHaveAttribute('aria-current', 'true')
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
     expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
       1,
     )
+
+    // Zoom out while staying centered on the revealed area so all three
+    // markers are visible, then change the selection without moving the map.
+    zoomTo(14)
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
+    })
+    const revealedZoom = currentMap?.getZoom()
+    const revealedCenter = currentMap?.getCenter()
 
     rerender(
       <I18nextProvider i18n={i18n}>
@@ -365,14 +396,18 @@ describe('MarkerLayer', () => {
       </I18nextProvider>,
     )
 
+    const selected = screen.getByRole('button', { name: label })
     const goodMarker = screen.getByRole('button', {
       name: 'AST-001 — Pump one — Good',
     })
     await waitFor(() => {
       expect(goodMarker).toHaveClass('geo-map-marker--selected')
     })
+    expect(goodMarker).toHaveAttribute('aria-current', 'true')
     expect(selected).not.toHaveClass('geo-map-marker--selected')
     expect(selected).not.toHaveAttribute('aria-current')
+    expect(currentMap?.getZoom()).toBe(revealedZoom)
+    expect(currentMap?.getCenter().equals(revealedCenter!)).toBe(true)
     expect(groupSpy).toHaveBeenCalledTimes(1)
 
     rerender(
@@ -390,6 +425,212 @@ describe('MarkerLayer', () => {
     })
     expect(goodMarker).not.toHaveAttribute('aria-current')
     expect(groupSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('reveals a clustered selected asset once per selected id across re-renders, pans, and data refreshes', async () => {
+    const groupSpy = vi.spyOn(L, 'markerClusterGroup')
+    const label = 'AST-002 — Pump two — Needs maintenance'
+    const { rerender } = renderLayer(TEST_ASSETS, vi.fn(), 'asset-2')
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: label })).toHaveClass(
+        'geo-map-marker--selected',
+      )
+    })
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
+    expect(currentMap?.getCenter().lat).toBeCloseTo(24.7, 4)
+    expect(currentMap?.getCenter().lng).toBeCloseTo(46.67, 4)
+    const revealedZoom = currentMap?.getZoom()
+    const revealedCenter = currentMap!.getCenter()
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={TEST_ASSETS}
+          onSelect={vi.fn()}
+          selectedAssetId="asset-2"
+        />
+      </I18nextProvider>,
+    )
+    expect(currentMap?.getZoom()).toBe(revealedZoom)
+    expect(currentMap!.getCenter().equals(revealedCenter)).toBe(true)
+
+    // A data refresh with a new array reference rebuilds the group but keeps
+    // the current view and selection.
+    const refreshed = TEST_ASSETS.map((asset) => ({ ...asset }))
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={refreshed}
+          onSelect={vi.fn()}
+          selectedAssetId="asset-2"
+        />
+      </I18nextProvider>,
+    )
+
+    await waitFor(() => {
+      expect(groupSpy.mock.results).toHaveLength(2)
+      expect(screen.getByRole('button', { name: label })).toHaveClass(
+        'geo-map-marker--selected',
+      )
+    })
+    expect(currentMap?.getZoom()).toBe(revealedZoom)
+    expect(currentMap!.getCenter().equals(revealedCenter)).toBe(true)
+
+    // Panning/zooming away and refreshing the data later does not jump back
+    // to the selected marker.
+    act(() => {
+      currentMap?.setView([25.5, 47.5], 7, { animate: false })
+    })
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.geo-map-cluster').length,
+      ).toBeGreaterThan(0)
+    })
+    const pannedZoom = currentMap?.getZoom()
+    const pannedCenter = currentMap!.getCenter()
+
+    const refreshedAgain = TEST_ASSETS.map((asset) => ({ ...asset }))
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={refreshedAgain}
+          onSelect={vi.fn()}
+          selectedAssetId="asset-2"
+        />
+      </I18nextProvider>,
+    )
+    await waitFor(() => {
+      expect(groupSpy.mock.results).toHaveLength(3)
+      expect(
+        document.querySelectorAll('.geo-map-cluster').length,
+      ).toBeGreaterThan(0)
+    })
+    expect(currentMap?.getZoom()).toBe(pannedZoom)
+    expect(currentMap!.getCenter().equals(pannedCenter)).toBe(true)
+    expect(
+      screen.queryByRole('button', { name: label }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('reveals a newly selected asset and re-reveals after clearing the selection', async () => {
+    const { rerender } = renderLayer(TEST_ASSETS, vi.fn(), 'asset-2')
+    const asset2Label = 'AST-002 — Pump two — Needs maintenance'
+    const asset3Label = 'AST-003 — Pump three — Out of service'
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: asset2Label })).toHaveClass(
+        'geo-map-marker--selected',
+      )
+    })
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
+    expect(currentMap?.getCenter().lng).toBeCloseTo(46.67, 4)
+
+    zoomTo(6)
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={TEST_ASSETS}
+          onSelect={vi.fn()}
+          selectedAssetId="asset-3"
+        />
+      </I18nextProvider>,
+    )
+
+    await waitFor(() => {
+      const nextSelected = screen.getByRole('button', { name: asset3Label })
+      expect(nextSelected).toHaveClass('geo-map-marker--selected')
+      expect(nextSelected).toHaveAttribute('aria-current', 'true')
+    })
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
+    expect(currentMap?.getCenter().lat).toBeCloseTo(24.7, 4)
+    expect(currentMap?.getCenter().lng).toBeCloseTo(46.685, 4)
+    expect(
+      screen.queryByRole('button', { name: asset2Label }),
+    ).not.toBeInTheDocument()
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      1,
+    )
+
+    zoomTo(6)
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={TEST_ASSETS}
+          onSelect={vi.fn()}
+          selectedAssetId={null}
+        />
+      </I18nextProvider>,
+    )
+    await waitFor(() => {
+      expect(
+        document.querySelectorAll('.geo-map-marker--selected'),
+      ).toHaveLength(0)
+    })
+    expect(currentMap?.getZoom()).toBe(6)
+
+    rerender(
+      <I18nextProvider i18n={i18n}>
+        <MapHarness
+          assets={TEST_ASSETS}
+          onSelect={vi.fn()}
+          selectedAssetId="asset-2"
+        />
+      </I18nextProvider>,
+    )
+
+    await waitFor(() => {
+      const reSelected = screen.getByRole('button', { name: asset2Label })
+      expect(reSelected).toHaveClass('geo-map-marker--selected')
+      expect(reSelected).toHaveAttribute('aria-current', 'true')
+    })
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
+    expect(currentMap?.getCenter().lng).toBeCloseTo(46.67, 4)
+  })
+
+  it('expands the visible cluster at the readable zoom when the selected marker is still clustered', async () => {
+    renderLayer(CLOSE_ASSETS, vi.fn(), 'close-2')
+
+    await waitFor(() => {
+      const selected = screen.getByRole('button', {
+        name: 'AST-102 — Close two — Needs maintenance',
+      })
+      expect(selected).toHaveClass('geo-map-marker--selected')
+      expect(selected).toHaveAttribute('aria-current', 'true')
+    })
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
+    expect(document.querySelector('.geo-map-cluster')).toHaveClass(
+      'geo-map-cluster--expanded',
+    )
+    expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      1,
+    )
+  })
+
+  it('leaves the map unchanged for a selected id that is not plotted', async () => {
+    renderLayer(TEST_ASSETS, vi.fn(), 'missing-asset')
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-cluster')).toHaveLength(1)
+    })
+    expect(currentMap?.getZoom()).toBe(6)
+
+    zoomTo(14)
+    await waitFor(() => {
+      expect(document.querySelectorAll('.geo-map-marker')).toHaveLength(3)
+    })
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      0,
+    )
   })
 
   it('removes the previous cluster group and every marker listener when the data changes', async () => {

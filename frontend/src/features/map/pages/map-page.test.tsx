@@ -1,7 +1,14 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
 import { I18nextProvider } from 'react-i18next'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useSearchParams,
+} from 'react-router'
 import {
   afterEach,
   beforeAll,
@@ -170,13 +177,31 @@ function currentMonthDay(day: number) {
   }
 }
 
-function renderPage(initialEntry = '/map') {
+function ClearAssetParamButton() {
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = new URLSearchParams(searchParams)
+        next.delete('asset')
+        setSearchParams(next, { replace: true })
+      }}
+    >
+      Clear asset parameter
+    </button>
+  )
+}
+
+function renderPage(initialEntry = '/map', extra?: ReactNode) {
   return render(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter initialEntries={[initialEntry]}>
         <Routes>
           <Route path="/map" element={<MapPage />} />
         </Routes>
+        {extra}
         <LocationDisplay />
       </MemoryRouter>
     </I18nextProvider>,
@@ -301,6 +326,54 @@ describe('MapPage', () => {
     expect(
       screen.queryByRole('button', { name: /previous|next|page/i }),
     ).not.toBeInTheDocument()
+  })
+
+  it('keeps the selected asset from the URL when the filtered feed excludes it without adding it to the map', () => {
+    mapQueryOptions = { data: [TEST_ASSETS[0]!, TEST_ASSETS[2]!] }
+    renderPage('/map?search=Pump&asset=asset-2')
+
+    expect(useAssetDetail).toHaveBeenLastCalledWith('asset-2')
+    const panel = screen.getByRole('complementary', { name: 'Asset details' })
+    expect(within(panel).getByText('AST-002')).toBeInTheDocument()
+    expect(within(panel).getByText('Pump two')).toBeInTheDocument()
+    expect(within(panel).getByText('Valves')).toBeInTheDocument()
+
+    expect(
+      screen.queryByRole('button', { name: 'AST-002 — Pump two' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /AST-00/ })).toHaveLength(2)
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      0,
+    )
+    expect(
+      document.querySelector('p.sr-only[role="status"]')?.textContent,
+    ).toBe('')
+  })
+
+  it('clears the selected asset when the asset parameter is removed from the URL', async () => {
+    const user = userEvent.setup()
+    renderPage('/map?asset=asset-2', <ClearAssetParamButton />)
+
+    expect(useAssetDetail).toHaveBeenLastCalledWith('asset-2')
+    expect(
+      screen.getByRole('button', { name: 'AST-002 — Pump two' }),
+    ).toHaveClass('geo-map-marker--selected')
+    expect(
+      screen.getByRole('complementary', { name: 'Asset details' }),
+    ).toHaveTextContent('Pump two')
+
+    await user.click(
+      screen.getByRole('button', { name: 'Clear asset parameter' }),
+    )
+
+    await waitFor(() => {
+      expect(currentParams().get('asset')).toBeNull()
+    })
+    expect(useAssetDetail).toHaveBeenLastCalledWith(null)
+    expect(screen.getByText('Select an asset on the map')).toBeInTheDocument()
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      0,
+    )
   })
 
   it('writes filter changes to the URL and requests the map feed with the complete filter state', async () => {

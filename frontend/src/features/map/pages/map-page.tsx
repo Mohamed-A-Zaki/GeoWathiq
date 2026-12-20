@@ -63,13 +63,7 @@ export function MapPage() {
   const assets = useMemo(() => mapQuery.data ?? [], [mapQuery.data])
 
   const selectedParam = searchParams.get('asset')
-  const selectedAssetId = useMemo(
-    () =>
-      selectedParam && assets.some((asset) => asset.id === selectedParam)
-        ? selectedParam
-        : null,
-    [assets, selectedParam],
-  )
+  const selectedAssetId = selectedParam || null
   const selectedAsset = useMemo(
     () => assets.find((asset) => asset.id === selectedAssetId),
     [assets, selectedAssetId],

@@ -40,6 +40,7 @@ Classification uses the four required categories: **Reuse**, **Adjust**, **Remov
 | Soft-delete confirmation and deleted-retention messaging | New | Confirm dialog explains the asset disappears from list/search/map/dashboard, is retained, and has no restore in scope | Medium |
 | Loading, empty, error, and read-only states | New | Explicit skeleton, empty (with clear-filters action when filtered), error-with-retry, and Viewer read-only states on every list/panel | Medium |
 | Role-based screen components (v1 account/category/asset forms) | Adjust | Keep healthy primitives; update only the forms, tables, filters, map, dashboard, and dialogs listed above | — |
+| Standalone asset details page (2026-12-20) | Adjust / Reuse | New read-only `/assets/:id` page for both roles reusing the approved asset-form layout, photo preview, read-only map with fixed pin, and details-panel typography; no new visual language, no filters/search, no editing controls; adds a "View on map" link to `/map?asset=<id>` ([DS-045](../design-system/README.md#ds-045), [PRD-049](../prds/PRD-049-standalone-asset-details-page.md)) | Medium |
 
 ## Screens in the interactive prototype
 

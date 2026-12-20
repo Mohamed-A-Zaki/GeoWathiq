@@ -34,7 +34,7 @@ The Asset registry feature delivers admin-managed bilingual categories and field
 
 | Path | Responsibility |
 |---|---|
-| `frontend/src/features/assets/` | Asset list page, filter bar, table, status badge usage, delete confirmation, create/edit form, location picker, photo field, nearby warning alert, API hooks, `index.ts` public surface |
+| `frontend/src/features/assets/` | Asset list page, filter bar, table, status badge usage, delete confirmation, create/edit form, standalone read-only details page at `/assets/:id`, location picker and read-only location map, photo field/photo view, nearby warning alert, API hooks, `index.ts` public surface ([PRD-049](../prds/PRD-049-standalone-asset-details-page.md), [DS-045](../design-system/README.md#ds-045)) |
 | `frontend/src/features/categories/` | Category table, create/edit dialog, in-use delete message, pagination/sorting |
 | `frontend/src/features/map/` | Consumes the shared assets list/map feed and filters; see [TECH-SPEC-FEAT-003.md](TECH-SPEC-FEAT-003.md) |
 | `frontend/src/shared/components/` | Shared pagination controls, filter bar pieces, status badge/legend primitives, confirmation dialog, loading/empty/error states |

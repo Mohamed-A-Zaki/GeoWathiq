@@ -12,11 +12,21 @@ import {
   collectFeatureRoutes,
   type FeatureRouteModuleMap,
 } from './route-manifests'
+import { routes as assetFormRoutes } from '@/features/assets/routes-form'
+import { routes as assetViewRoutes } from '@/features/assets/routes-view'
 
 vi.mock('@/features/auth/api/auth.api', () => ({
   fetchMe: vi.fn(),
   signIn: vi.fn(),
   signOut: vi.fn(),
+}))
+
+vi.mock('@/features/assets/pages/asset-details-page', () => ({
+  AssetDetailsPage: () => <h1>Asset details route</h1>,
+}))
+
+vi.mock('@/features/assets/pages/asset-form-page', () => ({
+  AssetFormPage: () => <h1>Asset form route</h1>,
 }))
 
 const USERS = {
@@ -314,6 +324,54 @@ describe('feature-manifest router', () => {
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('heading', { name: 'Not authorized' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each(['viewer', 'system_admin'] as const)(
+    'matches /assets/:id to the details manifest for a %s',
+    async (role) => {
+      const modules: FeatureRouteModuleMap = {
+        '../features/assets/routes-view.ts': { routes: assetViewRoutes },
+        '../features/assets/routes-form.ts': { routes: assetFormRoutes },
+      }
+      renderApp(modules, '/assets/asset-1', role)
+
+      expect(
+        await screen.findByRole('heading', {
+          level: 1,
+          name: 'Asset details route',
+        }),
+      ).toBeInTheDocument()
+    },
+  )
+
+  it('keeps /assets/:id/edit admin-only and matches it ahead of /assets/:id', async () => {
+    const modules: FeatureRouteModuleMap = {
+      '../features/assets/routes-view.ts': { routes: assetViewRoutes },
+      '../features/assets/routes-form.ts': { routes: assetFormRoutes },
+    }
+
+    const viewerView = renderApp(modules, '/assets/asset-1/edit', 'viewer')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Not authorized' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Asset form route' }),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Asset details route' }),
+    ).not.toBeInTheDocument()
+    viewerView.unmount()
+
+    renderApp(modules, '/assets/asset-1/edit', 'system_admin')
+    expect(
+      await screen.findByRole('heading', {
+        level: 1,
+        name: 'Asset form route',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('heading', { name: 'Asset details route' }),
     ).not.toBeInTheDocument()
   })
 })

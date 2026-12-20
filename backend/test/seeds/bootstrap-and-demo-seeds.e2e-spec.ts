@@ -4,11 +4,18 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { resolve } from 'node:path';
 import * as argon2 from 'argon2';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { isPointInsideKsa } from '../../src/common/location/ksa-boundary';
 import { normalizeAssetNameForSearch } from '../../src/common/search/asset-name-normalizer';
 import { validatePhotoFile } from '../../src/common/validation/photo';
+import { AppModule } from '../../src/app.module';
 import { buildDatabaseOptions } from '../../src/database/typeorm.config';
+import { configureApp } from '../../src/main';
+import { isValidPhotoKey } from '../../src/modules/storage/storage.service';
 import {
   assertTestDatabaseReady,
   requireTestDatabaseUrl,
@@ -31,6 +38,9 @@ const BOOTSTRAP_PASSWORD = 'Bootstrap-Passw0rd-2026!';
 const SECOND_BOOTSTRAP_PASSWORD = 'Second-Bootstrap-Passw0rd-2026!';
 const DEMO_PASSWORD = 'Demo-Test-Passw0rd-2026!';
 const WRONG_PASSWORD = 'Wrong-Passw0rd-2026!';
+const ORIGIN = 'http://localhost:5173';
+const DEMO_SIGN_IN_USERNAME = 'admin.01';
+const FLAT_PHOTO_KEY_PATTERN = /^[0-9a-f]{64}\.(?:png|jpg)$/;
 
 const EXPECTED_INITIAL_CATEGORIES = [
   { nameAr: 'أعمدة الإنارة', nameEn: 'Light poles' },
@@ -218,6 +228,22 @@ function bootstrapVariables(
     BOOTSTRAP_ADMIN_PASSWORD: BOOTSTRAP_PASSWORD,
     ...overrides,
   };
+}
+
+function extractSessionCookie(response: {
+  headers: Record<string, unknown>;
+}): string | undefined {
+  const raw = response.headers['set-cookie'];
+  const values: unknown[] = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string'
+      ? [raw]
+      : [];
+  const cookie = values.find(
+    (value): value is string =>
+      typeof value === 'string' && value.startsWith('gw_session='),
+  );
+  return cookie?.split(';')[0];
 }
 
 function extractSummary<T>(output: string, prefix: string): T {
@@ -868,14 +894,13 @@ describe('seed:demo', () => {
       if (photoPath === null) {
         continue;
       }
-      expect(photoPath).toMatch(
-        new RegExp(`^assets/${row.id}/[0-9a-f-]{36}\\.(png|jpg)$`),
-      );
+      expect(photoPath).toMatch(FLAT_PHOTO_KEY_PATTERN);
+      expect(isValidPhotoKey(photoPath)).toBe(true);
       expect(seenPaths.has(photoPath)).toBe(false);
       seenPaths.add(photoPath);
 
       const absolutePath = path.resolve(uploadsRoot, photoPath);
-      expect(absolutePath.startsWith(uploadsRoot + path.sep)).toBe(true);
+      expect(path.dirname(absolutePath)).toBe(uploadsRoot);
       const bytes = await readFile(absolutePath);
       expect(bytes.length).toBeGreaterThan(0);
       expect(bytes.length).toBeLessThan(4096);
@@ -898,6 +923,76 @@ describe('seed:demo', () => {
 
     const uploadedFiles = await listFilesRecursive(uploadsRoot);
     expect(uploadedFiles).toHaveLength(500);
+
+    const rootEntries = await readdir(uploadsRoot, { withFileTypes: true });
+    expect(rootEntries).toHaveLength(500);
+    expect(rootEntries.every((entry) => entry.isFile())).toBe(true);
+  });
+
+  it('serves seeded flat-key photos from the authenticated photo endpoint', async () => {
+    const samples = await dataSource.query<
+      Array<{ photo_path: string; extension: string }>
+    >(`
+      SELECT DISTINCT ON (right(photo_path, 4))
+             photo_path,
+             right(photo_path, 4) AS extension
+      FROM assets
+      WHERE deleted_at IS NULL AND photo_path IS NOT NULL
+      ORDER BY right(photo_path, 4), asset_number
+    `);
+    expect(samples.map((sample) => sample.extension).sort()).toEqual([
+      '.jpg',
+      '.png',
+    ]);
+
+    process.env.DATABASE_URL = testDatabaseUrl;
+    process.env.UPLOADS_DIR = uploadsDir;
+    process.env.LOG_DIR = logDir;
+    const moduleFixture = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    const app: INestApplication<App> = moduleFixture.createNestApplication();
+    configureApp(app);
+    await app.init();
+
+    try {
+      const server = app.getHttpServer();
+      const signIn = await request(server)
+        .post('/api/v1/auth/sign-in')
+        .set('Origin', ORIGIN)
+        .send({ username: DEMO_SIGN_IN_USERNAME, password: DEMO_PASSWORD })
+        .expect(200);
+      const sessionCookie = extractSessionCookie(signIn);
+      if (!sessionCookie) {
+        throw new Error('Expected a demo sign-in session cookie');
+      }
+
+      for (const sample of samples) {
+        const key = sample.photo_path;
+        expect(key).toMatch(FLAT_PHOTO_KEY_PATTERN);
+        const expectedContentType =
+          sample.extension === '.png' ? 'image/png' : 'image/jpeg';
+        const storedBytes = await readFile(path.resolve(uploadsDir, key));
+
+        const anonymous = await request(server)
+          .get(`/api/v1/photos/${key}`)
+          .expect(401);
+        expect(anonymous.body).toEqual({
+          error: { code: 'UNAUTHORIZED', message: 'Authentication required' },
+        });
+
+        const response = await request(server)
+          .get(`/api/v1/photos/${key}`)
+          .set('Cookie', sessionCookie)
+          .expect(200);
+        expect(response.headers['content-type']).toBe(expectedContentType);
+        expect(Buffer.isBuffer(response.body)).toBe(true);
+        expect((response.body as Buffer).equals(storedBytes)).toBe(true);
+        expect((response.body as Buffer).length).toBeGreaterThan(0);
+      }
+    } finally {
+      await app.close();
+    }
   });
 
   it('refuses a second demo run with the documented reset procedure and duplicates nothing', async () => {

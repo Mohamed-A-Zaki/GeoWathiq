@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-19 (all 10 of 10 tasks Done; stage moved to Done on 2026-12-19 after the final visual-parity follow-ups [TASK-043](../tasks/TASK-043-asset-form-registration-date-hint.md), [TASK-044](../tasks/TASK-044-mobile-page-header-action-wrap.md), and [TASK-045](../tasks/TASK-045-mobile-topbar-user-chip.md) were Done; moved from Planning to Building by the technical owner's written stage decision on 2026-12-18, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
+- **Updated:** 2026-12-20 (all 11 of 11 tasks Done; stage moved to Done on 2026-12-20 after [TASK-055](../tasks/TASK-055-asset-details-view-page.md) was Done; reopened to `Building` earlier on 2026-12-20 for the new Build task [TASK-055](../tasks/TASK-055-asset-details-view-page.md) under the 2026-12-20 addition [PRD-049](../prds/PRD-049-standalone-asset-details-page.md) and [DS-045](../design-system/README.md#ds-045))
 - **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)
 - **Issue:** [#104](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/104)
@@ -20,6 +20,7 @@ Provide the core registry for field assets. System Admins can create and maintai
 - Soft deletion of assets; soft-deleted assets are retained without automatic deletion and no restore screen or function exists in the current scope.
 - Viewing, searching, and filtering assets: text search by name or number; filters by category, status, and inclusive registration-date range (one-sided allowed); Arabic/English normalization without changing stored data; same matching rules on list and map. While a search term is active and no column sort is chosen, results are ordered by match relevance (exact name/asset-number match, then prefix, then partial match; same-tier ties newest registration first); an explicit column sort overrides relevance, and clearing the search returns to newest-first default order ([PRD-048](../prds/PRD-048-asset-search-relevance-ordering.md)); map marker order is unchanged.
 - Registration-date display in the Gregorian calendar, DD/MM/YYYY, Riyadh timezone.
+- Standalone read-only asset details page at `/assets/:id` for both roles showing all fields, the photo or no-photo state, notes or no-notes state, a read-only location map, and a "View on map" link, with no filters, search, or editing controls; the Viewer list's View details action opens it ([PRD-049](../prds/PRD-049-standalone-asset-details-page.md), [DS-045](../design-system/README.md#ds-045)).
 - Search/filter performance target: results within 2 seconds under documented test conditions.
 
 ## Out of scope

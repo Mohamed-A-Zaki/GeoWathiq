@@ -1,6 +1,6 @@
 import 'reflect-metadata';
-import { randomUUID } from 'node:crypto';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { DataSource, EntityManager } from 'typeorm';
 import { uuidv7 } from 'uuidv7';
@@ -234,19 +234,16 @@ async function assertDomainTablesEmpty(manager: EntityManager): Promise<void> {
 
 async function prepareDemoPhoto(
   uploadsDir: string,
-  assetId: string,
   category: DemoCategoryDefinition,
   format: 'png' | 'jpg',
-  createdDirectories: Set<string>,
 ): Promise<string> {
   const extension = format === 'png' ? 'png' : 'jpg';
-  const filename = `${randomUUID()}.${extension}`;
-  const relativePath = path.posix.join('assets', assetId, filename);
-  const absolutePath = path.resolve(uploadsDir, relativePath);
+  const key = `${randomBytes(32).toString('hex')}.${extension}`;
+  const absolutePath = path.resolve(uploadsDir, key);
   const buffer =
     format === 'png' ? solidColorPng(8, category.color) : demoPlaceholderJpeg();
   const validationError = validatePhotoFile({
-    originalname: filename,
+    originalname: key,
     size: buffer.length,
     buffer,
   });
@@ -257,12 +254,10 @@ async function prepareDemoPhoto(
     );
   }
 
-  const directory = path.dirname(absolutePath);
-  await mkdir(directory, { recursive: true });
-  createdDirectories.add(directory);
+  await mkdir(uploadsDir, { recursive: true });
   await writeFile(absolutePath, buffer);
 
-  return relativePath;
+  return key;
 }
 
 async function insertAssetChunk(
@@ -314,9 +309,9 @@ async function insertAssetChunk(
 /**
  * Inserts the complete opt-in demo dataset into a freshly migrated, empty
  * database in one transaction. Every coordinate is checked against the shared
- * KSA boundary before insertion; generated photos are written under
- * `UPLOADS_DIR/assets/<asset-id>/<uuid>.<ext>` and removed again if the
- * transaction fails. Nothing is inserted when the guard or validation fails.
+ * KSA boundary before insertion; generated photos are written flat under
+ * `UPLOADS_DIR/<64-hex>.<ext>` using the same non-guessable key contract as
+ * uploaded photos. Nothing is inserted when the guard or validation fails.
  */
 export async function seedDemo(
   dataSource: DataSource,
@@ -326,131 +321,115 @@ export async function seedDemo(
   assertDemoSeedProductionRefusal(config);
   assertValidDemoPassword(demoPassword);
 
-  const createdDirectories = new Set<string>();
   const uploadsDir = path.resolve(config.uploadsDir);
 
-  try {
-    return await dataSource.transaction(async (manager) => {
-      await assertDomainTablesEmpty(manager);
+  return dataSource.transaction(async (manager) => {
+    await assertDomainTablesEmpty(manager);
 
-      const userRows: DemoUserRow[] = await Promise.all(
-        DEMO_USERS.map(async (definition) => ({
-          id: uuidv7(),
-          name: definition.name,
-          username: definition.username,
-          passwordHash: await hashPasswordWithArgon2id(demoPassword, config),
-          role: definition.role,
-          status: definition.status,
-        })),
-      );
-      await manager.getRepository(User).insert(userRows);
-
-      const categoryRows: DemoCategoryRow[] = DEMO_CATEGORIES.map(
-        (definition) => ({
-          id: uuidv7(),
-          definition,
-        }),
-      );
-      await manager.getRepository(AssetCategory).insert(
-        categoryRows.map(({ id, definition }) => ({
-          id,
-          nameAr: definition.nameAr,
-          nameEn: definition.nameEn,
-          description: definition.description,
-        })),
-      );
-
-      const creatorIds = userRows
-        .filter(
-          (user) =>
-            user.role === UserRole.SystemAdmin &&
-            user.status === AccountStatus.Active,
-        )
-        .map((user) => user.id);
-
-      if (creatorIds.length === 0) {
-        throw new Error('Demo seed requires at least one active System Admin');
-      }
-
-      let pendingRows: DemoAssetInsertRow[] = [];
-
-      for (let index = 0; index < DEMO_NON_DELETED_ASSET_COUNT; index += 1) {
-        const category = categoryRows[demoAssetCategoryIndex(index)];
-        const status = demoAssetStatus(index);
-        const location = demoAssetLocation(index, false);
-        const name = demoAssetName(index, category.definition);
-        const assetId = uuidv7();
-        const photoFormat = demoPhotoFormat(index);
-        const photoPath = photoFormat
-          ? await prepareDemoPhoto(
-              uploadsDir,
-              assetId,
-              category.definition,
-              photoFormat,
-              createdDirectories,
-            )
-          : null;
-        const createdAt = demoAssetCreatedAt(index);
-
-        pendingRows.push({
-          id: assetId,
-          name,
-          nameSearch: normalizeAssetNameForSearch(name),
-          categoryId: category.id,
-          status,
-          location,
-          photoPath,
-          notes: demoAssetNotes(status, index),
-          createdByUserId: creatorIds[index % creatorIds.length],
-          createdAt,
-          updatedAt: createdAt,
-          deletedAt: null,
-        });
-
-        if (pendingRows.length === DEMO_ASSET_INSERT_CHUNK_SIZE) {
-          await insertAssetChunk(manager, pendingRows);
-          pendingRows = [];
-        }
-      }
-
-      for (let index = 0; index < DEMO_SOFT_DELETED_ASSET_COUNT; index += 1) {
-        const category = categoryRows[demoAssetCategoryIndex(index)];
-        const status = demoAssetStatus(DEMO_NON_DELETED_ASSET_COUNT + index);
-        const location = demoAssetLocation(index, true);
-        const name = demoAssetName(
-          DEMO_NON_DELETED_ASSET_COUNT + index,
-          category.definition,
-        );
-        const { createdAt, deletedAt } = demoSoftDeletedTimestamps(index);
-
-        pendingRows.push({
-          id: uuidv7(),
-          name,
-          nameSearch: normalizeAssetNameForSearch(name),
-          categoryId: category.id,
-          status,
-          location,
-          photoPath: null,
-          notes: demoAssetNotes(status, DEMO_NON_DELETED_ASSET_COUNT + index),
-          createdByUserId: creatorIds[index % creatorIds.length],
-          createdAt,
-          updatedAt: deletedAt,
-          deletedAt,
-        });
-      }
-
-      await insertAssetChunk(manager, pendingRows);
-
-      return buildSummary(config);
-    });
-  } catch (error) {
-    await Promise.allSettled(
-      Array.from(createdDirectories, (directory) =>
-        rm(directory, { recursive: true, force: true }),
-      ),
+    const userRows: DemoUserRow[] = await Promise.all(
+      DEMO_USERS.map(async (definition) => ({
+        id: uuidv7(),
+        name: definition.name,
+        username: definition.username,
+        passwordHash: await hashPasswordWithArgon2id(demoPassword, config),
+        role: definition.role,
+        status: definition.status,
+      })),
     );
-    throw error;
-  }
+    await manager.getRepository(User).insert(userRows);
+
+    const categoryRows: DemoCategoryRow[] = DEMO_CATEGORIES.map(
+      (definition) => ({
+        id: uuidv7(),
+        definition,
+      }),
+    );
+    await manager.getRepository(AssetCategory).insert(
+      categoryRows.map(({ id, definition }) => ({
+        id,
+        nameAr: definition.nameAr,
+        nameEn: definition.nameEn,
+        description: definition.description,
+      })),
+    );
+
+    const creatorIds = userRows
+      .filter(
+        (user) =>
+          user.role === UserRole.SystemAdmin &&
+          user.status === AccountStatus.Active,
+      )
+      .map((user) => user.id);
+
+    if (creatorIds.length === 0) {
+      throw new Error('Demo seed requires at least one active System Admin');
+    }
+
+    let pendingRows: DemoAssetInsertRow[] = [];
+
+    for (let index = 0; index < DEMO_NON_DELETED_ASSET_COUNT; index += 1) {
+      const category = categoryRows[demoAssetCategoryIndex(index)];
+      const status = demoAssetStatus(index);
+      const location = demoAssetLocation(index, false);
+      const name = demoAssetName(index, category.definition);
+      const assetId = uuidv7();
+      const photoFormat = demoPhotoFormat(index);
+      const photoPath = photoFormat
+        ? await prepareDemoPhoto(uploadsDir, category.definition, photoFormat)
+        : null;
+      const createdAt = demoAssetCreatedAt(index);
+
+      pendingRows.push({
+        id: assetId,
+        name,
+        nameSearch: normalizeAssetNameForSearch(name),
+        categoryId: category.id,
+        status,
+        location,
+        photoPath,
+        notes: demoAssetNotes(status, index),
+        createdByUserId: creatorIds[index % creatorIds.length],
+        createdAt,
+        updatedAt: createdAt,
+        deletedAt: null,
+      });
+
+      if (pendingRows.length === DEMO_ASSET_INSERT_CHUNK_SIZE) {
+        await insertAssetChunk(manager, pendingRows);
+        pendingRows = [];
+      }
+    }
+
+    for (let index = 0; index < DEMO_SOFT_DELETED_ASSET_COUNT; index += 1) {
+      const category = categoryRows[demoAssetCategoryIndex(index)];
+      const status = demoAssetStatus(DEMO_NON_DELETED_ASSET_COUNT + index);
+      const location = demoAssetLocation(index, true);
+      const name = demoAssetName(
+        DEMO_NON_DELETED_ASSET_COUNT + index,
+        category.definition,
+      );
+      const { createdAt, deletedAt } = demoSoftDeletedTimestamps(index);
+
+      pendingRows.push({
+        id: uuidv7(),
+        name,
+        nameSearch: normalizeAssetNameForSearch(name),
+        categoryId: category.id,
+        status,
+        location,
+        photoPath: null,
+        notes: demoAssetNotes(status, DEMO_NON_DELETED_ASSET_COUNT + index),
+        createdByUserId: creatorIds[index % creatorIds.length],
+        createdAt,
+        updatedAt: deletedAt,
+        deletedAt,
+      });
+    }
+
+    await insertAssetChunk(manager, pendingRows);
+
+    return buildSummary(config);
+  });
 }
 
 function buildSummary(config: AppConfig): DemoSeedSummary {
