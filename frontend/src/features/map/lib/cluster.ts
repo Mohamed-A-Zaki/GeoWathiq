@@ -66,6 +66,16 @@ export function useMarkerClusterGroup({
   const groupRef = useRef<L.MarkerClusterGroup | null>(null)
   const focusedAssetIdRef = useRef<string | null>(null)
 
+  // Reset the one-shot reveal guard only when the layer actually unmounts
+  // (including the StrictMode dev remount), not when the cluster group is
+  // rebuilt for a data refresh, so a refreshed feed never jumps back.
+  useEffect(
+    () => () => {
+      focusedAssetIdRef.current = null
+    },
+    [],
+  )
+
   useEffect(() => {
     callbacksRef.current = {
       getMarkerLabel,

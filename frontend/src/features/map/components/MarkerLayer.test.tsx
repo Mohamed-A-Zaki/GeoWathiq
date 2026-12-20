@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { useEffect } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { I18nextProvider } from 'react-i18next'
 import { MapContainer, useMap } from 'react-leaflet'
 import {
@@ -511,6 +511,33 @@ describe('MarkerLayer', () => {
     expect(
       screen.queryByRole('button', { name: label }),
     ).not.toBeInTheDocument()
+  })
+
+  it('reveals and highlights the selected asset after the StrictMode remount when assets are already loaded', async () => {
+    const label = 'AST-002 — Pump two — Needs maintenance'
+    render(
+      <StrictMode>
+        <I18nextProvider i18n={i18n}>
+          <MapHarness
+            assets={TEST_ASSETS}
+            onSelect={vi.fn()}
+            selectedAssetId="asset-2"
+          />
+        </I18nextProvider>
+      </StrictMode>,
+    )
+
+    await waitFor(() => {
+      const selected = screen.getByRole('button', { name: label })
+      expect(selected).toHaveClass('geo-map-marker--selected')
+      expect(selected).toHaveAttribute('aria-current', 'true')
+    })
+    expect(currentMap?.getZoom()).toBeGreaterThanOrEqual(18)
+    expect(currentMap?.getCenter().lat).toBeCloseTo(24.7, 4)
+    expect(currentMap?.getCenter().lng).toBeCloseTo(46.67, 4)
+    expect(document.querySelectorAll('.geo-map-marker--selected')).toHaveLength(
+      1,
+    )
   })
 
   it('reveals a newly selected asset and re-reveals after clearing the selection', async () => {
