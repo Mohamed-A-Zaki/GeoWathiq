@@ -74,9 +74,9 @@ export function CategoriesTable({
             t('columns.nameAr')
           ),
         cell: ({ getValue }) => (
-          <BidiText className="block text-start font-semibold text-[var(--color-text-primary)]">
-            {getValue<string>()}
-          </BidiText>
+          <div className="text-start font-semibold text-[var(--color-text-primary)]">
+            <BidiText>{getValue<string>()}</BidiText>
+          </div>
         ),
       },
       {
@@ -94,9 +94,9 @@ export function CategoriesTable({
             t('columns.nameEn')
           ),
         cell: ({ getValue }) => (
-          <BidiText className="block text-end font-medium text-[var(--color-text-primary)]">
-            {getValue<string>()}
-          </BidiText>
+          <div className="text-start font-medium text-[var(--color-text-primary)]">
+            <BidiText>{getValue<string>()}</BidiText>
+          </div>
         ),
       },
       {

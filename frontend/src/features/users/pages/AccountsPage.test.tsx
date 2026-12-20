@@ -330,14 +330,29 @@ describe('AccountsPage', () => {
     expect(selfBadge).toHaveClass('rounded-[var(--badge-radius)]')
     const username = within(selfRow).getByText('user.1')
     expect(username.tagName).toBe('BDI')
-    expect(within(selfRow).getByText('Viewer')).toHaveAttribute(
-      'data-variant',
-      'role',
+    expect(username).not.toHaveClass('block', 'text-end')
+    expect(username.parentElement).toHaveClass('text-start')
+    expect(username.parentElement).not.toHaveClass('text-end')
+    const viewerBadge = within(selfRow).getByText('Viewer')
+    expect(viewerBadge).toHaveAttribute('data-variant', 'role')
+    expect(viewerBadge).toHaveClass(
+      'border-[var(--badge-border-role)]',
+      'bg-[var(--badge-bg-role)]',
+      'text-[var(--badge-fg-role)]',
     )
     expect(within(selfRow).getByText('Active')).toBeInTheDocument()
     expect(within(selfRow).getByText('12/12/2026')).toBeInTheDocument()
     const roleBadge = within(rows[2]).getByText('System Admin')
-    expect(roleBadge).toHaveAttribute('data-variant', 'role')
+    expect(roleBadge).toHaveAttribute('data-variant', 'roleAdmin')
+    expect(roleBadge).toHaveClass(
+      'border-[var(--badge-border-role-admin)]',
+      'bg-[var(--badge-bg-role-admin)]',
+      'text-[var(--badge-fg-role-admin)]',
+    )
+    expect(roleBadge).not.toHaveClass(
+      'bg-[var(--badge-bg-role)]',
+      'text-[var(--badge-fg-role)]',
+    )
     expect(within(rows[3]).getByText('Inactive')).toBeInTheDocument()
     expect(
       within(rows[1]).getByText('Active').closest('[data-status]'),

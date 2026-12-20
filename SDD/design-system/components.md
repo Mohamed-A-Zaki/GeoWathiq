@@ -46,7 +46,7 @@ Foundational for every screen: Button, Icon button, Input/Textarea/Select, Form 
 ## Badge (status, role, account, count)
 
 - **Base:** inline-flex, gap 5px, padding 2px 8px, radius full, font 11.5px/600, line-height 1.7, border 1px.
-- **Variants:** `good` (success-50/success-700, border `#C7EBD3`), `maintenance` (warning-50/warning-700, border `#F7DDA6`), `out` (danger-50/danger-700, border `#F6C6C6`), `neutral` (neutral-100/text-secondary, border neutral-200), `role` (secondary-50/secondary-700, border `#D3DEE8`), `active` = good, `inactive` (neutral-100/text-muted, border neutral-200). `.dot` 7px circle.
+- **Variants:** `good` (success-50/success-700, border `#C7EBD3`), `maintenance` (warning-50/warning-700, border `#F7DDA6`), `out` (danger-50/danger-700, border `#F6C6C6`), `neutral` (neutral-100/text-secondary, border neutral-200), `role` (secondary-50/secondary-700, border `#D3DEE8`), `roleAdmin` (secondary-700/secondary-700, white text) for System Admin, `active` = good, `inactive` (neutral-100/text-muted, border neutral-200). `.dot` 7px circle. Role badges distinguish roles per [DS-043](README.md#ds-043): System Admin uses the dark `roleAdmin` badge, Viewer and the self ("You") badge use the light `role` badge.
 - **Content:** status icon/glyph + localized status text; never color alone. Category use-count shows the neutral `In use` badge when the count is greater than zero and the active/green `Unused` badge when the count is zero, following the approved prototype under [DS-040](README.md#ds-040) ([owner answer 2026-12-19](../open-questions/ANSWERS-2026-12-19-task-033.md)).
 - **A11y:** text conveys meaning; color redundant. **RTL:** icon at inline-start.
 
@@ -123,9 +123,10 @@ Foundational for every screen: Button, Icon button, Input/Textarea/Select, Form 
 ## Toast
 
 - **Library:** shadcn `Sonner` or `Toast`.
-- **Styling:** fixed bottom 20px, inset-inline-end 20px; bg `color.neutral.900`, white text, padding 10px 14px, radius 6px, 13px, `shadow.lg`, z-index 120, flex gap 8px, max-width 380px; success bg `#115E3B`; error bg `#8E1B1B`. Non-blocking.
+- **Styling:** fixed bottom 20px, inset-inline-end 20px; bg `color.neutral.900`, white text, padding 10px 14px with 34px reserved at the inline-end for the dismiss control, radius 6px, 13px, `shadow.lg`, z-index 120, flex gap 8px, max-width 380px; success bg `#115E3B`; error bg `#8E1B1B`. Non-blocking.
+- **Dismiss control:** per [DS-044](README.md#ds-044), the close `X` button is always visible inside the toast bounds at the inline-end edge (8px inset, vertically centered), a 22px transparent circle with a white icon at 72% opacity, switching to a full-white icon on a translucent white `rgba(255,255,255,.16)` circular background with a visible focus ring on hover/focus; it never renders as a grey circle overlapping the toast edge.
 - **Durations:** stays at least 5s for success (prototype demo 2800ms is not adopted); errors stay until dismissed or corrected. Pauses on hover/focus.
-- **A11y:** `role="status"` for success, `role="alert"` for errors; focusable dismiss action.
+- **A11y:** `role="status"` for success, `role="alert"` for errors; focusable dismiss action with the localized accessible label.
 - **Demo toasts excluded:** `display` demo toasts in the prototype (including GPS demo toast) are not product behavior.
 
 ## Skeleton, Empty state, Error state ([DS-038](README.md#ds-038))

@@ -59,6 +59,8 @@ describe('DS-040 shared primitives', () => {
         <Badge variant="good">Good</Badge>
         <Badge variant="maintenance">Maintenance</Badge>
         <Badge variant="out">Out</Badge>
+        <Badge variant="role">Viewer</Badge>
+        <Badge variant="roleAdmin">System Admin</Badge>
       </>,
     )
 
@@ -79,6 +81,27 @@ describe('DS-040 shared primitives', () => {
         `text-[var(--badge-fg-${variant})]`,
       )
     }
+
+    const viewer = screen.getByText('Viewer').closest('[data-slot="badge"]')
+    expect(viewer).toHaveAttribute('data-variant', 'role')
+    expect(viewer).toHaveClass(
+      'rounded-[var(--badge-radius)]',
+      'border-[var(--badge-border-role)]',
+      'bg-[var(--badge-bg-role)]',
+      'text-[var(--badge-fg-role)]',
+    )
+
+    const admin = screen
+      .getByText('System Admin')
+      .closest('[data-slot="badge"]')
+    expect(admin).toHaveAttribute('data-variant', 'roleAdmin')
+    expect(admin).toHaveClass(
+      'rounded-[var(--badge-radius)]',
+      'border-[var(--badge-border-role-admin)]',
+      'bg-[var(--badge-bg-role-admin)]',
+      'text-[var(--badge-fg-role-admin)]',
+    )
+    expect(admin).not.toHaveClass('bg-[var(--badge-bg-role)]')
   })
 
   it('renders alerts with DS-040 spacing and status colors', () => {

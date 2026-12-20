@@ -310,6 +310,13 @@ describe('CategoriesPage', () => {
     const first = rows[1]
     expect(within(first).getByText('فئة 1')).toBeInTheDocument()
     expect(within(first).getByText('Category 1')).toBeInTheDocument()
+    for (const name of ['فئة 1', 'Category 1']) {
+      const bdi = within(first).getByText(name)
+      expect(bdi.tagName).toBe('BDI')
+      expect(bdi).not.toHaveClass('block', 'text-end')
+      expect(bdi.parentElement).toHaveClass('text-start')
+      expect(bdi.parentElement).not.toHaveClass('text-end')
+    }
     expect(within(first).getByText('Description 1')).toBeInTheDocument()
     expect(within(first).getByText('12/12/2026')).toBeInTheDocument()
     expect(within(first).getByText('Description 1')).toHaveClass(

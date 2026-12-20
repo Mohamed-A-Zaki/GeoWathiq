@@ -90,19 +90,23 @@ export function AccountsTable({
         accessorKey: 'username',
         header: () => t('columns.username'),
         cell: ({ getValue }) => (
-          <BidiText className="block whitespace-nowrap text-end text-[13px] text-[var(--color-text-primary)] tabular-nums">
-            {getValue<string>()}
-          </BidiText>
+          <div className="text-start whitespace-nowrap text-[13px] text-[var(--color-text-primary)] tabular-nums">
+            <BidiText>{getValue<string>()}</BidiText>
+          </div>
         ),
       },
       {
         accessorKey: 'role',
         header: () => t('columns.role'),
-        cell: ({ getValue }) => (
-          <Badge variant="role">
-            {tCommon(roleLabelKey(getValue<UserRole>()))}
-          </Badge>
-        ),
+        cell: ({ getValue }) => {
+          const role = getValue<UserRole>()
+
+          return (
+            <Badge variant={role === 'system_admin' ? 'roleAdmin' : 'role'}>
+              {tCommon(roleLabelKey(role))}
+            </Badge>
+          )
+        },
       },
       {
         accessorKey: 'status',

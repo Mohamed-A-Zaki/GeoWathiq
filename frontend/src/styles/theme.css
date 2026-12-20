@@ -362,6 +362,9 @@
   --badge-bg-role: var(--color-secondary-50);
   --badge-fg-role: var(--color-secondary-700);
   --badge-border-role: var(--color-badge-role-border);
+  --badge-bg-role-admin: var(--color-secondary-700);
+  --badge-fg-role-admin: var(--color-neutral-0);
+  --badge-border-role-admin: var(--color-secondary-700);
   --badge-bg-active: var(--color-status-good-bg);
   --badge-fg-active: var(--color-status-good-fg);
   --badge-border-active: var(--color-status-good-border);
@@ -452,6 +455,14 @@
   --toast-z: var(--z-toast);
   --toast-success-bg: var(--color-toast-success);
   --toast-error-bg: var(--color-toast-error);
+  --toast-close-size: 22px;
+  --toast-close-inset: 8px;
+  --toast-close-reserve: 34px;
+  --toast-close-fg: rgba(255, 255, 255, 0.72);
+  --toast-close-fg-hover: var(--color-neutral-0);
+  --toast-close-bg: transparent;
+  --toast-close-bg-hover: rgba(255, 255, 255, 0.16);
+  --toast-close-focus-ring: rgba(255, 255, 255, 0.55);
 
   /* Component tokens - Pagination */
   --pagination-padding: 10px 14px;

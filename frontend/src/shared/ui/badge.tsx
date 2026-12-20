@@ -28,6 +28,8 @@ const badgeVariants = cva(
         neutral:
           'border-[var(--badge-border-neutral)] bg-[var(--badge-bg-neutral)] text-[var(--badge-fg-neutral)]',
         role: 'border-[var(--badge-border-role)] bg-[var(--badge-bg-role)] text-[var(--badge-fg-role)]',
+        roleAdmin:
+          'border-[var(--badge-border-role-admin)] bg-[var(--badge-bg-role-admin)] text-[var(--badge-fg-role-admin)]',
         active:
           'border-[var(--badge-border-active)] bg-[var(--badge-bg-active)] text-[var(--badge-fg-active)]',
         inactive:
