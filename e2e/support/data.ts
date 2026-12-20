@@ -4,9 +4,9 @@ let sequence = 0;
 
 function uniqueSuffix(): string {
   sequence += 1;
-  return `${Date.now()}-${process.pid}-${sequence}-${Math.random()
+  return `${Date.now().toString(36)}${process.pid.toString(36)}${sequence.toString(36)}${Math.random()
     .toString(36)
-    .slice(2, 8)}`;
+    .slice(2, 6)}`;
 }
 
 /** A unique display name that stays readable in test output. */
@@ -14,9 +14,12 @@ export function uniqueName(prefix: string): string {
   return `${prefix} ${uniqueSuffix()}`;
 }
 
-/** A unique email address for a temporary account. */
-export function uniqueEmail(prefix: string): string {
-  return `${prefix}-${uniqueSuffix()}@example.com`;
+/**
+ * A unique username satisfying the 3-50 ASCII letters/digits/dots/
+ * underscores/hyphens rule (PRD-047, TDR-022).
+ */
+export function uniqueUsername(prefix = 'e2e'): string {
+  return `${prefix}.${uniqueSuffix()}`.slice(0, 50);
 }
 
 /** A valid 1x1 PNG; the API checks its leading bytes (ARCH-038). */

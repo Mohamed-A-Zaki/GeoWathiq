@@ -1,38 +1,49 @@
-# TDR-001: Use TypeScript across frontend and backend
+# TDR-001: TypeScript across frontend and backend
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** None
+- **Date:** 2026-12-16
+- **Related:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md)
 
 ## Context
-GeoWathiq has a React frontend and a NestJS backend built by the same team, expected to serve about 50 users and 10,000 assets. The user requires TypeScript in both projects. A single typed language reduces integration bugs across the API boundary and keeps shared domain concepts consistent.
+GeoWathiq has a React SPA and a NestJS API built and maintained with AI assistance in one repository. The v1 prototype already uses TypeScript in both apps. A single strict typed language keeps the API boundary, validation rules, and domain vocabulary consistent and reduces regressions during the v2 correction cycle.
 
 ## Options offered and your choice
-Provided by the user; no options were offered.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Keep strict TypeScript in both frontend and backend, generated/pinned lockfile | ✅ | ✅ |
+| B | Keep TypeScript only in the existing code and allow JavaScript in new files |  | |
+| C | Move to JavaScript in both apps |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-Both the frontend and the backend are written in TypeScript with strict type checking enabled. The runtime is Node.js on the backend; the frontend is compiled by Vite. The TypeScript version is the latest stable at project start, pinned in the lockfile.
+Approved: Both `frontend/` and `backend/` remain strict TypeScript projects (`strict: true`, no implicit `any`), built on Node.js, with the compiler version pinned in the lockfile. API DTOs and shared domain terms stay aligned through the OpenAPI contract in [TDR-012](TDR-012-rest-api-openapi.md). No new JavaScript source files are introduced.
 
 ## Options considered
-### Option A: TypeScript everywhere (chosen)
-- Pros: static type safety, better refactoring, shared types between frontend and backend, catches errors at build time.
-- Cons: a build/type-check step, stricter discipline, some third-party typing gaps.
-### Option B: JavaScript
-- Pros: no build step for types, less setup.
-- Cons: runtime type errors, no shared contracts; riskier for a 10,000-asset data-heavy app.
-- Why not: contradicts the user's requirement and raises integration bugs.
-### Option C: TypeScript on one side only
-- Pros: partial benefit with less migration.
-- Cons: inconsistent typing at the API boundary, confusing conventions.
-- Why not: the user asked for TypeScript in both projects.
+### Option A: Keep strict TypeScript in both frontend and backend, generated/pinned lockfile (recommended)
+- Pros: Catches contract and validation mistakes at build time; reuses the existing v1 TypeScript code and tooling; works well with generated API clients.
+- Cons: Adds a compile/type-check step and requires discipline around third-party types.
+### Option B: Keep TypeScript only in the existing code and allow JavaScript in new files
+- Pros: Lower migration effort for small edits.
+- Cons: Mixed typing weakens the API boundary and hides mistakes; inconsistent conventions.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Move to JavaScript in both apps
+- Pros: Fewer compiler settings.
+- Cons: Discards healthy v1 typing, increases runtime errors, and conflicts with the reusable prototype.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: typed API contracts and safer refactors.
-- Negative / trade-offs we accept: added compile step and configuration overhead.
-- Follow-ups: shared type definitions for API payloads (can be generated from OpenAPI, see [TDR-012](TDR-012-rest-api-openapi.md)).
+Positive: type safety and reuse of the v1 toolchain. Negative: type-check step in verification. Follow-ups: shared or generated API types from OpenAPI, enforced by ARCH verification.
 
 ## Verification
-`tsc --noEmit` (or the project build) passes with `strict` enabled for both `frontend/` and `backend/`.
+`tsc --noEmit` passes with strict mode in both `frontend/` and `backend/`, lint passes, and production builds succeed.
 
 ## Revisit when
-Type-checking becomes a significant build-time bottleneck, or the team adopts a different language for a major module.
+Revisit if type-check time becomes a release bottleneck or the project migrates a major module to another language.
+
+## v1 traceability
+v1 TDR-001; Reuse the existing TypeScript setup.

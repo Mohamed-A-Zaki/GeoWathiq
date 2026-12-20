@@ -1,33 +1,40 @@
 # PRD-019: Category deletion when in use
 
 - **Status:** Approved
-- **Date:** 2026-12-11
+- **Date:** 2026-12-15
+- **Baseline:** v2 (current decision; it extends the archived v1 rule to soft-deleted assets)
 - **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
-- **Related:** [PRD-015](PRD-015-asset-category-management.md), [PRD-018](PRD-018-asset-deletion.md)
+- **Related:** [PRD-015](PRD-015-asset-category-management.md), [PRD-016](PRD-016-category-fields-and-uniqueness.md), [PRD-018](PRD-018-asset-soft-deletion.md)
 
 ## Context
-A category may still be assigned to assets when the System Admin tries to delete it. Removing it blindly could leave assets without a valid category, so the behavior must be defined.
+Deleting a category that still has assets would leave those assets without a valid category. The business owner confirmed that the check must include soft-deleted assets, so a category cannot be removed while any asset record still belongs to it.
 
 ## Options offered and your choice
-**Question:** What happens when a System Admin deletes a category that still has assets?
+**Question (BQ-027):** What happens when an admin deletes a category that still has assets?
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Block deletion until no asset uses it | Yes | Yes |
-| B | Allow deletion and move affected assets to "Uncategorized" |  |  |
-| C | Not decided yet |  |  |
+| A | Block deletion until no asset uses it | ✅ | ✅ |
+| B | Delete it and move affected assets to "Uncategorized" | | |
+| C | Never allow category deletion | | |
+| D | Not decided yet | | |
 
-**Outcome:** Approved: option A chosen.
+**Outcome:** Approved: option A chosen on 2026-12-15, with soft-deleted assets included (see [ANSWERS-2026-12-15.md](../open-questions/ANSWERS-2026-12-15.md)).
 
 ## Decision
-A category that has one or more assets assigned to it cannot be deleted. The System Admin must first move those assets to another category or delete them (see [PRD-018](PRD-018-asset-deletion.md)) before deleting the category. A category with zero assets can be deleted.
+A category cannot be deleted while any asset uses it, including an asset that has been soft-deleted. The System Admin must first move every asset in the category to another category, or otherwise ensure no asset record belongs to it, before the category can be deleted.
+
+A category with zero assets, including zero soft-deleted assets, can be deleted. The system explains why a blocked deletion is blocked.
 
 ## Consequences
-- No asset is ever left without a valid category.
-- An "Uncategorized" category is not introduced.
-- Deleting the assets in a category first, then the category, is the supported path.
+- A category with only soft-deleted assets cannot be deleted in the current scope, because there is no restore or reassignment screen for soft-deleted assets. Such a category remains until the record set changes.
+- The check is enforced by the backend, not only by hiding the delete button.
+- Deleting an empty category does not affect any asset.
+- The System Admin can rename a category without deleting it.
 
 ## Acceptance criteria
-- **Given** a category with at least one asset, **When** the System Admin tries to delete it, **Then** the system refuses and says the category is in use.
-- **Given** a category with zero assets, **When** the System Admin deletes it, **Then** the category is removed.
-- **Given** a category that was in use, **When** all its assets are moved to another category or deleted, **Then** the category becomes deletable.
+- **Given** a category with one active asset, **When** the System Admin attempts to delete it, **Then** the system blocks the deletion and explains that the category is in use.
+- **Given** a category with one soft-deleted asset and no active assets, **When** the System Admin attempts to delete it, **Then** the system blocks the deletion.
+- **Given** a category with no assets, **When** the System Admin confirms deletion, **Then** the category is deleted.
+- **Given** a blocked deletion, **When** the System Admin moves all assets out of the category, **Then** the category can be deleted.
+- **Given** a direct backend request to delete an in-use category, **When** it is processed, **Then** the backend rejects it.

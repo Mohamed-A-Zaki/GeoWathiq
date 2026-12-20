@@ -1,0 +1,16 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const testRoot = join(tmpdir(), 'geowathiq-ops-tests', String(process.pid));
+
+process.env.NODE_ENV = 'test';
+process.env.PORT = '0';
+process.env.DATABASE_URL =
+  process.env.TEST_DATABASE_URL ??
+  'postgres://user:pass@localhost:5432/geowathiq_test';
+process.env.JWT_SECRET = '0123456789abcdef0123456789abcdef';
+process.env.ALLOWED_ORIGINS = 'http://localhost:5173';
+process.env.UPLOADS_DIR = join(testRoot, 'uploads');
+process.env.LOG_DIR = join(testRoot, 'logs');
+process.env.LOG_LEVEL = 'error';
+process.env.LOG_RETENTION_DAYS = '90';

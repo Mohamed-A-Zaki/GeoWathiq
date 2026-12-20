@@ -1,15 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { createCategory } from './categories.api'
-import { categoriesKeys } from './categories.keys'
+import { invalidateCategoryViews } from './categories.invalidation'
+import type { CreateCategoryPayload } from '../types'
 
-/** Creates a category and refreshes the list (PRD-015, PRD-016). */
+/** Creates a category and refreshes every affected view (PRD-015, PRD-016). */
 export function useCreateCategory() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: createCategory,
+    mutationFn: (payload: CreateCategoryPayload) => createCategory(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: categoriesKeys.all })
+      invalidateCategoryViews(queryClient)
     },
   })
 }

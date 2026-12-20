@@ -1,5 +1,7 @@
 # GeoWathiq (جيو واثق)
 
+> **v2 baseline.** The product specification was re-confirmed with the client/business owner under a written-answer gate, and the v2 baseline is complete: all 59 tasks are done and released as `v2.0.0`. The v1 specification set and prototype are archived at tag [`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline). See [SDD/PROCESS.md](SDD/PROCESS.md), and [DEMO-LOGIN.md](DEMO-LOGIN.md) for the local demo accounts.
+
 A web application for a government entity to register and manage **field assets**
 (light poles, trees, guide signs, …), view them on an interactive map, and track
 inventory indicators from a dashboard.
@@ -189,15 +191,15 @@ See [`e2e/README.md`](e2e/README.md) for details.
 
 ## Project specifications
 
-This project is built from approved specs, one feature at a time, under
-[`SDD/`](SDD/README.md):
+The v2 baseline was built from the business under a written-confirmation gate:
 
-`Features + PRDs → TDRs → Database Design → Design System → Architecture → Tasks → Implementation`
+- [Process record (baseline reset)](SDD/PROCESS.md)
+- [Business brief](SDD/BUSINESS-BRIEF.md)
+- [SDD index](SDD/README.md)
+- [Demo login accounts](DEMO-LOGIN.md)
 
-- [Feature map](SDD/features/README.md) · [PRDs](SDD/prds/README.md) · [TDRs](SDD/tdrs/README.md)
-- [Database design](SDD/DATABASE.md) · [Design system](SDD/design-system/README.md)
-- [Architecture](SDD/ARCHITECTURE.md) · [Tasks](SDD/tasks/README.md)
-
+The v1 specification set and task plan are archived at tag
+[`v1-baseline`](https://github.com/Mohamed-A-Zaki/GeoWathiq/tree/v1-baseline).
 `SDD/` holds specifications and the plan only; application code lives at the
 project root.
 

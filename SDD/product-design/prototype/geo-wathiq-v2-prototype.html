@@ -1,0 +1,1511 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoWathiq v2 — Interactive prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary-50:#EAF5F0;--primary-100:#CFE9DE;--primary-600:#176B52;--primary-700:#135A45;--primary-800:#0F4736;
+  --secondary-50:#EDF1F5;--secondary-200:#B0C0D0;--secondary-600:#36566F;--secondary-700:#2C475C;
+  --n0:#FFFFFF;--n50:#F7F9FB;--n100:#F1F4F7;--n200:#E4E9EF;--n300:#D5DBE3;--n400:#A8B0BB;--n500:#8A93A0;--n700:#55606E;--n800:#3C4757;--n900:#0F1B2A;
+  --success-50:#EAF7EF;--success-700:#15803D;--warning-50:#FFF7E6;--warning-500:#D97706;--warning-700:#B45309;--danger-50:#FDECEC;--danger-500:#DC2626;--danger-700:#B91C1C;
+  --surface:#FFFFFF;--surface-subtle:#F7F9FB;--surface-muted:#F1F4F7;--border:#D5DBE3;--border-strong:#55606E;--text:#0F1B2A;--text-2:#3C4757;--text-muted:#55606E;--focus:#36566F;
+  --r-sm:4px;--r-md:6px;--r-lg:8px;--r-full:9999px;
+  --shadow-md:0 2px 8px -2px rgba(15,27,42,.12);--shadow-lg:0 8px 24px -6px rgba(15,27,42,.18);
+  --font-ar:'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+  --font-en:'IBM Plex Sans','Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--surface-subtle);color:var(--text);font-family:var(--font-ar);font-size:14px;line-height:1.5;overflow:hidden}
+#app{height:100%;min-height:0}
+html[lang="en"] body{font-family:var(--font-en)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+h1,h2,h3,h4,p{margin:0}
+.icon{width:18px;height:18px;flex:none;vertical-align:middle;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.icon-sm{width:16px;height:16px}.icon-lg{width:22px;height:22px}
+html[dir="rtl"] .flip{transform:scaleX(-1)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
+.hidden{display:none !important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+/* sign-in */
+.login-wrap{height:100%;min-height:0;display:grid;grid-template-columns:1fr 1fr;background:var(--surface-subtle);overflow-y:auto}
+.login-brand{background:linear-gradient(150deg,var(--primary-800),var(--primary-600) 65%,#1E8164);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.login-brand::after{content:"";position:absolute;inset:auto -80px -120px auto;width:380px;height:380px;border-radius:50%;background:rgba(255,255,255,.08)}
+.login-brand::before{content:"";position:absolute;inset:-100px auto auto -60px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.brand-mark{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px;position:relative;z-index:1}
+.brand-logo{width:40px;height:40px;border-radius:var(--r-md);background:rgba(255,255,255,.14);display:grid;place-items:center;border:1px solid rgba(255,255,255,.28)}
+.login-brand h1{font-size:32px;line-height:1.3;font-weight:700;max-width:420px;position:relative;z-index:1}
+.login-brand p{color:rgba(255,255,255,.82);max-width:400px;margin-top:8px;position:relative;z-index:1}
+.login-points{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:10px;position:relative;z-index:1}
+.login-points li{display:flex;gap:8px;align-items:center;color:rgba(255,255,255,.9);font-size:13px}
+.login-foot{font-size:12px;color:rgba(255,255,255,.65);position:relative;z-index:1}
+.login-panel{display:flex;align-items:center;justify-content:center;padding:32px}
+.login-card{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;box-shadow:var(--shadow-md)}
+.login-card h2{font-size:22px;font-weight:700}
+.login-card .sub{color:var(--text-muted);font-size:13px;margin-top:4px;margin-bottom:20px}
+.topline{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+/* app shell */
+.app{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;flex:none;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 16px;gap:12px;z-index:30}
+.topbar-start,.topbar-end{display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;color:var(--text)}
+.brand .brand-logo{width:34px;height:34px;background:var(--primary-50);color:var(--primary-600);border:1px solid var(--primary-100);border-radius:var(--r-md)}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--text-muted);line-height:1.2}
+.shell{flex:1;display:flex;min-height:0;min-width:0}
+.sidebar{width:228px;flex:none;min-height:0;background:var(--surface);border-inline-end:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overscroll-behavior:contain}
+.nav-label{font-size:11px;color:var(--text-muted);padding:8px 10px 4px;letter-spacing:.02em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r-md);color:var(--text-2);text-decoration:none;font-weight:500;font-size:13.5px;border:1px solid transparent;background:none;width:100%;text-align:start}
+.nav-item:hover{background:var(--n100);color:var(--text)}
+.nav-item.active{background:var(--primary-50);color:var(--primary-700);border-color:var(--primary-100);font-weight:600}
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:10px;font-size:11.5px;color:var(--text-muted);padding-inline:10px}
+.main{flex:1;min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 24px 40px;scroll-behavior:smooth}
+.main-inner{max-width:1240px;margin:0 auto}
+/* primitives */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:500;font-size:13px;white-space:nowrap;transition:background .12s ease-out,border-color .12s ease-out}
+.btn:hover{background:var(--n50);border-color:var(--n400)}
+.btn-primary{background:var(--primary-600);border-color:var(--primary-600);color:#fff}
+.btn-primary:hover{background:var(--primary-700);border-color:var(--primary-700)}
+.btn-secondary{background:var(--surface);border-color:var(--secondary-200);color:var(--secondary-700)}
+.btn-danger{background:var(--danger-700);border-color:var(--danger-700);color:#fff}
+.btn-danger:hover{background:#991B1B}
+.btn-ghost{background:none;border-color:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--n100)}
+.btn-sm{height:30px;padding:0 10px;font-size:12.5px}
+.icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:var(--r-md);border:1px solid transparent;background:none;color:var(--text-2)}
+.icon-btn:hover{background:var(--n100);color:var(--text)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:none}
+.card-pad{padding:16px}
+.card-head{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-head h3{font-size:14px;font-weight:600}
+.card-head .meta{font-size:12px;color:var(--text-muted)}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.page-head h1{font-size:22px;font-weight:700;line-height:1.35}
+.page-head .sub{color:var(--text-muted);font-size:13px;margin-top:3px;max-width:720px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.back-link{display:inline-flex;align-items:center;gap:5px;color:var(--text-muted);font-size:12.5px;text-decoration:none;margin-bottom:6px}
+.back-link:hover{color:var(--primary-700)}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:var(--r-full);font-size:11.5px;font-weight:600;line-height:1.7;border:1px solid transparent;white-space:nowrap}
+.badge-good{background:var(--success-50);color:var(--success-700);border-color:#C7EBD3}
+.badge-maint{background:var(--warning-50);color:var(--warning-700);border-color:#F7DDA6}
+.badge-out{background:var(--danger-50);color:var(--danger-700);border-color:#F6C6C6}
+.badge-neutral{background:var(--n100);color:var(--text-2);border-color:var(--n200)}
+.badge-role{background:var(--secondary-50);color:var(--secondary-700);border-color:#D3DEE8}
+.badge-active{background:var(--success-50);color:var(--success-700);border-color:#C7EBD3}
+.badge-inactive{background:var(--n100);color:var(--text-muted);border-color:var(--n200)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+/* forms */
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.field label,.field .label{font-size:12.5px;font-weight:600;color:var(--text-2)}
+.req{color:var(--danger-700)}
+.input,.select,.textarea{width:100%;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);padding:8px 10px;font-size:13.5px;color:var(--text);transition:border-color .12s,box-shadow .12s}
+.input{height:36px}.textarea{min-height:82px;resize:vertical}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--secondary-600);box-shadow:0 0 0 3px rgba(54,86,111,.18)}
+.input:disabled,.input[readonly]{background:var(--n100);color:var(--text-muted);border-color:var(--n200)}
+.help{font-size:11.5px;color:var(--text-muted)}
+.error-text{font-size:11.5px;color:var(--danger-700);display:flex;align-items:center;gap:4px}
+.counter{font-size:11px;color:var(--text-muted);text-align:end}
+.counter.over{color:var(--danger-700);font-weight:600}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.form-grid .span2{grid-column:1/-1}
+.input-icon{position:relative}
+.input-icon .icon{position:absolute;inset-inline-start:10px;top:9px;color:var(--n500)}
+.input-icon .input{padding-inline-start:34px}
+.alert{display:flex;gap:10px;padding:10px 12px;border-radius:var(--r-md);font-size:12.5px;border:1px solid;align-items:flex-start;line-height:1.6}
+.alert-danger{background:var(--danger-50);border-color:#F6C6C6;color:var(--danger-700)}
+.alert-warning{background:var(--warning-50);border-color:#F7DDA6;color:var(--warning-700)}
+.alert-info{background:var(--secondary-50);border-color:#D3DEE8;color:var(--secondary-700)}
+.alert-success{background:var(--success-50);border-color:#C7EBD3;color:var(--success-700)}
+.alert .icon{margin-top:1px}
+/* tables */
+.table-wrap{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th{background:var(--n50);color:var(--text-2);font-weight:600;font-size:12px;text-align:start;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.data td{padding:10px 12px;border-bottom:1px solid var(--n200);vertical-align:middle}
+table.data tbody tr:last-child td{border-bottom:0}
+table.data tbody tr:hover{background:var(--n50)}
+table.data .num{color:var(--text-muted);font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.th-sort{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:0;font:inherit;color:inherit;font-weight:600}
+.th-sort:hover{color:primary}
+.cell-main{font-weight:600;color:var(--text)}
+.cell-sub{font-size:11.5px;color:var(--text-muted)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:var(--r-sm);font-size:11.5px;background:var(--n100);color:var(--text-2);border:1px solid var(--n200)}
+.row-actions{display:flex;gap:4px;justify-content:flex-start}
+.pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--border);flex-wrap:wrap}
+.range-text{font-size:12px;color:var(--text-muted)}
+.pages{display:flex;align-items:center;gap:4px}
+.page-btn{min-width:30px;height:30px;padding:0 7px;border-radius:var(--r-sm);border:1px solid transparent;background:none;font-size:12.5px;color:var(--text-2);display:grid;place-items:center}
+.page-btn:hover{background:var(--n100)}
+.page-btn.active{background:var(--primary-600);color:#fff;border-color:var(--primary-600);font-weight:600}
+/* filter bar */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding:12px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+.filters .field{margin:0;min-width:140px;flex:1}
+.filters .field.search{flex:2;min-width:210px}
+.filters .field.date{min-width:132px;flex:0 1 150px}
+.filters .btn{height:36px}
+/* dashboard */
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.welcome h1{font-size:22px;font-weight:700}
+.welcome p{color:var(--text-muted);font-size:13px;margin-top:2px}
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.quick-card{display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);text-align:start}
+.quick-card:hover{border-color:var(--primary-600);background:var(--primary-50)}
+.quick-icon{width:34px;height:34px;border-radius:var(--r-md);background:var(--primary-50);color:var(--primary-700);display:grid;place-items:center;flex:none}
+.quick-card strong{display:block;font-size:13px;font-weight:600}
+.quick-card span{font-size:11.5px;color:var(--text-muted)}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;border-top:3px solid var(--primary-600)}
+.kpi.kpi-good{border-top-color:var(--success-700)}.kpi.kpi-maint{border-top-color:var(--warning-500)}.kpi.kpi-out{border-top-color:var(--danger-500)}
+.kpi-label{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.kpi-value{font-size:28px;font-weight:700;line-height:1.25;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi-note{font-size:11px;color:var(--text-muted);margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.cat-list{max-height:260px;overflow-y:auto}
+.bar-row{padding:9px 16px;border-bottom:1px solid var(--n200);display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.bar-row:last-child{border-bottom:0}
+.bar-name{font-size:13px;font-weight:500}
+.bar-count{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar-track{grid-column:1/-1;height:6px;background:var(--n100);border-radius:var(--r-full);overflow:hidden}
+.bar-fill{height:100%;background:var(--primary-600);border-radius:var(--r-full)}
+.status-row{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:1px solid var(--n200);gap:10px}
+.status-row:last-child{border-bottom:0}
+.status-left{display:flex;align-items:center;gap:8px;font-weight:500;font-size:13px}
+.status-count{font-weight:700;font-variant-numeric:tabular-nums}
+/* asset form */
+.form-layout{display:grid;grid-template-columns:1.25fr .85fr;gap:14px;align-items:start}
+.section-title{font-size:13px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:7px;color:var(--text)}
+.photo-drop{border:1.5px dashed var(--n300);border-radius:var(--r-md);padding:14px;text-align:center;background:var(--n50)}
+.photo-drop:hover{border-color:var(--primary-600);background:var(--primary-50)}
+.photo-preview{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:var(--r-md);padding:8px;background:var(--n50)}
+.photo-thumb{width:52px;height:52px;border-radius:var(--r-sm);background:linear-gradient(135deg,#DCE7E1,#B7D0C4);display:grid;place-items:center;color:var(--primary-700);flex:none}
+.map-picker{position:relative;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:#EAF0F3;height:230px;cursor:crosshair}
+.map-picker svg,.map-view svg{display:block;width:100%;height:100%}
+.picker-hint{position:absolute;inset-inline-start:8px;top:8px;background:rgba(255,255,255,.92);border:1px solid var(--border);border-radius:var(--r-sm);font-size:11px;padding:3px 7px;color:var(--text-2);pointer-events:none}
+.pin-marker{position:absolute;transform:translate(-50%,-100%);pointer-events:none;color:var(--primary-700)}
+.coord-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.coord-box{background:var(--n50);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 10px;font-size:12px;color:var(--text-muted)}
+.coord-box strong{display:block;color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
+/* map view */
+.map-layout{display:grid;grid-template-columns:1fr 320px;gap:14px;min-height:560px}
+.map-card{position:relative;background:#EAF0F3;border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;min-height:540px}
+.map-view{position:absolute;inset:0}
+.map-view svg{width:100%;height:100%}
+.map-overlay-top{position:absolute;inset-inline:10px;top:10px;display:flex;justify-content:space-between;gap:8px;z-index:5;pointer-events:none;flex-wrap:wrap}
+.legend{display:flex;gap:10px;background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:var(--r-md);padding:6px 10px;font-size:11.5px;box-shadow:var(--shadow-md);pointer-events:auto;flex-wrap:wrap}
+.legend-item{display:inline-flex;align-items:center;gap:5px;color:var(--text-2)}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(15,27,42,.25)}
+.map-attrib{position:absolute;inset-inline-end:8px;bottom:6px;background:rgba(255,255,255,.88);font-size:10.5px;color:var(--text-muted);padding:2px 6px;border-radius:var(--r-sm);z-index:4}
+.marker-btn{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,27,42,.35);display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;z-index:3;transition:transform .12s}
+.marker-btn:hover{transform:translate(-50%,-50%) scale(1.12)}
+.marker-btn.selected{outline:3px solid var(--secondary-600);outline-offset:2px}
+.marker-cluster{position:absolute;transform:translate(-50%,-50%);min-width:40px;height:40px;padding:0 6px;border-radius:999px;border:3px solid #fff;background:var(--primary-700);color:#fff;box-shadow:0 2px 8px rgba(15,27,42,.4);display:grid;place-items:center;font-size:12px;font-weight:800;z-index:5;pointer-events:auto;font-variant-numeric:tabular-nums;transition:transform .12s}
+.marker-cluster:hover{transform:translate(-50%,-50%) scale(1.08)}
+.marker-cluster.expanded{background:var(--secondary-700)}
+.marker-cluster:focus-visible{outline:3px solid var(--secondary-600);outline-offset:3px}
+.marker-good{background:var(--success-700)}.marker-maint{background:var(--warning-500)}.marker-out{background:var(--danger-500)}
+.map-details{display:flex;flex-direction:column;gap:10px}
+.detail-photo{height:140px;border-radius:var(--r-md);background:linear-gradient(135deg,#DCE7E1,#B7D0C4);display:grid;place-items:center;color:var(--primary-700);border:1px solid var(--border)}
+.detail-list{display:grid;gap:8px;font-size:12.5px}
+.detail-list dt{color:var(--text-muted);font-size:11.5px}
+.detail-list dd{margin:0;font-weight:500}
+.detail-list .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--n200);padding-bottom:7px}
+.map-filter-floating{position:absolute;inset-inline:10px;bottom:10px;z-index:5;display:flex;gap:6px;flex-wrap:wrap}
+.map-filter-floating .input,.map-filter-floating .select{height:32px;font-size:12px;background:rgba(255,255,255,.95);box-shadow:var(--shadow-md)}
+/* dialogs */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,27,42,.45);display:grid;place-items:center;padding:16px;z-index:90}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);border:1px solid var(--border);width:100%;max-width:460px;max-height:90vh;overflow:auto}
+.modal-head{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-head h3{font-size:16px;font-weight:700}
+.modal-body{padding:4px 18px 14px}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;background:var(--n50);border-radius:0 0 var(--r-lg) var(--r-lg)}
+/* toast */
+.toast{position:fixed;inset-inline-end:20px;bottom:20px;background:var(--n900);color:#fff;padding:10px 14px;border-radius:var(--r-md);font-size:13px;box-shadow:var(--shadow-lg);z-index:120;display:flex;align-items:center;gap:8px;max-width:380px}
+.toast.success{background:#115E3B}.toast.error{background:#8E1B1B}
+.empty{padding:36px 20px;text-align:center;color:var(--text-muted)}
+.empty .empty-icon{width:44px;height:44px;border-radius:50%;background:var(--n100);display:grid;place-items:center;margin:0 auto 10px;color:var(--n500)}
+.empty strong{display:block;color:var(--text);font-size:14px;margin-bottom:3px}
+.empty p{font-size:12.5px;max-width:340px;margin:0 auto}
+.skeleton{background:linear-gradient(90deg,var(--n100) 25%,var(--n50) 37%,var(--n100) 63%);background-size:400% 100%;animation:sh 1.2s infinite;border-radius:var(--r-sm);height:12px}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.unauth{min-height:420px;display:grid;place-items:center;text-align:center;padding:32px}
+.unauth .code{font-size:52px;font-weight:700;color:var(--secondary-200);line-height:1.1}
+.unauth h2{font-size:18px;margin-top:8px}
+.unauth p{color:var(--text-muted);max-width:380px;margin:6px auto 16px;font-size:13px}
+.role-switch{display:flex;align-items:center;gap:6px;background:var(--n100);border:1px solid var(--n200);border-radius:var(--r-md);padding:3px}
+.role-switch button{border:0;background:none;padding:4px 9px;border-radius:var(--r-sm);font-size:11.5px;color:var(--text-muted);font-weight:500}
+.role-switch button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(15,27,42,.12);font-weight:600}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);font-size:12.5px;font-weight:500}
+.lang-btn:hover{background:var(--n50)}
+.user-chip{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border:1px solid var(--border);border-radius:var(--r-full);background:var(--surface)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--secondary-50);color:var(--secondary-700);display:grid;place-items:center;font-weight:700;font-size:12px}
+.user-chip .u-name{font-size:12px;font-weight:600;line-height:1.2}
+.user-chip .u-role{font-size:10.5px;color:var(--text-muted);line-height:1.2}
+@media (max-width:980px){
+  .login-wrap{grid-template-columns:1fr}.login-brand{display:none}
+  .sidebar{width:64px;padding:8px}.nav-item span,.nav-label,.sidebar-footer{display:none}.nav-item{justify-content:center;padding:10px}
+  .form-layout,.map-layout,.dash-grid{grid-template-columns:1fr}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:1fr}
+  .map-card{min-height:400px}
+}
+@media (max-width:640px){
+  .main{padding:14px 12px 32px}.topbar{padding:0 10px}.brand small{display:none}
+  .form-grid{grid-template-columns:1fr}.kpi-row{grid-template-columns:1fr 1fr}
+  .user-chip .u-name,.user-chip .u-role{display:none}.hide-sm{display:none !important}
+  .filters{flex-direction:column;align-items:stretch}.filters .field{min-width:0}
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 10-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3.3 8.3L12 13l8.7-4.7M12 13v8"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.3 3.2-5 6.5-5s5.9 1.7 6.5 5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 15.2c2.7.2 4.7 1.6 5.5 4.3"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.8L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.8a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4"/><path d="M10.5 12.5L20 3M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.5a8 8 0 1011.4 0"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 011 1v16a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 5v14M4 9l4-4 4 4M16 19V5M12 15l4 4 4-4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></symbol>
+</svg>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+const I18N = {
+  app_name:{ar:'جيو واثق',en:'GeoWathiq'},
+  app_tag:{ar:'منصة إدارة الأصول الميدانية',en:'Field Asset Registry'},
+  app_tagline:{ar:'سجل موحد لأصولك الميدانية على الخريطة',en:'One registry for your field assets on the map'},
+  login_title:{ar:'تسجيل الدخول',en:'Sign in'},
+  login_sub:{ar:'أدخل اسم المستخدم وكلمة المرور للوصول إلى النظام',en:'Enter your username and password to access the system'},
+  username:{ar:'اسم المستخدم',en:'Username'},
+  username_hint:{ar:'3–50 حرفاً: A-Z a-z 0-9 . _ -',en:'3–50 characters: A-Z a-z 0-9 . _ -'},
+  password:{ar:'كلمة المرور',en:'Password'},
+  password_hint:{ar:'8–128 حرفاً، حساسة لحالة الأحرف',en:'8–128 characters, case-sensitive'},
+  sign_in:{ar:'تسجيل الدخول',en:'Sign in'},
+  demo_note:{ar:'نموذج مرئي: اختر الدور لتجربة الواجهة',en:'Visual prototype: choose a role to explore the interface'},
+  demo_admin:{ar:'دخول كمدير نظام',en:'Enter as System Admin'},
+  demo_viewer:{ar:'دخول كمشاهد',en:'Enter as Viewer'},
+  login_err:{ar:'اسم المستخدم أو كلمة المرور غير صحيحة.',en:'Incorrect username or password.'},
+  login_err_show:{ar:'عرض حالة الخطأ العامة',en:'Show generic error demo'},
+  login_points:{ar:['إدارة الحسابات والأدوار بصلاحيات واضحة','سجل الأصول مع البحث والتصفية العربية','خريطة تفاعلية وتنبيه للأصول القريبة'],en:['Account and role management with clear permissions','Asset registry with Arabic search and filters','Interactive map with nearby-asset warning']},
+  brand_foot:{ar:'نسخة prototype v2 — لمراجعة التصميم فقط',en:'v2 prototype — visual review only'},
+  nav_main:{ar:'القائمة الرئيسية',en:'Main menu'},
+  nav_dashboard:{ar:'لوحة المؤشرات',en:'Dashboard'},
+  nav_assets:{ar:'سجل الأصول',en:'Asset registry'},
+  nav_map:{ar:'الخريطة',en:'Map'},
+  nav_categories:{ar:'التصنيفات',en:'Categories'},
+  nav_accounts:{ar:'الحسابات',en:'Accounts'},
+  shell_foot:{ar:'جيو واثق v2 — نموذج مرئي',en:'GeoWathiq v2 — visual prototype'},
+  logout:{ar:'تسجيل الخروج',en:'Sign out'},
+  switch_lang:{ar:'English',en:'العربية'},
+  role_admin:{ar:'مدير النظام',en:'System Admin'},
+  role_viewer:{ar:'مشاهد',en:'Viewer'},
+  role_switch:{ar:'الدور التجريبي',en:'Demo role'},
+  welcome:{ar:'مرحباً، {{name}}',en:'Welcome, {{name}}'},
+  welcome_sub:{ar:'نظرة سريعة على أصولك المسجلة اليوم',en:'A quick view of your registered assets today'},
+  quick_add_asset:{ar:'إضافة أصل جديد',en:'Add new asset'},
+  quick_add_asset_sub:{ar:'تسجيل أصل مع الموقع والصورة',en:'Register an asset with location and photo'},
+  quick_open_map:{ar:'فتح الخريطة',en:'Open map'},
+  quick_open_map_sub:{ar:'استعراض الأصول حسب الحالة',en:'Browse assets by status'},
+  quick_manage_categories:{ar:'إدارة التصنيفات',en:'Manage categories'},
+  quick_manage_categories_sub:{ar:'الأسماء العربية والإنجليزية',en:'Arabic and English names'},
+  quick_accounts:{ar:'إدارة الحسابات',en:'Manage accounts'},
+  quick_accounts_sub:{ar:'إنشاء وتعديل وتعطيل الحسابات',en:'Create, edit, and disable accounts'},
+  kpi_total:{ar:'إجمالي الأصول',en:'Total assets'},
+  kpi_total_note:{ar:'كل الحالات، دون المحذوفة',en:'All statuses, excluding deleted'},
+  status_good:{ar:'جيد',en:'Good'},
+  status_maint:{ar:'يحتاج صيانة',en:'Needs maintenance'},
+  status_out:{ar:'خارج الخدمة',en:'Out of service'},
+  status_default_note:{ar:'الحالة الافتراضية للأصل الجديد',en:'Default status for a new asset'},
+  by_category:{ar:'الأصول حسب التصنيف',en:'Assets by category'},
+  by_category_meta:{ar:'جميع التصنيفات، بما فيها الصفرية',en:'All categories, including zero counts'},
+  by_status:{ar:'الأصول حسب الحالة',en:'Assets by status'},
+  by_status_meta:{ar:'جميع الحالات الثلاث دائماً',en:'All three statuses always shown'},
+  assets_count_suffix:{ar:'أصل',en:'assets'},
+  no_assets_yet:{ar:'لا توجد أصول بعد',en:'No assets yet'},
+  view_all:{ar:'عرض الكل',en:'View all'},
+  home_scope:{ar:'مشترك بين مدير النظام والمشاهد',en:'Shared by System Admin and Viewer'},
+  assets_title:{ar:'سجل الأصول',en:'Asset registry'},
+  assets_sub:{ar:'بحث وتصفية الأصول المسجلة حسب الاسم أو الرقم أو التصنيف أو الحالة أو تاريخ التسجيل',en:'Search and filter registered assets by name, number, category, status, or registration date'},
+  add_asset:{ar:'إضافة أصل',en:'Add asset'},
+  search_placeholder:{ar:'ابحث باسم الأصل أو رقمه...',en:'Search by asset name or number...'},
+  filter_category:{ar:'التصنيف',en:'Category'},
+  filter_status:{ar:'الحالة',en:'Status'},
+  filter_from:{ar:'من تاريخ التسجيل',en:'Registration from'},
+  filter_to:{ar:'إلى تاريخ التسجيل',en:'Registration to'},
+  all:{ar:'الكل',en:'All'},
+  clear_filters:{ar:'مسح التصفية',en:'Clear filters'},
+  col_number:{ar:'رقم الأصل',en:'Asset number'},
+  col_name:{ar:'اسم الأصل',en:'Asset name'},
+  col_category:{ar:'التصنيف',en:'Category'},
+  col_status:{ar:'الحالة',en:'Status'},
+  col_date:{ar:'تاريخ التسجيل',en:'Registration date'},
+  col_actions:{ar:'الإجراءات',en:'Actions'},
+  photo_yes:{ar:'صورة',en:'Photo'},
+  notes_yes:{ar:'ملاحظات',en:'Notes'},
+  edit:{ar:'تعديل',en:'Edit'},
+  delete:{ar:'حذف',en:'Delete'},
+  view_details:{ar:'عرض التفاصيل',en:'View details'},
+  no_results_title:{ar:'لا توجد أصول مطابقة',en:'No matching assets'},
+  no_results_body:{ar:'جرّب تعديل البحث أو التصفية، أو امسح التصفية لعرض كل الأصول.',en:'Try adjusting your search or filters, or clear them to see all assets.'},
+  page_range:{ar:'عرض {{from}}–{{to}} من {{total}}',en:'Showing {{from}}–{{to}} of {{total}}'},
+  prev:{ar:'السابق',en:'Previous'},
+  next:{ar:'التالي',en:'Next'},
+  viewer_readonly:{ar:'وضع المشاهدة فقط: لا يمكن إضافة أو تعديل أو حذف الأصول.',en:'Read-only mode: adding, editing, and deleting assets is disabled.'},
+  viewer_admin_only:{ar:'إجراء متاح لمدير النظام فقط',en:'Available to System Admin only'},
+
+  form_add_title:{ar:'إضافة أصل جديد',en:'Add new asset'},
+  form_edit_title:{ar:'تعديل الأصل',en:'Edit asset'},
+  form_sub:{ar:'الحقول المعلّمة بـ * مطلوبة. الحقول التلقائية غير قابلة للتعديل.',en:'Fields marked * are required. Automatic fields cannot be edited.'},
+  section_basic:{ar:'البيانات الأساسية',en:'Basic information'},
+  section_location:{ar:'الموقع على الخريطة',en:'Location on the map'},
+  section_media:{ar:'الصورة والملاحظات',en:'Photo and notes'},
+  asset_number:{ar:'رقم الأصل',en:'Asset number'},
+  asset_number_auto:{ar:'يُنشأ تلقائياً ولا يمكن تعديله',en:'Generated automatically and read-only'},
+  asset_name:{ar:'اسم الأصل',en:'Asset name'},
+  asset_name_hint:{ar:'مطلوب، حتى 100 حرف',en:'Required, up to 100 characters'},
+  description_optional:{ar:'الوصف (اختياري)',en:'Description (optional)'},
+  status_default_hint:{ar:'القيمة الافتراضية «جيد» ويمكن تغييرها قبل الحفظ',en:'Defaults to Good and can be changed before saving'},
+  registration_date:{ar:'تاريخ التسجيل',en:'Registration date'},
+  registration_date_hint:{ar:'تلقائي، تاريخ ميلادي بتوقيت الرياض',en:'Automatic, Gregorian date in Riyadh time'},
+  location_hint:{ar:'انقر على الخريطة لتحديد موقع الأصل داخل المملكة العربية السعودية',en:'Click the map to set the asset location inside Saudi Arabia'},
+  use_gps:{ar:'استخدام الموقع الحالي (GPS)',en:'Use current location (GPS)'},
+  lat:{ar:'خط العرض',en:'Latitude'},
+  lng:{ar:'خط الطول',en:'Longitude'},
+  location_required:{ar:'الموقع مطلوب داخل حدود المملكة العربية السعودية',en:'Location is required inside Saudi Arabia'},
+  photo_label:{ar:'صورة الأصل (اختيارية)',en:'Asset photo (optional)'},
+  photo_hint:{ar:'ملف واحد JPG أو PNG بحد أقصى 5 ميجابايت',en:'One JPG or PNG file, max 5 MB'},
+  photo_choose:{ar:'اختيار صورة',en:'Choose photo'},
+  photo_replace:{ar:'استبدال الصورة',en:'Replace photo'},
+  photo_remove:{ar:'إزالة الصورة',en:'Remove photo'},
+  photo_saved:{ar:'صورة محفوظة',en:'Saved photo'},
+  notes_label:{ar:'ملاحظات (اختيارية)',en:'Notes (optional)'},
+  notes_hint:{ar:'حتى 1000 حرف',en:'Up to 1,000 characters'},
+  nearby_title:{ar:'تنبيه: أصل قريب من نفس التصنيف',en:'Warning: nearby asset in the same category'},
+  nearby_body:{ar:'يوجد {{count}} أصل من التصنيف نفسه على بُعد {{dist}} متراً أو أقل. يمكنك متابعة الحفظ.',en:'{{count}} asset(s) in the same category are within {{dist}} m. You can still save.'},
+  nearby_none:{ar:'لا توجد أصول لنفس التصنيف ضمن 10 أمتار',en:'No same-category assets within 10 metres'},
+  save:{ar:'حفظ',en:'Save'},
+  cancel:{ar:'إلغاء',en:'Cancel'},
+  back:{ar:'رجوع',en:'Back'},
+  err_name:{ar:'اسم الأصل مطلوب (حتى 100 حرف)',en:'Asset name is required (up to 100 characters)'},
+  err_category:{ar:'التصنيف مطلوب',en:'Category is required'},
+  err_location:{ar:'حدد الموقع داخل المملكة العربية السعودية',en:'Set a location inside Saudi Arabia'},
+  err_photo_type:{ar:'الملف يجب أن يكون JPG أو PNG',en:'File must be JPG or PNG'},
+  err_photo_size:{ar:'حجم الصورة يتجاوز 5 ميجابايت',en:'Photo exceeds 5 MB'},
+  err_notes:{ar:'الملاحظات تتجاوز 1000 حرف',en:'Notes exceed 1,000 characters'},
+
+  delete_title:{ar:'حذف الأصل؟',en:'Delete asset?'},
+  delete_body:{ar:'سيختفي الأصل من السجل والبحث والخريطة ولوحة المؤشرات. يبقى محفوظاً في قاعدة البيانات مع صورته دون حذف تلقائي، ولا توجد وظيفة استعادة حالياً.',en:'The asset will disappear from the registry, search, map, and dashboard. It is retained in the database with its photo and is not auto-purged; no restore function exists.'},
+  delete_confirm:{ar:'تأكيد الحذف',en:'Delete asset'},
+  deleted_toast:{ar:'تم حذف الأصل (محفوظ دون استعادة)',en:'Asset deleted (retained, no restore)'},
+  saved_toast:{ar:'تم حفظ الأصل بنجاح',en:'Asset saved successfully'},
+
+  map_title:{ar:'خريطة الأصول',en:'Asset map'},
+  map_sub:{ar:'كل الأصول غير المحذوفة مميزة باللون والرمز حسب الحالة. انقر على أي علامة لعرض تفاصيلها.',en:'All non-deleted assets distinguished by color and glyph by status. Select a marker to view details.'},
+  legend:{ar:'دليل الحالات',en:'Status legend'},
+  map_hint:{ar:'خريطة توضيحية محلية — لا تتصل بخدمة خرائط خارجية',en:'Local illustrative map — no external map service'},
+  select_marker:{ar:'اختر أصلاً من الخريطة',en:'Select an asset on the map'},
+  select_marker_sub:{ar:'ستظهر هنا تفاصيل الأصل للقراءة فقط لكل من مدير النظام والمشاهد.',en:'Read-only asset details appear here for both System Admin and Viewer.'},
+  details:{ar:'تفاصيل الأصل',en:'Asset details'},
+  coordinates:{ar:'الإحداثيات',en:'Coordinates'},
+  registered:{ar:'تاريخ التسجيل',en:'Registered'},
+  no_photo:{ar:'لا توجد صورة',en:'No photo'},
+  map_empty_title:{ar:'لا توجد أصول مطابقة على الخريطة',en:'No matching assets on the map'},
+  map_empty_body:{ar:'عدّل البحث أو التصفية لعرض الأصول.',en:'Adjust your search or filters to show assets.'},
+  map_results:{ar:'{{count}} أصل على الخريطة',en:'{{count}} assets on the map'},
+  map_cluster:{ar:'{{count}} أصول قريبة — اضغط للتوسيع',en:'{{count}} assets nearby — click to expand'},
+  map_cluster_collapse:{ar:'{{count}} أصول — اضغط للطي',en:'{{count}} assets — click to collapse'},
+
+  categories_title:{ar:'التصنيفات',en:'Categories'},
+  categories_sub:{ar:'إدارة تصنيفات الأصول بالأسماء العربية والإنجليزية',en:'Manage asset categories with Arabic and English names'},
+  add_category:{ar:'إضافة تصنيف',en:'Add category'},
+  col_name_ar:{ar:'الاسم العربي',en:'Arabic name'},
+  col_name_en:{ar:'الاسم الإنجليزي',en:'English name'},
+  col_description:{ar:'الوصف',en:'Description'},
+  col_assets:{ar:'عدد الأصول',en:'Assets'},
+  name_ar:{ar:'الاسم العربي',en:'Arabic name'},
+  name_en:{ar:'الاسم الإنجليزي',en:'English name'},
+  cat_err_ar:{ar:'الاسم العربي مطلوب (حتى 100 حرف) ويجب ألا يتكرر',en:'Arabic name is required (up to 100 chars) and must be unique'},
+  cat_err_en:{ar:'الاسم الإنجليزي مطلوب (حتى 100 حرف) ويجب ألا يتكرر',en:'English name is required (up to 100 chars) and must be unique'},
+  cat_err_desc:{ar:'الوصف حتى 500 حرف',en:'Description up to 500 characters'},
+  cat_duplicate:{ar:'يوجد تصنيف بالاسم نفسه',en:'A category with this name already exists'},
+  cat_delete_title:{ar:'حذف التصنيف؟',en:'Delete category?'},
+  cat_delete_confirm_body:{ar:'سيتم حذف التصنيف نهائياً. لا يمكن التراجع عن هذا الإجراء.',en:'The category will be permanently deleted. This cannot be undone.'},
+  cat_delete_blocked:{ar:'لا يمكن حذف هذا التصنيف لارتباطه بـ {{count}} أصل. يشمل ذلك الأصول المحذوفة (soft-deleted).',en:'This category cannot be deleted because {{count}} asset(s) use it, including soft-deleted assets.'},
+  cat_delete_confirm:{ar:'حذف التصنيف',en:'Delete category'},
+  cat_delete_ok:{ar:'تم حذف التصنيف',en:'Category deleted'},
+  cat_saved:{ar:'تم حفظ التصنيف',en:'Category saved'},
+  cat_edit_title:{ar:'تعديل التصنيف',en:'Edit category'},
+  in_use:{ar:'قيد الاستخدام',en:'In use'},
+  not_in_use:{ar:'غير مستخدم',en:'Unused'},
+  optional_desc:{ar:'وصف اختياري (حتى 500 حرف)',en:'Optional description (up to 500 characters)'},
+
+  accounts_title:{ar:'إدارة الحسابات',en:'Account management'},
+  accounts_sub:{ar:'إنشاء الحسابات وتعديل بياناتها وإعادة تعيين كلمات المرور وتعطيلها. لا حذف للحسابات.',en:'Create accounts, edit their data, reset passwords, and disable them. Accounts are never deleted.'},
+  add_account:{ar:'إضافة حساب',en:'Add account'},
+  col_fullname:{ar:'الاسم الكامل',en:'Full name'},
+  col_username:{ar:'اسم المستخدم',en:'Username'},
+  col_role:{ar:'الدور',en:'Role'},
+  col_account_status:{ar:'حالة الحساب',en:'Account status'},
+  active:{ar:'نشط',en:'Active'},
+  inactive:{ar:'معطّل',en:'Inactive'},
+  create_account:{ar:'إنشاء حساب',en:'Create account'},
+  edit_account:{ar:'تعديل الحساب',en:'Edit account'},
+  reset_password:{ar:'إعادة تعيين كلمة المرور',en:'Reset password'},
+  reset_password_title:{ar:'إعادة تعيين كلمة المرور',en:'Reset password'},
+  reset_password_note:{ar:'إجراء منفصل عن تعديل بيانات الحساب. تُحفظ كلمة المرور الجديدة كتجزئة Argon2id ولا تُعرض مرة أخرى.',en:'Separate from editing account data. The new password is stored as an Argon2id hash and never shown again.'},
+  new_password:{ar:'كلمة المرور الجديدة',en:'New password'},
+  initial_password:{ar:'كلمة المرور الأولية',en:'Initial password'},
+  edit_no_password:{ar:'تعديل بيانات الحساب لا يتطلب تغيير كلمة المرور ولا يعرض حقل كلمة المرور.',en:'Editing account data never asks for or changes the password.'},
+  full_name:{ar:'الاسم الكامل',en:'Full name'},
+  role_label:{ar:'الدور',en:'Role'},
+  account_status:{ar:'حالة الحساب',en:'Account status'},
+  disable:{ar:'تعطيل',en:'Disable'},
+  enable:{ar:'تفعيل',en:'Enable'},
+  account_saved:{ar:'تم حفظ الحساب',en:'Account saved'},
+  password_reset_done:{ar:'تمت إعادة تعيين كلمة المرور',en:'Password reset completed'},
+  cannot_self_disable:{ar:'لا يمكنك تعطيل حسابك أو تغيير دورك.',en:'You cannot disable your own account or change your own role.'},
+  last_admin_error:{ar:'لا يمكن تعطيل آخر مدير نظام نشط أو تغيير دوره.',en:'The last active System Admin cannot be disabled or have their role changed.'},
+  err_fullname:{ar:'الاسم الكامل مطلوب (حتى 100 حرف)',en:'Full name is required (up to 100 characters)'},
+  err_username:{ar:'اسم المستخدم 3–50 حرفاً ويسمح فقط بـ A-Z a-z 0-9 . _ -',en:'Username must be 3–50 chars using only A-Z a-z 0-9 . _ -'},
+  err_username_dup:{ar:'اسم المستخدم مستخدم بالفعل (المقارنة غير حساسة لحالة الأحرف)',en:'Username already exists (case-insensitive comparison)'},
+  err_password:{ar:'كلمة المرور يجب أن تكون 8–128 حرفاً',en:'Password must be 8–128 characters'},
+  never_logged:{ar:'بيانات الحساب لا تشمل البريد الإلكتروني',en:'Account data includes no email field'},
+  self_badge:{ar:'حسابك',en:'You'},
+
+  unauthorized_title:{ar:'غير مصرح لك بالوصول',en:'Not authorized'},
+  unauthorized_body:{ar:'هذه الصفحة متاحة لمدير النظام فقط. يمكنك العودة إلى لوحة المؤشرات.',en:'This page is available to System Admin only. You can return to the dashboard.'},
+  go_dashboard:{ar:'العودة إلى لوحة المؤشرات',en:'Back to dashboard'},
+  not_found_title:{ar:'الصفحة غير موجودة',en:'Page not found'},
+  error_state_title:{ar:'تعذر تحميل البيانات',en:'Could not load data'},
+  error_state_body:{ar:'حدث خطأ غير متوقع أثناء جلب البيانات. حاول مرة أخرى.',en:'An unexpected error occurred while loading data. Please try again.'},
+  retry:{ar:'إعادة المحاولة',en:'Retry'},
+  loading:{ar:'جارٍ التحميل...',en:'Loading...'},
+  demo_states:{ar:'حالات الواجهة',en:'UI states'},
+  demo_error:{ar:'محاكاة خطأ',en:'Simulate error'},
+  demo_loading:{ar:'محاكاة تحميل',en:'Simulate loading'}
+};
+function T(k, vars){ let s = (I18N[k] && I18N[k][S.lang]) || k; if(Array.isArray(s)) s = s.join('، '); if(vars) for(const [a,b] of Object.entries(vars)) s = s.replaceAll('{{'+a+'}}', b); return s; }
+function esc(v){ return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function icon(name, cls=''){ return `<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`; }
+function riyadhDate(iso){ const d = new Date(iso); return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Riyadh',day:'2-digit',month:'2-digit',year:'numeric'}).format(d); }
+function fmtInt(n){ return new Intl.NumberFormat('en-US').format(n); }
+const pad = n => String(n).padStart(2,'0');
+function nowISO(){ return new Date().toISOString(); }
+function normAr(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g,'').replace(/\u0640/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/\s+/g,' ').trim();
+}
+function haversine(a,b){
+  const R=6371000, toRad=x=>x*Math.PI/180;
+  const dLat=toRad(b.lat-a.lat), dLng=toRad(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function withinKSA(lat,lng){ return lat>=16 && lat<=32.2 && lng>=34 && lng<=56; }
+
+const DB = {
+  categories: [
+    {id:'c1', name_ar:'أعمدة الإنارة', name_en:'Lighting poles', description:'أعمدة الإنارة العامة في الطرق والممرات', created_at:'2026-11-01T08:00:00Z'},
+    {id:'c2', name_ar:'أشجار', name_en:'Trees', description:'الأشجار والنباتات المزروعة في المواقع العامة', created_at:'2026-11-01T08:01:00Z'},
+    {id:'c3', name_ar:'لوحات إرشادية', name_en:'Guide signs', description:'اللوحات الإرشادية والتحذيرية على الطرق', created_at:'2026-11-01T08:02:00Z'},
+    {id:'c4', name_ar:'مقاعد', name_en:'Benches', description:'مقاعد الجلوس في الحدائق والممرات', created_at:'2026-11-02T09:00:00Z'},
+    {id:'c5', name_ar:'مظلات', name_en:'Shelters', description:'مظلات انتظار ومواقف', created_at:'2026-11-02T09:05:00Z'},
+    {id:'c6', name_ar:'شبكات الري', name_en:'Irrigation networks', description:'', created_at:'2026-11-02T09:10:00Z'}
+  ],
+  assets: [
+    {id:'a1', asset_number:'AST-000001', name:'عمود إنارة طريق الملك فهد', category_id:'c1', status:'good', lat:24.71360, lng:46.67530, created_at:'2026-12-15T08:10:00Z', notes:'مثبت على الرصيف الشمالي', has_photo:true, deleted_at:null},
+    {id:'a2', asset_number:'AST-000002', name:'عمود إنارة تقاطع العليا', category_id:'c1', status:'needs_maintenance', lat:24.71450, lng:46.67620, created_at:'2026-12-14T10:30:00Z', notes:'المصباح يحتاج استبدالاً', has_photo:true, deleted_at:null},
+    {id:'a3', asset_number:'AST-000003', name:'نخيل شارع التحلية', category_id:'c2', status:'good', lat:24.69010, lng:46.68500, created_at:'2026-12-13T07:45:00Z', notes:'', has_photo:false, deleted_at:null},
+    {id:'a4', asset_number:'AST-000004', name:'لوحة إرشادية طريق الملك عبدالله', category_id:'c3', status:'good', lat:24.74500, lng:46.66000, created_at:'2026-12-12T12:00:00Z', notes:'', has_photo:true, deleted_at:null},
+    {id:'a5', asset_number:'AST-000005', name:'عمود إنارة ممشى حي السفارات', category_id:'c1', status:'out_of_service', lat:24.68700, lng:46.62200, created_at:'2026-12-11T09:15:00Z', notes:'عطل في الكابل الكهربائي', has_photo:true, deleted_at:null},
+    {id:'a6', asset_number:'AST-000006', name:'شجرة سدر حديقة السلام', category_id:'c2', status:'needs_maintenance', lat:24.76100, lng:46.69800, created_at:'2026-12-10T14:20:00Z', notes:'تحتاج تقليماً', has_photo:false, deleted_at:null},
+    {id:'a7', asset_number:'AST-000007', name:'King Fahd Road lighting pole', category_id:'c1', status:'good', lat:24.70100, lng:46.68900, created_at:'2026-12-09T08:00:00Z', notes:'', has_photo:true, deleted_at:null},
+    {id:'a8', asset_number:'AST-000008', name:'لوحة تحذيرية منحنى طريق الثمامة', category_id:'c3', status:'needs_maintenance', lat:24.82000, lng:46.64000, created_at:'2026-12-08T11:40:00Z', notes:'الصفيحة العاكسة باهتة', has_photo:true, deleted_at:null},
+    {id:'a9', asset_number:'AST-000009', name:'عمود إنارة بوابة الجامعة', category_id:'c1', status:'good', lat:24.72500, lng:46.63000, created_at:'2026-12-07T09:00:00Z', notes:'', has_photo:false, deleted_at:null},
+    {id:'a10', asset_number:'AST-000010', name:'شجرة نخيل طريق الملك سلمان', category_id:'c2', status:'good', lat:24.77600, lng:46.67100, created_at:'2026-12-06T13:10:00Z', notes:'', has_photo:true, deleted_at:null},
+    {id:'a11', asset_number:'AST-000011', name:'لوحة إرشادية تقاطع طريق الأمير تركي', category_id:'c3', status:'out_of_service', lat:24.71200, lng:46.65000, created_at:'2026-12-05T10:00:00Z', notes:'اللوحة متضررة', has_photo:true, deleted_at:null},
+    {id:'a12', asset_number:'AST-000012', name:'عمود إنارة شارع العروبة', category_id:'c1', status:'good', lat:24.69500, lng:46.70600, created_at:'2026-12-04T08:25:00Z', notes:'', has_photo:false, deleted_at:null},
+    {id:'a13', asset_number:'AST-000013', name:'شجرة لوز شارع التخصصي', category_id:'c2', status:'good', lat:24.69800, lng:46.68800, created_at:'2026-12-03T15:00:00Z', notes:'', has_photo:false, deleted_at:null},
+    {id:'a14', asset_number:'AST-000014', name:'مقعد حديقة الملك عبدالله (محذوف)', category_id:'c4', status:'good', lat:24.73000, lng:46.68000, created_at:'2026-12-02T09:00:00Z', notes:'سجل محذوف يمنع حذف التصنيف', has_photo:false, deleted_at:'2026-12-14T12:00:00Z'}
+  ],
+  accounts: [
+    {id:'u1', name:'عبدالله الحربي', username:'a.alharbi', role:'system_admin', status:'active', created_at:'2026-11-01T08:00:00Z'},
+    {id:'u2', name:'محمد العتيبي', username:'m.alotaibi', role:'system_admin', status:'active', created_at:'2026-11-05T09:00:00Z'},
+    {id:'u3', name:'سارة القحطاني', username:'s.alqahtani', role:'viewer', status:'active', created_at:'2026-11-10T10:00:00Z'},
+    {id:'u4', name:'فهد الدوسري', username:'f.aldosari', role:'viewer', status:'inactive', created_at:'2026-11-12T11:00:00Z'},
+    {id:'u5', name:'نورة الشمري', username:'n.alshammari', role:'system_admin', status:'inactive', created_at:'2026-11-14T12:00:00Z'}
+  ]
+};
+
+const S = {
+  lang:'ar', role:'admin', authed:false, screen:'login',
+  assetFilters:{q:'',cat:'',status:'',from:'',to:''}, assetSort:{key:'date',dir:'desc'}, assetPage:1,
+  mapFilters:{q:'',cat:'',status:'',from:'',to:''}, selectedMapAsset:null, expandedMapClusters:{},
+  catPage:1, catSort:{key:'name',dir:'asc'}, catDraft:null,
+  accPage:1, accSort:{key:'name',dir:'asc'}, accDraft:null, resetDraft:null,
+  editingAssetId:null, assetDraft:null, pendingPhotoName:null,
+  demoError:false, loading:false, modal:null, selectedCategoryId:null, editingAccountId:null,
+  resetAccountId:null
+};
+const ME = () => S.role === 'admin' ? DB.accounts[0] : DB.accounts[2];
+</script>
+
+<script>
+function setLang(l){ S.lang=l; document.documentElement.lang=l; document.documentElement.dir = l==='ar' ? 'rtl' : 'ltr'; render(); }
+function toggleLang(){ setLang(S.lang==='ar'?'en':'ar'); }
+function setRole(r){ S.role=r; if(r==='viewer' && ['categories','accounts'].includes(S.screen)) S.screen='unauthorized'; if(r==='viewer' && S.screen==='asset-form') S.screen='unauthorized'; render(); }
+function go(screen){ if(S.role==='viewer' && ['accounts','categories','asset-form'].includes(screen)) screen='unauthorized'; S.screen=screen; if(screen==='asset-form' && !S.assetDraft) openAssetForm(null); if(screen==='login') return; render(); document.querySelector('.main')?.scrollTo(0,0); }
+function logout(){ S.authed=false; S.screen='login'; S.assetDraft=null; S.editingAssetId=null; closeModal(); render(); }
+function login(role){
+  S.role=role; S.authed=true; S.screen='dashboard'; hideLoginError(); render();
+}
+function hideLoginError(){ const e=document.getElementById('login-error'); if(e) e.classList.add('hidden'); }
+function showLoginError(){ const e=document.getElementById('login-error'); if(e){ e.classList.remove('hidden'); } }
+function toggleDemoError(){ S.demoError=!S.demoError; render(); }
+function toggleDemoLoading(){ S.loading=!S.loading; render(); }
+
+function visibleAssets(){ return DB.assets.filter(a=>!a.deleted_at); }
+function catById(id){ return DB.categories.find(c=>c.id===id); }
+function catName(id){ const c=catById(id); return c ? (S.lang==='ar'?c.name_ar:c.name_en) : '—'; }
+function statusLabel(s){ return s==='good'?T('status_good'):s==='needs_maintenance'?T('status_maint'):T('status_out'); }
+function statusBadge(s){ const cls=s==='good'?'badge-good':s==='needs_maintenance'?'badge-maint':'badge-out'; return `<span class="badge ${cls}">${esc(statusLabel(s))}</span>`; }
+function roleBadge(r){ return `<span class="badge badge-role">${r==='system_admin'?T('role_admin'):T('role_viewer')}</span>`; }
+function accountStatusBadge(s){ return `<span class="badge ${s==='active'?'badge-active':'badge-inactive'}">${s==='active'?T('active'):T('inactive')}</span>`; }
+function dayRiyadh(iso){ return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso)); }
+
+function render(){
+  const app = document.getElementById('app');
+  if(!S.authed){ app.innerHTML = loginHTML(); renderModal(); return; }
+  app.innerHTML = shellHTML();
+  renderModal();
+}
+
+function loginHTML(){
+  const pts = I18N.login_points[S.lang].map(p=>`<li>${icon('check','icon-sm')} ${esc(p)}</li>`).join('');
+  return `<div class="login-wrap">
+    <section class="login-brand">
+      <div class="brand-mark"><span class="brand-logo">${icon('shield','icon-lg')}</span><span>${esc(T('app_name'))}<br><span style="font-weight:400;font-size:12px;opacity:.75">${esc(T('app_tag'))}</span></span></div>
+      <div><h1>${esc(T('app_tagline'))}</h1><p>${esc(T('by_category_meta'))}</p><ul class="login-points">${pts}</ul></div>
+      <div class="login-foot">${esc(T('brand_foot'))}</div>
+    </section>
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="topline">
+          <div class="brand-mark" style="color:var(--primary-700)"><span class="brand-logo" style="background:var(--primary-50);border-color:var(--primary-100)">${icon('shield')}</span><span>${esc(T('app_name'))}</span></div>
+          <button class="lang-btn" onclick="toggleLang()">${icon('globe','icon-sm')} ${esc(T('switch_lang'))}</button>
+        </div>
+        <h2>${esc(T('login_title'))}</h2>
+        <p class="sub">${esc(T('login_sub'))}</p>
+        <div id="login-error" class="alert alert-danger hidden" style="margin-bottom:12px">${icon('alert','icon-sm')}<span>${esc(T('login_err'))}</span></div>
+        <form onsubmit="event.preventDefault(); login('admin')">
+          <div class="field"><label for="li-user">${esc(T('username'))}</label><div class="input-icon">${icon('user','icon-sm')}<input id="li-user" class="input" value="a.alharbi" autocomplete="username"></div><span class="help">${esc(T('username_hint'))}</span></div>
+          <div class="field"><label for="li-pass">${esc(T('password'))}</label><div class="input-icon">${icon('lock','icon-sm')}<input id="li-pass" class="input" type="password" value="demo-password" autocomplete="current-password"></div><span class="help">${esc(T('password_hint'))}</span></div>
+          <button class="btn btn-primary" style="width:100%;margin-top:4px" type="submit">${icon('check','icon-sm')} ${esc(T('sign_in'))}</button>
+        </form>
+        <div class="alert alert-info" style="margin-top:14px">${icon('info','icon-sm')}<div>${esc(T('demo_note'))}</div></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="btn btn-sm" style="flex:1" onclick="login('admin')">${icon('shield','icon-sm')} ${esc(T('demo_admin'))}</button>
+          <button class="btn btn-sm" style="flex:1" onclick="login('viewer')">${icon('eye','icon-sm')} ${esc(T('demo_viewer'))}</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="width:100%;margin-top:6px" onclick="showLoginError()">${icon('alert','icon-sm')} ${esc(T('login_err_show'))}</button>
+        <p class="help" style="margin-top:10px;text-align:center">${esc(T('never_logged'))}</p>
+      </div>
+    </section>
+  </div>`;
+}
+
+function shellHTML(){
+  const me = ME();
+  const nav = [
+    {id:'dashboard', icon:'grid', label:T('nav_dashboard')},
+    {id:'assets', icon:'box', label:T('nav_assets')},
+    {id:'map', icon:'map', label:T('nav_map')},
+    ...(S.role==='admin' ? [{id:'categories', icon:'layers', label:T('nav_categories')},{id:'accounts', icon:'users', label:T('nav_accounts')}] : [])
+  ];
+  const activeNav = S.screen==='asset-form' ? 'assets' : S.screen;
+  const navHTML = nav.map(n=>`<button class="nav-item ${activeNav===n.id?'active':''}" onclick="go('${n.id}')">${icon(n.icon)}<span>${esc(n.label)}</span></button>`).join('');
+  let content = '';
+  if(S.demoError) content = errorStateHTML();
+  else if(S.loading) content = loadingStateHTML();
+  else if(S.screen==='dashboard') content = dashboardHTML();
+  else if(S.screen==='assets') content = assetsHTML();
+  else if(S.screen==='asset-form') content = assetFormHTML();
+  else if(S.screen==='map') content = mapHTML();
+  else if(S.screen==='categories') content = S.role==='admin' ? categoriesHTML() : unauthorizedHTML();
+  else if(S.screen==='accounts') content = S.role==='admin' ? accountsHTML() : unauthorizedHTML();
+  else if(S.screen==='unauthorized') content = unauthorizedHTML();
+  else content = dashboardHTML();
+  return `<div class="app">
+    <header class="topbar">
+      <div class="topbar-start">
+        <button class="brand" style="background:none;border:0;padding:0" onclick="go('dashboard')">
+          <span class="brand-logo">${icon('shield')}</span>
+          <span style="text-align:start">${esc(T('app_name'))}<small>${esc(T('app_tag'))}</small></span>
+        </button>
+      </div>
+      <div class="topbar-end">
+        <div class="role-switch hide-sm" title="${esc(T('role_switch'))}">
+          <button class="${S.role==='admin'?'on':''}" onclick="setRole('admin')">${esc(T('role_admin'))}</button>
+          <button class="${S.role==='viewer'?'on':''}" onclick="setRole('viewer')">${esc(T('role_viewer'))}</button>
+        </div>
+        <button class="lang-btn" onclick="toggleLang()">${icon('globe','icon-sm')} ${esc(T('switch_lang'))}</button>
+        <div class="user-chip hide-sm">
+          <span class="avatar">${esc((S.lang==='ar'?me.name:me.name).slice(0,2))}</span>
+          <span><span class="u-name">${esc(me.name)}</span><span class="u-role">${S.role==='admin'?esc(T('role_admin')):esc(T('role_viewer'))}</span></span>
+        </div>
+        <button class="icon-btn" title="${esc(T('logout'))}" onclick="logout()">${icon('logout')}</button>
+      </div>
+    </header>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="nav-label">${esc(T('nav_main'))}</div>
+        ${navHTML}
+        <div class="sidebar-footer">
+          <div style="margin-bottom:6px">${esc(T('shell_foot'))}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn btn-sm" style="height:26px;padding:0 6px;font-size:10.5px" onclick="toggleDemoLoading()" title="${esc(T('demo_loading'))}">${icon('refresh','icon-sm')} ${esc(T('demo_loading'))}</button>
+            <button class="btn btn-sm" style="height:26px;padding:0 6px;font-size:10.5px" onclick="toggleDemoError()" title="${esc(T('demo_error'))}">${icon('alert','icon-sm')} ${esc(T('demo_error'))}</button>
+          </div>
+        </div>
+      </aside>
+      <main class="main"><div class="main-inner">${content}</div></main>
+    </div>
+  </div>`;
+}
+
+function loadingStateHTML(){
+  return `<div class="page-head"><div><h1>${esc(T('loading'))}</h1></div></div>
+  <div class="kpi-row">${[1,2,3,4].map(()=>`<div class="kpi"><div class="skeleton" style="width:45%"></div><div class="skeleton" style="height:28px;width:35%;margin-top:10px"></div></div>`).join('')}</div>
+  <div class="card card-pad"><div class="skeleton" style="width:30%;height:16px"></div><div style="margin-top:14px;display:grid;gap:10px">${[1,2,3,4,5].map(()=>`<div class="skeleton" style="width:${90-Math.random()*30}%"></div>`).join('')}</div></div>`;
+}
+function errorStateHTML(){
+  return `<div class="card"><div class="empty"><div class="empty-icon">${icon('alert','icon-lg')}</div><strong>${esc(T('error_state_title'))}</strong><p>${esc(T('error_state_body'))}</p><button class="btn btn-secondary" style="margin-top:14px" onclick="toggleDemoError()">${icon('refresh','icon-sm')} ${esc(T('retry'))}</button></div></div>`;
+}
+function unauthorizedHTML(){
+  return `<div class="card"><div class="unauth"><div><div class="code">403</div><h2>${esc(T('unauthorized_title'))}</h2><p>${esc(T('unauthorized_body'))}</p><button class="btn btn-primary" onclick="go('dashboard')">${icon('grid','icon-sm')} ${esc(T('go_dashboard'))}</button></div></div></div>`;
+}
+
+function dashboardHTML(){
+  const me = ME();
+  const assets = visibleAssets();
+  const total = assets.length;
+  const counts = {good:0, needs_maintenance:0, out_of_service:0};
+  assets.forEach(a=>counts[a.status]++);
+  const maxCat = Math.max(1, ...DB.categories.map(c=>assets.filter(a=>a.category_id===c.id).length));
+  const catRows = DB.categories.map(c=>{
+    const n = assets.filter(a=>a.category_id===c.id).length;
+    return `<div class="bar-row"><span class="bar-name">${esc(catName(c.id))}</span><span class="bar-count">${fmtInt(n)}</span><div class="bar-track"><div class="bar-fill" style="width:${n===0?0:(n/maxCat*100)}%"></div></div></div>`;
+  }).join('');
+  const statusRows = [
+    {k:'good', cls:'marker-good', icon:'✓'},
+    {k:'needs_maintenance', cls:'marker-maint', icon:'!'},
+    {k:'out_of_service', cls:'marker-out', icon:'×'}
+  ].map(s=>`<div class="status-row"><span class="status-left"><span class="legend-dot" style="width:12px;height:12px;background:${s.k==='good'?'var(--success-700)':s.k==='needs_maintenance'?'var(--warning-500)':'var(--danger-500)'}"></span>${esc(statusLabel(s.k))}</span><span class="status-count">${fmtInt(counts[s.k])}</span></div>`).join('');
+  const quick = S.role==='admin' ? [
+    {icon:'plus', title:T('quick_add_asset'), sub:T('quick_add_asset_sub'), act:"openAssetForm(null)"},
+    {icon:'map', title:T('quick_open_map'), sub:T('quick_open_map_sub'), act:"go('map')"},
+    {icon:'layers', title:T('quick_manage_categories'), sub:T('quick_manage_categories_sub'), act:"go('categories')"},
+    {icon:'users', title:T('quick_accounts'), sub:T('quick_accounts_sub'), act:"go('accounts')"}
+  ] : [
+    {icon:'box', title:T('nav_assets'), sub:T('assets_sub'), act:"go('assets')"},
+    {icon:'map', title:T('quick_open_map'), sub:T('quick_open_map_sub'), act:"go('map')"}
+  ];
+  const quickHTML = quick.map(q=>`<button class="quick-card" onclick="${q.act}"><span class="quick-icon">${icon(q.icon)}</span><span><strong>${esc(q.title)}</strong><span>${esc(q.sub)}</span></span></button>`).join('');
+  const roleText = S.role==='admin'?T('role_admin'):T('role_viewer');
+  return `<div class="welcome">
+    <div><h1>${esc(T('welcome',{name:me.name}))}</h1><p>${esc(T('welcome_sub'))} · <span class="badge badge-role">${esc(roleText)}</span></p></div>
+    <span class="chip">${icon('eye','icon-sm')} ${esc(T('home_scope'))}</span>
+  </div>
+  <div class="quick-grid">${quickHTML}</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">${icon('box','icon-sm')} ${esc(T('kpi_total'))}</div><div class="kpi-value">${fmtInt(total)}</div><div class="kpi-note">${esc(T('kpi_total_note'))}</div></div>
+    <div class="kpi kpi-good"><div class="kpi-label">${esc(T('status_good'))}</div><div class="kpi-value">${fmtInt(counts.good)}</div><div class="kpi-note">${esc(T('status_default_note'))}</div></div>
+    <div class="kpi kpi-maint"><div class="kpi-label">${esc(T('status_maint'))}</div><div class="kpi-value">${fmtInt(counts.needs_maintenance)}</div><div class="kpi-note">&nbsp;</div></div>
+    <div class="kpi kpi-out"><div class="kpi-label">${esc(T('status_out'))}</div><div class="kpi-value">${fmtInt(counts.out_of_service)}</div><div class="kpi-note">&nbsp;</div></div>
+  </div>
+  <div class="dash-grid">
+    <section class="card">
+      <div class="card-head"><div><h3>${esc(T('by_category'))}</h3><div class="meta">${esc(T('by_category_meta'))}</div></div>${S.role==='admin'?`<button class="btn btn-sm" onclick="go('categories')">${esc(T('view_all'))}</button>`:''}</div>
+      <div class="cat-list">${catRows}</div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h3>${esc(T('by_status'))}</h3><div class="meta">${esc(T('by_status_meta'))}</div></div></div>
+      ${statusRows}
+    </section>
+  </div>`;
+}
+</script>
+
+<script>
+function catOptions(selected, placeholder){
+  const ph = placeholder ? `<option value="">${esc(placeholder)}</option>` : '';
+  return ph + DB.categories.map(c=>`<option value="${c.id}" ${selected===c.id?'selected':''}>${esc(catName(c.id))}</option>`).join('');
+}
+function statusOptions(selected, placeholder){
+  const ph = placeholder ? `<option value="">${esc(placeholder)}</option>` : '';
+  return ph + ['good','needs_maintenance','out_of_service'].map(s=>`<option value="${s}" ${selected===s?'selected':''}>${esc(statusLabel(s))}</option>`).join('');
+}
+function filterFieldsHTML(prefix, f, handler, allowClear){
+  return `<div class="field search"><label for="${prefix}-q">${esc(T('search_placeholder'))}</label><div class="input-icon">${icon('search','icon-sm')}<input id="${prefix}-q" class="input" value="${esc(f.q)}" placeholder="${esc(T('search_placeholder'))}" oninput="${handler}('q',this.value)"></div></div>
+  <div class="field"><label for="${prefix}-cat">${esc(T('filter_category'))}</label><select id="${prefix}-cat" class="select" onchange="${handler}('cat',this.value)">${catOptions(f.cat, T('all'))}</select></div>
+  <div class="field"><label for="${prefix}-status">${esc(T('filter_status'))}</label><select id="${prefix}-status" class="select" onchange="${handler}('status',this.value)">${statusOptions(f.status, T('all'))}</select></div>
+  <div class="field date"><label for="${prefix}-from">${esc(T('filter_from'))}</label><input id="${prefix}-from" type="date" class="input" value="${esc(f.from)}" onchange="${handler}('from',this.value)"></div>
+  <div class="field date"><label for="${prefix}-to">${esc(T('filter_to'))}</label><input id="${prefix}-to" type="date" class="input" value="${esc(f.to)}" onchange="${handler}('to',this.value)"></div>
+  ${allowClear?`<button type="button" class="btn btn-ghost" onclick="clearAssetFilters()">${icon('x','icon-sm')} ${esc(T('clear_filters'))}</button>`:''}`;
+}
+function applyAssetFilters(list, f){
+  return list.filter(a=>{
+    if(f.cat && a.category_id!==f.cat) return false;
+    if(f.status && a.status!==f.status) return false;
+    if(f.q){ const q=normAr(f.q); if(!q) {} else if(!normAr(a.name).includes(q) && !normAr(a.asset_number).includes(q)) return false; }
+    const day = dayRiyadh(a.created_at);
+    if(f.from && day < f.from) return false;
+    if(f.to && day > f.to) return false;
+    return true;
+  });
+}
+function sortListByAssets(list){
+  const {key,dir}=S.assetSort; const mul = dir==='asc'?1:-1;
+  return [...list].sort((a,b)=>{
+    let va,vb;
+    if(key==='number'){ va=a.asset_number; vb=b.asset_number; }
+    else if(key==='name'){ va=normAr(a.name); vb=normAr(b.name); }
+    else { va=new Date(a.created_at).getTime(); vb=new Date(b.created_at).getTime(); }
+    if(va<vb) return -1*mul; if(va>vb) return 1*mul; return 0;
+  });
+}
+function pageSlice(items, page){ const size=10; const pages=Math.max(1, Math.ceil(items.length/size)); const p=Math.min(Math.max(1, page||1), pages); const start=(p-1)*size; const rows=items.slice(start,start+size); return {rows, page:p, pages, total:items.length, from: items.length?start+1:0, to: Math.min(items.length,start+size)}; }
+function pageButtons(prefix, cur, pages){
+  let nums=[];
+  if(pages<=7) nums = Array.from({length:pages},(_,i)=>i+1);
+  else {
+    nums=[1];
+    if(cur>3) nums.push('...');
+    for(let i=Math.max(2,cur-1); i<=Math.min(pages-1,cur+1); i++) nums.push(i);
+    if(cur<pages-2) nums.push('...');
+    nums.push(pages);
+  }
+  return nums.map(n=>n==='...'?`<span class="range-text" style="padding:0 4px">…</span>`:`<button class="page-btn ${n===cur?'active':''}" onclick="${prefix}(${n})" ${n===cur?'aria-current="page"':''}>${n}</button>`).join('');
+}
+function sortIcon(key){ if(S.assetSort.key!==key) return `<span style="opacity:.35">${icon('sort','icon-sm')}</span>`; return `<span>${S.assetSort.dir==='asc'?'↑':'↓'}</span>`; }
+function sortAssets(key){
+  if(S.assetSort.key===key) S.assetSort.dir = S.assetSort.dir==='asc'?'desc':'asc';
+  else S.assetSort = {key, dir: key==='date'?'desc':'asc'};
+  S.assetPage=1; renderAssetResults();
+}
+function setAssetFilter(k,v){ S.assetFilters[k]=v; S.assetPage=1; renderAssetResults(); }
+function clearAssetFilters(){ S.assetFilters={q:'',cat:'',status:'',from:'',to:''}; S.assetPage=1; S.assetSort={key:'date',dir:'desc'}; render(); }
+function setAssetPage(p){ S.assetPage=p; renderAssetResults(); document.getElementById('assets-results')?.scrollIntoView({block:'nearest'}); }
+
+function assetsHTML(){
+  const me=ME();
+  return `<div class="page-head">
+    <div><h1>${esc(T('assets_title'))}</h1><p class="sub">${esc(T('assets_sub'))}</p></div>
+    <div class="page-actions">${S.role==='admin'?`<button class="btn btn-primary" onclick="openAssetForm(null)">${icon('plus','icon-sm')} ${esc(T('add_asset'))}</button>`:''}</div>
+  </div>
+  ${S.role==='viewer'?`<div class="alert alert-info" style="margin-bottom:12px">${icon('eye','icon-sm')}<span>${esc(T('viewer_readonly'))}</span></div>`:''}
+  <section class="card">
+    <div class="filters">${filterFieldsHTML('af', S.assetFilters, 'setAssetFilter', true)}</div>
+    <div id="assets-results">${assetResultsHTML()}</div>
+  </section>`;
+}
+function assetResultsHTML(){
+  const filtered = sortListByAssets(applyAssetFilters(visibleAssets(), S.assetFilters));
+  const pg = pageSlice(filtered, S.assetPage); S.assetPage = pg.page;
+  let body;
+  if(!filtered.length){
+    body = `<div class="empty"><div class="empty-icon">${icon('search','icon-lg')}</div><strong>${esc(T('no_results_title'))}</strong><p>${esc(T('no_results_body'))}</p><button class="btn btn-secondary" style="margin-top:12px" onclick="clearAssetFilters()">${icon('x','icon-sm')} ${esc(T('clear_filters'))}</button></div>`;
+  } else {
+    const rows = pg.rows.map(a=>{
+      const d = S.lang==='ar' ? riyadhDate(a.created_at) : riyadhDate(a.created_at);
+      const extras = `${a.has_photo?`<span class="chip" title="${esc(T('photo_yes'))}">${icon('camera','icon-sm')} ${esc(T('photo_yes'))}</span>`:''}${a.notes?`<span class="chip" title="${esc(a.notes)}">${icon('note','icon-sm')} ${esc(T('notes_yes'))}</span>`:''}`;
+      const actions = S.role==='admin'
+        ? `<button class="icon-btn" title="${esc(T('edit'))}" onclick="openAssetForm('${a.id}')">${icon('edit','icon-sm')}</button><button class="icon-btn" style="color:var(--danger-700)" title="${esc(T('delete'))}" onclick="askDeleteAsset('${a.id}')">${icon('trash','icon-sm')}</button>`
+        : `<button class="icon-btn" title="${esc(T('view_details'))}" onclick="viewAssetOnMap('${a.id}')">${icon('eye','icon-sm')}</button>`;
+      return `<tr>
+        <td class="num">${esc(a.asset_number)}</td>
+        <td><div class="cell-main">${esc(a.name)}</div><div style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap">${extras}</div></td>
+        <td>${esc(catName(a.category_id))}</td>
+        <td>${statusBadge(a.status)}</td>
+        <td class="num">${esc(d)}</td>
+        <td><div class="row-actions">${actions}</div></td>
+      </tr>`;
+    }).join('');
+    body = `<div class="table-wrap"><table class="data">
+      <thead><tr>
+        <th><button class="th-sort" onclick="sortAssets('number')">${esc(T('col_number'))} ${sortIcon('number')}</button></th>
+        <th><button class="th-sort" onclick="sortAssets('name')">${esc(T('col_name'))} ${sortIcon('name')}</button></th>
+        <th>${esc(T('col_category'))}</th><th>${esc(T('col_status'))}</th>
+        <th><button class="th-sort" onclick="sortAssets('date')">${esc(T('col_date'))} ${sortIcon('date')}</button></th>
+        <th>${esc(T('col_actions'))}</th>
+      </tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="pagination">
+        <span class="range-text">${esc(T('page_range',{from:pg.from,to:pg.to,total:pg.total}))}</span>
+        <div class="pages">
+          <button class="btn btn-sm" onclick="setAssetPage(${pg.page-1})" ${pg.page<=1?'disabled':''}>${icon(S.lang==='ar'?'chev-r':'chev-l','icon-sm')} ${esc(T('prev'))}</button>
+          ${pageButtons('setAssetPage', pg.page, pg.pages)}
+          <button class="btn btn-sm" onclick="setAssetPage(${pg.page+1})" ${pg.page>=pg.pages?'disabled':''}>${esc(T('next'))} ${icon(S.lang==='ar'?'chev-l':'chev-r','icon-sm')}</button>
+        </div>
+      </div>`;
+  }
+  return body;
+}
+function renderAssetResults(){ const el=document.getElementById('assets-results'); if(el) el.innerHTML=assetResultsHTML(); }
+
+function viewAssetOnMap(id){ S.mapFilters={q:'',cat:'',status:'',from:'',to:''}; S.selectedMapAsset=id; S.screen='map'; render(); }
+function askDeleteAsset(id){ const a=DB.assets.find(x=>x.id===id); if(!a) return; S.modal={type:'delete-asset', id}; renderModal(); }
+function confirmDeleteAsset(){ if(!S.modal) return; const a=DB.assets.find(x=>x.id===S.modal.id); if(a){ a.deleted_at=nowISO(); } closeModal(); toast(T('deleted_toast'),'success'); S.screen='assets'; render(); }
+</script>
+
+<script>
+function defaultDraft(){ return {id:null, asset_number:'', name:'', category_id:'', status:'good', lat:null, lng:null, notes:'', has_photo:false, photo_name:'', created_at:null}; }
+function openAssetForm(id){
+  if(S.role!=='admin'){ go('unauthorized'); return; }
+  if(id){ const a=DB.assets.find(x=>x.id===id); if(!a) return; S.assetDraft={...a, photo_name: a.has_photo?'asset-photo.jpg':''}; }
+  else S.assetDraft=defaultDraft();
+  S.formErrors={}; S.screen='asset-form'; render(); document.querySelector('.main')?.scrollTo(0,0);
+}
+function cancelAssetForm(){ S.assetDraft=null; S.formErrors={}; S.screen='assets'; render(); }
+function pickerPin(d){
+  if(d.lat==null || d.lng==null || !isFinite(d.lat) || !isFinite(d.lng)) return '';
+  const left = (Number(d.lng)-34)/(56-34)*100, top = (32.2-Number(d.lat))/(32.2-16)*100;
+  return `<span class="pin-marker" style="left:${left}%;top:${top}%;font-size:30px;line-height:1;color:var(--primary-700);filter:drop-shadow(0 2px 2px rgba(15,27,42,.35))">${icon('pin','')}</span>`;
+}
+function cozyMapSVG(){
+  return `<svg viewBox="0 0 600 260" preserveAspectRatio="none" aria-hidden="true">
+    <rect width="600" height="260" fill="#E7EEF0"/>
+    <path d="M0 40 L600 90 L600 118 L0 68 Z" fill="#DCE8E3"/>
+    <path d="M0 190 L600 150 L600 192 L0 238 Z" fill="#E2EADF"/>
+    <path d="M160 0 L230 0 L205 260 L130 260 Z" fill="#DDE9EA" opacity=".7"/>
+    <g stroke="#FFFFFF" stroke-linecap="round" fill="none">
+      <path d="M0 135 C120 120 210 150 320 128 C420 110 500 130 600 112" stroke-width="10"/>
+      <path d="M280 0 C290 70 310 160 300 260" stroke-width="9"/>
+      <path d="M85 0 C105 80 90 170 115 260" stroke-width="5" opacity=".8"/>
+      <path d="M450 0 C440 90 465 170 445 260" stroke-width="6" opacity=".85"/>
+      <path d="M0 55 L600 5" stroke-width="4" opacity=".55"/>
+      <path d="M0 230 L600 200" stroke-width="4" opacity=".55"/>
+      <path d="M360 0 C380 90 360 180 390 260" stroke-width="3" opacity=".5"/>
+    </g>
+    <circle cx="315" cy="96" r="46" fill="#CFE3D7" opacity=".8"/>
+    <circle cx="470" cy="190" r="34" fill="#CFE3D7" opacity=".7"/>
+    <g fill="#AFC0C7" opacity=".55">
+      <rect x="195" y="150" width="26" height="18" rx="2"/><rect x="340" y="178" width="34" height="20" rx="2"/>
+      <rect x="135" y="90" width="24" height="16" rx="2"/><rect x="520" y="80" width="30" height="22" rx="2"/>
+    </g>
+  </svg>`;
+}
+function photoBoxHTML(d){
+  if(d.has_photo){
+    return `<div class="photo-preview"><div class="photo-thumb">${icon('camera','icon-lg')}</div>
+      <div style="flex:1;min-width:0"><div class="cell-main" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.photo_name || T('photo_saved'))}</div><div class="cell-sub">${esc(T('photo_hint'))}</div></div>
+      <label class="btn btn-sm">${esc(T('photo_replace'))}<input type="file" accept="image/jpeg,image/png" hidden onchange="onPhoto(this)"></label>
+      <button type="button" class="icon-btn" title="${esc(T('photo_remove'))}" onclick="removePhoto()">${icon('trash','icon-sm')}</button></div>`;
+  }
+  return `<label class="photo-drop" style="display:block;cursor:pointer">${icon('camera','icon-lg')}
+    <div style="margin-top:4px"><strong>${esc(T('photo_choose'))}</strong></div>
+    <div class="help">${esc(T('photo_hint'))}</div>
+    <input type="file" accept="image/jpeg,image/png" hidden onchange="onPhoto(this)"></label>`;
+}
+function nearbyMatches(d){
+  if(!d.category_id || d.lat==null || d.lng==null || !withinKSA(Number(d.lat),Number(d.lng))) return [];
+  return visibleAssets().filter(a=>a.category_id===d.category_id && a.id!==d.id)
+    .map(a=>({asset:a, dist:haversine({lat:Number(d.lat),lng:Number(d.lng)},{lat:a.lat,lng:a.lng})}))
+    .filter(x=>x.dist<=10).sort((a,b)=>a.dist-b.dist);
+}
+function nearbyBoxHTML(d){
+  const matches = nearbyMatches(d);
+  if(matches.length){
+    const nearest = matches[0].dist;
+    const names = matches.slice(0,3).map(m=>`<div>• ${esc(m.asset.name)} (${esc(m.asset.asset_number)}) — ${m.dist.toFixed(1)} ${S.lang==='ar'?'م':'m'}</div>`).join('');
+    return `<div class="alert alert-warning"><span>${icon('alert','icon-sm')}</span><div><strong>${esc(T('nearby_title'))}</strong><div style="margin-top:2px">${esc(T('nearby_body',{count:matches.length, dist:nearest.toFixed(1)}))}</div><div style="margin-top:6px;color:var(--text-2)">${names}</div></div></div>`;
+  }
+  return `<div class="alert alert-info"><span>${icon('info','icon-sm')}</span><div>${esc(T('nearby_none'))}</div></div>`;
+}
+function assetFormHTML(){
+  if(S.role!=='admin') return unauthorizedHTML();
+  const d = S.assetDraft; if(!d) return '';
+  const isEdit = !!d.id;
+  const nameLen = [...(d.name||'')].length, notesLen = [...(d.notes||'')].length;
+  const latVal = d.lat==null?'':Number(d.lat).toFixed(5), lngVal = d.lng==null?'':Number(d.lng).toFixed(5);
+  return `<div class="page-head">
+    <div><a class="back-link" href="#" onclick="event.preventDefault(); cancelAssetForm()">${icon(S.lang==='ar'?'chev-r':'chev-l','icon-sm')} ${esc(T('back'))}</a>
+      <h1>${esc(isEdit?T('form_edit_title'):T('form_add_title'))}</h1><p class="sub">${esc(T('form_sub'))}</p></div>
+    <div class="page-actions"><button type="button" class="btn" onclick="cancelAssetForm()">${esc(T('cancel'))}</button><button type="submit" form="asset-form" class="btn btn-primary">${icon('check','icon-sm')} ${esc(T('save'))}</button></div>
+  </div>
+  <form id="asset-form" onsubmit="event.preventDefault(); saveAsset()" novalidate>
+    <div class="form-layout">
+      <div style="display:grid;gap:14px">
+        <section class="card card-pad">
+          <h3 class="section-title">${icon('box','icon-sm')} ${esc(T('section_basic'))}</h3>
+          <div class="form-grid">
+            <div class="field"><label for="f-number">${esc(T('asset_number'))}</label><input id="f-number" class="input" readonly value="${esc(isEdit?d.asset_number:'AST-000000')}"><span class="help">${esc(T('asset_number_auto'))}</span></div>
+            <div class="field"><label for="f-regdate">${esc(T('registration_date'))}</label><input id="f-regdate" class="input" readonly value="${esc(isEdit?riyadhDate(d.created_at):T('registration_date_hint'))}"><span class="help">${esc(T('registration_date_hint'))}</span></div>
+            <div class="field span2"><label for="f-name">${esc(T('asset_name'))} <span class="req">*</span></label>
+              <input id="f-name" class="input" value="${esc(d.name)}" maxlength="200" oninput="draftField('name',this.value)" aria-describedby="cnt-name err-name">
+              <div style="display:flex;justify-content:space-between;gap:10px"><span class="help">${esc(T('asset_name_hint'))}</span><span id="cnt-name" class="counter">${nameLen}/100</span></div>
+              <div class="error-text hidden" id="err-name"></div></div>
+            <div class="field"><label for="f-category">${esc(T('filter_category'))} <span class="req">*</span></label>
+              <select id="f-category" class="select" onchange="draftField('category_id',this.value)">${catOptions(d.category_id, '—')}</select>
+              <div class="error-text hidden" id="err-category"></div></div>
+            <div class="field"><label for="f-status">${esc(T('filter_status'))} <span class="req">*</span></label>
+              <select id="f-status" class="select" onchange="draftField('status',this.value)">${statusOptions(d.status, null)}</select>
+              <span class="help">${esc(T('status_default_hint'))}</span></div>
+          </div>
+        </section>
+        <section class="card card-pad">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+            <h3 class="section-title" style="margin:0">${icon('pin','icon-sm')} ${esc(T('section_location'))}</h3>
+            <button type="button" class="btn btn-sm" onclick="useGps()">${icon('gps','icon-sm')} ${esc(T('use_gps'))}</button>
+          </div>
+          <p class="help" style="margin-bottom:8px">${esc(T('location_hint'))}</p>
+          <div class="map-picker" id="map-picker" onclick="pickLocation(event)" role="application" aria-label="${esc(T('section_location'))}">
+            ${cozyMapSVG()}<div class="picker-hint">${esc(T('location_hint'))}</div><div id="picker-pin">${pickerPin(d)}</div>
+          </div>
+          <div class="coord-grid">
+            <div class="field" style="margin:0"><label for="f-lat">${esc(T('lat'))} <span class="req">*</span></label><input id="f-lat" class="input" type="number" step="0.00001" value="${esc(latVal)}" oninput="setCoordInput('lat',this.value)"></div>
+            <div class="field" style="margin:0"><label for="f-lng">${esc(T('lng'))} <span class="req">*</span></label><input id="f-lng" class="input" type="number" step="0.00001" value="${esc(lngVal)}" oninput="setCoordInput('lng',this.value)"></div>
+          </div>
+          <div class="coord-grid" style="margin-top:10px">
+            <div class="coord-box">${esc(T('lat'))}<strong id="box-lat">${d.lat==null?'—':Number(d.lat).toFixed(5)}</strong></div>
+            <div class="coord-box">${esc(T('lng'))}<strong id="box-lng">${d.lng==null?'—':Number(d.lng).toFixed(5)}</strong></div>
+          </div>
+          <div class="error-text hidden" id="err-location" style="margin-top:8px"></div>
+        </section>
+      </div>
+      <div style="display:grid;gap:14px">
+        <section class="card card-pad">
+          <h3 class="section-title">${icon('camera','icon-sm')} ${esc(T('section_media'))}</h3>
+          <div class="field"><span class="label">${esc(T('photo_label'))}</span><div id="photo-box">${photoBoxHTML(d)}</div><div class="error-text hidden" id="err-photo"></div></div>
+          <div class="field" style="margin-bottom:0"><label for="f-notes">${esc(T('notes_label'))}</label>
+            <textarea id="f-notes" class="textarea" maxlength="1200" oninput="draftField('notes',this.value)">${esc(d.notes)}</textarea>
+            <div style="display:flex;justify-content:space-between;gap:10px"><span class="help">${esc(T('notes_hint'))}</span><span id="cnt-notes" class="counter ${notesLen>1000?'over':''}">${notesLen}/1000</span></div>
+            <div class="error-text hidden" id="err-notes"></div></div>
+        </section>
+        <section class="card card-pad">
+          <h3 class="section-title">${icon('alert','icon-sm')} ${S.lang==='ar'?'تنبيه القرب':'Proximity warning'}</h3>
+          <div id="nearby-box">${nearbyBoxHTML(d)}</div>
+        </section>
+        ${isEdit?`<div class="alert alert-info">${icon('info','icon-sm')}<div>${esc(T('registration_date_hint'))} · ${esc(T('asset_number_auto'))}</div></div>`:''}
+      </div>
+    </div>
+  </form>`;
+}
+function updateCounter(id, len, max){ const el=document.getElementById(id); if(!el) return; el.textContent=`${len}/${max}`; el.classList.toggle('over', len>max); }
+function draftField(k,v){
+  if(!S.assetDraft) return;
+  S.assetDraft[k]=v;
+  if(k==='name'){ updateCounter('cnt-name',[...v].length,100); hideFormError('name'); }
+  if(k==='notes'){ updateCounter('cnt-notes',[...v].length,1000); hideFormError('notes'); }
+  if(k==='category_id'){ hideFormError('category'); updateNearby(); }
+  if(k==='status'){ }
+}
+function showFormError(field,msg){ const el=document.getElementById('err-'+field); if(!el) return; if(msg){ el.textContent=msg; el.classList.remove('hidden'); } else { el.textContent=''; el.classList.add('hidden'); } }
+function hideFormError(field){ showFormError(field,''); }
+function updateLocationUI(syncInputs){
+  const d=S.assetDraft; if(!d) return;
+  const pin=document.getElementById('picker-pin'); if(pin) pin.innerHTML=pickerPin(d);
+  const latOk=(d.lat!=null && isFinite(Number(d.lat))), lngOk=(d.lng!=null && isFinite(Number(d.lng)));
+  document.getElementById('box-lat').textContent = latOk?Number(d.lat).toFixed(5):'—';
+  document.getElementById('box-lng').textContent = lngOk?Number(d.lng).toFixed(5):'—';
+  if(syncInputs){ const li=document.getElementById('f-lat'), gi=document.getElementById('f-lng'); if(li) li.value=latOk?Number(d.lat).toFixed(5):''; if(gi) gi.value=lngOk?Number(d.lng).toFixed(5):''; }
+  updateNearby();
+}
+function updateNearby(){ const el=document.getElementById('nearby-box'); if(el && S.assetDraft) el.innerHTML=nearbyBoxHTML(S.assetDraft); }
+function pickLocation(e){
+  const el=document.getElementById('map-picker'); if(!el || !S.assetDraft) return;
+  const r=el.getBoundingClientRect(); const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)); const y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));
+  S.assetDraft.lng=Number((34+x*(56-34)).toFixed(5)); S.assetDraft.lat=Number((32.2-y*(32.2-16)).toFixed(5));
+  hideFormError('location'); updateLocationUI(true);
+}
+function setCoordInput(k,v){
+  if(!S.assetDraft) return;
+  const n=parseFloat(v); S.assetDraft[k]=isFinite(n)?n:null;
+  hideFormError('location'); updateLocationUI(false);
+}
+function useGps(){
+  if(!S.assetDraft) return;
+  S.assetDraft.lat=24.71360; S.assetDraft.lng=46.67530; hideFormError('location'); updateLocationUI(true);
+  toast(S.lang==='ar'?'تم تحديد موقع تجريبي قرب الرياض (GPS)':'Demo location near Riyadh set (GPS)');
+}
+function onPhoto(input){
+  const f=input.files && input.files[0]; if(!f || !S.assetDraft) return;
+  const okName=/\.(jpe?g|png)$/i.test(f.name), okType=(f.type==='image/jpeg'||f.type==='image/png'||f.type==='');
+  if(!(okName && okType)){ showFormError('photo', T('err_photo_type')); input.value=''; return; }
+  if(f.size > 5*1024*1024){ showFormError('photo', T('err_photo_size')); input.value=''; return; }
+  S.assetDraft.has_photo=true; S.assetDraft.photo_name=f.name; hideFormError('photo');
+  const box=document.getElementById('photo-box'); if(box) box.innerHTML=photoBoxHTML(S.assetDraft);
+  input.value='';
+}
+function removePhoto(){ if(!S.assetDraft) return; S.assetDraft.has_photo=false; S.assetDraft.photo_name=''; hideFormError('photo'); const box=document.getElementById('photo-box'); if(box) box.innerHTML=photoBoxHTML(S.assetDraft); }
+function validateDraft(){
+  const d=S.assetDraft, e={};
+  const name=(d.name||'').trim();
+  if(!name || [...name].length>100) e.name=T('err_name');
+  if(!d.category_id || !catById(d.category_id)) e.category=T('err_category');
+  if(!['good','needs_maintenance','out_of_service'].includes(d.status)) e.category=T('err_category');
+  if(d.lat==null || d.lng==null || !isFinite(Number(d.lat)) || !isFinite(Number(d.lng)) || !withinKSA(Number(d.lat),Number(d.lng))) e.location=T('err_location');
+  if([...(d.notes||'')].length>1000) e.notes=T('err_notes');
+  return e;
+}
+function saveAsset(){
+  const d=S.assetDraft; if(!d) return;
+  const errors=validateDraft();
+  ['name','category','location','notes'].forEach(f=>showFormError(f, errors[f]||''));
+  if(Object.keys(errors).length){ toast(errors[Object.keys(errors)[0]],'error'); return; }
+  const clean={name:d.name.trim(), category_id:d.category_id, status:d.status, lat:Number(d.lat), lng:Number(d.lng), notes:(d.notes||'').trim(), has_photo:!!d.has_photo};
+  if(d.id){
+    const a=DB.assets.find(x=>x.id===d.id); if(a) Object.assign(a,clean);
+  } else {
+    const nums=DB.assets.map(a=>parseInt((a.asset_number.match(/\d+/)||['0'])[0],10)); const next=Math.max(0,...nums)+1;
+    DB.assets.unshift({id:'a'+Date.now(), asset_number:'AST-'+String(next).padStart(6,'0'), ...clean, created_at:nowISO(), deleted_at:null});
+  }
+  S.assetDraft=null; S.formErrors={}; S.assetPage=1; S.screen='assets'; render(); toast(T('saved_toast'),'success');
+}
+</script>
+
+<script>
+function mapFilteredAssets(){ return applyAssetFilters(visibleAssets(), S.mapFilters); }
+function markerPos(a){ const left=(a.lng-34)/(56-34)*100, top=(32.2-a.lat)/(32.2-16)*100; return {left:Math.max(1,Math.min(99,left)), top:Math.max(2,Math.min(98,top))}; }
+function markerGlyph(s){ return s==='good'?'✓':s==='needs_maintenance'?'!':'×'; }
+function markerClass(s){ return s==='good'?'marker-good':s==='needs_maintenance'?'marker-maint':'marker-out'; }
+function mapMarkersHTML(){
+  const list=mapFilteredAssets();
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const button=(a,left,top)=>`<button class="marker-btn ${markerClass(a.status)} ${S.selectedMapAsset===a.id?'selected':''}" style="left:${left}%;top:${top}%;pointer-events:auto" title="${esc(a.name)} — ${esc(statusLabel(a.status))}" aria-label="${esc(a.name)}" onclick="event.stopPropagation(); selectMapAsset('${a.id}')">${markerGlyph(a.status)}</button>`;
+  const buckets=new Map();
+  list.forEach(a=>{ const p=markerPos(a); const key=Math.round(p.left/3)+':'+Math.round(p.top/3); if(!buckets.has(key)) buckets.set(key,{left:p.left,top:p.top,items:[]}); buckets.get(key).items.push(a); });
+  return Array.from(buckets.entries()).map(([key,b])=>{
+    if(b.items.length===1){ const p=markerPos(b.items[0]); return button(b.items[0],p.left,p.top); }
+    const expanded=!!S.expandedMapClusters[key];
+    const cx=b.items.reduce((sum,a)=>sum+markerPos(a).left,0)/b.items.length;
+    const cy=b.items.reduce((sum,a)=>sum+markerPos(a).top,0)/b.items.length;
+    const label=esc(T(expanded?'map_cluster_collapse':'map_cluster',{count:b.items.length}));
+    const cluster=`<button class="marker-cluster ${expanded?'expanded':''}" style="left:${clamp(cx,1,99)}%;top:${clamp(cy,2,98)}%" title="${label}" aria-label="${label}" aria-expanded="${expanded}" onclick="event.stopPropagation(); toggleMapCluster('${key}')">${b.items.length}</button>`;
+    if(!expanded) return cluster;
+    const members=b.items.map((a,i)=>{
+      const angle=(i/b.items.length)*Math.PI*2-Math.PI/2;
+      return button(a,clamp(cx+Math.cos(angle)*4.5,1,99),clamp(cy+Math.sin(angle)*6.5,2,98));
+    }).join('');
+    return cluster+members;
+  }).join('');
+}
+function mapEmptyHTML(){
+  const list=mapFilteredAssets(); if(list.length) return '';
+  return `<div style="position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none"><div class="card card-pad" style="max-width:300px;text-align:center;pointer-events:auto;box-shadow:var(--shadow-lg)"><div class="empty-icon" style="margin:0 auto 8px;width:40px;height:40px;border-radius:50%;background:var(--n100);display:grid;place-items:center;color:var(--n500)">${icon('filter','icon-lg')}</div><strong>${esc(T('map_empty_title'))}</strong><p class="help" style="margin:4px 0 10px">${esc(T('map_empty_body'))}</p><button class="btn btn-sm btn-secondary" onclick="clearMapFilters()">${icon('x','icon-sm')} ${esc(T('clear_filters'))}</button></div></div>`;
+}
+function mapDetailsHTML(){
+  const a=DB.assets.find(x=>x.id===S.selectedMapAsset && !x.deleted_at);
+  const filteredIds=new Set(mapFilteredAssets().map(x=>x.id));
+  if(!a || !filteredIds.has(a.id)){
+    return `<div class="empty" style="padding:28px 10px"><div class="empty-icon">${icon('pin','icon-lg')}</div><strong>${esc(T('select_marker'))}</strong><p>${esc(T('select_marker_sub'))}</p></div>`;
+  }
+  const photo = a.has_photo ? `<div class="detail-photo">${icon('camera','icon-lg')}<span style="margin-inline-start:6px;font-size:12px;font-weight:600">${esc(T('photo_saved'))}</span></div>` : `<div class="detail-photo" style="background:var(--n100);color:var(--n500)">${icon('camera','icon-lg')}<span style="margin-inline-start:6px;font-size:12px">${esc(T('no_photo'))}</span></div>`;
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="font-size:14px;font-weight:700">${esc(T('details'))}</h3><button class="icon-btn" onclick="clearMapSelection()" title="${esc(T('cancel'))}">${icon('x','icon-sm')}</button></div>
+    ${photo}
+    <div><div style="font-size:16px;font-weight:700;line-height:1.45">${esc(a.name)}</div><div class="num" style="margin-top:2px">${esc(a.asset_number)}</div></div>
+    <div>${statusBadge(a.status)}</div>
+    <dl class="detail-list" style="margin:0">
+      <div class="row"><dt>${esc(T('filter_category'))}</dt><dd>${esc(catName(a.category_id))}</dd></div>
+      <div class="row"><dt>${esc(T('registered'))}</dt><dd class="num">${esc(riyadhDate(a.created_at))}</dd></div>
+      <div class="row"><dt>${esc(T('coordinates'))}</dt><dd class="num">${a.lat.toFixed(5)}, ${a.lng.toFixed(5)}</dd></div>
+      ${a.notes?`<div class="row" style="flex-direction:column;gap:2px"><dt>${esc(T('notes_label'))}</dt><dd style="font-weight:400">${esc(a.notes)}</dd></div>`:''}
+    </dl>
+    <div class="alert alert-info" style="margin-top:2px">${icon('eye','icon-sm')}<div>${esc(T('viewer_readonly'))}</div></div>`;
+}
+function mapResultsHTML(){
+  const list=mapFilteredAssets();
+  return {
+    markers: mapMarkersHTML(),
+    count: `<span class="badge badge-neutral" id="map-count">${esc(T('map_results',{count:list.length}))}</span>`,
+    empty: mapEmptyHTML(),
+    details: mapDetailsHTML()
+  };
+}
+function updateMapView(){
+  const r=mapResultsHTML();
+  const m=document.getElementById('map-markers'); if(m) m.innerHTML=r.markers;
+  const c=document.getElementById('map-count'); if(c) c.outerHTML=r.count;
+  const e=document.getElementById('map-empty-root'); if(e) e.innerHTML=r.empty;
+  const d=document.getElementById('map-details'); if(d) d.innerHTML=r.details;
+}
+function setMapFilter(k,v){
+  S.mapFilters[k]=v;
+  if(S.selectedMapAsset && !mapFilteredAssets().some(a=>a.id===S.selectedMapAsset)) S.selectedMapAsset=null;
+  updateMapView();
+}
+function clearMapFilters(){ S.mapFilters={q:'',cat:'',status:'',from:'',to:''}; S.expandedMapClusters={}; updateMapView(); render(); }
+function selectMapAsset(id){ S.selectedMapAsset=id; updateMapView(); }
+function toggleMapCluster(key){ S.expandedMapClusters[key]=!S.expandedMapClusters[key]; updateMapView(); }
+function clearMapSelection(){ S.selectedMapAsset=null; updateMapView(); }
+function mapHTML(){
+  const f=S.mapFilters;
+  return `<div class="page-head">
+    <div><h1>${esc(T('map_title'))}</h1><p class="sub">${esc(T('map_sub'))}</p></div>
+    <div class="page-actions"><span class="chip">${icon('lock','icon-sm')} ${esc(T('home_scope'))}</span></div>
+  </div>
+  <section class="card" style="margin-bottom:12px">
+    <div class="filters" style="border-bottom:0">${filterFieldsHTML('mf', f, 'setMapFilter', false)}<button type="button" class="btn btn-ghost" onclick="clearMapFilters()">${icon('x','icon-sm')} ${esc(T('clear_filters'))}</button></div>
+  </section>
+  <div class="map-layout">
+    <div class="map-card">
+      <div class="map-view">${cozyMapSVG()}</div>
+      <div class="map-view" id="map-markers" style="pointer-events:none">${mapMarkersHTML()}</div>
+      <div id="map-empty-root">${mapEmptyHTML()}</div>
+      <div class="map-overlay-top">
+        <div class="legend" aria-label="${esc(T('legend'))}">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--success-700)"></span> ✓ ${esc(T('status_good'))}</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--warning-500)"></span> ! ${esc(T('status_maint'))}</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--danger-500)"></span> × ${esc(T('status_out'))}</span>
+        </div>
+        <span class="badge badge-neutral" id="map-count">${esc(T('map_results',{count:mapFilteredAssets().length}))}</span>
+      </div>
+      <span class="map-attrib">${esc(T('map_hint'))}</span>
+    </div>
+    <aside class="map-details card card-pad" id="map-details">${mapDetailsHTML()}</aside>
+  </div>`;
+}
+</script>
+
+<script>
+function categoryUseCount(id){ return DB.assets.filter(a=>a.category_id===id).length; }
+function sortCategoriesList(){
+  const {key,dir}=S.catSort; const mul=dir==='asc'?1:-1;
+  return [...DB.categories].sort((a,b)=>{
+    let va,vb;
+    if(key==='created'){ va=new Date(a.created_at).getTime(); vb=new Date(b.created_at).getTime(); }
+    else { va=normAr(S.lang==='ar'?a.name_ar:a.name_en); vb=normAr(S.lang==='ar'?b.name_ar:b.name_en); }
+    if(va<vb) return -1*mul; if(va>vb) return 1*mul; return 0;
+  });
+}
+function catSortIcon(key){ if(S.catSort.key!==key) return `<span style="opacity:.35">${icon('sort','icon-sm')}</span>`; return `<span>${S.catSort.dir==='asc'?'↑':'↓'}</span>`; }
+function sortCats(key){ if(S.catSort.key===key) S.catSort.dir=S.catSort.dir==='asc'?'desc':'asc'; else S.catSort={key,dir:'asc'}; S.catPage=1; render(); }
+function setCatPage(p){ S.catPage=p; render(); document.querySelector('.main')?.scrollTo(0,0); }
+function categoriesHTML(){
+  if(S.role!=='admin') return unauthorizedHTML();
+  const sorted=sortCategoriesList(); const pg=pageSlice(sorted, S.catPage); S.catPage=pg.page;
+  const rows=pg.rows.map(c=>{
+    const count=categoryUseCount(c.id);
+    return `<tr>
+      <td><div class="cell-main">${esc(c.name_ar)}</div></td>
+      <td><div class="cell-main" style="font-weight:500">${esc(c.name_en)}</div></td>
+      <td style="max-width:260px"><span class="${c.description?'':'help'}">${esc(c.description||'—')}</span></td>
+      <td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="num" style="color:var(--text);font-weight:600">${fmtInt(count)}</span><span class="badge ${count>0?'badge-neutral':'badge-active'}">${count>0?esc(T('in_use')):esc(T('not_in_use'))}</span></div></td>
+      <td><span class="num">${esc(riyadhDate(c.created_at))}</span></td>
+      <td><div class="row-actions"><button class="icon-btn" title="${esc(T('edit'))}" onclick="openCategoryModal('${c.id}')">${icon('edit','icon-sm')}</button><button class="icon-btn" style="color:var(--danger-700)" title="${esc(T('delete'))}" onclick="askDeleteCategory('${c.id}')">${icon('trash','icon-sm')}</button></div></td>
+    </tr>`;
+  }).join('');
+  return `<div class="page-head">
+    <div><h1>${esc(T('categories_title'))}</h1><p class="sub">${esc(T('categories_sub'))}</p></div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openCategoryModal(null)">${icon('plus','icon-sm')} ${esc(T('add_category'))}</button></div>
+  </div>
+  <section class="card">
+    <div class="table-wrap"><table class="data">
+      <thead><tr>
+        <th><button class="th-sort" onclick="sortCats('name')">${esc(T('col_name_ar'))} ${catSortIcon('name')}</button></th>
+        <th>${esc(T('col_name_en'))}</th>
+        <th>${esc(T('col_description'))}</th>
+        <th>${esc(T('col_assets'))}</th>
+        <th><button class="th-sort" onclick="sortCats('created')">${S.lang==='ar'?'تاريخ الإنشاء':'Created'} ${catSortIcon('created')}</button></th>
+        <th>${esc(T('col_actions'))}</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    ${pg.rows.length?`<div class="pagination"><span class="range-text">${esc(T('page_range',{from:pg.from,to:pg.to,total:pg.total}))}</span><div class="pages">
+      <button class="btn btn-sm" onclick="setCatPage(${pg.page-1})" ${pg.page<=1?'disabled':''}>${icon(S.lang==='ar'?'chev-r':'chev-l','icon-sm')} ${esc(T('prev'))}</button>
+      ${pageButtons('setCatPage', pg.page, pg.pages)}
+      <button class="btn btn-sm" onclick="setCatPage(${pg.page+1})" ${pg.page>=pg.pages?'disabled':''}>${esc(T('next'))} ${icon(S.lang==='ar'?'chev-l':'chev-r','icon-sm')}</button>
+    </div></div>`:''}
+  </section>`;
+}
+function openCategoryModal(id){
+  if(S.role!=='admin') return;
+  const c = id ? DB.categories.find(x=>x.id===id) : null;
+  S.catDraft = c ? {name_ar:c.name_ar, name_en:c.name_en, description:c.description||''} : {name_ar:'', name_en:'', description:''};
+  S.modal = {type:'category', id:id||null}; renderModal();
+}
+function catDraftField(k,v){
+  if(!S.catDraft) return;
+  S.catDraft[k]=v;
+  if(k==='name_ar') updateCounter('cat-cnt-ar',[...v].length,100);
+  if(k==='name_en') updateCounter('cat-cnt-en',[...v].length,100);
+  if(k==='description') updateCounter('cat-cnt-desc',[...v].length,500);
+}
+function modalError(id,msg){ const el=document.getElementById(id); if(!el) return; if(msg){ el.textContent=msg; el.classList.remove('hidden'); } else { el.textContent=''; el.classList.add('hidden'); } }
+function validateCategoryDraft(){
+  const d=S.catDraft, e={}, id=S.modal && S.modal.id;
+  const ar=(d.name_ar||'').trim(), en=(d.name_en||'').trim(), desc=(d.description||'').trim();
+  if(!ar || [...ar].length>100) e.ar=T('cat_err_ar');
+  else if(DB.categories.some(c=>c.id!==id && c.name_ar.trim()===ar)) e.ar=T('cat_duplicate')+' ('+T('name_ar')+')';
+  if(!en || [...en].length>100) e.en=T('cat_err_en');
+  else if(DB.categories.some(c=>c.id!==id && c.name_en.trim().toLowerCase()===en.toLowerCase())) e.en=T('cat_duplicate')+' ('+T('name_en')+')';
+  if([...desc].length>500) e.desc=T('cat_err_desc');
+  return e;
+}
+function saveCategory(){
+  const d=S.catDraft; if(!d) return; const e=validateCategoryDraft();
+  modalError('cat-err-ar', e.ar||''); modalError('cat-err-en', e.en||''); modalError('cat-err-desc', e.desc||'');
+  if(Object.keys(e).length) return;
+  const clean={name_ar:d.name_ar.trim(), name_en:d.name_en.trim(), description:(d.description||'').trim()};
+  if(S.modal.id){ const c=DB.categories.find(x=>x.id===S.modal.id); if(c) Object.assign(c,clean); }
+  else { DB.categories.push({id:'c'+Date.now(), ...clean, created_at:nowISO()}); }
+  closeModal(); toast(T('cat_saved'),'success'); S.screen='categories'; render();
+}
+function askDeleteCategory(id){ const c=DB.categories.find(x=>x.id===id); if(!c) return; S.modal={type:'delete-category', id}; renderModal(); }
+function confirmDeleteCategory(){
+  if(!S.modal) return; const id=S.modal.id; const count=categoryUseCount(id);
+  if(count>0) return;
+  DB.categories=DB.categories.filter(c=>c.id!==id);
+  closeModal(); toast(T('cat_delete_ok'),'success'); S.screen='categories'; render();
+}
+</script>
+
+<script>
+function activeAdminCount(){ return DB.accounts.filter(a=>a.role==='system_admin' && a.status==='active').length; }
+function sortAccountsList(){
+  const {key,dir}=S.accSort; const mul=dir==='asc'?1:-1;
+  return [...DB.accounts].sort((a,b)=>{
+    let va,vb;
+    if(key==='created'){ va=new Date(a.created_at).getTime(); vb=new Date(b.created_at).getTime(); }
+    else { va=normAr(a.name); vb=normAr(b.name); }
+    if(va<vb) return -1*mul; if(va>vb) return 1*mul; return 0;
+  });
+}
+function accSortIcon(key){ if(S.accSort.key!==key) return `<span style="opacity:.35">${icon('sort','icon-sm')}</span>`; return `<span>${S.accSort.dir==='asc'?'↑':'↓'}</span>`; }
+function sortAccounts(key){ if(S.accSort.key===key) S.accSort.dir=S.accSort.dir==='asc'?'desc':'asc'; else S.accSort={key,dir:'asc'}; S.accPage=1; render(); }
+function setAccPage(p){ S.accPage=p; render(); document.querySelector('.main')?.scrollTo(0,0); }
+function accountsHTML(){
+  if(S.role!=='admin') return unauthorizedHTML();
+  const me=ME(); const sorted=sortAccountsList(); const pg=pageSlice(sorted, S.accPage); S.accPage=pg.page;
+  const rows=pg.rows.map(a=>{
+    const self=a.id===me.id;
+    const toggleDisabled = self;
+    return `<tr>
+      <td><div class="cell-main">${esc(a.name)} ${self?`<span class="badge badge-role" style="margin-inline-start:4px">${esc(T('self_badge'))}</span>`:''}</div></td>
+      <td><span class="num" style="color:var(--text);font-size:13px">${esc(a.username)}</span></td>
+      <td>${roleBadge(a.role)}</td>
+      <td>${accountStatusBadge(a.status)}</td>
+      <td><span class="num">${esc(riyadhDate(a.created_at))}</span></td>
+      <td><div class="row-actions">
+        <button class="icon-btn" title="${esc(T('edit_account'))}" onclick="openAccountModal('${a.id}')">${icon('edit','icon-sm')}</button>
+        <button class="icon-btn" title="${esc(T('reset_password'))}" onclick="openResetPasswordModal('${a.id}')">${icon('key','icon-sm')}</button>
+        <button class="icon-btn" ${toggleDisabled?'disabled':''} style="${a.status==='active'?'color:var(--danger-700)':'color:var(--success-700)'}" title="${esc(toggleDisabled?T('cannot_self_disable'):(a.status==='active'?T('disable'):T('enable')))}" onclick="toggleAccountStatus('${a.id}')">${icon('power','icon-sm')}</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  return `<div class="page-head">
+    <div><h1>${esc(T('accounts_title'))}</h1><p class="sub">${esc(T('accounts_sub'))}</p></div>
+    <div class="page-actions"><button class="btn btn-primary" onclick="openAccountModal(null)">${icon('plus','icon-sm')} ${esc(T('add_account'))}</button></div>
+  </div>
+  <div class="alert alert-info" style="margin-bottom:12px">${icon('info','icon-sm')}<span>${esc(T('never_logged'))} · ${esc(T('edit_no_password'))}</span></div>
+  <section class="card">
+    <div class="table-wrap"><table class="data">
+      <thead><tr>
+        <th><button class="th-sort" onclick="sortAccounts('name')">${esc(T('col_fullname'))} ${accSortIcon('name')}</button></th>
+        <th>${esc(T('col_username'))}</th>
+        <th>${esc(T('col_role'))}</th>
+        <th>${esc(T('col_account_status'))}</th>
+        <th><button class="th-sort" onclick="sortAccounts('created')">${S.lang==='ar'?'تاريخ الإنشاء':'Created'} ${accSortIcon('created')}</button></th>
+        <th>${esc(T('col_actions'))}</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="pagination">
+      <span class="range-text">${esc(T('page_range',{from:pg.from,to:pg.to,total:pg.total}))}</span>
+      <div class="pages">
+        <button class="btn btn-sm" onclick="setAccPage(${pg.page-1})" ${pg.page<=1?'disabled':''}>${icon(S.lang==='ar'?'chev-r':'chev-l','icon-sm')} ${esc(T('prev'))}</button>
+        ${pageButtons('setAccPage', pg.page, pg.pages)}
+        <button class="btn btn-sm" onclick="setAccPage(${pg.page+1})" ${pg.page>=pg.pages?'disabled':''}>${esc(T('next'))} ${icon(S.lang==='ar'?'chev-l':'chev-r','icon-sm')}</button>
+      </div>
+    </div>
+  </section>`;
+}
+function openAccountModal(id){
+  if(S.role!=='admin') return;
+  const a = id ? DB.accounts.find(x=>x.id===id) : null;
+  S.accDraft = a ? {name:a.name, username:a.username, role:a.role, status:a.status, password:''} : {name:'', username:'', role:'viewer', status:'active', password:''};
+  S.modal={type:'account', id:id||null}; renderModal();
+}
+function accDraftField(k,v){
+  if(!S.accDraft) return;
+  S.accDraft[k]=v;
+  if(k==='name') updateCounter('acc-cnt-name',[...v].length,100);
+  if(k==='username') updateCounter('acc-cnt-user',[...v].length,50);
+  if(k==='password') updateCounter('acc-cnt-pass',[...v].length,128);
+}
+function validateAccount(){
+  const d=S.accDraft, e={}, id=S.modal && S.modal.id, isEdit=!!id;
+  const name=(d.name||'').trim(), uname=(d.username||'').trim();
+  if(!name || [...name].length>100) e.name=T('err_fullname');
+  if(!/^[A-Za-z0-9._-]{3,50}$/.test(uname)) e.username=T('err_username');
+  else if(DB.accounts.some(a=>a.id!==id && a.username.toLowerCase()===uname.toLowerCase())) e.username=T('err_username_dup');
+  if(!['system_admin','viewer'].includes(d.role) || !['active','inactive'].includes(d.status)) e.general=T('unauthorized_title');
+  if(!isEdit){ const pwd=(d.password||''); if([...pwd].length<8 || [...pwd].length>128) e.password=T('err_password'); }
+  if(isEdit && id===ME().id && (d.role!==ME().role || d.status!==ME().status)) e.general=T('cannot_self_disable');
+  if(isEdit && id!==ME().id){
+    const target=DB.accounts.find(a=>a.id===id);
+    if(target && target.role==='system_admin' && target.status==='active' && (d.role!=='system_admin' || d.status!=='active') && activeAdminCount()<=1) e.general=T('last_admin_error');
+  }
+  return e;
+}
+function saveAccount(){
+  const d=S.accDraft; if(!d) return; const e=validateAccount();
+  modalError('acc-err-name', e.name||''); modalError('acc-err-username', e.username||''); modalError('acc-err-password', e.password||''); modalError('acc-err-general', e.general||'');
+  if(Object.keys(e).length) return;
+  const clean={name:d.name.trim(), username:d.username.trim(), role:d.role, status:d.status};
+  if(S.modal.id){ const a=DB.accounts.find(x=>x.id===S.modal.id); if(a) Object.assign(a,clean); }
+  else { DB.accounts.push({id:'u'+Date.now(), ...clean, created_at:nowISO()}); }
+  closeModal(); toast(T('account_saved'),'success'); S.screen='accounts'; render();
+}
+function openResetPasswordModal(id){
+  if(S.role!=='admin') return;
+  S.modal={type:'reset-password', id}; S.resetDraft={password:''}; renderModal();
+}
+function resetDraftField(v){ if(S.resetDraft) S.resetDraft.password=v; updateCounter('reset-cnt-pass',[...v].length,128); }
+function saveResetPassword(){
+  const pwd=(S.resetDraft && S.resetDraft.password) || '';
+  const len=[...pwd].length;
+  if(len<8 || len>128){ modalError('acc-reset-err', T('err_password')); return; }
+  closeModal(); toast(T('password_reset_done'),'success');
+}
+function toggleAccountStatus(id){
+  if(S.role!=='admin') return;
+  const a=DB.accounts.find(x=>x.id===id); if(!a) return;
+  if(a.id===ME().id){ toast(T('cannot_self_disable'),'error'); return; }
+  if(a.role==='system_admin' && a.status==='active' && activeAdminCount()<=1){ toast(T('last_admin_error'),'error'); return; }
+  a.status = a.status==='active' ? 'inactive' : 'active';
+  toast(T('account_saved'),'success'); render();
+}
+</script>
+
+<script>
+let toastTimer=null;
+function toast(msg,type=''){ const root=document.getElementById('toast-root'); if(!root) return; root.innerHTML=`<div class="toast ${type}" role="status">${icon(type==='error'?'alert':'check','icon-sm')}<span>${esc(msg)}</span></div>`; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ root.innerHTML=''; }, 2800); }
+function closeModal(){ S.modal=null; S.catDraft=null; S.accDraft=null; S.resetDraft=null; renderModal(); }
+function modalShell(title, bodyHTML, footHTML){
+  return `<div class="modal-backdrop" onclick="if(event.target===this) closeModal()"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-head"><h3>${esc(title)}</h3><button class="icon-btn" type="button" onclick="closeModal()" title="${esc(T('cancel'))}">${icon('x','icon-sm')}</button></div>
+    <div class="modal-body">${bodyHTML}</div>
+    <div class="modal-foot">${footHTML}</div>
+  </div></div>`;
+}
+function renderModal(){
+  const root=document.getElementById('modal-root'); if(!root) return;
+  if(!S.modal){ root.innerHTML=''; return; }
+  const m=S.modal; let html='';
+  if(m.type==='delete-asset'){
+    const a=DB.assets.find(x=>x.id===m.id);
+    const name = a ? `${a.name} (${a.asset_number})` : '';
+    html = modalShell(T('delete_title'),
+      `<div class="alert alert-danger" style="margin-bottom:12px">${icon('alert','icon-sm')}<div><strong>${esc(name)}</strong></div></div>
+       <p style="font-size:13px;color:var(--text-2);line-height:1.7">${esc(T('delete_body'))}</p>`,
+      `<button class="btn" type="button" onclick="closeModal()">${esc(T('cancel'))}</button><button class="btn btn-danger" type="button" onclick="confirmDeleteAsset()">${icon('trash','icon-sm')} ${esc(T('delete_confirm'))}</button>`);
+  }
+  else if(m.type==='category'){
+    const d=S.catDraft || {name_ar:'',name_en:'',description:''}; const isEdit=!!m.id;
+    html = modalShell(isEdit?T('cat_edit_title'):T('add_category'),
+      `<form id="cat-modal-form" onsubmit="event.preventDefault(); saveCategory()">
+        <div class="field"><label for="cat-ar">${esc(T('name_ar'))} <span class="req">*</span></label>
+          <input id="cat-ar" class="input" value="${esc(d.name_ar)}" oninput="catDraftField('name_ar',this.value)"><div style="display:flex;justify-content:space-between"><span class="help">${esc(T('name_ar'))} 1–100</span><span id="cat-cnt-ar" class="counter">${[...(d.name_ar||'')].length}/100</span></div>
+          <div class="error-text hidden" id="cat-err-ar"></div></div>
+        <div class="field"><label for="cat-en">${esc(T('name_en'))} <span class="req">*</span></label>
+          <input id="cat-en" class="input" dir="auto" value="${esc(d.name_en)}" oninput="catDraftField('name_en',this.value)"><div style="display:flex;justify-content:space-between"><span class="help">${esc(T('name_en'))} 1–100</span><span id="cat-cnt-en" class="counter">${[...(d.name_en||'')].length}/100</span></div>
+          <div class="error-text hidden" id="cat-err-en"></div></div>
+        <div class="field" style="margin-bottom:0"><label for="cat-desc">${esc(T('description_optional'))}</label>
+          <textarea id="cat-desc" class="textarea" oninput="catDraftField('description',this.value)">${esc(d.description)}</textarea><div style="display:flex;justify-content:space-between"><span class="help">${esc(T('optional_desc'))}</span><span id="cat-cnt-desc" class="counter">${[...(d.description||'')].length}/500</span></div>
+          <div class="error-text hidden" id="cat-err-desc"></div></div>
+      </form>`,
+      `<button class="btn" type="button" onclick="closeModal()">${esc(T('cancel'))}</button><button class="btn btn-primary" type="submit" form="cat-modal-form">${icon('check','icon-sm')} ${esc(T('save'))}</button>`);
+  }
+  else if(m.type==='delete-category'){
+    const c=DB.categories.find(x=>x.id===m.id); const count=m.id?categoryUseCount(m.id):0;
+    if(count>0){
+      html = modalShell(T('cat_delete_title'),
+        `<div class="alert alert-warning" style="margin-bottom:6px">${icon('alert','icon-sm')}<div><strong>${esc(catanameSafe(c))}</strong><div style="margin-top:4px">${esc(T('cat_delete_blocked',{count}))}</div></div></div>`,
+        `<button class="btn" type="button" onclick="closeModal()">${esc(T('cancel'))}</button>`);
+    } else {
+      html = modalShell(T('cat_delete_title'),
+        `<p style="font-size:13px;line-height:1.7;color:var(--text-2)"><strong>${esc(catanameSafe(c))}</strong><br>${esc(T('cat_delete_confirm_body'))}</p>`,
+        `<button class="btn" type="button" onclick="closeModal()">${esc(T('cancel'))}</button><button class="btn btn-danger" type="button" onclick="confirmDeleteCategory()">${icon('trash','icon-sm')} ${esc(T('cat_delete_confirm'))}</button>`);
+    }
+  }
+  else if(m.type==='account'){
+    const d=S.accDraft || {name:'',username:'',role:'viewer',status:'active',password:''}; const isEdit=!!m.id; const isSelf=isEdit && m.id===ME().id;
+    html = modalShell(isEdit?T('edit_account'):T('create_account'),
+      `<form id="acc-modal-form" onsubmit="event.preventDefault(); saveAccount()">
+        ${isEdit?`<div class="alert alert-info" style="margin-bottom:12px">${icon('lock','icon-sm')}<div>${esc(T('edit_no_password'))}</div></div>`:''}
+        ${isSelf?`<div class="alert alert-warning" style="margin-bottom:12px">${icon('alert','icon-sm')}<div>${esc(T('cannot_self_disable'))}</div></div>`:''}
+        <div class="field"><label for="acc-name">${esc(T('full_name'))} <span class="req">*</span></label>
+          <input id="acc-name" class="input" value="${esc(d.name)}" oninput="accDraftField('name',this.value)"><div style="display:flex;justify-content:space-between"><span class="help">1–100</span><span id="acc-cnt-name" class="counter">${[...(d.name||'')].length}/100</span></div>
+          <div class="error-text hidden" id="acc-err-name"></div></div>
+        <div class="field"><label for="acc-username">${esc(T('username'))} <span class="req">*</span></label>
+          <input id="acc-username" class="input" dir="ltr" value="${esc(d.username)}" oninput="accDraftField('username',this.value)"><div style="display:flex;justify-content:space-between"><span class="help">${esc(T('username_hint'))}</span><span id="acc-cnt-user" class="counter">${[...(d.username||'')].length}/50</span></div>
+          <div class="error-text hidden" id="acc-err-username"></div></div>
+        <div class="form-grid">
+          <div class="field"><label for="acc-role">${esc(T('role_label'))}</label><select id="acc-role" class="select" ${isSelf?'disabled':''} onchange="accDraftField('role',this.value)"><option value="system_admin" ${d.role==='system_admin'?'selected':''}>${esc(T('role_admin'))}</option><option value="viewer" ${d.role==='viewer'?'selected':''}>${esc(T('role_viewer'))}</option></select></div>
+          <div class="field"><label for="acc-status">${esc(T('account_status'))}</label><select id="acc-status" class="select" ${isSelf?'disabled':''} onchange="accDraftField('status',this.value)"><option value="active" ${d.status==='active'?'selected':''}>${esc(T('active'))}</option><option value="inactive" ${d.status==='inactive'?'selected':''}>${esc(T('inactive'))}</option></select></div>
+        </div>
+        ${!isEdit?`<div class="field" style="margin-bottom:0"><label for="acc-pass">${esc(T('initial_password'))} <span class="req">*</span></label>
+          <input id="acc-pass" class="input" type="password" autocomplete="new-password" value="${esc(d.password)}" oninput="accDraftField('password',this.value)">
+          <div style="display:flex;justify-content:space-between"><span class="help">${esc(T('password_hint'))}</span><span id="acc-cnt-pass" class="counter">${[...(d.password||'')].length}/128</span></div>
+          <div class="error-text hidden" id="acc-err-password"></div></div>`:''}
+        <div class="error-text hidden" id="acc-err-general" style="margin-top:8px"></div>
+      </form>`,
+      `<button class="btn" type="button" onclick="closeModal()">${esc(T('cancel'))}</button><button class="btn btn-primary" type="submit" form="acc-modal-form">${icon('check','icon-sm')} ${esc(T('save'))}</button>`);
+  }
+  else if(m.type==='reset-password'){
+    const a=DB.accounts.find(x=>x.id===m.id); const pwd=(S.resetDraft && S.resetDraft.password) || '';
+    html = modalShell(T('reset_password_title'),
+      `<div class="alert alert-info" style="margin-bottom:12px">${icon('key','icon-sm')}<div>${esc(T('reset_password_note'))}</div></div>
+       <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px">${esc(a?a.name:'')} · <span dir="ltr">${esc(a?a.username:'')}</span></p>
+       <form id="reset-modal-form" onsubmit="event.preventDefault(); saveResetPassword()">
+         <div class="field" style="margin-bottom:0"><label for="reset-pass">${esc(T('new_password'))} <span class="req">*</span></label>
+           <input id="reset-pass" class="input" type="password" autocomplete="new-password" value="${esc(pwd)}" oninput="resetDraftField(this.value)">
+           <div style="display:flex;justify-content:space-between"><span class="help">${esc(T('password_hint'))}</span><span id="reset-cnt-pass" class="counter">${[...pwd].length}/128</span></div>
+           <div class="error-text hidden" id="acc-reset-err"></div></div>
+       </form>`,
+      `<button class="btn" type="button" onclick="closeModal()">${esc(T('cancel'))}</button><button class="btn btn-primary" type="submit" form="reset-modal-form">${icon('key','icon-sm')} ${esc(T('reset_password'))}</button>`);
+  }
+  root.innerHTML=html;
+}
+function catanameSafe(c){ if(!c) return ''; return S.lang==='ar'?c.name_ar:c.name_en; }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && S.modal) closeModal(); });
+document.documentElement.lang=S.lang; document.documentElement.dir='rtl';
+render();
+</script>
+</body>
+</html>

@@ -1,38 +1,44 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
-import { CsrfOriginGuard } from '../../common/guards/csrf-origin.guard';
-import { MustChangePasswordGuard } from '../../common/guards/must-change-password.guard';
+import { AuthGuard } from '../../common/guards/auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { SESSION_AUTHENTICATOR } from '../../common/guards/session-authenticator';
 import type { AppConfig } from '../../config/configuration';
 import { UsersModule } from '../users/users.module';
+import { AuthClock } from './auth-clock';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './jwt-auth.guard';
+import { PasswordHasher } from './password-hasher.service';
+import { SignInThrottle } from './sign-in-throttle';
 
+@Global()
 @Module({
   imports: [
     UsersModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        const { jwtSecret } = config.getOrThrow<AppConfig>('app');
-
-        // No `expiresIn`: the session remains valid until sign-out (PRD-010).
-        return { secret: jwtSecret };
+      useFactory: (configService: ConfigService) => {
+        const config = configService.getOrThrow<AppConfig>('app');
+        return {
+          secret: config.jwtSecret,
+          signOptions: { algorithm: 'HS256' },
+          verifyOptions: { algorithms: ['HS256'] },
+        };
       },
     }),
   ],
   controllers: [AuthController],
   providers: [
     AuthService,
-    // Global order matters: authentication, then role, then forced-change,
-    // then the mutating-request origin check (ARCH-029, ARCH-037).
-    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    PasswordHasher,
+    SignInThrottle,
+    AuthClock,
+    { provide: SESSION_AUTHENTICATOR, useExisting: AuthService },
+    { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
-    { provide: APP_GUARD, useClass: MustChangePasswordGuard },
-    { provide: APP_GUARD, useClass: CsrfOriginGuard },
   ],
+  exports: [AuthService, PasswordHasher],
 })
 export class AuthModule {}

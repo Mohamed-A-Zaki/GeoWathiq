@@ -9,6 +9,14 @@ Run the lifecycle end to end without the user having to remember the order, the 
 
 The single source of truth for steps, outputs, ID prefixes, statuses, gates, and general rules is `references/steps.md`. Read it at the start of every session. Never restate or override it here.
 
+## Stage approvals and independent tracks (v2 process, D-05 / N-03)
+
+- **Approve stages, not routine actions.** Written answers are recorded as decisions as the owner gives them; ask for one written stage approval per major deliverable (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications), not for every question, PRD, TDR, DB/DS/ARCH record, task, or routine action.
+- **Product Design is an independent stage** after Business Analysis approval: visual identity, design system, and healthy components/designs are kept, only affected parts change, and an interactive prototype is submitted for visual review with its own recorded approval.
+- **Parallel engineering:** TDRs, database, design-system, architecture, and task planning may run in parallel with visual review; engineering approval is still required before implementation. No application code is written until the engineering package and tasks are approved and a task is `Ready`.
+- **Traceability and reuse:** every corrective record and task links its v1 baseline or superseded source and classifies affected parts as Reuse, Adjust, Remove, or New.
+- **Measurement:** record actual time, tokens, cost, and rework separately for human, AI, tool, and total where possible.
+
 ## Language
 
 - Talk to the user in the language they write in (including dialects, e.g. Egyptian Arabic).
@@ -190,6 +198,6 @@ A **thread** is a separate agent session working on the project at the same time
 - **Route, do not decide:** a step skill asks every question, as a choice with a recommended option and "Not decided yet".
 - **No ad hoc changes:** every code change is a task; every spec change is a new decision.
 - **Strict gates, verified:** never run a step on top of an unapproved decision or checker errors; the checker, not the agent's say-so, proves rules and links are right.
-- **Stop, then go:** confirm between steps and between implemented tasks.
+- **Stop, then go:** confirm at major stage gates and between implemented tasks; do not interrupt for routine actions.
 - **Honest reporting:** the dashboard shows real counts, including pending, blocked, paused, and stale items.
 - **Minimal talk:** one-line transitions; details live in the step skills' own summaries.

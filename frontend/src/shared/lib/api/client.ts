@@ -5,9 +5,15 @@ import { useSessionStore } from '../../stores/session.store'
 import { ApiError } from '../../types/api'
 import type { ApiErrorEnvelope } from '../../types/api'
 import { queryClient } from '../query/query-client'
+import {
+  localizeApiDetails,
+  localizeErrorCode,
+  localizeHttpError,
+  localizeNetworkError,
+} from './error-messages'
 
 export const apiClient = axios.create({
-  baseURL: env.apiUrl,
+  baseURL: env.apiBaseUrl,
   withCredentials: true,
   headers: {
     Accept: 'application/json',
@@ -15,7 +21,7 @@ export const apiClient = axios.create({
   },
 })
 
-function isApiErrorEnvelope(data: unknown): data is ApiErrorEnvelope {
+export function isApiErrorEnvelope(data: unknown): data is ApiErrorEnvelope {
   if (typeof data !== 'object' || data === null) {
     return false
   }
@@ -29,11 +35,11 @@ function isApiErrorEnvelope(data: unknown): data is ApiErrorEnvelope {
   return typeof code === 'string' && typeof message === 'string'
 }
 
-function toApiError(error: AxiosError): ApiError {
+export function toApiError(error: AxiosError): ApiError {
   if (!error.response) {
     return new ApiError(
       'NETWORK_ERROR',
-      error.message || 'The server could not be reached.',
+      localizeNetworkError(error.message || undefined),
     )
   }
 
@@ -41,25 +47,36 @@ function toApiError(error: AxiosError): ApiError {
 
   if (isApiErrorEnvelope(data)) {
     const { code, message, details } = data.error
-    return new ApiError(code, message, details, status)
+    return new ApiError(
+      code,
+      localizeErrorCode(code, message),
+      localizeApiDetails(details),
+      status,
+    )
   }
 
-  return new ApiError(`HTTP_${status}`, error.message, data, status)
+  return new ApiError(
+    `HTTP_${status}`,
+    localizeHttpError(error.message || undefined),
+    data,
+    status,
+  )
 }
 
-const LOGIN_PATH = '/auth/login'
+const SIGN_IN_PATH = '/auth/sign-in'
 
-function isLoginRequest(error: AxiosError): boolean {
+function isSignInRequest(error: AxiosError): boolean {
   const path = (error.config?.url ?? '').split('?')[0]
-  return path.endsWith(LOGIN_PATH)
+  return path.endsWith(SIGN_IN_PATH)
 }
 
 /**
  * Ends the client session and drops cached server data when an authenticated
- * request is rejected (PRD-010, TASK-067). A failed login keeps its form error.
+ * request is rejected (PRD-010, TASK-067). A failed sign-in keeps its form
+ * error and does not clear the current session state.
  */
 export function handleResponseError(error: AxiosError): Promise<never> {
-  if (error.response?.status === 401 && !isLoginRequest(error)) {
+  if (error.response?.status === 401 && !isSignInRequest(error)) {
     useSessionStore.getState().clearSession()
     queryClient.clear()
   }

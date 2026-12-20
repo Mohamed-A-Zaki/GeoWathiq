@@ -1,38 +1,49 @@
-# TDR-003: Styling with Tailwind CSS v4
+# TDR-003: Tailwind CSS v4 driven by design-system tokens
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [TDR-004](TDR-004-shadcn-ui.md)
 
 ## Context
-The UI follows a defined government design identity (colors, Arabic/English typography, RTL). A styling approach is needed that keeps visual values centralized as design tokens and supports RTL. The user chose Tailwind CSS v4.
+The design system defines a precise bilingual visual language with semantic tokens, logical properties for RTL/LTR, compact density, and a small set of primitive and component values. The v1 prototype already implements Tailwind CSS v4 with CSS-first theme configuration.
 
 ## Options offered and your choice
-Provided by the user; no options were offered.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Tailwind CSS v4 with semantic design tokens in `@theme` and logical utilities | ✅ | ✅ |
+| B | Keep Tailwind but move to a JavaScript configuration |  | |
+| C | Replace Tailwind with a CSS-in-JS library |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-Styling uses Tailwind CSS v4 with the design tokens defined in the project's design system as the source of truth. Utility classes compose the UI; shared values (colors, spacing, typography) come from tokens rather than ad-hoc values. Tailwind is the latest stable v4 at project start, pinned in the lockfile.
+Approved: Keep Tailwind CSS v4 and the CSS-first `@theme` token mapping defined in the design system. Components use semantic/component token utilities and logical properties; raw color, spacing, radius, font, or shadow values are not hard-coded in components.
 
 ## Options considered
-### Option A: Tailwind CSS v4 (chosen)
-- Pros: utility-first speed, tokens map cleanly to the design system, strong RTL support through logical properties, small generated CSS.
-- Cons: verbose class names in markup; requires discipline to avoid one-off values.
-### Option B: CSS Modules
-- Pros: scoped styles, plain CSS.
-- Cons: more boilerplate for a token-driven, component-heavy UI.
-- Why not: slower to build a consistent system than utility classes plus tokens.
-### Option C: A component CSS framework (e.g. MUI styling)
-- Pros: bundled theming.
-- Cons: conflicts with shadcn/ui choice and less control over the custom design identity.
-- Why not: overlaps and fights the chosen component approach.
+### Option A: Tailwind CSS v4 with semantic design tokens in `@theme` and logical utilities (recommended)
+- Pros: Direct mapping of design tokens; native logical properties for Arabic RTL; reuses the v1 theme and shortens design implementation.
+- Cons: Requires discipline to avoid arbitrary values.
+### Option B: Keep Tailwind but move to a JavaScript configuration
+- Pros: Familiar JavaScript config.
+- Cons: Adds redundant configuration and diverges from the v1 setup without benefit.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Replace Tailwind with a CSS-in-JS library
+- Pros: Scoped component styling.
+- Cons: New dependency, theme duplication, and larger rewrite of healthy v1 UI code.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: consistent visual language tied to design tokens; easy RTL adaptation.
-- Negative / trade-offs we accept: markup carries many utility classes; token discipline is required.
-- Follow-ups: token definitions live in `SDD/design-system/tokens.md`.
+Positive: token contract is enforceable and RTL works through logical utilities. Negative: design review must check arbitrary values in code review. Follow-ups: token mapping in `design-system/framework-mapping.md`.
 
 ## Verification
-The build compiles Tailwind v4 output, and RTL/LTR switching is verified against the token values from the design system.
+Frontend builds with Tailwind v4, theme variables match `design-system/tokens.md`, and no component introduces raw design values outside the theme.
 
 ## Revisit when
-Utility-class overhead harms maintainability, or the design system needs styling features Tailwind cannot express cleanly.
+Revisit if Tailwind v4 has a blocking compatibility issue with a required browser or component library.
+
+## v1 traceability
+v1 TDR-003; Reuse and adjust tokens where v2 changes screens.

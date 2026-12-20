@@ -1,0 +1,179 @@
+/*
+ * Standalone read-only asset details page (TASK-055, PRD-049, DS-045).
+ * Layout and tokens come from the asset form styles; these rules only cover
+ * read-only value surfaces, the photo frame, and the loading skeleton.
+ */
+
+.asset-details__value {
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.asset-details__value--tabular {
+  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.asset-details__date {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The read-only location map pans and zooms but never shows the pick cursor. */
+.asset-details__map {
+  cursor: default;
+}
+
+.asset-details__photo-preview {
+  align-items: stretch;
+  padding: 8px;
+}
+
+.asset-details__photo-img {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-neutral-100);
+}
+
+.asset-details__photo-empty {
+  cursor: default;
+}
+
+.asset-details__notes {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-50);
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.asset-details__empty {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-50);
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.asset-details__status {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.asset-details__status [data-slot='badge'] {
+  padding-block: 4px;
+  font-size: 13px;
+}
+
+.asset-details__loading-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.asset-details__skeleton {
+  display: block;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-neutral-100);
+  animation: asset-details-pulse 1.4s ease-in-out infinite;
+}
+
+.asset-details__skeleton--line {
+  width: 100%;
+  max-width: 280px;
+  height: 12px;
+  margin-bottom: 10px;
+}
+
+.asset-details__skeleton--short {
+  max-width: 120px;
+}
+
+.asset-details__skeleton--title {
+  width: 70%;
+  max-width: 420px;
+  height: 24px;
+  margin-bottom: 10px;
+}
+
+.asset-details__skeleton--button {
+  width: 130px;
+  height: 36px;
+  border-radius: var(--radius-md);
+}
+
+.asset-details__skeleton--section-title {
+  width: 160px;
+  height: 16px;
+  margin-bottom: 14px;
+}
+
+.asset-details__skeleton--map {
+  width: 100%;
+  height: 230px;
+  border-radius: var(--radius-md);
+}
+
+.asset-details__skeleton--photo {
+  width: 100%;
+  height: 140px;
+  border-radius: var(--radius-md);
+}
+
+.asset-details__skeleton-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.asset-details__skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.asset-details__skeleton-field .asset-details__skeleton {
+  margin-bottom: 0;
+}
+
+.asset-details__skeleton-field--span2 {
+  grid-column: 1 / -1;
+}
+
+@keyframes asset-details-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asset-details__skeleton {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .asset-details__skeleton-grid {
+    grid-template-columns: 1fr;
+  }
+}

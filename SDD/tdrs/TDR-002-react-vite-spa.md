@@ -1,38 +1,49 @@
-# TDR-002: Frontend is a React SPA built with Vite
+# TDR-002: React SPA built with Vite
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-037](../prds/PRD-037-role-based-landing-and-dashboard-home.md), [PRD-041](../prds/PRD-041-supported-browsers.md)
 
 ## Context
-The product is an internal web application ([PRD-005](../prds/PRD-005-responsive-web-access.md)) with an Arabic-first, switchable-language interface ([PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)). It is not a public marketing site, so search-engine rendering is not a concern, and a fast, simple development experience matters more.
+The product is a bilingual, responsive web application with an asset registry, an interactive map, a dashboard, and account administration. The frozen v1 prototype already implements the frontend as a React single-page application bundled by Vite.
 
 ## Options offered and your choice
-Provided by the user; no options were offered.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | React + Vite SPA with client-side routing and lazy-loaded feature routes | ✅ | ✅ |
+| B | Server-rendered application such as Next.js |  | |
+| C | Multi-page server-rendered application |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-The frontend is a single-page application (SPA) built with React and bundled by Vite, using client-side routing. React and Vite use the latest stable versions at project start, pinned in the lockfile.
+Approved: Keep the React single-page application bundled by Vite, with client-side routing, lazy-loaded feature pages, and static assets served independently from the API under the same origin in the trial deployment. No server-rendering framework is introduced.
 
 ## Options considered
-### Option A: React + Vite SPA (chosen)
-- Pros: fast dev server and builds, wide ecosystem, simple static deployment, matches the user's stated stack.
-- Cons: no server-side rendering; the initial bundle must be kept reasonable.
-### Option B: Next.js (SSR/SSG)
-- Pros: server rendering, built-in routing.
-- Cons: a server runtime and complexity not needed for an internal authenticated app.
-- Why not: adds operational overhead without a requirement.
-### Option C: Vue or another framework
-- Pros: viable alternative with good DX.
-- Cons: diverges from the user's chosen React ecosystem and team expectation.
-- Why not: the user chose React + Vite.
+### Option A: React + Vite SPA with client-side routing and lazy-loaded feature routes (recommended)
+- Pros: Reuses the healthy v1 frontend structure and fast Vite tooling; simple local trial delivery; excellent fit for a map-heavy internal app.
+- Cons: Initial JavaScript bundle must be kept small; SEO is irrelevant for an authenticated internal app.
+### Option B: Server-rendered application such as Next.js
+- Pros: Server rendering and integrated routing.
+- Cons: Unnecessary complexity and a stack change; would discard working v1 frontend work.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Multi-page server-rendered application
+- Pros: Simple page-per-request model.
+- Cons: Poor fit for the interactive map and dashboard; duplicates layout and state handling.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: simple build output that can be served statically behind the backend/on-prem server.
-- Negative / trade-offs we accept: no SSR benefits; route-level code splitting is needed to control bundle size.
-- Follow-ups: routing and layout conventions are defined in `SDD/ARCHITECTURE.md`.
+Positive: reuse of the v1 build and component model. Negative: bundle discipline and browser caching required. Follow-ups: route-level code splitting and measured page-load conditions in [TASK-023](../tasks/TASK-023-test-harness-and-measurement.md).
 
 ## Verification
-`vite build` produces a deployable bundle and `vite preview` serves the app; routes render on reload under the dev server.
+The production build serves the SPA, deep links resolve, and the initial route renders in current stable Chrome, Edge, Firefox, and Safari.
 
 ## Revisit when
-A need for server-rendered pages or public SEO emerges.
+Revisit if public SEO or server-side rendering becomes a requirement, or if the SPA bundle cannot meet the page-load target.
+
+## v1 traceability
+v1 TDR-002; Reuse.

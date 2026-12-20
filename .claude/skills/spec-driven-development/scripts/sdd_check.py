@@ -96,6 +96,11 @@ def rel(sdd, path):
     return os.path.relpath(path, sdd).replace(os.sep, "/")
 
 
+def fkey(path):
+    """Normalize a path so dict keys match whether it was built with '/' or os.sep."""
+    return os.path.normpath(path)
+
+
 def mask_code(lines):
     """Return list of (line, in_code) where fenced code lines are flagged."""
     out, fence = [], None
@@ -273,7 +278,7 @@ def load(root):
             id_ = f"{kind}-{m.group(1)}"
             st, sup = norm_status(field(lines, "Status") or "")
             h1 = next((l for l in lines if l.startswith("# ")), "")
-            files[p] = lines
+            files[fkey(p)] = lines
             it = Item(id_, kind, f"{folder}/{f}", None, st, sup, field(lines, "Date"),
                       ids_in(field(lines, "Related") or "") or ids_in(field(lines, "Sources") or ""),
                       summary=re.sub(r"^#\s+\S+:\s*", "", h1).strip(), line=1, raw_status=field(lines, "Status") or "")
@@ -309,7 +314,7 @@ def load(root):
         if not os.path.isfile(p):
             continue
         lines = read(p).split("\n")
-        files[p] = lines
+        files[fkey(p)] = lines
         for header, rows in find_log_tables(lines):
             low = [h.lower() for h in header]
             ci, cs = low.index("id"), low.index("status")
@@ -336,8 +341,8 @@ def load(root):
                 it.options = clean_cell(cells[copt]) if copt is not None and copt < len(cells) else ""
                 put(it, f"{relp}:{ln_no}")
     for p in md_files(sdd):
-        if p not in files:
-            files[p] = read(p).split("\n")
+        if fkey(p) not in files:
+            files[fkey(p)] = read(p).split("\n")
     return sdd, reg, rep, files
 
 
@@ -375,7 +380,7 @@ def lint_records(sdd, reg, rep, files):
     for it in reg.values():
         if it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
             p = os.path.join(sdd, it.path)
-            lines = files[p]
+            lines = files[fkey(p)]
             loc = it.path
             vocab = TASK_STATUS if it.kind == "TASK" else FEAT_STATUS if it.kind == "FEAT" else EPIC_STATUS if it.kind == "EPIC" else DECISION_STATUS
             if it.kind == "PRD" and it.status in ("blocked", "deferred", "deprecated"):
@@ -565,7 +570,7 @@ def lint_indexes(sdd, reg, rep, files):
             if any(i.kind == kind for i in reg.values()):
                 rep.add("error", "readme-missing", f"{folder}/README.md", "folder has records but no README.md index")
             continue
-        lines = files[rp]
+        lines = files[fkey(rp)]
         rows = {}
         for header, trs in parse_tables(lines):
             low = [h.lower() for h in header]
@@ -735,7 +740,7 @@ def check_sync(sdd, reg, rep, files):
         loc0 = rel(sdd, p)
         own = None
         for it in reg.values():
-            if os.path.join(sdd, it.path) == p and it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
+            if fkey(os.path.join(sdd, it.path)) == fkey(p) and it.kind in ("PRD", "TDR", "TASK", "FEAT", "EPIC"):
                 own = it.id
         seen_stale = set()
         for idx, (ln, in_code) in enumerate(mask_code(lines)):
@@ -785,7 +790,7 @@ def check_sync(sdd, reg, rep, files):
         txt = "\n".join(l for l, c in mask_code(lines) if not c)
         for i in set(ids_in(txt)):
             for it in reg.values():
-                if os.path.join(sdd, it.path) == p:
+                if fkey(os.path.join(sdd, it.path)) == fkey(p):
                     if i != it.id:
                         refs[i].add(it.id)
     have_tasks = any(i.kind == "TASK" for i in reg.values())
@@ -1081,7 +1086,7 @@ def link_ids_text(txt, reg, cfg):
 
 
 def build_entry(sdd, it, reg, files, cfg):
-    lines = files[os.path.join(sdd, it.path)]
+    lines = files[fkey(os.path.join(sdd, it.path))]
     secs = sections(lines)
     labels = {"sdd", "type:" + TYPE_LABEL[it.kind]}
     if it.kind == "TASK":
@@ -1498,7 +1503,7 @@ def cmd_facts(root):
         return ANCHOR_TAG_RE.sub("", s)
     for it in reg.values():
         p = os.path.join(sdd, it.path)
-        lines = files[p]
+        lines = files[fkey(p)]
         if it.kind in want:
             secs = sections(lines)
             for sec in want[it.kind]:

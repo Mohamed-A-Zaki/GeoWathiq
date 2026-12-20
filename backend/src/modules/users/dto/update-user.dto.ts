@@ -1,35 +1,46 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, type TransformFnParams } from 'class-transformer';
-import {
-  IsEmail,
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from 'class-validator';
-import { UserRole } from '../entities/user.entity';
+import { IsEnum, ValidateIf } from 'class-validator';
+import { IsValidFullName, IsValidUsername } from '../../../common/validation';
+import { AccountStatus, UserRole } from '../entities/user.entity';
 
-/** Trims and lowercases the account email before validation and storage. */
-function normalizeEmail({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.trim().toLowerCase() : value;
-}
-
-/** Partial account edit; any omitted field keeps its stored value. */
+/**
+ * Account edit payload (PRD-047). At least one of the four fields must be
+ * present; there is no password property, so sending `password` is rejected by
+ * whitelist validation and a password reset stays a separate action.
+ */
 export class UpdateUserDto {
-  @ApiPropertyOptional({ example: 'Field Inspector' })
-  @IsOptional()
-  @IsString()
-  @IsNotEmpty()
+  @ApiPropertyOptional({
+    example: 'System Admin',
+    description: 'Full name (trimmed, 1-100 characters)',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsValidFullName()
   name?: string;
 
-  @ApiPropertyOptional({ example: 'inspector@example.com' })
-  @IsOptional()
-  @Transform(normalizeEmail)
-  @IsEmail()
-  email?: string;
+  @ApiPropertyOptional({
+    example: 'admin.user',
+    description:
+      'Username (trimmed, 3-50 ASCII letters, digits, dots, underscores, or hyphens)',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsValidUsername()
+  username?: string;
 
-  @ApiPropertyOptional({ enum: UserRole, example: UserRole.Viewer })
-  @IsOptional()
-  @IsEnum(UserRole)
+  @ApiPropertyOptional({
+    enum: UserRole,
+    example: UserRole.Viewer,
+    description: 'Account role',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(UserRole, { message: 'ROLE_INVALID' })
   role?: UserRole;
+
+  @ApiPropertyOptional({
+    enum: AccountStatus,
+    example: AccountStatus.Inactive,
+    description: 'Account status (active enables sign-in)',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(AccountStatus, { message: 'STATUS_INVALID' })
+  status?: AccountStatus;
 }

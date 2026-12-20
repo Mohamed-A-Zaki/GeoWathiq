@@ -4,3 +4,4 @@ export * from './cleanup';
 export * from './data';
 export * from './env';
 export * from './locale';
+export * from './select';

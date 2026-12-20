@@ -1,38 +1,49 @@
 # TDR-021: Linting and formatting with ESLint and Prettier
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [TDR-001](TDR-001-typescript.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md)
 
 ## Context
-Two TypeScript codebases (frontend and backend) need consistent formatting and basic static checks to keep the code readable and catch common mistakes.
+The codebase is maintained across tasks and threads, including AI-assisted implementation. Consistent lint, format, and type checks reduce defects and merge conflicts. The v1 repository already has ESLint and Prettier configured for both apps.
 
 ## Options offered and your choice
-Assumed default, confirmed by the user in the summary.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Keep ESLint and Prettier with type-aware rules and boundary enforcement | ✅ | ✅ |
+| B | Formatting only, no lint rules |  | |
+| C | Introduce a different toolchain |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-ESLint enforces lint rules and Prettier enforces formatting in both `frontend/` and `backend/`. Type checking (`tsc --noEmit`) is run as a separate check. Config is kept close to the ecosystem defaults produced by the scaffolding CLIs.
+Approved: Keep ESLint and Prettier in both apps, with TypeScript-aware rules, import boundary enforcement matching ARCHITECTURE.md, and formatting checks in the task verification commands. New code must pass lint, format check, and type-check before task completion.
 
 ## Options considered
-### Option A: ESLint + Prettier (chosen)
-- Pros: standard, well-supported, integrates with editors and CI.
-- Cons: some configuration overlap to manage.
-### Option B: Biome (lint + format)
-- Pros: single fast tool.
-- Cons: less established in NestJS/React templates; may need more custom config.
-- Why not: ESLint/Prettier match the CLI defaults and ecosystem.
-### Option C: No enforced lint/format
-- Pros: no setup.
-- Cons: inconsistent style and avoidable bugs.
-- Why not: low cost to adopt, clear benefit.
+### Option A: Keep ESLint and Prettier with type-aware rules and boundary enforcement (recommended)
+- Pros: Detects defects and architecture boundary violations early; reuses v1 config; keeps diffs consistent.
+- Cons: Tool configuration and lint runtime add overhead.
+### Option B: Formatting only, no lint rules
+- Pros: Less configuration.
+- Cons: Missed defects and boundary violations.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Introduce a different toolchain
+- Pros: Different conventions.
+- Cons: Unnecessary churn and loss of working v1 configuration.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: consistent code style and early static feedback.
-- Negative / trade-offs we accept: minor config maintenance.
-- Follow-ups: lint/format scripts added to each package.
+Positive: consistent, reviewable code. Negative: lint fixes add implementation time. Follow-ups: root scripts for lint, format check, and type-check.
 
 ## Verification
-`npm run lint` and `npm run format:check` (or equivalents) pass in both apps; typecheck passes.
+Lint, format check, and type-check pass for both apps and fail on a deliberate boundary or type violation.
 
 ## Revisit when
-The team adopts a different standard toolchain (e.g. Biome) across both apps.
+Revisit if the toolchain becomes incompatible with a required dependency or adds excessive runtime.
+
+## v1 traceability
+v1 TDR-021; Reuse.

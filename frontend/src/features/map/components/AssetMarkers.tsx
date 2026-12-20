@@ -10,7 +10,8 @@ import { STATUS_MARKER_STYLES } from './status-marker'
 import 'react-leaflet-cluster/dist/assets/MarkerCluster.css'
 import './map-markers.css'
 
-const MARKER_SIZE = 36
+/** Mirrors the `--map-marker-size` token (DS-032) for Leaflet's pixel API. */
+const MARKER_SIZE = 28
 
 function createMarkerIcon(
   status: AssetMapPoint['status'],

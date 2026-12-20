@@ -80,7 +80,10 @@ function FormItem({ className, ...props }: React.ComponentProps<'div'>) {
     <FormItemContext.Provider value={{ id }}>
       <div
         data-slot="form-item"
-        className={cn('grid gap-2', className)}
+        className={cn(
+          'grid gap-[var(--field-gap)] mb-[var(--field-margin-bottom)]',
+          className,
+        )}
         {...props}
       />
     </FormItemContext.Provider>
@@ -99,7 +102,10 @@ function FormLabel({
     <Label
       data-slot="form-label"
       data-error={!!error}
-      className={cn('data-[error=true]:text-destructive', className)}
+      className={cn(
+        'data-[error=true]:text-[var(--field-error-fg)]',
+        className,
+      )}
       htmlFor={formItemId}
       {...props}
     >
@@ -134,7 +140,10 @@ function FormDescription({ className, ...props }: React.ComponentProps<'p'>) {
     <p
       data-slot="form-description"
       id={formDescriptionId}
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn(
+        'text-[length:var(--field-help-size)] leading-snug text-[var(--field-help-fg)]',
+        className,
+      )}
       {...props}
     />
   )
@@ -152,7 +161,10 @@ function FormMessage({ className, ...props }: React.ComponentProps<'p'>) {
     <p
       data-slot="form-message"
       id={formMessageId}
-      className={cn('text-sm text-destructive', className)}
+      className={cn(
+        'text-[length:var(--field-error-size)] leading-snug text-[var(--field-error-fg)]',
+        className,
+      )}
       {...props}
     >
       {body}

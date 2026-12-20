@@ -1,64 +1,49 @@
-# TDR-014: Stateless JWT in an HTTP-only cookie with a user-existence check
+# TDR-014: Expiring stateless JWT session cookie with per-request account check
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-006](../prds/PRD-006-login-identifier-and-authentication.md), [PRD-010](../prds/PRD-010-session-persistence-until-logout.md), [PRD-032](../prds/PRD-032-account-deletion-creator-protection.md), [TDR-009](TDR-009-http-only-cookie-auth.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-006](../prds/PRD-006-username-and-authentication.md), [PRD-009](../prds/PRD-009-minimum-one-active-admin.md), [PRD-010](../prds/PRD-010-session-duration.md), [PRD-047](../prds/PRD-047-account-core-fields-and-edit-reset-separation.md), [TDR-009](TDR-009-http-only-cookie-auth.md)
 
 ## Context
-The user chose HTTP-only cookie authentication and a stateless JWT cookie. [PRD-010](../prds/PRD-010-session-persistence-until-logout.md) requires the session to remain active until the user signs out manually (no automatic expiry). [PRD-032](../prds/PRD-032-account-deletion-creator-protection.md) requires that a deleted account can no longer access the system, including an already-signed-in session. A purely stateless JWT cannot be revoked at deletion without some server-side check.
+The business owner requires sessions to expire, with exact lifetime and idle timeout deferred to Engineering Planning ([PRD-010](../prds/PRD-010-session-duration.md), BQ-007). Disabling an account or changing its role must take effect on the next protected request. The v1 implementation used a long-lived JWT until logout, which conflicts with the v2 expiry rule; the correction must replace that behavior.
 
 ## Options offered and your choice
-**Q1. With HTTP-only cookie auth, where is the session state kept?**
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Server-side sessions in Postgres | Yes |  |
-| B | Stateless JWT cookie |  | Yes |
-| C | Server-side sessions in Redis |  |  |
-| D | Not decided yet |  |  |
+| A | Stateless JWT in the HttpOnly cookie with fixed absolute and idle expiry, plus per-request account/role lookup | ✅ | ✅ |
+| B | Keep a non-expiring JWT until logout (v1 behavior) |  | |
+| C | Server-side session table in PostgreSQL with expiry and revocation |  | |
+| D | Not decided yet | | |
 
-**Q2. How do we reconcile [PRD-010](../prds/PRD-010-session-persistence-until-logout.md)/[PRD-032](../prds/PRD-032-account-deletion-creator-protection.md) with a stateless JWT?**
-
-| # | Option | Recommended | Your choice |
-|---|---|---|---|
-| A | JWT + user-existence check on each request | Yes | Yes |
-| B | Fully stateless JWT with finite lifetime (would change [PRD-010](../prds/PRD-010-session-persistence-until-logout.md)) |  |  |
-| C | JWT + server-side revocation list |  |  |
-| D | Not decided yet |  |  |
-
-**Outcome:** Approved: Q1 option B (Stateless JWT cookie) and Q2 option A (user-existence check).
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 — written answer "الخيار A — جلسة منتهية (موصى به)" recorded in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md).
 
 ## Decision
-On successful sign-in the backend issues a signed JWT placed in the HTTP-only cookie (see [TDR-009](TDR-009-http-only-cookie-auth.md)). The JWT carries the user identity and role and has no fixed inactivity/time expiry so the session persists until manual sign-out ([PRD-010](../prds/PRD-010-session-persistence-until-logout.md)).
-
-On every authenticated request the backend validates the JWT signature and also verifies that the referenced user account still exists (and is allowed). If the account has been deleted ([PRD-032](../prds/PRD-032-account-deletion-creator-protection.md)), the request is denied and treated as unauthenticated. Signing out clears the cookie. Password reset does not require token revocation in this version because admins control credentials.
-
-The signing algorithm, secret, and cookie attributes are configuration (not recorded as a product rule).
+Approved: Issue a signed JWT in the HTTP-only cookie with a short-lived configurable idle timeout and an absolute maximum session lifetime; defaults are 30 minutes idle and 8 hours absolute, configurable by environment and documented in the technical spec. On every protected request the backend verifies the signature and expiry and re-reads the account to require it is active and to use the current role. A disabled account or changed role is effective on the next protected request. Sign-in resets the idle timer only through a refresh/touch mechanism that keeps the cookie HttpOnly; logout clears the cookie. No session table is added.
 
 ## Options considered
-### Option A: JWT + user-existence check on each request (chosen)
-- Pros: satisfies [PRD-010](../prds/PRD-010-session-persistence-until-logout.md) (no forced expiry) and [PRD-032](../prds/PRD-032-account-deletion-creator-protection.md) (deleted accounts blocked immediately); keeps no session table.
-- Cons: each request performs a small user lookup; not fully stateless in effect.
-### Option B: Fully stateless JWT with finite lifetime
-- Pros: no per-request user lookup for revocation.
-- Cons: conflicts with [PRD-010](../prds/PRD-010-session-persistence-until-logout.md) (would force re-login) and cannot revoke a deleted account before expiry.
-- Why not: contradicts [PRD-010](../prds/PRD-010-session-persistence-until-logout.md) and [PRD-032](../prds/PRD-032-account-deletion-creator-protection.md).
-### Option C: JWT + server-side revocation list
-- Pros: immediate revocation.
-- Cons: adds state and maintenance of a revoke list.
-- Why not: a simple existence check is enough for the delete case.
-### Option D: Server-side sessions in Postgres
-- Pros: natural revocation and expiry control.
-- Cons: adds a session store the user did not choose.
-- Why not: the user chose stateless JWT.
+### Option A: Stateless JWT in the HttpOnly cookie with fixed absolute and idle expiry, plus per-request account/role lookup (recommended)
+- Pros: Satisfies expiry and immediate disable/role-change rules; reuses stateless JWT and per-request lookup from v1; no session table maintenance.
+- Cons: Per-request user lookup; idle timeout refresh must be implemented carefully.
+### Option B: Keep a non-expiring JWT until logout (v1 behavior)
+- Pros: No expiry code changes.
+- Cons: Directly violates the approved requirement that sessions expire.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Server-side session table in PostgreSQL with expiry and revocation
+- Pros: Central session control and revocation.
+- Cons: Adds schema and maintenance not required; rewrite of v1 auth.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: long-lived sign-in without auto-expiry, while deleted users are blocked immediately.
-- Negative / trade-offs we accept: a per-request user existence lookup; cannot revoke a token early except by deletion/sign-out.
-- Follow-ups: the existence check and auth guard are implemented in the backend auth module.
+Positive: compliant expiry without new tables. Negative: one account lookup per protected request; configuration values must be documented. Follow-ups: [TASK-001](../tasks/TASK-001-backend-app-foundation-and-security.md)/002 tests for expiry, idle timeout, disable, and role change.
 
 ## Verification
-A signed-in user remains signed in after closing/reopening the browser without signing out ([PRD-010](../prds/PRD-010-session-persistence-until-logout.md)). After an admin deletes the account, the next request with that cookie is denied ([PRD-032](../prds/PRD-032-account-deletion-creator-protection.md)). Signing out clears the cookie and access is denied.
+A session expires after the configured idle timeout and absolute lifetime; sign-out ends it; disabling an account or changing its role denies the next protected request; expired/disabled sessions cannot access APIs.
 
 ## Revisit when
-The system needs forced expiry, multi-device session management, or the per-request lookup becomes a performance concern.
+Revisit if multi-device session management, forced global sign-out, or high request volume makes server-side sessions preferable. Exact lifetime values are recorded in this TDR and configurable by environment.
+
+## v1 traceability
+v1 TDR-014; Adjust (replaces long-lived JWT until logout).

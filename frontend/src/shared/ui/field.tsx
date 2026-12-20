@@ -13,7 +13,7 @@ function RequiredMark({ className, ...props }: ComponentProps<'span'>) {
   return (
     <span
       aria-hidden="true"
-      className={cn('text-[var(--color-status-out-fg)]', className)}
+      className={cn('text-[var(--field-required-fg)]', className)}
       {...props}
     >
       *
@@ -49,14 +49,18 @@ interface FieldProps {
   required?: boolean
   description?: ReactNode
   error?: ReactNode
+  /** Optional character counter shown below the control (DS-040). */
+  counter?: ReactNode
+  /** Applies the over-limit danger style to the counter. */
+  counterOver?: boolean
   className?: string
   children: ReactNode
 }
 
 /**
- * Label, control, description, and error layout for forms that do not use
- * react-hook-form. It links the description and error to the control so the
- * field keeps one consistent structure (DS-016).
+ * Label, control, description, counter, and error layout for forms that do not
+ * use react-hook-form. It links the description and error to the control so the
+ * field keeps one consistent structure (DS-016, DS-040).
  */
 function Field({
   label,
@@ -64,6 +68,8 @@ function Field({
   required,
   description,
   error,
+  counter,
+  counterOver = false,
   className,
   children,
 }: FieldProps) {
@@ -81,18 +87,42 @@ function Field({
       : children
 
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
+    <div
+      className={cn(
+        'flex flex-col gap-[var(--field-gap)] mb-[var(--field-margin-bottom)]',
+        className,
+      )}
+    >
       <FieldLabel htmlFor={htmlFor} required={required}>
         {label}
       </FieldLabel>
       {control}
       {description ? (
-        <p id={descriptionId} className="text-xs text-muted-foreground">
+        <p
+          id={descriptionId}
+          className="text-[length:var(--field-help-size)] leading-snug text-[var(--field-help-fg)]"
+        >
           {description}
         </p>
       ) : null}
+      {counter ? (
+        <p
+          className={cn(
+            'text-end text-[length:var(--field-counter-size)] leading-snug tabular-nums',
+            counterOver
+              ? 'font-semibold text-[var(--field-counter-over-fg)]'
+              : 'text-[var(--field-counter-fg)]',
+          )}
+        >
+          {counter}
+        </p>
+      ) : null}
       {error ? (
-        <p id={errorId} role="alert" className="text-sm text-destructive">
+        <p
+          id={errorId}
+          role="alert"
+          className="text-[length:var(--field-error-size)] leading-snug text-[var(--field-error-fg)]"
+        >
           {error}
         </p>
       ) : null}

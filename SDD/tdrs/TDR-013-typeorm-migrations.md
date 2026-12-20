@@ -1,47 +1,49 @@
 # TDR-013: Data modeling and migrations with TypeORM
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-013](../prds/PRD-013-asset-core-data-fields.md), [PRD-016](../prds/PRD-016-asset-category-fields-and-uniqueness.md), [PRD-017](../prds/PRD-017-asset-number-generation.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-017](../prds/PRD-017-asset-number-generation.md), [PRD-018](../prds/PRD-018-asset-soft-deletion.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [TDR-008](TDR-008-postgres-postgis.md)
 
 ## Context
-The backend must map relational entities (accounts, assets, categories) to PostgreSQL/PostGIS ([TDR-008](TDR-008-postgres-postgis.md)), enforce constraints, and evolve the schema over time. The framework is NestJS ([TDR-007](TDR-007-nestjs-v12.md)).
+The database schema contains accounts, categories, assets with PostGIS geography, photo references, soft-delete timestamps, and sequence-based asset numbers. The v1 prototype uses TypeORM entities and migrations.
 
 ## Options offered and your choice
-**Question:** How will the backend model data and run schema migrations against Postgres/PostGIS?
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | TypeORM + migrations | Yes | Yes |
-| B | Prisma + migrations |  |  |
-| C | Drizzle + migrations |  |  |
-| D | Not decided yet |  |  |
+| A | Keep TypeORM entities and versioned migrations, with raw SQL for PostGIS/trigram specifics | ✅ | ✅ |
+| B | Replace with raw SQL only |  | |
+| C | Use a different ORM |  | |
+| D | Not decided yet | | |
 
-**Outcome:** Approved: option A chosen.
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-The backend uses TypeORM entities with explicit migrations for schema changes. PostGIS geometry columns and proximity queries use raw SQL or TypeORM query builders where the ORM does not express them directly. Entities and migrations live in the backend data layer.
+Approved: Keep TypeORM entities and versioned migrations. PostgreSQL enums, PostGIS geography with GiST indexes, trigram indexes, functional unique indexes (`lower(username)`, `lower(name_en)`), and sequence defaults are expressed in migrations; PostGIS/trigram queries use typed repositories or parameterized SQL. Seeds run through a documented, idempotent seed command.
 
 ## Options considered
-### Option A: TypeORM + migrations (chosen)
-- Pros: first-class NestJS integration, supports raw SQL for PostGIS, migration workflow included, repository pattern fits module structure.
-- Cons: typing/relations can be verbose; raw SQL needed for geospatial features.
-### Option B: Prisma + migrations
-- Pros: excellent developer experience and typed client.
-- Cons: weaker native support for PostGIS geometry; geospatial work would be mostly raw SQL.
-- Why not: PostGIS is central to the map/proximity requirements.
-### Option C: Drizzle + migrations
-- Pros: lightweight, SQL-like, good typing.
-- Cons: smaller NestJS ecosystem and fewer established patterns for this team.
-- Why not: TypeORM has more direct fit with NestJS.
+### Option A: Keep TypeORM entities and versioned migrations, with raw SQL for PostGIS/trigram specifics (recommended)
+- Pros: Reuses v1 entities and migration pipeline; easy entity mapping with raw SQL where spatial features need it.
+- Cons: ORM migrations require review for SQL-level constraints.
+### Option B: Replace with raw SQL only
+- Pros: Full SQL control.
+- Cons: Loses v1 repository structure and increases boilerplate.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Use a different ORM
+- Pros: Different abstraction.
+- Cons: Rewrite with no product benefit.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: schema changes are versioned and reproducible; geospatial queries are possible.
-- Negative / trade-offs we accept: some geospatial logic bypasses the ORM; entity definitions need care.
-- Follow-ups: entity list, relationships, and indexes designed in `SDD/DATABASE.md`.
+Positive: schema history and repeatable setup for the trial. Negative: migrations must be tested against a fresh database. Follow-ups: DB decisions in DATABASE.md and seed task [TASK-010](../tasks/TASK-010-bootstrap-and-demo-seeds.md).
 
 ## Verification
-Running migrations from an empty database produces the full schema, and a proximity query ([PRD-034](../prds/PRD-034-nearby-asset-duplicate-warning.md)) returns the expected assets.
+Migrations run from an empty database to the latest schema, are idempotent on rerun, and rollback/forward steps are documented as applicable.
 
 ## Revisit when
-TypeORM limitations (especially geospatial) cause significant workarounds or the team standardizes on another ORM.
+Revisit if migrations become unsafe or the ORM blocks a required PostGIS feature.
+
+## v1 traceability
+v1 TDR-013; Reuse and adjust schema for soft delete, username, category bilingual names, optional photo.

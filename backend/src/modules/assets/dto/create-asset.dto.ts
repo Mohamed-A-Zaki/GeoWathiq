@@ -1,84 +1,59 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsUUID, ValidateIf } from 'class-validator';
 import {
-  plainToInstance,
-  Transform,
-  Type,
-  type TransformFnParams,
-} from 'class-transformer';
-import {
-  IsDefined,
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  ValidateNested,
-} from 'class-validator';
+  IsValidAssetLocation,
+  IsValidAssetName,
+  IsValidAssetNotes,
+} from '../../../common/validation';
 import { AssetStatus } from '../entities/asset.entity';
 import { AssetLocationDto } from './asset-location.dto';
 
-/** Trims surrounding whitespace from a text field before validation. */
-function trimString({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.trim() : value;
-}
-
-/** Trims notes and stores a blank value as `null` (PRD-013). */
-function trimToNull({ value }: TransformFnParams): unknown {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length === 0 ? null : trimmed;
-}
-
-/** Parses the `location` field sent as JSON in a multipart form (ARCH-038). */
-function parseLocation({ value }: TransformFnParams): unknown {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  try {
-    return plainToInstance(
-      AssetLocationDto,
-      JSON.parse(value) as Record<string, unknown>,
-    );
-  } catch {
-    return value;
-  }
-}
-
 /**
- * The admin-supplied fields of a new asset (PRD-013). The number, creator, and
- * dates are never accepted from the client (PRD-017, PRD-023).
+ * Asset creation payload (PRD-013, PRD-014, PRD-020, PRD-021, TDR-022).
+ * Automatic fields (`assetNumber`, `createdAt`, `deletedAt`,
+ * `createdByUserId`) are deliberately absent so whitelist validation rejects
+ * them with `UNKNOWN_FIELD`.
  */
 export class CreateAssetDto {
-  @ApiProperty({ example: 'Street light 12' })
-  @Transform(trimString)
-  @IsString()
-  @IsNotEmpty()
+  @ApiProperty({
+    example: 'عمود إنارة - طريق الملك فهد',
+    description: 'Asset name (trimmed, 1-100 code points, duplicates allowed)',
+  })
+  @IsValidAssetName()
   name: string;
 
-  @ApiProperty({ format: 'uuid' })
-  @IsUUID()
+  @ApiProperty({
+    format: 'uuid',
+    example: '0192f0c4-0000-7000-8000-000000000301',
+    description: 'Existing asset category id',
+  })
+  @IsUUID('all', { message: 'CATEGORY_ID_INVALID' })
   categoryId: string;
 
-  @ApiPropertyOptional({ enum: AssetStatus, default: AssetStatus.Good })
-  @IsOptional()
-  @IsEnum(AssetStatus)
+  @ApiPropertyOptional({
+    enum: AssetStatus,
+    default: AssetStatus.Good,
+    description: 'Asset status; defaults to good when omitted',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsEnum(AssetStatus, { message: 'ASSET_STATUS_INVALID' })
   status?: AssetStatus;
 
-  @ApiProperty({ type: AssetLocationDto })
-  @Transform(parseLocation)
-  @IsDefined()
-  @ValidateNested()
-  @Type(() => AssetLocationDto)
+  @ApiProperty({
+    type: AssetLocationDto,
+    description: 'Location inside the Saudi Arabia boundary',
+  })
+  @IsValidAssetLocation()
   location: AssetLocationDto;
 
-  @ApiPropertyOptional({ example: 'Near the main gate' })
-  @IsOptional()
-  @Transform(trimToNull)
-  @IsString()
+  @ApiPropertyOptional({
+    example: 'ملاحظات الموقع',
+    description:
+      'Optional notes (at most 1,000 code points; exact user text, line breaks preserved)',
+    maxLength: 1_000,
+    nullable: true,
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsValidAssetNotes()
   notes?: string | null;
 }

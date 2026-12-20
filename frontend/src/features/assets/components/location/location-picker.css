@@ -1,0 +1,273 @@
+/*
+ * TASK-018 asset location picker, coordinate readouts, and nearby warning.
+ * Values follow DS-040 visual parity with the approved Asset form prototype,
+ * using the shared theme tokens so RTL, Arabic, and English stay consistent.
+ */
+
+.location-picker {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.location-picker__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.location-picker__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.location-picker__title svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-primary-700);
+}
+
+.location-picker__help {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.map-picker {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: #eaf0f3;
+  cursor: crosshair;
+  isolation: isolate;
+}
+
+.map-picker__canvas {
+  width: 100%;
+  height: 100%;
+  background-color: #eaf0f3;
+  direction: inherit;
+  isolation: isolate;
+  unicode-bidi: isolate;
+  z-index: var(--map-z-container);
+}
+
+.map-picker__canvas.leaflet-container {
+  background-color: #eaf0f3;
+  font-family: inherit;
+}
+
+/*
+ * The picker canvas stays in physical geographic coordinates and follows the
+ * page direction without ever forcing dir="ltr" (TDR-015, DS-023, DS-040).
+ */
+.map-picker__canvas--unmirrored {
+  direction: inherit;
+  transform: none;
+  unicode-bidi: isolate;
+}
+
+.map-picker__canvas--unmirrored .leaflet-pane,
+.map-picker__canvas--unmirrored .leaflet-tile-container,
+.map-picker__canvas--unmirrored .leaflet-marker-icon,
+.map-picker__canvas--unmirrored .leaflet-marker-shadow,
+.map-picker__canvas--unmirrored .leaflet-control-container,
+.map-picker__canvas--unmirrored .leaflet-control {
+  scale: none;
+  rotate: none;
+  translate: none;
+}
+
+.map-picker__canvas--unmirrored .leaflet-pane,
+.map-picker__canvas--unmirrored .leaflet-control-container {
+  direction: inherit;
+}
+
+.picker-hint {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 8px;
+  z-index: 1;
+  max-width: calc(100% - 16px);
+  padding: 3px 7px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.location-picker__pin-icon,
+.location-picker__pin-icon.leaflet-div-icon {
+  border: 0;
+  background: transparent;
+}
+
+.pin-marker {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  display: block;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -100%);
+  color: var(--color-primary-700);
+  filter: drop-shadow(0 2px 2px rgba(15, 27, 42, 0.35));
+  pointer-events: none;
+}
+
+.pin-marker svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.coord-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.location-picker__field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.location-picker__field label {
+  color: var(--color-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.coord-box {
+  padding: 8px 10px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--color-neutral-50);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.coord-box strong {
+  display: block;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.location-picker__error {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 0;
+  color: var(--color-danger-700);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+/*
+ * Alert surfaces follow the approved prototype (DS-040): 10px/12px padding,
+ * 6px radius, 12.5px copy, 10px icon gap, and 2px title/body spacing.
+ */
+.location-picker__notice[data-slot='alert'],
+.nearby-notice[data-slot='alert'],
+.nearby-warning[data-slot='alert'] {
+  column-gap: 10px;
+  row-gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.location-picker__notice[data-slot='alert'] {
+  margin-top: 10px;
+  border-color: #d3dee8;
+}
+
+.nearby-notice[data-slot='alert'] {
+  border-color: #d3dee8;
+}
+
+.nearby-warning[data-slot='alert'] {
+  border-color: #f7dda6;
+}
+
+.location-picker__notice[data-slot='alert'] > svg,
+.nearby-notice[data-slot='alert'] > svg,
+.nearby-warning[data-slot='alert'] > svg {
+  margin-top: 1px;
+  translate: none;
+}
+
+.location-picker__notice [data-slot='alert-description'],
+.nearby-notice [data-slot='alert-description'],
+.nearby-warning [data-slot='alert-description'] {
+  gap: 2px;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.location-picker__notice [data-slot='alert-description'] p,
+.nearby-notice [data-slot='alert-description'] p,
+.nearby-warning [data-slot='alert-description'] p {
+  margin: 0;
+  line-height: inherit;
+}
+
+.nearby-warning__title {
+  display: block;
+  overflow: visible;
+  color: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  -webkit-line-clamp: unset;
+}
+
+.nearby-warning__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--color-text-secondary);
+  list-style: none;
+}
+
+.nearby-warning__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.nearby-warning__number {
+  color: var(--color-text-primary);
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+}
+
+.nearby-warning__distance {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}

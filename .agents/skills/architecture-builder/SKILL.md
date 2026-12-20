@@ -166,3 +166,12 @@ When the user comes back to an `SDD/ARCHITECTURE.md` with Not approved rules, or
 Do not edit history. Add a new ARCH rule (next number), set the old one's decision-log row to `Superseded by ARCH-0XX`, update the affected sections of the file, and add a short migration note under the new rule's row or section if existing code would have to change (what moves where, which imports change). Do not touch project files.
 
 After any change, keep the project in sync: run `python3 <skills-dir>/spec-driven-development/scripts/sdd_check.py impact <old ID>` to list every record that references the old decision, show that list to the user, and either update the dependents through their own skills or record them as pending. Never leave stale references silently. When this skill runs under the `spec-driven-development` skill, the change flow there performs the downstream updates.
+
+## Stage approval rules (v2 process, owner directions D-05 / N-03)
+
+- The written-answer gate applies to each decision, but **major stages are approved once per deliverable**, not per question, per record, or per routine action. Record the owner's written answers as given and request a written stage approval when the package is submitted (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications).
+- **Product Design is an independent stage** after Business Analysis approval. **Engineering studies may run in parallel** with visual review, provided the engineering approval required before implementation is not bypassed.
+- While a stage approval is pending, write proposed decisions as `Not approved` with their options, recommendation, owner, and verification. Never write `Approved` without the owner's recorded written answer.
+- **Traceability and reuse:** link the v1 baseline or superseded decisions, classify affected parts as Reuse, Adjust, Remove, or New, and reuse healthy components and specs instead of rebuilding everything.
+- **Measurement:** record actual time, tokens, cost, and rework separately where possible (human, AI, tool, total) in the project's measurement log.
+- Stop and ask before moving from one major stage to the next, and run `sdd_check.py check` (0 errors) before advancing.

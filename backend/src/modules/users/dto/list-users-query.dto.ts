@@ -1,44 +1,78 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsIn, IsInt, ValidateIf } from 'class-validator';
 
-/** The sortable user fields (PRD-036); mapped to safe columns in the service. */
-export const USER_SORT_FIELDS = ['name', 'createdAt'] as const;
+export const USER_LIST_SORTS = ['name', 'created_at'] as const;
+export type UserListSort = (typeof USER_LIST_SORTS)[number];
 
-export type UserSortField = (typeof USER_SORT_FIELDS)[number];
+export const USER_LIST_ORDERS = ['asc', 'desc'] as const;
+export type UserListOrder = (typeof USER_LIST_ORDERS)[number];
 
-/** The allowed sort directions (PRD-036). */
-export const USER_SORT_ORDERS = ['asc', 'desc'] as const;
+export const USER_LIST_LANGS = ['ar', 'en'] as const;
+export type UserListLang = (typeof USER_LIST_LANGS)[number];
 
-export type UserSortOrder = (typeof USER_SORT_ORDERS)[number];
+function parsePage(value: unknown): unknown {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) && value >= 1 ? value : Number.NaN;
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!/^[1-9]\d*$/.test(trimmed)) {
+      return Number.NaN;
+    }
+
+    const parsed = Number(trimmed);
+    return Number.isSafeInteger(parsed) ? parsed : Number.NaN;
+  }
+
+  return Number.NaN;
+}
 
 /**
- * The users list query. Defaults are page 1, page size 10, newest first
- * (PRD-036).
+ * Shared registry list query for `GET /api/v1/users` (PRD-036,
+ * TECH-SPEC-FEAT-001). Page size is fixed at 10 in the service; `lang` is
+ * accepted for the shared list contract and does not change account sorting.
  */
 export class ListUsersQueryDto {
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page: number = 1;
+  @ApiPropertyOptional({
+    description: '1-based page number (default 1)',
+    minimum: 1,
+    default: 1,
+    type: Number,
+  })
+  @Transform(({ value }): unknown => parsePage(value))
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt({ message: 'PAGE_INVALID' })
+  page?: number;
 
-  @ApiPropertyOptional({ default: 10, minimum: 1, maximum: 100 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize: number = 10;
+  @ApiPropertyOptional({
+    description: 'Sortable account column (default created_at)',
+    enum: [...USER_LIST_SORTS],
+    default: 'created_at',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn([...USER_LIST_SORTS], { message: 'SORT_INVALID' })
+  sort?: UserListSort;
 
-  @ApiPropertyOptional({ enum: USER_SORT_FIELDS, default: 'createdAt' })
-  @IsOptional()
-  @IsIn(USER_SORT_FIELDS)
-  sort: UserSortField = 'createdAt';
+  @ApiPropertyOptional({
+    description: 'Sort direction (default desc)',
+    enum: [...USER_LIST_ORDERS],
+    default: 'desc',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn([...USER_LIST_ORDERS], { message: 'ORDER_INVALID' })
+  order?: UserListOrder;
 
-  @ApiPropertyOptional({ enum: USER_SORT_ORDERS, default: 'desc' })
-  @IsOptional()
-  @IsIn(USER_SORT_ORDERS)
-  order: UserSortOrder = 'desc';
+  @ApiPropertyOptional({
+    description: 'Interface language accepted by the shared list contract',
+    enum: [...USER_LIST_LANGS],
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn([...USER_LIST_LANGS], { message: 'LANG_INVALID' })
+  lang?: UserListLang;
 }

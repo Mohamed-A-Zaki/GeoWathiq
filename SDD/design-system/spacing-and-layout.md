@@ -1,83 +1,53 @@
-# Spacing and layout
+# Spacing and Layout
 
-Values live in [tokens.md](tokens.md). The UI is **compact** (chosen) and
-responsive ([PRD-005](../prds/PRD-005-responsive-web-access.md)).
+Values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040).
 
-## Spacing
+## Spacing scale ([DS-012](README.md#ds-012))
 
-- Base unit is **`space.1`** (derived from [TDR-003](../tdrs/TDR-003-tailwind-v4.md)).
-- Use the `space.*` scale only; never arbitrary pixel values.
-- Common rhythm: `space.2` inside controls, `space.4` between related fields,
-  `space.6` between sections, `space.8`–`space.12` around page blocks.
+Base unit 4px: `space.1` 4px, `.2` 8px, `.3` 12px, `.4` 16px, `.5` 20px, `.6` 24px, `.8` 32px, `.10` 40px, `.12` 48px, `.16` 64px, `.20` 80px.
 
-## Grid
-
-- 12 columns, gutter `layout.grid.gutter`.
-- Container `layout.container.max`; readable content `layout.content.max`.
-- Breakpoints: `layout.breakpoint.sm/md/lg/xl/2xl`.
-
-| Range | Layout |
+| Use | Token / value |
 |---|---|
-| < `sm` | Single column; sidebar becomes a drawer; tables scroll horizontally or switch to stacked cards. |
-| `sm`–`lg` | Single column content, collapsible sidebar. |
-| ≥ `lg` | Persistent sidebar (`layout.sidebar.width`) + content. |
-| ≥ `xl` | Content capped at `layout.content.max`, centered. |
+| Component inner gap | `space.2`–`space.3` (7px–12px in prototype components) |
+| Form field vertical rhythm | 14px between fields (`field.margin-bottom`), 5px label gap, 16px form grid column gap |
+| Card padding (compact) | `.card-pad` 16px; card head 14px 16px |
+| Section gap | `space.4`/`space.6` |
+| Main padding | `20px 24px 40px` desktop; `14px 12px 32px` at ≤640px |
+| Dashboard KPI padding | 14px 16px |
 
-## App shell
+## Breakpoints
 
-- Fixed header `layout.header.height` for brand, language switch, account menu.
-- Sidebar `layout.sidebar.width`, collapsible to `layout.sidebar.width.collapsed`.
-- Header and sidebar stay fixed; the **main region scrolls independently** inside
-  a single scroll container ([DS-025](README.md#ds-025)). The document body does
-  not scroll the app shell.
-- The scroll container is the `<main>` landmark; each page renders a
-  [Page header](components.md#page-header) (optional back control, title,
-  subtitle, primary action) then its content.
-- `<main>` is also the containing block and clipping boundary for its content,
-  including absolutely positioned descendants such as visually hidden labels
-  ([DS-030](README.md#ds-030)). No descendant may extend the document scroll
-  area: on shell routes the document scroll height equals the viewport height.
-  This keeps the document body from scrolling the app shell even when a page's
-  content, pagination, or overlays are taller than the viewport.
-- The main region uses the thin neutral custom scrollbar (`scrollbar.*`); the
-  track and thumb are always visible, hover only increases thumb contrast.
-- Navigation is hidden or disabled by role: Viewers do not see admin-only items
-  (accounts, dashboard — [PRD-008](../prds/PRD-008-dashboard-visibility-admin-only.md)).
+Desktop-first, matching the prototype `max-width` queries ([DS-040](README.md#ds-040)):
+
+- `breakpoint.compact` 980px (`@media (max-width: 980px)`): sign-in brand panel hidden and card layout becomes one column; sidebar collapses to 64px icon rail; form, map, and dashboard grids become one column; KPI row 2 columns; quick-access grid 1 column; map card min-height 400px.
+- `breakpoint.mobile` 640px (`@media (max-width: 640px)`): main padding `14px 12px 32px`; topbar padding `0 10px`; brand sublabel hidden; form grid 1 column; KPI row `1fr 1fr`; user chip name/role hidden; `.hide-sm` hidden; filters stack vertically with fields at full width.
+
+Desktop is widths above 980px. Target browsers include current stable Chrome, Edge, Firefox, and Safari on desktop and mobile widths ([PRD-041](../prds/PRD-041-supported-browsers.md)).
+
+## Shell layout ([DS-025](README.md#ds-025), [DS-030](README.md#ds-030))
+
+| Area | Desktop (>980px) | Compact (≤980px) / mobile (≤640px) |
+|---|---|---|
+| App topbar | Fixed top, height 56px, surface, 1px bottom border, padding `0 16px`, gap 12px, `z-index: 30`; brand (logo 34px + name + optional sublabel), then language button, user chip, logout icon button | At ≤640px padding `0 10px`, brand sublabel hidden, user chip text hidden (avatar only) |
+| Sidebar | Fixed inline-start column, width 228px, surface, 1px inline-end border, padding 12px, gap 2px, scrolls vertically; nav label then nav items | At ≤980px width 64px, padding 8px; nav label and item labels hidden, items centered icon-only |
+| Main | Only scroll container; `flex: 1`, padding `20px 24px 40px`, `scroll-behavior: smooth`; inner `.main-inner` max-width 1240px centered | Padding `14px 12px 32px` at ≤640px |
+| Scrollbar | Thin neutral custom scrollbar on main (`scrollbar.*`, [DS-025](README.md#ds-025)) | Native overlay scrollbar allowed |
+
+The app root (`.app`) is a 100%-height flex column with `overflow: hidden`; the topbar is fixed height and the area below it holds the sidebar and main. `<main>` is the containing block and clipping boundary for its content, including absolutely positioned descendants, so the document scroll height equals the viewport height on shell routes ([DS-030](README.md#ds-030)). The map view isolates its own stacking context inside main.
 
 ## Page patterns
 
-| Pattern | Structure |
-|---|---|
-| **List + filters** (assets) | Title + primary action; filter bar row; data table; pagination footer. |
-| **Form** (asset, account, category) | Single column, `layout.content.max`; grouped fields; sticky action bar on mobile. |
-| **Map** | Full-bleed map region + collapsible filter panel; marker detail as a side panel/drawer. |
-| **Auth** | Centered card on `color.surface.subtle`, max one column. |
-| **Dashboard** | Welcome + role page header, then a responsive quick-access card grid (Assets, Map, Users, Categories), then a compact KPI row (total + by-status, four tiles) above a fixed-height by-category breakdown with an internal scroll; the chart shows the top N (default 8) with the rest in "Other", and a collapsible exact-count table lists every category. Gaps are `space.4` and cards never stretch ([DS-028](README.md#ds-028), [DS-029](README.md#ds-029), [DS-032](README.md#ds-032)). |
+- **List page:** page header with title, subtitle, and primary action (create), card containing filter bar, table, and pagination; empty state with clear-filters action when no rows match.
+- **Detail / form page:** back link above the page title, page actions (cancel secondary, save primary with `check` icon); asset form uses a `1.25fr .85fr` two-column layout (main column with basic/location/media cards, side column with nearby-warning/info cards) collapsing to one column at ≤980px; form fields use a 2-column `.form-grid` with `.span2` full-width fields collapsing to one column at ≤640px.
+- **Dashboard home:** welcome header with title, subtitle, and scope chip; quick-access grid (`repeat(auto-fit, minmax(210px, 1fr))`), four KPI tiles in one row (`repeat(4, 1fr)`, 2 columns at ≤980px), then `.dash-grid` `1.25fr 1fr` with category breakdown card and status breakdown card collapsing to one column at ≤980px ([DS-033](README.md#ds-033)).
+- **Map page:** page header with scope chip, filter bar card, then `.map-layout` `1fr 320px` with map card (min-height 540px) and details side panel, collapsing to one column at ≤980px.
+- **Sign-in page:** `.login-wrap` two equal columns `1fr 1fr` on `color.surface.subtle`; brand panel hidden at ≤980px; form panel centered, `.login-card` max-width 400px, padding 28px, radius 8px, border 1px, `shadow.md`. Language switch available before sign-in (`.topline` above the card heading).
+- **Not-authorized view:** centered in a min-height 420px area with 32px padding; code `403`, title, explanation, and a back-to-dashboard button.
 
-## Density and touch
+## Density ([DS-008](README.md#ds-008))
 
-- Compact is the default: table rows `table.row.height.compact`, control height
-  `button.height.md` / `input.height.md`.
-- **Touch exception:** on pointer-coarse devices (mobile/tablet), interactive
-  targets must reach `layout.touch.target.min`. Increase row/control
-  height on touch rather than shrinking targets. This is the accepted trade-off
-  of compact density: dense on desktop, comfortable on touch.
-- Increase density only through tokens; never override per screen.
+Compact on desktop (input height 36px, button 36px, button-sm 30px, icon button 34px, table cell padding 10px 12px, table font 13px) and comfortable on touch: interactive controls keep at least a 44px invisible hit area on pointer-coarse devices (`layout.touch.target.min` 44px) without changing their visual size. Never shrink touch hit areas below 44px.
 
-## Page spacing rules
+## RTL
 
-- Page padding: `space.4` on mobile, `space.6` on desktop.
-- Vertical section gap: `space.6`; card inner padding: `space.4`.
-- Form field gap: `space.4`; label-to-input gap: `space.1`.
-- Sticky headers/sidebars use `z.sticky`.
-- Only the main content region scrolls; the header and sidebar never move. Long
-  lists inside a dashboard card scroll within the card
-  (`dashboard.breakdown.height`), never the whole page.
-
-## Do / Don't
-
-- **Do** keep paddings on the `space.*` grid.
-- **Do** let the map and tables use available width; cap forms and long text.
-- **Don't** mix compact controls with spacious page padding on the same screen.
-- **Don't** hide required actions behind horizontal scroll on mobile; use a
-  sticky action bar.
+Use CSS logical properties everywhere: `margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `border-inline-start`, `text-align: start/end`. Directional icons mirror automatically through `rtl:rotate-180` utilities or `.flip`. See [rtl-and-i18n.md](rtl-and-i18n.md).

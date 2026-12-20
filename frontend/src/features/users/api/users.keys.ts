@@ -1,21 +1,26 @@
 import type { UserListParams } from '../types'
 
-/**
- * Fixed-order key values so equivalent params objects share one cache entry
- * (ARCH-030, TDR-006).
- */
-function listKeyParams(params: UserListParams) {
-  return {
-    page: params.page ?? 1,
-    pageSize: params.pageSize ?? 10,
-    sort: params.sort ?? 'createdAt',
-    order: params.order ?? 'desc',
-  }
-}
+const DEFAULT_PAGE = 1
+const DEFAULT_PAGE_SIZE = 10
+const DEFAULT_SORT = 'created_at'
+const DEFAULT_ORDER = 'desc'
 
-/** Stable query keys for the admin users screen (ARCH-030, TDR-006). */
+/**
+ * Query keys for the accounts screen (ARCH-030, TDR-006). The root is
+ * `['users']` so every account mutation can invalidate all list pages; each
+ * list key includes the normalized list parameters.
+ */
 export const usersKeys = {
   all: ['users'] as const,
+  lists: () => [...usersKeys.all, 'list'] as const,
   list: (params: UserListParams = {}) =>
-    [...usersKeys.all, 'list', listKeyParams(params)] as const,
+    [
+      ...usersKeys.lists(),
+      {
+        page: params.page ?? DEFAULT_PAGE,
+        pageSize: params.pageSize ?? DEFAULT_PAGE_SIZE,
+        sort: params.sort ?? DEFAULT_SORT,
+        order: params.order ?? DEFAULT_ORDER,
+      },
+    ] as const,
 }

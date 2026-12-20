@@ -112,3 +112,12 @@ Fetch and diff as in Sync, then report only counts and the decisions waiting; ap
 ## Token discipline
 
 Use the checker's output; do not open records to build issue bodies. Fetch the issue list once per sync. Keep temporary files outside the project and delete them afterward.
+
+## Stage approval rules (v2 process, owner directions D-05 / N-03)
+
+- The written-answer gate applies to each decision, but **major stages are approved once per deliverable**, not per question, per record, or per routine action. Record the owner's written answers as given and request a written stage approval when the package is submitted (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications).
+- **Product Design is an independent stage** after Business Analysis approval. **Engineering studies may run in parallel** with visual review, provided the engineering approval required before implementation is not bypassed.
+- While a stage approval is pending, write proposed decisions as `Not approved` with their options, recommendation, owner, and verification. Never write `Approved` without the owner's recorded written answer.
+- **Traceability and reuse:** link the v1 baseline or superseded decisions, classify affected parts as Reuse, Adjust, Remove, or New, and reuse healthy components and specs instead of rebuilding everything.
+- **Measurement:** record actual time, tokens, cost, and rework separately where possible (human, AI, tool, total) in the project's measurement log.
+- Stop and ask before moving from one major stage to the next, and run `sdd_check.py check` (0 errors) before advancing.

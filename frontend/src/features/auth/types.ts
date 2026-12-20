@@ -1,19 +1,14 @@
 import type { SessionUser } from '@/shared/stores/session.store'
 
-/** The account shape returned by the auth endpoints (duplicated from the API). */
+/** The account shape returned by the v2 auth endpoints (`GET /auth/me`). */
 export type AuthUser = SessionUser
 
-export interface LoginCredentials {
-  email: string
+export interface SignInCredentials {
+  username: string
   password: string
 }
 
-export interface AuthResponse {
+/** The `POST /auth/sign-in` response wraps the authenticated user. */
+export interface SignInResponse {
   user: AuthUser
-}
-
-/** Body for `PATCH /auth/password` (no current password; the session identifies the account). */
-export interface ChangePasswordPayload {
-  newPassword: string
-  confirmPassword: string
 }

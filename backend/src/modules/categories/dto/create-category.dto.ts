@@ -1,33 +1,37 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, type TransformFnParams } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ValidateIf } from 'class-validator';
+import {
+  IsValidCategoryDescription,
+  IsValidCategoryNameAr,
+  IsValidCategoryNameEn,
+} from '../../../common/validation';
 
-/** Trims surrounding whitespace from the category name before validation. */
-function trimString({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.trim() : value;
-}
-
-/** Trims the description and stores a blank one as `null` (PRD-016). */
-function trimToNull({ value }: TransformFnParams): unknown {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length === 0 ? null : trimmed;
-}
-
+/** Category creation payload (PRD-016, TDR-022). */
 export class CreateCategoryDto {
-  @ApiProperty({ example: 'Light poles' })
-  @Transform(trimString)
-  @IsString()
-  @IsNotEmpty()
-  name: string;
+  @ApiProperty({
+    example: 'أعمدة الإنارة',
+    description:
+      'Arabic name (trimmed, 1-100 code points, unique among Arabic names)',
+  })
+  @IsValidCategoryNameAr()
+  nameAr: string;
 
-  @ApiPropertyOptional({ example: 'Street lighting columns' })
-  @IsOptional()
-  @Transform(trimToNull)
-  @IsString()
+  @ApiProperty({
+    example: 'Light poles',
+    description:
+      'English name (trimmed, 1-100 code points, unique case-insensitively among English names)',
+  })
+  @IsValidCategoryNameEn()
+  nameEn: string;
+
+  @ApiPropertyOptional({
+    example: 'Lighting poles across the city',
+    description:
+      'Optional description (trimmed, at most 500 code points; empty or whitespace becomes null)',
+    maxLength: 500,
+    nullable: true,
+  })
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
+  @IsValidCategoryDescription()
   description?: string | null;
 }

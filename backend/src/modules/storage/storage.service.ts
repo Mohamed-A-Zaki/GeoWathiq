@@ -1,88 +1,69 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { randomUUID } from 'node:crypto';
-import { createReadStream, type ReadStream } from 'node:fs';
-import { access, mkdir, unlink, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import type { AppConfig } from '../../config/configuration';
-import { photoContentType, photoExtension } from './asset-photo.service';
+import type { ReadStream } from 'node:fs';
+import type { PhotoFileCandidate } from '../../common/validation';
+
+/** Injection token for the photo storage abstraction (TDR-016, ARCH-038). */
+export const STORAGE_SERVICE = Symbol('STORAGE_SERVICE');
+
+/** A single Multer upload, a file list, or no upload at all. */
+export type PhotoUpload =
+  PhotoFileCandidate | PhotoFileCandidate[] | null | undefined;
+
+export interface PhotoSaveOptions {
+  /** Whether a missing photo is rejected with `PHOTO_REQUIRED` (default true). */
+  required?: boolean;
+}
+
+export interface OpenedPhoto {
+  stream: ReadStream;
+  contentType: 'image/jpeg' | 'image/png';
+  size: number;
+}
 
 /**
- * Local-disk asset photo storage (TDR-016, ARCH-038, DB-013). The database
- * stores the returned relative path; only this service touches the uploads
- * directory, so the implementation can move to object storage later.
+ * Boundary between asset operations and private photo storage (TDR-016,
+ * ARCH-038). Implementations validate uploads before writing, return the
+ * non-guessable key stored in `assets.photo_path` (DB-013), and never trust a
+ * client filename or touch paths outside `UPLOADS_DIR`.
  */
-@Injectable()
-export class StorageService {
-  private readonly uploadsRoot: string;
-
-  constructor(config: ConfigService) {
-    const { uploadsDir } = config.getOrThrow<AppConfig>('app');
-    this.uploadsRoot = path.resolve(uploadsDir);
-  }
+export interface StorageService {
+  /**
+   * Validates and stores one optional photo; returns its stored key, or null
+   * when the photo is optional and absent.
+   */
+  savePhoto(
+    file: PhotoUpload,
+    options?: PhotoSaveOptions,
+  ): Promise<string | null>;
 
   /**
-   * Writes a photo at `assets/<asset-id>/<uuid>.<ext>` and returns the stored
-   * relative path (ARCH-038).
+   * Opens a stored photo for streaming; invalid or unknown keys are 404.
    */
-  async saveAssetPhoto(
-    assetId: string,
-    file: Express.Multer.File,
-  ): Promise<string> {
-    const relativePath = path.posix.join(
-      'assets',
-      assetId,
-      `${randomUUID()}.${photoExtension(file.mimetype)}`,
-    );
-    const absolutePath = this.resolveAssetPhoto(relativePath);
+  openPhoto(key: string): Promise<OpenedPhoto>;
 
-    await mkdir(path.dirname(absolutePath), { recursive: true });
-    await writeFile(absolutePath, file.buffer);
+  /** Removes a stored photo by key; a missing or invalid key is a no-op. */
+  removePhoto(key: string): Promise<void>;
 
-    return relativePath;
-  }
+  /**
+   * Validates and writes the replacement, runs `update(newKey)` (the database
+   * update), and removes the previous file only after `update` succeeds. When
+   * `update` fails, the new file is removed and the previous file is kept.
+   */
+  replacePhoto(
+    previousKey: string | null,
+    file: PhotoUpload,
+    update: (newKey: string) => Promise<void>,
+  ): Promise<string>;
+}
 
-  /** Removes a stored photo; a file that is already gone is not an error. */
-  async deleteAssetPhoto(relativePath: string): Promise<void> {
-    try {
-      await unlink(this.resolveAssetPhoto(relativePath));
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        return;
-      }
+/** Stored keys are a 256-bit random hex value plus the validated extension. */
+const PHOTO_KEY_PATTERN = /^[0-9a-f]{64}\.(?:jpg|jpeg|png)$/;
 
-      throw error;
-    }
-  }
+export function isValidPhotoKey(key: string): boolean {
+  return PHOTO_KEY_PATTERN.test(key);
+}
 
-  /** Resolves a stored relative path and refuses to escape the uploads root. */
-  resolveAssetPhoto(relativePath: string): string {
-    const absolutePath = path.resolve(this.uploadsRoot, relativePath);
-    const insideRoot =
-      absolutePath === this.uploadsRoot ||
-      absolutePath.startsWith(this.uploadsRoot + path.sep);
-
-    if (!insideRoot) {
-      throw new BadRequestException({
-        code: 'INVALID_PHOTO_PATH',
-        message: 'Invalid photo path',
-      });
-    }
-
-    return absolutePath;
-  }
-
-  /** Opens a stored photo for streaming with its content type (ARCH-038). */
-  async openAssetPhoto(
-    relativePath: string,
-  ): Promise<{ stream: ReadStream; contentType: string }> {
-    const absolutePath = this.resolveAssetPhoto(relativePath);
-
-    await access(absolutePath);
-
-    return {
-      stream: createReadStream(absolutePath),
-      contentType: photoContentType(relativePath),
-    };
-  }
+export function photoContentTypeForKey(
+  key: string,
+): 'image/jpeg' | 'image/png' {
+  return key.endsWith('.png') ? 'image/png' : 'image/jpeg';
 }

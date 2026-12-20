@@ -1,77 +1,43 @@
-# RTL and internationalization
+# RTL and Internationalization
 
-The UI is **Arabic-first** (default locale `ar`, RTL) with English (`en`, LTR)
-switching and a persisted preference ([PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)). Implementation uses
-react-i18next ([TDR-019](../tdrs/TDR-019-i18n-react-i18next.md)). Tailwind v4 and
-shadcn/ui support logical properties natively ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)).
+## Languages and default
 
-## Direction
+- **Arabic** is the default locale and first-load direction: `dir="rtl"`, `lang="ar"`.
+- **English** is a first-class second locale: `dir="ltr"`, `lang="en"`.
+- The language switch is available on the sign-in page and in the app shell on every route, including the dashboard home and map. The chosen language is stored (local storage preference) and persists across reloads and sign-in ([PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)).
+- Switching language updates `<html lang dir>` and re-renders all strings, server error messages (by message key), and number/date formats immediately, without requiring logout.
 
-- `<html>` gets `lang` and `dir` from the active locale (`rtl` for `ar`, `ltr`
-  for `en`).
-- Build with **logical properties only** in layout and spacing:
-  CSS `margin-inline`, `padding-inline`, `inset-inline`; Tailwind `ms-*`/`me-*`,
-  `ps-*`/`pe-*`, `start-*`/`end-*`, `text-start`/`text-end`, `rounded-s-*`/
-  `rounded-e-*`, `border-s`/`border-e`.
-- Never use physical `left`/`right`, `ml-*`/`mr-*`, or `text-left`/`text-right`
-  for layout.
+## Direction rules
 
-## What mirrors and what does not
+- Layout uses CSS logical properties (`margin-inline-start`, `padding-inline-end`, `inset-inline-start`, `border-inline-start`) so components work in both directions without duplicated CSS ([DS-018](README.md#ds-018)).
+- Page direction applies to all content, including data tokens, inputs, and the map container; no element hard-codes `dir="ltr"` ([DS-023](README.md#ds-023), [DS-031](README.md#ds-031)). The prototype's `dir="auto"` and `dir="ltr"` attributes are not adopted under [DS-040](README.md#ds-040): [DS-023](README.md#ds-023) and [DS-031](README.md#ds-031) direction rules win.
+- Directional icons (back arrow, chevrons, sign-in/out) mirror with `rtl:rotate-180`; direction-neutral icons do not.
+- Pagination previous/next follow reading order: “previous” is the start side of the active language.
+- If a token mixes scripts or punctuation (for example `AST-000123` or a date range), use Unicode bidi isolation (`<bdi>` or `unicode-bidi: isolate`) for that token only, never a forced page direction.
 
-| Mirrors in RTL | Does not mirror |
-|---|---|
-| Overall layout, sidebar side, drawer side, progress/step order | Map tiles and geographic content |
-| Directional icons: chevrons, arrows, back/forward, undo/redo | Logos, brand marks, status glyphs |
-| Text alignment and reading order | Photos and images (never flip people/places) |
-| Dropdown/popover alignment (to the start edge) | Numerals themselves (see below) |
+## Forms and data
 
-The [Page header](components.md#page-header) back control sits on the inline-start
-and its arrow mirrors in RTL ([DS-026](README.md#ds-026)); the scroll container
-itself is direction-neutral.
+- Account forms have no email field. Fields are full name, username, role, status, and password where applicable (create or separate reset). All text inputs follow page direction and are not forced LTR ([DS-023](README.md#ds-023), [DS-034](README.md#ds-034)).
+- Category forms show both Arabic and English names as separate required fields with individual character limits; both remain visible in both languages ([DS-035](README.md#ds-035)).
+- Asset numbers use Western digits and monospace font; they are read-only and never editable.
+- Asset names may contain Arabic, English, or mixed text; store and display the exact entered text, while search normalization handles Arabic variants without changing stored data ([PRD-022](../prds/PRD-022-asset-search-and-filtering.md)).
 
-## Arabic typography
+## Numbers, dates, and time
 
-- Use `font.family.arabic`; letter spacing stays `font.letterSpacing.normal`.
-- Use the Arabic line-height values in [tokens.md](tokens.md).
-- Do not uppercase Arabic; `uppercase` is Latin-only.
-- Avoid forcing bold sizes that clip Arabic ascenders/descenders; test 200% zoom.
+- Displayed numerals use Western digits (0–9) in both languages ([DS-020](README.md#ds-020)).
+- All dates are Gregorian `DD/MM/YYYY` in the Riyadh timezone (UTC+3): registration date, creation dates in lists, date-range filters ([PRD-042](../prds/PRD-042-date-display-and-timezone.md)).
+- Date range filter endpoints include both start and end dates; either boundary may be provided alone; filtering converts Riyadh-local calendar dates to UTC instants for comparison with stored timestamps.
+- Counts and KPI values use grouping separators appropriate to the active English/Arabic locale while keeping Western digits.
 
-## Numbers, dates, and identifiers
+## Localized strings and messages
 
-- **Numerals:** Western digits (`0–9`) by default, to match asset numbers and keep
-  numeric columns aligned.
-- **Asset numbers** (`AST-000123`) follow the page direction; never hard-code
-  `dir="ltr"` on them ([DS-031](README.md#ds-031)). Render them in
-  `font.family.mono` with tabular figures.
-- **Dates:** localized display per locale; store/format as ISO in the API. Show
-  dates in the user's locale; keep the numeric format unambiguous.
-- **Coordinates** (map, pin) are written `lat, lng` with a fixed decimal
-  separator; never localize the decimal point in a copyable value.
+- All visible strings, labels, validation messages, status names, empty states, toasts, and `aria-label` texts exist in both `ar` and `en` locale resources ([TDR-019](../tdrs/TDR-019-i18n-react-i18next.md)).
+- Asset status names: Good = بحالة جيدة, Needs maintenance = يحتاج إلى صيانة, Out of service = خارج الخدمة; English/other UI uses the localized name.
+- Backend errors return a machine-readable code plus localization keys/messages; the frontend renders the localized version and never shows raw stack traces.
+- Missing translation keys are treated as defects; tests cover both locales for key flows.
 
-## Bidirectional text
+## Arabic typography and search
 
-- All text, data, and map content follow the page direction set on `<html>`;
-  never force a direction on an element with `dir="ltr"`
-  ([DS-031](README.md#ds-031)).
-- **Editable inputs follow the page direction** ([DS-031](README.md#ds-031)):
-  do not force `dir="ltr"` on an input, including email fields, so the label,
-  placeholder, and typed text share the page's direction.
-- The map container inherits the page direction too; geographic content is not
-  mirrored by forcing the container LTR.
-- Placeholder and error text follow the field's direction, which is the page's
-  direction for editable inputs.
-
-## Text expansion
-
-- English strings are often longer/shorter than Arabic; never fix button widths
-  to the Arabic length. Let controls grow and truncate with tooltips only for
-  non-critical labels.
-- Test truncation for nav labels, table headers, and badges in both locales.
-
-## Do / Don't
-
-- **Do** switch direction at the document root, then rely on logical utilities.
-- **Do** let text, data, and map content inherit the page direction.
-- **Don't** hard-code `dir="ltr"` on any element ([DS-031](README.md#ds-031)).
-- **Don't** hard-code `left`/`right` or flip images/map tiles.
-- **Don't** assume Arabic is always shorter than English.
+- Arabic text uses `font.arabic` with the Arabic line-height tokens; never apply letter-spacing or uppercase transforms to Arabic.
+- Arabic and English text within one line wrap and align naturally; avoid mixing direction symbols inside strings; isolate data tokens where necessary.
+- Search supports Arabic spelling variants (alef and hamza forms, taa marbuta), diacritics (tashkeel), and tatweel through normalization on the backend; displayed and stored asset names are never normalized in place ([PRD-022](../prds/PRD-022-asset-search-and-filtering.md)).

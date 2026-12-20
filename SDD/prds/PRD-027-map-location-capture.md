@@ -1,34 +1,32 @@
 # PRD-027: Map location capture via pin
 
 - **Status:** Superseded by [PRD-033](PRD-033-map-location-capture.md)
-- **Date:** 2026-12-11
-- **Feature:** [FEAT-003](../features/FEAT-003-geo-map.md)
-- **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-028](PRD-028-nearby-asset-duplicate-warning.md), [PRD-033](PRD-033-map-location-capture.md)
+- **Date:** 2026-12-15
+- **Baseline:** v2 (the v1 decision is retained only for traceability)
+- **Feature:** [FEAT-002](../features/FEAT-002-asset-registry.md)
+- **Related:** [PRD-021](PRD-021-asset-location-requirement.md), [PRD-033](PRD-033-map-location-capture.md), [PRD-034](PRD-034-nearby-asset-duplicate-warning.md)
 
 ## Context
-An asset's location is required at registration. The way the System Admin sets that location determines how precise and easy registration is, and it must be consistent with the interactive map.
+The v1 baseline required the System Admin to set an asset's location with a map pin and excluded a device-GPS shortcut. The v2 business owner kept the pin as the primary method but allowed device GPS as an optional enhancement, so the v1 record no longer states the current decision.
 
 ## Options offered and your choice
 **Question:** How does the System Admin set an asset's location on the map?
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Pin on the map | Yes | Yes |
-| B | Device GPS current location |  |  |
-| C | Both GPS and pin |  |  |
-| D | Not decided yet |  |  |
+| A | Pin on the map | ✅ | ✅ |
+| B | Device GPS current location | | |
+| C | Both GPS and pin | | |
+| D | Not decided yet | | |
 
-**Outcome:** Approved: option A chosen.
+**Outcome:** Superseded: the v1 pin-only decision was replaced by [PRD-033](PRD-033-map-location-capture.md) on 2026-12-15.
 
 ## Decision
-The System Admin sets an asset's location by placing (and adjusting) a pin on the interactive map during registration. The coordinates of the pin become the asset's stored geographic location. A device-GPS button is not part of this version.
+Superseded. The v1 pin-only rule, including the exclusion of device GPS, no longer applies. The current decision is [PRD-033](PRD-033-map-location-capture.md): the pin is the primary capture method and device GPS is an optional enhancement.
 
 ## Consequences
-- Location capture uses the map indirectly required by [PRD-021](PRD-021-asset-location-requirement.md).
-- The captured pin position is what the duplicate-proximity check uses (see [PRD-028](PRD-028-nearby-asset-duplicate-warning.md)).
-- Location editing reuses the same pin-on-map interaction.
+- This record has no current behavior of its own; it preserves the v1 decision for traceability.
+- The current rules, including the Saudi Arabia boundary and the nearby-asset check, are in [PRD-021](PRD-021-asset-location-requirement.md), [PRD-033](PRD-033-map-location-capture.md), and [PRD-034](PRD-034-nearby-asset-duplicate-warning.md).
 
 ## Acceptance criteria
-- **Given** a System Admin registering an asset, **When** they place a pin on the map, **Then** that position is set as the asset's location.
-- **Given** a pin already placed, **When** the admin drags it to a new position before saving, **Then** the saved location is the final pin position.
-- **Given** a System Admin registering an asset, **When** no pin has been placed, **Then** the location is treated as missing and the save is rejected.
+None in this record. The current acceptance criteria are in [PRD-033](PRD-033-map-location-capture.md).

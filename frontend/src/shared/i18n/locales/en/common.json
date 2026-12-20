@@ -54,6 +54,85 @@
     "none": "No filters applied",
     "separator": ", "
   },
+  "status": {
+    "good": "Good",
+    "maintenance": "Needs maintenance",
+    "out": "Out of service",
+    "info": "Information",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "range": "Showing {{from}}–{{to}} of {{total}}",
+    "previous": "Previous page",
+    "next": "Next page",
+    "goToPage": "Go to page {{page}}",
+    "morePages": "More pages"
+  },
+  "states": {
+    "loading": "Loading",
+    "empty": "Nothing to show.",
+    "errorTitle": "Could not load data",
+    "errorMessage": "Something went wrong while loading the data.",
+    "retry": "Try again",
+    "clearFilters": "Clear filters"
+  },
+  "toast": {
+    "dismiss": "Dismiss notification",
+    "region": "Notifications"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "network": "The server could not be reached. Check your connection and try again.",
+    "http": "The server returned an unexpected response.",
+    "codes": {
+      "UNAUTHORIZED": "Your session has expired. Sign in again.",
+      "NOT_AUTHORIZED": "You do not have permission to perform this action.",
+      "FORBIDDEN": "You do not have permission to perform this action.",
+      "NOT_FOUND": "The requested item was not found.",
+      "VALIDATION_ERROR": "Some of the entered values are invalid.",
+      "VALIDATION_FAILED": "Some of the entered values are invalid.",
+      "TOO_MANY_REQUESTS": "Too many attempts. Wait a moment and try again.",
+      "INTERNAL_SERVER_ERROR": "The server encountered an error. Try again.",
+      "SERVER_ERROR": "The server encountered an error. Try again.",
+      "BAD_REQUEST": "The request could not be completed.",
+      "CONFLICT": "The change conflicts with existing data.",
+      "METHOD_NOT_ALLOWED": "This action is not allowed.",
+      "PAYLOAD_TOO_LARGE": "The uploaded file is too large.",
+      "UNSUPPORTED_MEDIA_TYPE": "The file type is not supported.",
+      "NETWORK_ERROR": "The server could not be reached. Check your connection and try again.",
+      "CSRF_ORIGIN_REJECTED": "The request was rejected for security reasons. Reload the page and try again.",
+      "INVALID_CREDENTIALS": "Invalid username or password.",
+      "PASSWORD_CHANGE_REQUIRED": "You must change your password before continuing.",
+      "PASSWORD_MISMATCH": "The new passwords do not match.",
+      "PASSWORD_REQUIRED": "A password is required.",
+      "PASSWORD_UNCHANGED": "Choose a password different from the current one.",
+      "DUPLICATE_EMAIL": "A user with this email already exists.",
+      "USER_NOT_FOUND": "The account no longer exists.",
+      "LAST_ADMIN": "At least one active System Admin is required.",
+      "USER_CREATED_ASSETS": "This user created assets and cannot be deleted.",
+      "CATEGORY_NAME_TAKEN": "A category with this name already exists.",
+      "CATEGORY_IN_USE": "This category is in use by assets and cannot be deleted.",
+      "CATEGORY_NOT_FOUND": "The category no longer exists.",
+      "ASSET_NOT_FOUND": "The asset no longer exists.",
+      "PHOTO_REQUIRED": "A photo is required.",
+      "INVALID_PHOTO_TYPE": "The photo must be a JPEG, PNG, or WebP image.",
+      "PHOTO_TOO_LARGE": "The photo must be 5 MiB or smaller.",
+      "INVALID_PHOTO_UPLOAD": "The photo could not be uploaded. Try again.",
+      "INVALID_PHOTO_PATH": "The photo path is not valid.",
+      "PHOTO_NOT_FOUND": "The asset photo was not found.",
+      "INVALID_CATEGORY": "The selected category no longer exists.",
+      "USERNAME_TAKEN": "This username is already in use."
+    },
+    "details": {
+      "REQUIRED": "This field is required.",
+      "INVALID": "This value is not valid.",
+      "LENGTH": "This value has an invalid length.",
+      "UNKNOWN_FIELD": "This field is not recognized.",
+      "USERNAME_LENGTH": "The username length is not valid."
+    }
+  },
   "users": {
     "title": "Users",
     "subtitle": "Create and manage account access.",
@@ -134,6 +213,13 @@
       "passwordReset": "Password reset.",
       "deleted": "User deleted."
     }
+  },
+  "datePicker": {
+    "placeholder": "Select date",
+    "clear": "Clear date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dialogLabel": "Choose a date"
   },
   "placeholder": {
     "title": "GeoWathiq",

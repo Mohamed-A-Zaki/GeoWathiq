@@ -53,9 +53,14 @@ project-root/
 - A big project is split into **epics** (`EPIC-NNN`, optional), **features** (`FEAT-NNN`), and **tasks** (`TASK-NNN`). Optionally it is mirrored to GitHub as issues and sub-issues (see "GitHub tracking"). Features Each feature has its own lifecycle (`Planned later -> Specifying -> Designing -> Planning -> Building -> Done`), and only the current feature's work is specified, designed, planned, and built in a session. Every PRD and task names its feature.
 - **No ad hoc changes.** Every code change is a task (Build, Fix, or Refactor); every spec change is a new decision. Bugs and issues are triaged first, then routed.
 - Parallel work uses separate threads in separate git worktrees on tasks with disjoint `Touches`; spec work is serialized.
-- Everything the process produces lives in `SDD/`. Application code never goes there; it goes at the project root.
+- Everything the process produces lives in `SDD/` (including `SDD/product-design/` and `SDD/engineering-plan/`). Application code never goes there; it goes at the project root.
+- **Product Design is independent** after Business Analysis approval: it keeps visual identity, design system, and healthy components, updates affected parts only, and delivers an interactive HTML prototype for visual review with its own recorded approval.
+- **Engineering may run in parallel with visual review:** TDRs, database, design system, architecture, and task planning may proceed while visual review is open; the engineering approval gates implementation and is never bypassed.
+- **Traceability and reuse:** preserve links to v1 and earlier work, classify affected parts as Reuse, Adjust, Remove, or New, and reuse healthy components instead of rebuilding.
+- **Measurement:** record actual time, tokens, cost, and rework separately for human, AI, tool, and total where possible.
+
 - Every reference to another record is a clickable relative link (`PRD-004`, `TDR-002`, `DB-006`, `DS-012`, `ARCH-003`, `TASK-005`), so one click reaches the target. Single-file specs carry an anchor per decision-log row.
-- Stop and confirm between steps: after every step the agent asks whether to continue to the next one, stop here, or show status.
+- **Stage approvals, not per-question approvals:** record written owner answers as decisions as they are given, and request one written approval per major stage/deliverable (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications). Stop and ask before moving from one major stage to the next, not for every question, record, or routine action.
 - Work can pause anywhere. The files are the state: a new session only needs the project folder and the word "continue". Saying "stop and save" mid-step saves the decisions made so far and records the questions not yet asked as `Not approved`.
 - The business does not have to be known all at once. The steps run on the PRDs that exist; areas not specified yet are listed as "Planned later", and new requirements are added later through the addition flow.
 - Everything stays in sync: when a record changes, everything that references it is found (impact analysis) and updated through its own skill, in step order. Nothing downstream is left pointing at a superseded decision.
@@ -222,6 +227,23 @@ project-root/
 **Tool:** `task-implementer`.
 
 ---
+
+
+## Product Design (independent stage after Business Analysis)
+
+**Inputs:** approved Business Analysis and PRDs, current design system, existing prototype/theme, TDR/PRD constraints.
+
+**Outputs:** `SDD/product-design/README.md` (impact analysis classifying affected parts as Reuse / Adjust / Remove / New, visual-review submission and approval record) and `SDD/product-design/prototype/geo-wathiq-v2-prototype.html` (interactive visual review prototype). The design-system package (`SDD/design-system/`) holds the evolved visual language and component specs as proposed decisions.
+
+**Gate:** visual review approved in writing by the business owner; pending records stay `Not approved`; implementation still waits for engineering approval.
+
+## Engineering Planning & Technical Specifications
+
+**Inputs:** approved PRDs, accepted Business Analysis, existing v1 specs and prototype.
+
+**Outputs:** `SDD/tdrs/`, `SDD/DATABASE.md`, `SDD/design-system/`, `SDD/ARCHITECTURE.md`, `SDD/engineering-plan/` (README, `PROJECT-TECHNICAL-SPEC.md`, four feature technical specs, `IMPACT-ANALYSIS.md`, `TEST-CONDITIONS.md`, `DELIVERY-AND-OPERATIONS.md`, `ESTIMATES.md`, `MEASUREMENT.md`), and `SDD/tasks/`.
+
+**Gate:** one written technical-owner approval for the Engineering Planning package; every technical decision is `Approved` or explicitly deferred/blocked; tasks are `Not approved` until their sources are approved and their own gate is met.
 
 ## After the steps
 

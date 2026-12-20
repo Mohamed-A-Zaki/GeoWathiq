@@ -1,49 +1,152 @@
 import {
+  BadRequestException,
   ConflictException,
+  HttpException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import {
-  ListCategoriesQueryDto,
-  type CategorySortField,
-} from './dto/list-categories-query.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
+import { ConfigService } from '@nestjs/config';
+import { DataSource, type EntityManager, type Repository } from 'typeorm';
+import { StructuredLogger } from '../../common/interceptors/structured-logger';
+import type { AppConfig } from '../../config/configuration';
+import type { CreateCategoryDto } from './dto/create-category.dto';
+import type { ListCategoriesQueryDto } from './dto/list-categories-query.dto';
+import type { UpdateCategoryDto } from './dto/update-category.dto';
 import { AssetCategory } from './entities/asset-category.entity';
 
-/** The category shape every categories response uses. */
+/** Category shape returned by every categories endpoint (PRD-015, PRD-016). */
 export interface CategoryResponse {
   id: string;
-  name: string;
+  nameAr: string;
+  nameEn: string;
   description: string | null;
-  createdAt: Date;
-  updatedAt: Date;
+  assetCount: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
-/** One page of categories with its total (PRD-036). */
-export interface CategoryListResponse {
-  items: CategoryResponse[];
-  total: number;
+export interface CategoryListMeta {
   page: number;
   pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
-/** Maps an allowed sort field to its safe category column (PRD-036). */
-const SORT_COLUMNS: Record<CategorySortField, 'name' | 'createdAt'> = {
-  name: 'name',
-  createdAt: 'createdAt',
-};
+export interface CategoryListResult {
+  items: CategoryResponse[];
+  meta: CategoryListMeta;
+}
 
-/** The PostgreSQL driver error fields the service maps to API errors. */
-interface PgError {
+export interface CategoryOptionsResult {
+  items: CategoryResponse[];
+}
+
+export interface CategoryMutationContext {
+  actorId: string;
+  actorRole?: string;
+  requestId: string;
+  route: string;
+  clientIp: string;
+  method: string;
+}
+
+const PAGE_SIZE = 10;
+const POSTGRES_UNIQUE_VIOLATION = '23505';
+const POSTGRES_FOREIGN_KEY_VIOLATION = '23503';
+const ARABIC_NAME_UNIQUE_INDEX = 'uix_asset_categories_name_ar';
+const ENGLISH_NAME_UNIQUE_INDEX = 'uix_asset_categories_name_en_lower';
+const CATEGORY_IN_USE_FK = 'fk_assets_category';
+
+function toCategoryResponse(
+  category: AssetCategory,
+  assetCount = 0,
+): CategoryResponse {
+  return {
+    id: category.id,
+    nameAr: category.nameAr,
+    nameEn: category.nameEn,
+    description: category.description,
+    assetCount,
+    createdAt: category.createdAt.toISOString(),
+    updatedAt: category.updatedAt.toISOString(),
+  };
+}
+
+function normalizeDescription(value: string | null): string | null {
+  if (value === null) {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length === 0 ? null : trimmed;
+}
+
+interface PostgresErrorShape {
   code?: string;
   constraint?: string;
 }
 
-const NAME_UNIQUE_INDEX = 'uix_asset_categories_name';
-const CATEGORY_FOREIGN_KEY = 'fk_assets_category';
+/** Reads PostgreSQL error details from a TypeORM driver error without leaks. */
+function postgresErrorShape(error: unknown): PostgresErrorShape {
+  if (error === null || typeof error !== 'object') {
+    return {};
+  }
+
+  const candidate = error as {
+    code?: unknown;
+    constraint?: unknown;
+    driverError?: unknown;
+  };
+  let driver: { code?: unknown; constraint?: unknown } | undefined;
+  if (
+    candidate.driverError !== null &&
+    typeof candidate.driverError === 'object'
+  ) {
+    driver = candidate.driverError;
+  }
+
+  const code =
+    typeof driver?.code === 'string'
+      ? driver.code
+      : typeof candidate.code === 'string'
+        ? candidate.code
+        : undefined;
+  const constraint =
+    typeof driver?.constraint === 'string'
+      ? driver.constraint
+      : typeof candidate.constraint === 'string'
+        ? candidate.constraint
+        : undefined;
+
+  return { code, constraint };
+}
+
+function categoryNameConflict(error: unknown): ConflictException | null {
+  const { code, constraint } = postgresErrorShape(error);
+  if (code !== POSTGRES_UNIQUE_VIOLATION) {
+    return null;
+  }
+  if (constraint === ARABIC_NAME_UNIQUE_INDEX) {
+    return new ConflictException({
+      code: 'CATEGORY_NAME_AR_TAKEN',
+      message: 'Arabic category name is already in use',
+    });
+  }
+  if (constraint === ENGLISH_NAME_UNIQUE_INDEX) {
+    return new ConflictException({
+      code: 'CATEGORY_NAME_EN_TAKEN',
+      message: 'English category name is already in use',
+    });
+  }
+  return null;
+}
+
+function isCategoryInUseError(error: unknown): boolean {
+  const { code, constraint } = postgresErrorShape(error);
+  return (
+    code === POSTGRES_FOREIGN_KEY_VIOLATION && constraint === CATEGORY_IN_USE_FK
+  );
+}
 
 function categoryNotFound(): NotFoundException {
   return new NotFoundException({
@@ -52,185 +155,335 @@ function categoryNotFound(): NotFoundException {
   });
 }
 
-function duplicateName(): ConflictException {
-  return new ConflictException({
-    code: 'CATEGORY_NAME_TAKEN',
-    message: 'A category with this name already exists',
-  });
-}
-
-function categoryInUse(name: string): ConflictException {
+function categoryInUse(): ConflictException {
   return new ConflictException({
     code: 'CATEGORY_IN_USE',
-    message: `Category "${name}" cannot be deleted because it still has assets`,
+    message:
+      'Category is in use by assets, including deleted assets, and cannot be deleted',
   });
 }
 
-function driverError(error: unknown): PgError | null {
-  if (typeof error !== 'object' || error === null) {
-    return null;
-  }
-
-  const candidate = error as { driverError?: unknown } & PgError;
-  const driver = candidate.driverError;
-
-  // TypeORM wraps driver failures in `QueryFailedError`, but duck typing also
-  // covers a raw pg error surfaced by a transaction or a different module copy.
-  if (typeof driver === 'object' && driver !== null) {
-    return driver;
-  }
-
-  return candidate;
-}
-
-function isViolation(
-  error: unknown,
-  codes: string | string[],
-  constraint: string,
-): boolean {
-  const driver = driverError(error);
-
-  if (!driver?.code || driver.constraint !== constraint) {
-    return false;
-  }
-
-  return Array.isArray(codes)
-    ? codes.includes(driver.code)
-    : driver.code === codes;
-}
-
-function toCategoryResponse(category: AssetCategory): CategoryResponse {
-  return {
-    id: category.id,
-    name: category.name,
-    description: category.description,
-    createdAt: category.createdAt,
-    updatedAt: category.updatedAt,
-  };
+function emptyUpdate(): BadRequestException {
+  return new BadRequestException({
+    code: 'VALIDATION_FAILED',
+    message: 'Validation failed',
+    details: [
+      {
+        field: 'body',
+        code: 'AT_LEAST_ONE_FIELD_REQUIRED',
+        message: 'At least one of nameAr, nameEn, or description is required',
+      },
+    ],
+  });
 }
 
 /**
- * Asset category data access and management (ARCH-011). The controller exposes
- * the admin-only create, edit, and delete plus the authenticated list from
- * PRD-015, PRD-016, and PRD-019.
+ * Category data-access boundary for the categories module (ARCH-011). Other
+ * modules consume these methods instead of importing the `AssetCategory`
+ * entity directly.
  */
 @Injectable()
 export class CategoriesService {
+  private readonly logger: StructuredLogger;
+
   constructor(
-    @InjectRepository(AssetCategory)
-    private readonly categories: Repository<AssetCategory>,
-  ) {}
-
-  /** Lists every category by name ascending for any authenticated user. */
-  async findAll(): Promise<CategoryResponse[]> {
-    const categories = await this.categories.find({
-      order: { name: 'ASC' },
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    configService: ConfigService,
+  ) {
+    const config = configService.getOrThrow<AppConfig>('app');
+    this.logger = new StructuredLogger({
+      logDir: config.logDir,
+      logLevel: config.logLevel,
+      logRetentionDays: config.logRetentionDays,
     });
+  }
 
-    return categories.map(toCategoryResponse);
+  private repository(): Repository<AssetCategory> {
+    return this.dataSource.getRepository(AssetCategory);
   }
 
   /**
-   * Returns one page of categories ordered by the requested safe field
-   * (PRD-036).
+   * Returns every category ordered deterministically by `created_at ASC,
+   * id ASC` for pickers, filters, and dashboard summaries (ARCH-032). When a
+   * transaction `manager` is provided, the read uses that transaction's
+   * snapshot.
    */
-  async findPage(query: ListCategoriesQueryDto): Promise<CategoryListResponse> {
-    const { page, pageSize, sort, order } = query;
-    const [categories, total] = await this.categories.findAndCount({
-      order: {
-        [SORT_COLUMNS[sort]]: order === 'asc' ? 'ASC' : 'DESC',
-      },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
+  async listAllCategories(
+    manager?: EntityManager,
+  ): Promise<CategoryResponse[]> {
+    const repository = manager
+      ? manager.getRepository(AssetCategory)
+      : this.repository();
+    const categories = await repository
+      .createQueryBuilder('category')
+      .orderBy('category.createdAt', 'ASC')
+      .addOrderBy('category.id', 'ASC')
+      .getMany();
+    const counts = await this.assetCountsByCategory(
+      categories.map((category) => category.id),
+      manager,
+    );
+    return categories.map((category) =>
+      toCategoryResponse(category, counts.get(category.id) ?? 0),
+    );
+  }
 
+  /**
+   * Counts every asset row per category, including soft-deleted assets, so the
+   * in-use indicator matches the deletion rule (PRD-019).
+   */
+  private async assetCountsByCategory(
+    categoryIds: string[],
+    manager?: EntityManager,
+  ): Promise<Map<string, number>> {
+    if (categoryIds.length === 0) {
+      return new Map();
+    }
+    const query = `SELECT "category_id" AS "categoryId", COUNT(*)::int AS "assetCount"
+       FROM "assets"
+       WHERE "category_id" = ANY($1::uuid[])
+       GROUP BY "category_id"`;
+    const rows: Array<{ categoryId: string; assetCount: number | string }> =
+      manager
+        ? await manager.query(query, [categoryIds])
+        : await this.dataSource.query(query, [categoryIds]);
+    return new Map(
+      rows.map((row) => [row.categoryId, Number(row.assetCount) || 0]),
+    );
+  }
+
+  private async assetCountForCategory(categoryId: string): Promise<number> {
+    const rows = await this.dataSource.query<
+      Array<{ assetCount: number | string }>
+    >(
+      `SELECT COUNT(*)::int AS "assetCount" FROM "assets" WHERE "category_id" = $1`,
+      [categoryId],
+    );
+    return Number(rows[0]?.assetCount) || 0;
+  }
+
+  /** Complete unpaginated category options for both authenticated roles. */
+  async listOptions(): Promise<CategoryOptionsResult> {
+    return { items: await this.listAllCategories() };
+  }
+
+  async listCategories(
+    query: ListCategoriesQueryDto,
+  ): Promise<CategoryListResult> {
+    const requestedPage = query.page ?? 1;
+    const sort = query.sort ?? 'created_at';
+    const order = query.order ?? 'desc';
+    const lang = query.lang ?? 'ar';
+    const repository = this.repository();
+    const total = await repository.count();
+    const totalPages = total === 0 ? 0 : Math.ceil(total / PAGE_SIZE);
+
+    if (total === 0) {
+      return {
+        items: [],
+        meta: { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 0 },
+      };
+    }
+
+    const page = Math.min(requestedPage, totalPages);
+    const direction: 'ASC' | 'DESC' = order === 'asc' ? 'ASC' : 'DESC';
+    const sortColumn =
+      sort === 'name'
+        ? lang === 'en'
+          ? 'category.nameEn'
+          : 'category.nameAr'
+        : 'category.createdAt';
+    const categories = await repository
+      .createQueryBuilder('category')
+      .orderBy(sortColumn, direction)
+      .addOrderBy('category.id', direction)
+      .skip((page - 1) * PAGE_SIZE)
+      .take(PAGE_SIZE)
+      .getMany();
+
+    const counts = await this.assetCountsByCategory(
+      categories.map((category) => category.id),
+    );
     return {
-      items: categories.map(toCategoryResponse),
-      total,
-      page,
-      pageSize,
+      items: categories.map((category) =>
+        toCategoryResponse(category, counts.get(category.id) ?? 0),
+      ),
+      meta: { page, pageSize: PAGE_SIZE, total, totalPages },
     };
   }
 
-  /**
-   * Creates a category with a trimmed unique name and optional description
-   * (PRD-016). A duplicate name is a 409 `CATEGORY_NAME_TAKEN` conflict,
-   * including the unique-index race case.
-   */
-  async create(dto: CreateCategoryDto): Promise<CategoryResponse> {
-    const category = this.categories.create({
-      name: dto.name,
-      description: dto.description ?? null,
+  async createCategory(
+    dto: CreateCategoryDto,
+    context: CategoryMutationContext,
+  ): Promise<CategoryResponse> {
+    const repository = this.repository();
+    const category = repository.create({
+      nameAr: dto.nameAr.trim(),
+      nameEn: dto.nameEn.trim(),
+      description:
+        dto.description === undefined
+          ? null
+          : normalizeDescription(dto.description),
     });
 
     try {
-      await this.categories.save(category);
+      const saved = await repository.save(category);
+      this.logger.securityEvent('category_created', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 201,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetCategoryId: saved.id,
+        action: 'create_category',
+        clientIp: context.clientIp,
+      });
+      return toCategoryResponse(saved);
     } catch (error) {
-      if (isViolation(error, '23505', NAME_UNIQUE_INDEX)) {
-        throw duplicateName();
+      const conflict = categoryNameConflict(error);
+      if (conflict) {
+        throw conflict;
       }
-
+      this.logWriteFailure('category_create_failed', context, error);
       throw error;
     }
-
-    return toCategoryResponse(category);
   }
 
-  /**
-   * Renames a category or edits its description (PRD-016). Renaming to an
-   * existing name is a 409 `CATEGORY_NAME_TAKEN` conflict; an unknown id is a
-   * 404 `CATEGORY_NOT_FOUND`.
-   */
-  async update(id: string, dto: UpdateCategoryDto): Promise<CategoryResponse> {
-    const category = await this.categories.findOne({ where: { id } });
-
-    if (!category) {
-      throw categoryNotFound();
+  async updateCategory(
+    id: string,
+    dto: UpdateCategoryDto,
+    context: CategoryMutationContext,
+  ): Promise<CategoryResponse> {
+    if (
+      dto.nameAr === undefined &&
+      dto.nameEn === undefined &&
+      dto.description === undefined
+    ) {
+      throw emptyUpdate();
     }
 
-    if (dto.name !== undefined) {
-      category.name = dto.name;
+    const fields: Partial<AssetCategory> = {};
+    if (dto.nameAr !== undefined) {
+      fields.nameAr = dto.nameAr.trim();
     }
-
+    if (dto.nameEn !== undefined) {
+      fields.nameEn = dto.nameEn.trim();
+    }
     if (dto.description !== undefined) {
-      category.description = dto.description;
+      fields.description = normalizeDescription(dto.description);
     }
+    fields.updatedAt = new Date();
 
     try {
-      await this.categories.save(category);
-    } catch (error) {
-      if (isViolation(error, '23505', NAME_UNIQUE_INDEX)) {
-        throw duplicateName();
+      const repository = this.repository();
+      const existing = await repository.findOne({ where: { id } });
+      if (!existing) {
+        throw categoryNotFound();
       }
 
+      const result = await repository.update({ id }, fields);
+      if (!result.affected) {
+        throw categoryNotFound();
+      }
+
+      const updated = await repository.findOne({ where: { id } });
+      if (!updated) {
+        throw categoryNotFound();
+      }
+
+      const changedFields = (
+        ['nameAr', 'nameEn', 'description'] as const
+      ).filter((field) => dto[field] !== undefined);
+
+      this.logger.securityEvent('category_updated', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 200,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetCategoryId: updated.id,
+        action: 'update_category',
+        changedFields,
+        clientIp: context.clientIp,
+      });
+
+      const assetCount = await this.assetCountForCategory(updated.id);
+      return toCategoryResponse(updated, assetCount);
+    } catch (error) {
+      const conflict = categoryNameConflict(error);
+      if (conflict) {
+        throw conflict;
+      }
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('category_update_failed', context, error, id);
+      }
       throw error;
     }
-
-    return toCategoryResponse(category);
   }
 
-  /**
-   * Permanently removes a category with no assets. The `assets.category_id`
-   * FK is `ON DELETE RESTRICT` (DB-010), so an in-use category is a 409
-   * `CATEGORY_IN_USE` conflict naming the category; an unknown id is a 404
-   * `CATEGORY_NOT_FOUND` (PRD-019).
-   */
-  async remove(id: string): Promise<void> {
-    const category = await this.categories.findOne({ where: { id } });
-
-    if (!category) {
-      throw categoryNotFound();
-    }
-
+  async deleteCategory(
+    id: string,
+    context: CategoryMutationContext,
+  ): Promise<void> {
     try {
-      await this.categories.delete({ id });
-    } catch (error) {
-      // PostgreSQL raises 23001 for ON DELETE RESTRICT and 23503 for NO ACTION.
-      if (isViolation(error, ['23503', '23001'], CATEGORY_FOREIGN_KEY)) {
-        throw categoryInUse(category.name);
+      const repository = this.repository();
+      const existing = await repository.findOne({ where: { id } });
+      if (!existing) {
+        throw categoryNotFound();
       }
 
+      const usage = await this.dataSource.query<Array<Record<string, unknown>>>(
+        `SELECT 1 AS "inUse" FROM "assets" WHERE "category_id" = $1 LIMIT 1`,
+        [id],
+      );
+      if (usage.length > 0) {
+        throw categoryInUse();
+      }
+
+      const result = await repository.delete({ id });
+      if (!result.affected) {
+        throw categoryNotFound();
+      }
+
+      this.logger.securityEvent('category_deleted', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 204,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetCategoryId: id,
+        action: 'delete_category',
+        clientIp: context.clientIp,
+      });
+    } catch (error) {
+      if (isCategoryInUseError(error)) {
+        throw categoryInUse();
+      }
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('category_delete_failed', context, error, id);
+      }
       throw error;
     }
+  }
+
+  private logWriteFailure(
+    event: string,
+    context: CategoryMutationContext,
+    error: unknown,
+    targetCategoryId?: string,
+  ): void {
+    const { code, constraint } = postgresErrorShape(error);
+    this.logger.log('error', event, {
+      requestId: context.requestId,
+      method: context.method,
+      route: context.route,
+      actorId: context.actorId,
+      ...(targetCategoryId ? { targetCategoryId } : {}),
+      ...(code ? { databaseErrorCode: code } : {}),
+      ...(constraint ? { constraint } : {}),
+    });
   }
 }

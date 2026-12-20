@@ -1,34 +1,42 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform, type TransformFnParams } from 'class-transformer';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ValidateIf } from 'class-validator';
+import {
+  IsValidCategoryDescription,
+  IsValidCategoryNameAr,
+  IsValidCategoryNameEn,
+} from '../../../common/validation';
 
-/** Trims surrounding whitespace from the category name before validation. */
-function trimString({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.trim() : value;
-}
-
-/** Trims the description and stores a blank one as `null` (PRD-016). */
-function trimToNull({ value }: TransformFnParams): unknown {
-  if (typeof value !== 'string') {
-    return value;
-  }
-
-  const trimmed = value.trim();
-
-  return trimmed.length === 0 ? null : trimmed;
-}
-
+/**
+ * Category edit payload (PRD-016, TDR-022). At least one of `nameAr`,
+ * `nameEn`, or `description` must be provided; `description: null` clears the
+ * description while omitted properties remain unchanged.
+ */
 export class UpdateCategoryDto {
-  @ApiPropertyOptional({ example: 'Street lighting poles' })
-  @IsOptional()
-  @Transform(trimString)
-  @IsString()
-  @IsNotEmpty()
-  name?: string;
+  @ApiPropertyOptional({
+    example: 'أعمدة الإنارة',
+    description: 'Arabic name (trimmed, 1-100 code points, unique)',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsValidCategoryNameAr()
+  nameAr?: string;
 
-  @ApiPropertyOptional({ example: 'Street lighting columns' })
-  @IsOptional()
-  @Transform(trimToNull)
-  @IsString()
+  @ApiPropertyOptional({
+    example: 'Light poles',
+    description:
+      'English name (trimmed, 1-100 code points, unique case-insensitively)',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsValidCategoryNameEn()
+  nameEn?: string;
+
+  @ApiPropertyOptional({
+    example: 'Lighting poles across the city',
+    description:
+      'Optional description (trimmed, at most 500 code points; null, empty, or whitespace clears it)',
+    maxLength: 500,
+    nullable: true,
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsValidCategoryDescription()
   description?: string | null;
 }

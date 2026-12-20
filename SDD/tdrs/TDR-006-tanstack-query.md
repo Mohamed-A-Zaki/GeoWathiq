@@ -1,38 +1,49 @@
-# TDR-006: Server state and data fetching with TanStack Query
+# TDR-006: Server state with TanStack Query
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-022](../prds/PRD-022-asset-search-and-filtering.md), [PRD-029](../prds/PRD-029-dashboard-indicators.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-022](../prds/PRD-022-asset-search-and-filtering.md), [PRD-024](../prds/PRD-024-map-assets-by-status.md), [PRD-029](../prds/PRD-029-dashboard-indicators.md), [PRD-036](../prds/PRD-036-registry-list-pagination-and-sorting.md)
 
 ## Context
-The app fetches and mutates server data (assets, categories, dashboard counts) over a REST API ([TDR-012](TDR-012-rest-api-openapi.md)). Caching, refetching, and keeping lists/map/dashboard in sync after mutations must be handled consistently.
+Assets, categories, accounts, map data, and dashboard counts are server state shared across screens. Search, filters, pagination, and mutations need caching, loading/error states, and cache invalidation.
 
 ## Options offered and your choice
-Provided by the user; no options were offered.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | TanStack Query for queries, mutations, and cache invalidation | ✅ | ✅ |
+| B | Manual fetch calls with local component state |  | |
+| C | A global client store for all API responses |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-Server data is fetched and cached with TanStack Query. Queries fetch assets, categories, and dashboard data; mutations invalidate the affected query keys so lists, the map, and indicators refresh after changes.
+Approved: Keep TanStack Query as the server-state layer, with query keys per feature and explicit invalidation after create, edit, status, photo, soft delete, account, category, and password-reset mutations. The dashboard, list, map, and account/category lists reuse query caches where appropriate.
 
 ## Options considered
-### Option A: TanStack Query (chosen)
-- Pros: built-in caching, background refetch, mutation/invalidation, loading and error states; clear separation from client state.
-- Cons: one more concept to learn; requires careful query-key design.
-### Option B: SWR
-- Pros: small and simple.
-- Cons: fewer built-in patterns for complex mutations and invalidation.
-- Why not: TanStack Query covers the mutation/invalidation needs more completely.
-### Option C: Redux Toolkit Query
-- Pros: integrates with Redux.
-- Cons: ties data fetching to Redux, which we are not adopting (see [TDR-005](TDR-005-zustand.md)).
-- Why not: conflicts with the Zustand choice.
+### Option A: TanStack Query for queries, mutations, and cache invalidation (recommended)
+- Pros: Built-in caching, retries, deduplication, and loading/error states; reuses v1 hooks.
+- Cons: Query key conventions must stay disciplined.
+### Option B: Manual fetch calls with local component state
+- Pros: No abstraction.
+- Cons: Duplicated loading/error code and inconsistent refresh after mutations.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: A global client store for all API responses
+- Pros: Single store.
+- Cons: Reinvents asynchronous server state and risks stale UI data.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: predictable data freshness and cache invalidation across list, map, and dashboard.
-- Negative / trade-offs we accept: query-key discipline and some learning curve.
-- Follow-ups: query-key conventions documented in `SDD/ARCHITECTURE.md`.
+Positive: consistent data freshness and fewer duplicated requests. Negative: query invalidation must be kept correct. Follow-ups: mutation invalidation tests.
 
 ## Verification
-After creating/editing/deleting an asset (see [PRD-018](../prds/PRD-018-asset-deletion.md)), the asset list, map, and dashboard queries refetch and show updated data.
+Mutations refresh affected list, map, and dashboard queries; loading and error states display correctly; no stale data remains after save or delete.
 
 ## Revisit when
-Data-fetching needs (real-time updates, offline) outgrow query caching.
+Revisit if a WebSocket/real-time requirement changes server data delivery.
+
+## v1 traceability
+v1 TDR-006; Reuse.

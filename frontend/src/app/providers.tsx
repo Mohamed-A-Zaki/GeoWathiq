@@ -5,6 +5,7 @@ import { Direction } from 'radix-ui'
 import { i18n, normalizeLanguage } from '../shared/i18n'
 import { queryClient } from '../shared/lib/query/query-client'
 import { Toaster } from '../shared/ui/sonner'
+import { TOOLTIP_DELAY_DURATION, TooltipProvider } from '../shared/ui/tooltip'
 
 interface AppProvidersProps {
   children: ReactNode
@@ -27,13 +28,29 @@ function AppDirection({ children }: { children: ReactNode }) {
   )
 }
 
+function AppToaster() {
+  const { t, i18n: activeI18n } = useTranslation('common')
+  const dir = normalizeLanguage(activeI18n.language) === 'ar' ? 'rtl' : 'ltr'
+
+  return (
+    <Toaster
+      dir={dir}
+      position={dir === 'rtl' ? 'bottom-left' : 'bottom-right'}
+      closeButtonAriaLabel={t('toast.dismiss')}
+      containerAriaLabel={t('toast.region')}
+    />
+  )
+}
+
 export function AppProviders({ children }: AppProvidersProps) {
   return (
     <I18nextProvider i18n={i18n}>
       <AppDirection>
         <QueryClientProvider client={queryClient}>
-          {children}
-          <Toaster />
+          <TooltipProvider delayDuration={TOOLTIP_DELAY_DURATION}>
+            {children}
+            <AppToaster />
+          </TooltipProvider>
         </QueryClientProvider>
       </AppDirection>
     </I18nextProvider>

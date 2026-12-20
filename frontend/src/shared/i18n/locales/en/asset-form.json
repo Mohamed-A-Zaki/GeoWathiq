@@ -1,0 +1,88 @@
+{
+  "title": {
+    "create": "Add new asset",
+    "edit": "Edit asset"
+  },
+  "subtitle": "Fields marked * are required. Automatic fields cannot be edited.",
+  "back": "Back",
+  "loading": "Loading asset",
+  "loadError": {
+    "title": "Could not load the asset",
+    "message": "Something went wrong while loading the asset.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Asset not found",
+    "message": "The asset no longer exists."
+  },
+  "sections": {
+    "basic": "Basic information",
+    "location": "Location on the map",
+    "media": "Photo and notes",
+    "proximity": "Proximity warning"
+  },
+  "fields": {
+    "assetNumber": "Asset number",
+    "assetNumberHint": "Generated automatically and read-only",
+    "registrationDate": "Registration date",
+    "registrationDateHint": "Automatic, Gregorian date in Riyadh time",
+    "name": "Asset name",
+    "nameHint": "Required, up to 100 characters",
+    "category": "Category",
+    "categoryPlaceholder": "Select a category",
+    "categoryLoading": "Loading categories…",
+    "status": "Status",
+    "statusHint": "Defaults to Good and can be changed before saving",
+    "photo": "Asset photo (optional)",
+    "photoHint": "One JPG or PNG file, max 5 MB",
+    "notes": "Notes (optional)",
+    "notesHint": "Up to 1,000 characters"
+  },
+  "photo": {
+    "choose": "Choose photo",
+    "replace": "Replace photo",
+    "remove": "Remove photo",
+    "saved": "Saved photo",
+    "previewAlt": "Asset photo preview",
+    "dropHint": "Drop a JPG or PNG photo here or choose a file"
+  },
+  "actions": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "backToAssets": "Back to assets"
+  },
+  "confirm": {
+    "discardTitle": "Discard unsaved changes?",
+    "discardBody": "The values you entered in this form will be lost. This cannot be undone.",
+    "discardConfirm": "Discard changes",
+    "keepEditing": "Keep editing",
+    "close": "Close"
+  },
+  "format": {
+    "nameCounter": "{{count}}/100",
+    "notesCounter": "{{count}}/1000"
+  },
+  "registrationDateInfo": "Automatic, Gregorian date in Riyadh time · Generated automatically and read-only",
+  "errors": {
+    "nameRequired": "Asset name is required (up to 100 characters)",
+    "nameLength": "Asset name must be 100 characters or fewer",
+    "categoryRequired": "Category is required",
+    "categoryInvalid": "The selected category no longer exists.",
+    "categoriesLoad": "Could not load the categories.",
+    "statusInvalid": "The asset status is invalid.",
+    "locationRequired": "Set a location inside Saudi Arabia",
+    "locationOutsideKsa": "Set a location inside Saudi Arabia",
+    "notesLength": "Notes must be 1,000 characters or fewer",
+    "photoRequired": "A photo is required.",
+    "photoTooLarge": "Photo exceeds 5 MB",
+    "photoTypeInvalid": "File must be JPG or PNG",
+    "photoCountInvalid": "Only one photo can be uploaded.",
+    "generic": "Something went wrong. Try again."
+  },
+  "toast": {
+    "created": "Asset saved successfully",
+    "updated": "Asset saved successfully"
+  }
+}

@@ -1,38 +1,49 @@
-# TDR-004: UI components from shadcn/ui
+# TDR-004: UI components from shadcn/ui with Radix primitives
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [TDR-003](TDR-003-tailwind-v4.md)
 
 ## Context
-The app needs accessible, themable components (forms, dialogs, tables, menus) that match a custom design identity and support RTL. The user chose shadcn/ui.
+The design system specifies accessible inputs, dialogs, tables, dropdowns, badges, toasts, and a dashboard surface. The v1 frontend already uses shadcn/ui components built on Radix primitives and Tailwind.
 
 ## Options offered and your choice
-Provided by the user; no options were offered.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Keep shadcn/ui components on Radix primitives, themed by semantic tokens | ✅ | ✅ |
+| B | Replace with a full third-party component kit such as MUI |  | |
+| C | Build all controls from scratch |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-The UI uses shadcn/ui components: accessible React components copied into the project (built on Radix UI primitives and styled with Tailwind), then themed with the project's tokens. Components are owned in the repository and customized as needed.
+Approved: Keep shadcn/ui as the component library, with Radix primitives for accessibility behavior, themed through the semantic tokens and extended with feature-specific compositions. Shared primitives live in `frontend/src/shared/ui/` and composed shared components in `frontend/src/shared/components/`.
 
 ## Options considered
-### Option A: shadcn/ui (chosen)
-- Pros: accessible Radix primitives, full design control, Tailwind-native theming, components live in the repo (no library lock-in).
-- Cons: components are copied in and must be maintained/updated by the team; not a single versioned dependency.
-### Option B: MUI (Material UI)
-- Pros: large component set, mature.
-- Cons: strong Material styling that fights the custom government identity; heavier theming for RTL.
-- Why not: less control over the specified visual language.
-### Option C: Ant Design
-- Pros: rich enterprise components.
-- Cons: opinionated look, RTL support requires configuration, diverges from Tailwind approach.
-- Why not: theming to the design identity is harder.
+### Option A: Keep shadcn/ui components on Radix primitives, themed by semantic tokens (recommended)
+- Pros: Accessible primitives, full token control, healthy v1 component base, no lock-in to a heavy kit.
+- Cons: Components are owned in-repo and must be maintained.
+### Option B: Replace with a full third-party component kit such as MUI
+- Pros: Large ready component set.
+- Cons: Conflicts with the established visual identity and tokens; rewrites healthy UI.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Build all controls from scratch
+- Pros: No UI library dependency.
+- Cons: High accessibility and behavior cost; duplicates working v1 components.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: accessible defaults with a bespoke look; consistent with Tailwind tokens.
-- Negative / trade-offs we accept: the team owns maintenance of copied components.
-- Follow-ups: component inventory and specs live in `SDD/design-system/components.md`.
+Positive: reuse and accessibility consistency. Negative: component maintenance remains in the project. Follow-ups: shared primitives and design-system conformance tests.
 
 ## Verification
-Key shadcn/ui components (form controls, dialog, table) render correctly in both RTL and LTR with token colors, and pass an accessibility smoke check (keyboard + labels).
+Required components exist in the shared library and pass keyboard, focus, RTL, and contrast checks from the design system.
 
 ## Revisit when
-Maintaining copied components becomes costly, or a component family is missing and a library is clearly better.
+Revisit if shadcn/ui or Radix no longer supports a required browser or accessibility need.
+
+## v1 traceability
+v1 TDR-004; Reuse.

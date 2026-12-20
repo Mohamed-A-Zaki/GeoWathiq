@@ -20,10 +20,17 @@
   },
   "marker": {
     "title": "{{number}} — {{name}}",
-    "selected": "{{number}} — {{name}} selected."
+    "selected": "{{number}} — {{name}} selected.",
+    "label": "{{number}} — {{name}} — {{status}}",
+    "clusterLabel": "Assets in this area: {{count}}"
   },
   "legend": {
-    "title": "Status legend"
+    "title": "Status legend",
+    "statuses": {
+      "good": "Good",
+      "needsMaintenance": "Needs maintenance",
+      "outOfService": "Out of service"
+    }
   },
   "details": {
     "title": "Asset details",

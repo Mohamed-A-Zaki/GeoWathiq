@@ -1,201 +1,157 @@
-import 'leaflet/dist/leaflet.css'
-import { useEffect, useState, type ReactNode } from 'react'
+import { Component, type ReactNode } from 'react'
+import { Funnel, Loader2, RefreshCw, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  AttributionControl,
-  MapContainer,
-  TileLayer,
-  useMap,
-  ZoomControl,
-} from 'react-leaflet'
 import type { AssetMapPoint } from '@/features/assets'
-import { getCurrentLanguage } from '@/shared/i18n'
-import { cn } from '@/shared/lib/cn'
+import { Alert, AlertDescription, AlertTitle } from '@/shared/ui/alert'
 import { Button } from '@/shared/ui/button'
-import { AssetMarkers } from './AssetMarkers'
+import { MapCanvas } from './MapCanvas'
 
-const RIYADH_CENTER: [number, number] = [24.7136, 46.6753]
-const CITY_ZOOM = 11
-const OSM_TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-const OSM_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+interface MapErrorBoundaryProps {
+  fallback: ReactNode
+  children: ReactNode
+}
 
-type TileStatus = 'loading' | 'ready' | 'error'
-
-interface MapAccessibilityProps {
-  describedBy: string
-  label: string
+interface MapErrorBoundaryState {
+  failed: boolean
 }
 
 /**
- * Makes the Leaflet container keyboard-focusable and announced. The container
- * follows the page direction and does not force geographic content LTR
- * (DS-016, DS-018, DS-031).
+ * Contains map configuration failures (for example a missing tile URL) so the
+ * page can show a localized message instead of crashing inside the shell.
  */
-function MapAccessibility({ describedBy, label }: MapAccessibilityProps) {
-  const map = useMap()
+class MapErrorBoundary extends Component<
+  MapErrorBoundaryProps,
+  MapErrorBoundaryState
+> {
+  state: MapErrorBoundaryState = { failed: false }
 
-  useEffect(() => {
-    const container = map.getContainer()
-    container.setAttribute('role', 'application')
-    container.setAttribute('aria-label', label)
-    container.setAttribute('aria-describedby', describedBy)
-    container.setAttribute('tabindex', '0')
-  }, [describedBy, label, map])
+  static getDerivedStateFromError(): MapErrorBoundaryState {
+    return { failed: true }
+  }
 
-  return null
-}
-
-interface MapMessageProps {
-  children: ReactNode
-  interactive?: boolean
-}
-
-/** Non-blocking map-level notice that keeps the tile layer usable. */
-function MapMessage({ children, interactive = false }: MapMessageProps) {
-  return (
-    <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4">
-      <div
-        className={cn(
-          'max-w-sm rounded-[var(--radius-sm)] border border-[var(--color-border-default)] bg-[var(--color-surface-raised)] px-4 py-3 text-center text-sm text-[var(--color-text-secondary)] shadow-[var(--shadow-md)]',
-          interactive && 'pointer-events-auto',
-        )}
-      >
-        {children}
-      </div>
-    </div>
-  )
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children
+  }
 }
 
 export interface MapViewProps {
-  /** Id of the status legend the map is described by. */
-  describedBy: string
-  assets: AssetMapPoint[]
-  assetsLoading: boolean
-  assetsError: boolean
-  onRetryAssets: () => void
+  assets: readonly AssetMapPoint[]
+  selectedAssetId: string | null
+  onSelect: (assetId: string) => void
+  isLoading: boolean
+  isError: boolean
+  onRetry: () => void
   hasActiveFilters: boolean
   onClearFilters: () => void
-  selectedAssetId: string | null
-  onSelectAsset: (asset: AssetMapPoint) => void
 }
 
 /**
- * Read-only Leaflet + OpenStreetMap viewport for the map page (TDR-015,
- * PRD-024, PRD-026). It renders the clustered status markers for the filtered
- * feed and keeps the tile layer usable when the filters match nothing.
+ * Map page canvas card (TASK-019 How steps 4-6, DS-040): the reusable read-only
+ * `MapCanvas` with its always-visible legend, the asset count badge, and
+ * loading, empty-filter, and retryable error overlays that keep the map and
+ * its controls usable.
  */
 export function MapView({
-  describedBy,
   assets,
-  assetsLoading,
-  assetsError,
-  onRetryAssets,
+  selectedAssetId,
+  onSelect,
+  isLoading,
+  isError,
+  onRetry,
   hasActiveFilters,
   onClearFilters,
-  selectedAssetId,
-  onSelectAsset,
 }: MapViewProps) {
-  const { t } = useTranslation('map')
-  const isRtl = getCurrentLanguage() === 'ar'
-  const [tileStatus, setTileStatus] = useState<TileStatus>('loading')
-
-  // Logical positions: zoom on the inline-start side and the attribution on
-  // the inline-end side (DS-016, DS-018).
-  const zoomPosition = isRtl ? 'topright' : 'topleft'
-  const attributionPosition = isRtl ? 'bottomleft' : 'bottomright'
+  const { t } = useTranslation('map-page')
 
   return (
-    <>
-      <MapContainer
-        center={RIYADH_CENTER}
-        zoom={CITY_ZOOM}
-        zoomControl={false}
-        attributionControl={false}
-        scrollWheelZoom
-        className="isolate h-full w-full bg-[var(--color-surface-muted)]"
-      >
-        <TileLayer
-          attribution={OSM_ATTRIBUTION}
-          url={OSM_TILE_URL}
-          eventHandlers={{
-            loading: () => setTileStatus('loading'),
-            load: () =>
-              setTileStatus((current) =>
-                current === 'error' ? 'error' : 'ready',
-              ),
-            tileerror: () => setTileStatus('error'),
-          }}
-        />
-        <ZoomControl position={zoomPosition} />
-        <AttributionControl position={attributionPosition} />
-        {assets.length > 0 ? (
-          <AssetMarkers
+    <div className="map-card relative min-h-[540px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[#EAF0F3] max-[980px]:min-h-[400px]">
+      <div className="map-view absolute inset-0">
+        <MapErrorBoundary
+          fallback={
+            <div
+              role="alert"
+              className="grid h-full min-h-[320px] place-items-center p-4 text-center text-sm text-[var(--color-status-out-fg)]"
+            >
+              {t('mapConfigError')}
+            </div>
+          }
+        >
+          <MapCanvas
             assets={assets}
+            onSelect={onSelect}
             selectedAssetId={selectedAssetId}
-            onSelectAsset={onSelectAsset}
           />
-        ) : null}
-        <MapAccessibility describedBy={describedBy} label={t('mapLabel')} />
-      </MapContainer>
+        </MapErrorBoundary>
+      </div>
 
-      {assetsError ? (
-        <MapMessage interactive>
-          <p role="alert">{t('assets.error')}</p>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            className="mt-3"
-            onClick={onRetryAssets}
-          >
-            {t('assets.retry')}
-          </Button>
-        </MapMessage>
-      ) : assetsLoading ? (
-        <MapMessage>
-          <p role="status">{t('assets.loading')}</p>
-        </MapMessage>
-      ) : assets.length === 0 ? (
-        <MapMessage interactive={hasActiveFilters}>
-          {hasActiveFilters ? (
-            <>
-              <p role="status">{t('filters.empty')}</p>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                className="mt-3"
-                onClick={onClearFilters}
-              >
-                {t('filters.clearFilters')}
-              </Button>
-            </>
-          ) : (
-            <p role="status">{t('assets.empty')}</p>
-          )}
-        </MapMessage>
+      {!isLoading && !isError ? (
+        <span className="map-overlay-count pointer-events-none absolute end-2.5 top-2.5 z-[5] inline-flex items-center rounded-full border border-[var(--color-border-default)] bg-[var(--color-surface-default)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-text-secondary)] shadow-[var(--shadow-sm)]">
+          {t('results', { count: assets.length })}
+        </span>
       ) : null}
 
-      {tileStatus !== 'ready' ? (
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center p-2">
-          {tileStatus === 'error' ? (
-            <p
-              role="alert"
-              className="max-w-md rounded-[var(--radius-sm)] border border-[var(--color-status-maintenance-fg)] bg-[var(--color-status-maintenance-bg)] px-3 py-2 text-sm text-[var(--color-status-maintenance-fg)] shadow-[var(--shadow-sm)]"
-            >
-              {t('tiles.error')}
-            </p>
-          ) : (
-            <p
-              role="status"
-              className="rounded-[var(--radius-sm)] border bg-[var(--color-surface-default)] px-3 py-1.5 text-sm text-[var(--color-text-secondary)] shadow-[var(--shadow-sm)]"
-            >
-              {t('tiles.loading')}
-            </p>
-          )}
+      {isLoading ? (
+        <div className="pointer-events-none absolute inset-0 z-[4] grid place-items-center p-4">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] px-4 py-3 text-sm text-[var(--color-text-secondary)] shadow-[var(--shadow-md)]"
+          >
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            <span>{t('loading')}</span>
+          </div>
         </div>
       ) : null}
-    </>
+
+      {isError ? (
+        <div className="absolute inset-0 z-[4] grid place-items-center p-4">
+          <div className="w-full max-w-sm rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-4 shadow-[var(--shadow-lg)]">
+            <Alert variant="error" className="border-0 bg-transparent p-0">
+              <AlertTitle>{t('loadErrorTitle')}</AlertTitle>
+              <AlertDescription>{t('loadErrorMessage')}</AlertDescription>
+            </Alert>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              className="mt-3"
+              onClick={onRetry}
+            >
+              <RefreshCw className="size-4" aria-hidden="true" />
+              <span>{t('retry')}</span>
+            </Button>
+          </div>
+        </div>
+      ) : null}
+
+      {!isLoading && !isError && assets.length === 0 ? (
+        <div className="pointer-events-none absolute inset-0 z-[2] grid place-items-center p-4">
+          <div
+            role="status"
+            className="map-empty-overlay pointer-events-auto w-full max-w-[300px] rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-4 text-center shadow-[var(--shadow-lg)]"
+          >
+            <span className="empty-icon mx-auto mb-2 grid size-10 place-items-center rounded-full bg-[var(--color-surface-muted)] text-[var(--color-text-muted)]">
+              <Funnel className="size-5" aria-hidden="true" />
+            </span>
+            <strong className="block text-sm font-semibold">
+              {t('emptyTitle')}
+            </strong>
+            <p className="mt-1 mb-2.5 text-[11.5px] leading-[1.5] text-[var(--color-text-muted)]">
+              {t('emptyBody')}
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={onClearFilters}
+              data-has-active-filters={hasActiveFilters ? 'true' : 'false'}
+            >
+              <X className="size-4" aria-hidden="true" />
+              <span>{t('clearFilters')}</span>
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
   )
 }

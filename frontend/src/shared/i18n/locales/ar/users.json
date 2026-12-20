@@ -1,0 +1,107 @@
+{
+  "title": "الحسابات",
+  "subtitle": "إنشاء حسابات النظام وإدارة الوصول إليها.",
+  "add": "إضافة حساب",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "empty": "لا توجد حسابات بعد. أضف أول حساب للبدء.",
+  "errorTitle": "تعذّر تحميل الحسابات",
+  "errorMessage": "حدث خطأ أثناء تحميل الحسابات.",
+  "range": "عرض {{from}}–{{to}} من {{total}}",
+  "info": {
+    "neverLogged": "بيانات الحساب لا تشمل البريد الإلكتروني",
+    "editNoPassword": "تعديل بيانات الحساب لا يتطلب تغيير كلمة المرور ولا يعرض حقل كلمة المرور."
+  },
+  "selfBadge": "حسابك",
+  "columns": {
+    "name": "الاسم الكامل",
+    "username": "اسم المستخدم",
+    "role": "الدور",
+    "status": "الحالة",
+    "createdAt": "تاريخ الإنشاء",
+    "actions": "الإجراءات"
+  },
+  "sort": {
+    "label": "ترتيب حسب {{column}}"
+  },
+  "pagination": {
+    "label": "صفحات قائمة الحسابات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "goToPage": "الانتقال إلى الصفحة {{page}}"
+  },
+  "actions": {
+    "edit": "تعديل",
+    "resetPassword": "إعادة تعيين كلمة المرور",
+    "editNamed": "تعديل {{name}}",
+    "resetPasswordNamed": "إعادة تعيين كلمة المرور لـ {{name}}",
+    "disableNamed": "تعطيل {{name}}",
+    "enableNamed": "تفعيل {{name}}"
+  },
+  "alerts": {
+    "editNoPassword": "تعديل بيانات الحساب لا يتطلب تغيير كلمة المرور ولا يعرض حقل كلمة المرور.",
+    "selfWarning": "لا يمكنك تعطيل حسابك أو تغيير دورك.",
+    "resetNote": "إجراء منفصل عن تعديل بيانات الحساب. تُحفظ كلمة المرور الجديدة كتجزئة Argon2id ولا تُعرض مرة أخرى.",
+    "cannotSelfDisable": "لا يمكنك تعطيل حسابك أو تغيير دورك."
+  },
+  "fields": {
+    "name": "الاسم الكامل",
+    "namePlaceholder": "مثال: مفتش ميداني",
+    "nameHint": "1–100 حرف",
+    "username": "اسم المستخدم",
+    "usernamePlaceholder": "مثال: field.inspector",
+    "usernameHint": "3–50 حرفاً: A-Z a-z 0-9 . _ -",
+    "role": "الدور",
+    "rolePlaceholder": "اختر الدور",
+    "status": "الحالة",
+    "statusPlaceholder": "اختر الحالة",
+    "password": "كلمة المرور الأولية",
+    "passwordPlaceholder": "أدخل كلمة المرور الأولية",
+    "passwordHint": "8–128 حرفاً، حساسة لحالة الأحرف",
+    "newPassword": "كلمة المرور الجديدة",
+    "newPasswordPlaceholder": "أدخل كلمة المرور الجديدة",
+    "newPasswordHint": "8–128 حرفاً، حساسة لحالة الأحرف",
+    "confirmPassword": "تأكيد كلمة المرور",
+    "confirmPasswordPlaceholder": "أعد إدخال كلمة المرور الجديدة",
+    "selfRoleHint": "لا يمكنك تغيير دورك بنفسك.",
+    "selfStatusHint": "لا يمكنك تعطيل حسابك بنفسك."
+  },
+  "create": {
+    "title": "إضافة حساب",
+    "description": "أنشئ حسابًا بكلمة مرور أولية وشاركها بشكل آمن.",
+    "activeByDefault": "تُنشأ الحسابات جديدة بحالة نشطة افتراضيًا.",
+    "submit": "إنشاء حساب"
+  },
+  "edit": {
+    "title": "تعديل الحساب",
+    "description": "حدّث بيانات هذا الحساب أو دوره أو حالته. استخدم إعادة تعيين كلمة المرور لتغيير كلمة المرور.",
+    "submit": "حفظ التغييرات"
+  },
+  "reset": {
+    "title": "إعادة تعيين كلمة المرور",
+    "description": "عيّن كلمة مرور جديدة لـ {{name}}. لا يغيّر هذا بيانات الحساب.",
+    "context": "{{name}} · {{username}}",
+    "submit": "إعادة التعيين"
+  },
+  "statusConfirm": {
+    "disableTitle": "تعطيل الحساب؟",
+    "disableBody": "تعطيل {{name}} يمنعه من تسجيل الدخول فورًا وينهي جميع جلساته الحالية.",
+    "disableConfirm": "تعطيل الحساب",
+    "enableTitle": "تفعيل الحساب؟",
+    "enableBody": "تفعيل {{name}} يتيح له تسجيل الدخول مرة أخرى.",
+    "enableConfirm": "تفعيل الحساب",
+    "close": "إغلاق"
+  },
+  "validation": {
+    "confirmPasswordRequired": "أكّد كلمة المرور الجديدة."
+  },
+  "errors": {
+    "notFound": "لم يعد هذا الحساب موجودًا.",
+    "generic": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "toast": {
+    "created": "تم إنشاء الحساب.",
+    "updated": "تم تحديث الحساب.",
+    "passwordReset": "تم إعادة تعيين كلمة المرور."
+  }
+}

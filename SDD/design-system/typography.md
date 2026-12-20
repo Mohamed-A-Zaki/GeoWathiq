@@ -1,80 +1,49 @@
 # Typography
 
-Values live in [tokens.md](tokens.md). Families and scale follow the brief;
-script handling follows [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md).
+## Families ([DS-010](README.md#ds-010))
 
-## Families
+| Script | Family | Fallback |
+|---|---|---|
+| Arabic | IBM Plex Sans Arabic | IBM Plex Sans, Segoe UI, Tahoma, sans-serif |
+| Latin / English | IBM Plex Sans | Segoe UI, Tahoma, sans-serif |
+| Monospace (asset numbers, codes, tabular figures) | IBM Plex Sans with `font-variant-numeric: tabular-nums`; IBM Plex Mono optional for raw codes | ui-monospace, SFMono-Regular, monospace |
 
-| Script | Token | Family | Note |
+The prototype loads IBM Plex Sans Arabic 400/500/600/700 and IBM Plex Sans 400/500/600/700 from the Google Fonts CDN with fallbacks above ([DS-021](README.md#ds-021)); `--font-ar` and `--font-en` swap by language (`html[lang="en"] body` uses the Latin stack). Self-hosting is an optional deployment improvement. Page-load measurements must state whether fonts were warm or cold.
+
+## Fixed pixel scale ([DS-040](README.md#ds-040))
+
+[DS-011](README.md#ds-011) (1.25 type scale on a 16px base) is superseded by [DS-040](README.md#ds-040). The design system now uses the prototype's fixed pixel scale with a 14px base and `line-height: 1.5`; Arabic and English share the same sizes, and line heights come from the tokens in [tokens.md](tokens.md).
+
+| Role | Token | Size / line-height | Weight |
 |---|---|---|---|
-| Latin | `font.family.latin` | IBM Plex Sans | English UI and Latin text. |
-| Arabic | `font.family.arabic` | IBM Plex Sans Arabic | Arabic-first UI (default locale). |
-| Mono/numeric | `font.family.mono` | IBM Plex Mono | Asset numbers and codes. |
+| Sign-in brand headline | `text.display` | 32px / 1.3 | 700 |
+| Sign-in card heading, page title | `text.3xl` | 22px / 1.35 | 700 |
+| KPI value | `text.kpi` | 28px / 1.25 | 700 |
+| Not-authorized code | `text.code` | 52px / 1.1 | 700 |
+| Topbar brand name | `text.lg` | 15px / 1.35 | 700 |
+| Dialog title | `text.xl` | 16px / 1.35 | 700 |
+| Dashboard card heading, empty state title, brand mark | `text.base` | 14px / 1.35–1.5 | 600–700 |
+| Body base, table cell, input value, nav item, button | `text.md` / `text.md.plus` / `text.base` | 13px–14px | 400–500 |
+| Form label, alert, language button, detail list, pagination | `text.sm.plus` | 12.5px | 400–600 |
+| Table header, range text, page button, `.num`, KPI label, avatar, user name, coord box, cluster count | `text.sm` | 12px | 400–800 |
+| Badge, help/error text, chip, legend, cell sublabel | `text.xs.plus` | 11.5px | 400–600 |
+| Brand sublabel, nav label, counter, KPI note, picker hint, detail `dt` | `text.xs` | 11px | 400–600 |
+| User chip role, map attribution | `text.2xs` | 10.5px | 400 |
 
-Pairing: when the locale is English, use `font.family.latin`; when Arabic, use
-`font.family.arabic` with `font.family.latin` as fallback for any Latin runs.
-Both families come from the same IBM Plex superfamily, so weights and shapes
-stay consistent.
+Weights used: 400 regular, 500 medium, 600 semibold, 700 bold, 800 extrabold (cluster count).
 
-**Delivery:** load the fonts from the Google Fonts CDN with a `<link>` in
-`frontend/index.html` (preconnect to `fonts.googleapis.com` and
-`fonts.gstatic.com`), and declare the same families in
-`frontend/src/styles/theme.css` ([DS-021](README.md#ds-021)). Self-hosted
-`woff2` subsets are not used.
+## Rules
 
-## Type scale
+- Use the family matching the active language; never apply letter-spacing to Arabic text. `.nav-label` uses `letter-spacing: .02em`.
+- Hierarchy uses size, weight, and spacing; avoid all-caps Latin labels inside Arabic screens.
+- Line length: body text 45–75 Latin characters or the Arabic equivalent; tables may be denser.
+- Form labels are always visible; placeholders are hints, never labels.
+- Error text uses `color.status.out.fg`, size `text.xs.plus`, and never replaces the label.
+- Element-level sizes, line heights, and weights are listed in [tokens.md](tokens.md#typography-tokens) and [components.md](components.md).
 
-1.25 ratio on the base size (`font.size.base`). Sizes and line heights are the
-`font.size.*` tokens.
+## Numbers and dates ([DS-020](README.md#ds-020))
 
-| Role | Size token | Weight | Use |
-|---|---|---|---|
-| Display | `font.size.4xl` | `font.weight.bold` | Auth / empty-page headline |
-| H1 | `font.size.3xl` | `font.weight.semibold` | Page title |
-| H2 | `font.size.2xl` | `font.weight.semibold` | Section title |
-| H3 | `font.size.xl` | `font.weight.semibold` | Card / panel title |
-| H4 | `font.size.lg` | `font.weight.medium` | Subsection |
-| Body | `font.size.base` | `font.weight.regular` | Paragraphs, table cells |
-| Body strong | `font.size.base` | `font.weight.medium` | Emphasis |
-| Small | `font.size.sm` | `font.weight.regular` | Help text, metadata |
-| Caption | `font.size.xs` | `font.weight.medium` | Badges, overline labels |
-
-Line heights come from the same token row (Latin vs Arabic column). Never set a
-line height below its paired size.
-
-## Weights
-
-`font.weight.regular`, `.medium`, `.semibold`, `.bold` only. Avoid `300` and
-`800+`; the government identity should read as steady, not decorative.
-
-## Arabic adjustments
-
-- **Letter spacing is always `font.letterSpacing.normal`** for Arabic — never
-  apply `font.letterSpacing.tight` to Arabic text.
-- Use the **Arabic line-height column**; Arabic needs more vertical room than
-  Latin, so headings and body take the taller value.
-- Do not uppercase Arabic (there is no case); the `uppercase` utility is only for
-  Latin overline labels.
-- Numerals: **Western digits (`0–9`)** by default for asset numbers, counts, and
-  dates, to match the asset-number format and keep tables aligned. See
-  [rtl-and-i18n.md](rtl-and-i18n.md) for bidi rules.
-
-## Latin adjustments
-
-- `font.letterSpacing.tight` may be applied to large Latin headings only
-  (`font.size.3xl` and up).
-- Tabular figures are used for numeric table columns and asset numbers.
-
-## Asset numbers
-
-Render with `font.family.mono` and tabular figures, `font.size.sm`, so `AST-000123`
-strings align in lists and never wrap mid-token. They follow the page direction;
-never force `dir="ltr"` ([DS-031](README.md#ds-031)).
-
-## Do / Don't
-
-- **Do** switch the family by locale, not per component.
-- **Do** keep one H1 per page.
-- **Don't** mix Arabic and Latin display sizes to "balance" a line; use the
-  locale scale and let bidi reorder naturally.
-- **Don't** use color alone to mark a link inside body text; underline it.
+- Displayed numerals use Western digits (0–9) in both languages.
+- Dates display Gregorian `DD/MM/YYYY` in the Riyadh timezone (UTC+3), for example `16/12/2026` for registration dates and date filters.
+- Asset numbers (`AST-000123`), coordinates, and counts use Western digits; numeric table cells, KPI values, status counts, coordinate boxes, and character counters use `font-variant-numeric: tabular-nums`.
+- Charts and tables use the same number formatting; no Arabic-Indic digits are shown in this release.

@@ -1,0 +1,136 @@
+{
+  "tool": "@axe-core/playwright",
+  "axeCoreVersion": "4.14.1",
+  "project": "chrome",
+  "generatedAt": "2026-12-19T16:53:04.239Z",
+  "scans": [
+    {
+      "screen": "login",
+      "locale": "en",
+      "urlPath": "/login",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "dashboard",
+      "locale": "en",
+      "urlPath": "/",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "assets-list",
+      "locale": "en",
+      "urlPath": "/assets",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "asset-form",
+      "locale": "en",
+      "urlPath": "/assets/new",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "map",
+      "locale": "en",
+      "urlPath": "/map",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "categories",
+      "locale": "en",
+      "urlPath": "/categories",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "accounts",
+      "locale": "en",
+      "urlPath": "/accounts",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "not-authorized",
+      "locale": "en",
+      "urlPath": "/categories",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "login",
+      "locale": "ar",
+      "urlPath": "/login",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "dashboard",
+      "locale": "ar",
+      "urlPath": "/",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "assets-list",
+      "locale": "ar",
+      "urlPath": "/assets",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "asset-form",
+      "locale": "ar",
+      "urlPath": "/assets/new",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "map",
+      "locale": "ar",
+      "urlPath": "/map",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "categories",
+      "locale": "ar",
+      "urlPath": "/categories",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "accounts",
+      "locale": "ar",
+      "urlPath": "/accounts",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    },
+    {
+      "screen": "not-authorized",
+      "locale": "ar",
+      "urlPath": "/categories",
+      "violationCount": 0,
+      "seriousOrCritical": 0,
+      "violations": []
+    }
+  ]
+}

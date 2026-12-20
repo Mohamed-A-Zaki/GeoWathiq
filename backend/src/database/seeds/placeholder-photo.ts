@@ -1,13 +1,18 @@
 import { deflateSync } from 'node:zlib';
 
 /**
- * Generates a valid solid-colour PNG for seeded demo assets (DB-014). The demo
- * seed cannot ship real photos, but `photo_path` is required and the photo
- * endpoint streams a real file, so the seed writes its own placeholder images.
+ * Generates small valid placeholder photos for the opt-in demo seed (DB-014,
+ * TEST-CONDITIONS). The demo seed never ships real photos; it writes PNG and
+ * JPEG files in the same private uploads layout `StorageService` uses
+ * (`assets/<asset-id>/<uuid>.<ext>`).
  */
 const PNG_SIGNATURE = Buffer.from([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
 ]);
+
+/** A verified valid 8x8 baseline JPEG (285 bytes). */
+const DEMO_JPEG_BASE64 =
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAA//EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJIBBP/Z';
 
 function crc32(buffer: Buffer): number {
   let crc = 0xffffffff;
@@ -65,4 +70,9 @@ export function solidColorPng(
     chunk('IDAT', imageData),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/** Returns the small valid JPEG placeholder used by the demo seed. */
+export function demoPlaceholderJpeg(): Buffer {
+  return Buffer.from(DEMO_JPEG_BASE64, 'base64');
 }

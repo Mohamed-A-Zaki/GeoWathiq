@@ -1,38 +1,49 @@
 # TDR-019: Internationalization with react-i18next (Arabic-first, RTL/LTR)
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-042](../prds/PRD-042-date-display-and-timezone.md), [PRD-005](../prds/PRD-005-responsive-web-access.md)
 
 ## Context
-The interface is Arabic-first with English switching, RTL/LTR direction, and a saved language preference ([PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)). The frontend is React ([TDR-002](TDR-002-react-vite-spa.md)).
+Arabic is the default interface language and English is supported with a saved switch; layout must switch between RTL and LTR using logical properties. Dates are displayed in Gregorian DD/MM/YYYY in the Riyadh timezone regardless of language. The v1 frontend already uses react-i18next.
 
 ## Options offered and your choice
-Assumed default, confirmed by the user in the summary.
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Keep react-i18next with `ar` default and `en`, persisted preference, document lang/dir switching, and shared date/format utilities | ✅ | ✅ |
+| B | Implement a custom translation store |  | |
+| C | English-only interface |  | |
+| D | Not decided yet | | |
+
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-The frontend uses react-i18next (i18next) for translations and locale switching. Arabic (`ar`) is the default locale; English (`en`) is supported. The document direction (`dir`) and language (`lang`) follow the active locale (RTL for Arabic, LTR for English), and the preference is persisted locally.
+Approved: Keep react-i18next with Arabic (`ar`) as default and English (`en`) as the second locale. The selected language is persisted; `<html lang>` and `<html dir>` are set (`rtl` for Arabic, `ltr` for English), and layouts use logical properties with no hard-coded `dir="ltr"` on text/data/map content. All user-facing labels, errors, empty states, and validation messages exist in both locales. Dates render Gregorian DD/MM/YYYY in Asia/Riyadh (UTC+3) using shared formatters; Western digits are used for asset numbers and data; API timestamps remain UTC ISO values.
 
 ## Options considered
-### Option A: react-i18next (chosen)
-- Pros: mature, widely used in React, supports namespaces, interpolation, and runtime switching.
-- Cons: adds a dependency and translation-key discipline.
-### Option B: Custom translation maps
-- Pros: no dependency.
-- Cons: reimplements pluralization/formatting/switching poorly.
-- Why not: unnecessary reinvention.
-### Option C: FormatJS / react-intl
-- Pros: strong ICU message support.
-- Cons: heavier for this app's simple string needs.
-- Why not: i18next is a simpler fit.
+### Option A: Keep react-i18next with `ar` default and `en`, persisted preference, document lang/dir switching, and shared date/format utilities (recommended)
+- Pros: Reuses v1 localization and RTL work; mature interpolation/plural support; consistent bilingual behavior.
+- Cons: Requires discipline to keep both locale files complete.
+### Option B: Implement a custom translation store
+- Pros: No library.
+- Cons: Reimplements interpolation, persistence, and plural handling; risk of missing translation paths.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: English-only interface
+- Pros: Less translation work.
+- Cons: Violates the approved bilingual Arabic-first requirement.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: consistent Arabic/English switching and RTL handling.
-- Negative / trade-offs we accept: translation keys must be maintained for both languages.
-- Follow-ups: font and direction rules live in the design system; preference persistence in the frontend.
+Positive: consistent Arabic-first UX. Negative: every new string/error must be added in both locales. Follow-ups: [TASK-003](../tasks/TASK-003-frontend-platform-foundation.md)/006 tests for language persistence, RTL, and date formats.
 
 ## Verification
-Switching language updates visible text and flips `dir` between `rtl` and `ltr`; the choice persists after reload ([PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md)).
+Fresh sign-in shows Arabic RTL; switching to English changes direction and persists across reload; labels and errors switch; dates display DD/MM/YYYY in Riyadh timezone in both locales.
 
 ## Revisit when
-Message complexity requires ICU features not comfortably handled by i18next.
+Revisit if additional languages or localized numerals/Hijri dates are requested.
+
+## v1 traceability
+v1 TDR-019; Reuse and add explicit date/timezone formatting rule.

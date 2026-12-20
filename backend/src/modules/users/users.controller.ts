@@ -1,7 +1,7 @@
 import {
+  BadRequestException,
   Body,
   Controller,
-  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -10,74 +10,144 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import {
-  ApiCookieAuth,
+  ApiBadRequestResponse,
+  ApiConflictResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
-  ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import { Roles } from '../../common/decorators/roles.decorator';
+import type { RequestWithContext } from '../../common/middleware/request-context';
+import {
+  AccountResponseDto,
+  UserListResponseDto,
+} from './dto/account-response.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ListUsersQueryDto } from './dto/list-users-query.dto';
-import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import {
   UsersService,
-  type UserListResponse,
-  type UserResponse,
+  type AccountMutationContext,
+  type AccountResponse,
+  type UserListResult,
 } from './users.service';
 
-/**
- * Admin-only account management (PRD-002). Every route requires a System
- * Admin; a Viewer is rejected by the global role guard with 403 and no data.
- */
+function routeTemplate(request: RequestWithContext): string {
+  const requestWithRoute = request as unknown as {
+    route?: { path?: unknown };
+  };
+  const routePath = requestWithRoute.route?.path;
+  return typeof routePath === 'string' ? routePath : request.path;
+}
+
+function clientIp(request: RequestWithContext): string {
+  return request.ip || request.socket?.remoteAddress || 'unknown';
+}
+
+function mutationContext(request: RequestWithContext): AccountMutationContext {
+  return {
+    actorId: request.user?.id ?? '',
+    actorRole: request.user?.role,
+    requestId: request.requestId ?? '',
+    route: routeTemplate(request),
+    clientIp: clientIp(request),
+    method: request.method,
+  };
+}
+
+const USER_ID_PIPE = new ParseUUIDPipe({
+  exceptionFactory: () =>
+    new BadRequestException({
+      code: 'VALIDATION_FAILED',
+      message: 'Validation failed',
+      details: [
+        {
+          field: 'id',
+          code: 'ID_INVALID',
+          message: 'id must be a valid UUID',
+        },
+      ],
+    }),
+});
+
 @ApiTags('users')
-@ApiCookieAuth()
-@Controller('users')
 @Roles('system_admin')
+@Controller('users')
 export class UsersController {
-  constructor(private readonly users: UsersService) {}
+  constructor(private readonly usersService: UsersService) {}
 
   @Get()
   @ApiOperation({
-    summary: 'List one page of accounts with sorting and no credential fields',
+    summary: 'List accounts with a fixed page size of 10 (System Admin only)',
   })
-  findAll(@Query() query: ListUsersQueryDto): Promise<UserListResponse> {
-    return this.users.findAll(query);
+  @ApiOkResponse({ type: UserListResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid list query parameters.' })
+  list(@Query() query: ListUsersQueryDto): Promise<UserListResult> {
+    return this.usersService.listAccounts(query);
   }
 
   @Post()
   @ApiOperation({ summary: 'Create an account with an initial password' })
-  async create(@Body() dto: CreateUserDto): Promise<{ user: UserResponse }> {
-    return { user: await this.users.create(dto) };
+  @ApiCreatedResponse({ type: AccountResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid account payload.' })
+  @ApiConflictResponse({ description: 'Username is already in use.' })
+  create(
+    @Body() dto: CreateUserDto,
+    @Req() request: RequestWithContext,
+  ): Promise<AccountResponse> {
+    return this.usersService.createAccount(dto, mutationContext(request));
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get one account without credentials' })
+  @ApiOkResponse({ type: AccountResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid account id.' })
+  @ApiNotFoundResponse({ description: 'Account not found.' })
+  getOne(@Param('id', USER_ID_PIPE) id: string): Promise<AccountResponse> {
+    return this.usersService.getAccount(id);
   }
 
   @Patch(':id')
-  @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOperation({ summary: 'Update an account name, email, or role' })
-  async update(
-    @Param('id', ParseUUIDPipe) id: string,
+  @ApiOperation({
+    summary: 'Edit name, username, role, or status; never the password',
+  })
+  @ApiOkResponse({ type: AccountResponseDto })
+  @ApiBadRequestResponse({ description: 'Invalid account edit payload.' })
+  @ApiNotFoundResponse({ description: 'Account not found.' })
+  @ApiConflictResponse({
+    description:
+      'Username taken, self-protection block, or last-active-admin protection.',
+  })
+  update(
+    @Param('id', USER_ID_PIPE) id: string,
     @Body() dto: UpdateUserDto,
-  ): Promise<{ user: UserResponse }> {
-    return { user: await this.users.update(id, dto) };
+    @Req() request: RequestWithContext,
+  ): Promise<AccountResponse> {
+    return this.usersService.updateAccount(id, dto, mutationContext(request));
   }
 
-  @Patch(':id/password')
-  @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOperation({ summary: 'Reset an account password' })
-  async resetPassword(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: ResetUserPasswordDto,
-  ): Promise<{ user: UserResponse }> {
-    return { user: await this.users.resetPassword(id, dto) };
-  }
-
-  @Delete(':id')
+  @Post(':id/reset-password')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiParam({ name: 'id', format: 'uuid' })
-  @ApiOperation({ summary: 'Hard-delete an eligible account' })
-  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.users.remove(id);
+  @ApiOperation({ summary: 'Reset an account password as a separate action' })
+  @ApiNoContentResponse({ description: 'Password hash updated.' })
+  @ApiBadRequestResponse({ description: 'Invalid reset payload or id.' })
+  @ApiNotFoundResponse({ description: 'Account not found.' })
+  async resetPassword(
+    @Param('id', USER_ID_PIPE) id: string,
+    @Body() dto: ResetPasswordDto,
+    @Req() request: RequestWithContext,
+  ): Promise<void> {
+    await this.usersService.resetAccountPassword(
+      id,
+      dto,
+      mutationContext(request),
+    );
   }
 }

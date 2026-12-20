@@ -1,11 +1,18 @@
 import { ApiError } from '@/shared/types/api'
 
 /**
- * Maps a users API failure to a translation key under `users.errors`.
- * Unknown failures fall back to the generic message (PRD-002, PRD-009, PRD-032).
+ * Maps an accounts API failure to a localized message key (PRD-002, PRD-009,
+ * PRD-047). Known codes use the shared validation namespace where available;
+ * `USER_NOT_FOUND` and unknown failures use the `users.errors` keys.
  */
 export type UsersErrorKey =
-  'duplicateEmail' | 'lastAdmin' | 'createdAssets' | 'notFound' | 'generic'
+  | 'USERNAME_TAKEN'
+  | 'SELF_ACTION_NOT_ALLOWED'
+  | 'LAST_ACTIVE_ADMIN'
+  | 'NOT_AUTHORIZED'
+  | 'UNAUTHORIZED'
+  | 'USER_NOT_FOUND'
+  | 'GENERIC'
 
 export function usersErrorKey(error: unknown): UsersErrorKey | null {
   if (!error) {
@@ -13,19 +20,32 @@ export function usersErrorKey(error: unknown): UsersErrorKey | null {
   }
 
   if (!(error instanceof ApiError)) {
-    return 'generic'
+    return 'GENERIC'
+  }
+
+  if (error.status === 403) {
+    return 'NOT_AUTHORIZED'
+  }
+
+  if (error.status === 401) {
+    return 'UNAUTHORIZED'
   }
 
   switch (error.code) {
-    case 'DUPLICATE_EMAIL':
-      return 'duplicateEmail'
-    case 'LAST_ADMIN':
-      return 'lastAdmin'
-    case 'USER_CREATED_ASSETS':
-      return 'createdAssets'
+    case 'USERNAME_TAKEN':
+      return 'USERNAME_TAKEN'
+    case 'SELF_ACTION_NOT_ALLOWED':
+      return 'SELF_ACTION_NOT_ALLOWED'
+    case 'LAST_ACTIVE_ADMIN':
+      return 'LAST_ACTIVE_ADMIN'
     case 'USER_NOT_FOUND':
-      return 'notFound'
+      return 'USER_NOT_FOUND'
+    case 'NOT_AUTHORIZED':
+    case 'FORBIDDEN':
+      return 'NOT_AUTHORIZED'
+    case 'UNAUTHORIZED':
+      return 'UNAUTHORIZED'
     default:
-      return 'generic'
+      return 'GENERIC'
   }
 }

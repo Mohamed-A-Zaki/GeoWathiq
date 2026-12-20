@@ -1,119 +1,124 @@
 import {
   BadRequestException,
+  HttpException,
+  Inject,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import type { ReadStream } from 'node:fs';
-import { Brackets, Repository, type SelectQueryBuilder } from 'typeorm';
+import { ConfigService } from '@nestjs/config';
+import { DataSource, type EntityManager } from 'typeorm';
 import { uuidv7 } from 'uuidv7';
+import { StructuredLogger } from '../../common/interceptors/structured-logger';
+import type { AppConfig } from '../../config/configuration';
 import {
   CategoriesService,
   type CategoryResponse,
 } from '../categories/categories.service';
-import { StorageService } from '../storage/storage.service';
-import { findNearbyAssets } from './data-access/proximity.query';
-import { AssetFilterQueryDto } from './dto/asset-filter-query.dto';
-import { CreateAssetDto } from './dto/create-asset.dto';
 import {
-  type AssetSortField,
-  ListAssetsQueryDto,
-} from './dto/list-assets-query.dto';
-import { MapAssetsQueryDto } from './dto/map-assets-query.dto';
-import { NearbyAssetsQueryDto } from './dto/nearby-assets-query.dto';
-import { UpdateAssetDto } from './dto/update-asset.dto';
-import { Asset, AssetStatus, type GeoJsonPoint } from './entities/asset.entity';
+  STORAGE_SERVICE,
+  type PhotoUpload,
+  type StorageService,
+} from '../storage/storage.service';
+import { normalizeAssetNameForSearch } from '../../common/search/asset-name-normalizer';
+import type { CreateAssetDto } from './dto/create-asset.dto';
+import type { UpdateAssetDto } from './dto/update-asset.dto';
+import { AssetStatus } from './entities/asset.entity';
 
-/** The API shape of an asset location (PRD-021). */
-export interface AssetLocationResponse {
-  lat: number;
-  lng: number;
+/** Category summary embedded in an asset response (PRD-013). */
+export interface AssetCategorySummary {
+  id: string;
+  nameAr: string;
+  nameEn: string;
 }
 
-/** The asset shape every assets response uses (PRD-013). */
+export interface AssetLocationResponse {
+  latitude: number;
+  longitude: number;
+}
+
+/**
+ * Asset shape returned by every assets endpoint (PROJECT-TECHNICAL-SPEC
+ * "Assets"). `createdByUserId` records the registering session; storage keys,
+ * `name_search`, and `deleted_at` are never exposed.
+ */
 export interface AssetResponse {
+  id: string;
+  assetNumber: string;
+  name: string;
+  category: AssetCategorySummary;
+  status: AssetStatus;
+  location: AssetLocationResponse;
+  photoUrl: string | null;
+  notes: string | null;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AssetMutationContext {
+  actorId: string;
+  actorRole?: string;
+  requestId: string;
+  route: string;
+  clientIp: string;
+  method: string;
+}
+
+export interface AssetAggregateByCategory {
+  categoryId: string;
+  nameAr: string;
+  nameEn: string;
+  count: number;
+}
+
+export interface AssetAggregateByStatus {
+  status: AssetStatus;
+  count: number;
+}
+
+export interface AssetAggregates {
+  total: number;
+  byCategory: AssetAggregateByCategory[];
+  byStatus: AssetAggregateByStatus[];
+}
+
+interface AssetRow {
   id: string;
   assetNumber: string;
   name: string;
   categoryId: string;
   status: AssetStatus;
-  location: AssetLocationResponse;
-  photoPath: string;
-  photoUrl: string;
+  latitude: number | string;
+  longitude: number | string;
+  photoPath: string | null;
   notes: string | null;
   createdByUserId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: Date | string;
+  updatedAt: Date | string;
 }
 
-/** A list row adds the joined category name (PRD-022, TASK-023). */
-export interface AssetListItemResponse extends AssetResponse {
-  categoryName: string;
-}
+const POSTGRES_FOREIGN_KEY_VIOLATION = '23503';
+const ASSET_CATEGORY_FK = 'fk_assets_category';
+const ASSET_STATUS_ORDER: readonly AssetStatus[] = [
+  AssetStatus.Good,
+  AssetStatus.NeedsMaintenance,
+  AssetStatus.OutOfService,
+];
 
-/** One page of assets matching the search and filters (TASK-023). */
-export interface AssetListResponse {
-  items: AssetListItemResponse[];
-  total: number;
-  page: number;
-  pageSize: number;
-}
-
-/** A lightweight map point with only the marker fields (PRD-024, TASK-023). */
-export interface AssetMapPoint {
-  id: string;
-  assetNumber: string;
-  name: string;
-  status: AssetStatus;
-  lat: number;
-  lng: number;
-}
-
-/** Every asset matching the map filters (PRD-026, TASK-023). */
-export interface AssetMapResponse {
-  items: AssetMapPoint[];
-}
-
-/** An existing asset within 50 metres of the chosen point (PRD-034, TASK-024). */
-export interface NearbyAsset {
-  id: string;
-  assetNumber: string;
-  name: string;
-  status: AssetStatus;
-  distanceMeters: number;
-}
-
-/** The nearby-asset result the form uses to warn before saving (TASK-024). */
-export interface NearbyAssetsResponse {
-  items: NearbyAsset[];
-}
-
-/** Maps an allowed sort field to its safe column path (TASK-023). */
-const SORT_COLUMNS: Record<AssetSortField, string> = {
-  assetNumber: 'asset.assetNumber',
-  name: 'asset.name',
-  createdAt: 'asset.createdAt',
-};
-
-/** Escapes `LIKE` wildcards so user input is matched literally. */
-function escapeLike(term: string): string {
-  return term.replace(/[\\%_]/g, '\\$&');
-}
-
-/** A stored photo opened for the authenticated photo endpoint (ARCH-038). */
-export interface AssetPhoto {
-  stream: ReadStream;
-  contentType: string;
-}
-
-/** The PostgreSQL driver error fields the service maps to API errors. */
-interface PgError {
-  code?: string;
-  constraint?: string;
-}
-
-const ASSET_CATEGORY_FOREIGN_KEY = 'fk_assets_category';
+const ASSET_SELECT = `
+  "id",
+  "asset_number" AS "assetNumber",
+  "name",
+  "category_id" AS "categoryId",
+  "status",
+  ST_Y("location"::geometry) AS "latitude",
+  ST_X("location"::geometry) AS "longitude",
+  "photo_path" AS "photoPath",
+  "notes",
+  "created_by_user_id" AS "createdByUserId",
+  "created_at" AS "createdAt",
+  "updated_at" AS "updatedAt"
+`;
 
 function assetNotFound(): NotFoundException {
   return new NotFoundException({
@@ -122,401 +127,588 @@ function assetNotFound(): NotFoundException {
   });
 }
 
-function photoNotFound(): NotFoundException {
+function categoryNotFound(): NotFoundException {
   return new NotFoundException({
-    code: 'PHOTO_NOT_FOUND',
-    message: 'Asset photo not found',
-  });
-}
-
-function invalidCategory(): BadRequestException {
-  return new BadRequestException({
-    code: 'INVALID_CATEGORY',
+    code: 'CATEGORY_NOT_FOUND',
     message: 'Category not found',
   });
 }
 
-function driverError(error: unknown): PgError | null {
-  if (typeof error !== 'object' || error === null) {
-    return null;
-  }
-
-  const candidate = error as { driverError?: unknown } & PgError;
-  const driver = candidate.driverError;
-
-  if (typeof driver === 'object' && driver !== null) {
-    return driver;
-  }
-
-  return candidate;
+function emptyUpdate(): BadRequestException {
+  return new BadRequestException({
+    code: 'VALIDATION_FAILED',
+    message: 'Validation failed',
+    details: [
+      {
+        field: 'body',
+        code: 'AT_LEAST_ONE_FIELD_REQUIRED',
+        message:
+          'At least one of name, categoryId, status, location, or notes is required',
+      },
+    ],
+  });
 }
 
-function isMissingCategory(error: unknown): boolean {
-  const driver = driverError(error);
+interface PostgresErrorShape {
+  code?: string;
+  constraint?: string;
+}
 
+/** Reads PostgreSQL error details from a TypeORM driver error without leaks. */
+function postgresErrorShape(error: unknown): PostgresErrorShape {
+  if (error === null || typeof error !== 'object') {
+    return {};
+  }
+
+  const candidate = error as {
+    code?: unknown;
+    constraint?: unknown;
+    driverError?: unknown;
+  };
+  let driver: { code?: unknown; constraint?: unknown } | undefined;
+  if (
+    candidate.driverError !== null &&
+    typeof candidate.driverError === 'object'
+  ) {
+    driver = candidate.driverError;
+  }
+
+  const code =
+    typeof driver?.code === 'string'
+      ? driver.code
+      : typeof candidate.code === 'string'
+        ? candidate.code
+        : undefined;
+  const constraint =
+    typeof driver?.constraint === 'string'
+      ? driver.constraint
+      : typeof candidate.constraint === 'string'
+        ? candidate.constraint
+        : undefined;
+
+  return { code, constraint };
+}
+
+function isCategoryForeignKeyViolation(error: unknown): boolean {
+  const { code, constraint } = postgresErrorShape(error);
   return (
-    driver?.code === '23503' && driver.constraint === ASSET_CATEGORY_FOREIGN_KEY
+    code === POSTGRES_FOREIGN_KEY_VIOLATION && constraint === ASSET_CATEGORY_FK
   );
 }
 
-function toGeoJson(location: { lat: number; lng: number }): GeoJsonPoint {
-  // GeoJSON coordinates are `[longitude, latitude]` (DB-006).
-  return { type: 'Point', coordinates: [location.lng, location.lat] };
+/**
+ * TypeORM's PostgreSQL driver returns `[rows, affectedRowCount]` for UPDATE and
+ * DELETE statements (even with `RETURNING`), while SELECT/INSERT return the
+ * row array directly. Normalize both shapes for callers that need the rows.
+ */
+function returnedRows<T>(result: unknown): T[] {
+  if (!Array.isArray(result)) {
+    return [];
+  }
+  if (
+    result.length === 2 &&
+    Array.isArray(result[0]) &&
+    typeof result[1] === 'number'
+  ) {
+    return result[0] as T[];
+  }
+  return result as T[];
 }
 
-function toAssetResponse(asset: Asset): AssetResponse {
-  const [lng, lat] = asset.location.coordinates;
-
-  return {
-    id: asset.id,
-    assetNumber: asset.assetNumber,
-    name: asset.name,
-    categoryId: asset.categoryId,
-    status: asset.status,
-    location: { lat, lng },
-    photoPath: asset.photoPath,
-    photoUrl: `/assets/${asset.id}/photo`,
-    notes: asset.notes,
-    createdByUserId: asset.createdByUserId,
-    createdAt: asset.createdAt,
-    updatedAt: asset.updatedAt,
-  };
+function toIsoTimestamp(value: Date | string): string {
+  return value instanceof Date
+    ? value.toISOString()
+    : new Date(value).toISOString();
 }
 
-function toAssetListItemResponse(
-  asset: Asset,
-  categoryNames: Map<string, string>,
-): AssetListItemResponse {
+function toAssetResponse(
+  row: AssetRow,
+  category: CategoryResponse,
+): AssetResponse {
   return {
-    ...toAssetResponse(asset),
-    categoryName: categoryNames.get(asset.categoryId) ?? '',
+    id: row.id,
+    assetNumber: row.assetNumber,
+    name: row.name,
+    category: {
+      id: category.id,
+      nameAr: category.nameAr,
+      nameEn: category.nameEn,
+    },
+    status: row.status,
+    location: {
+      latitude: Number(row.latitude),
+      longitude: Number(row.longitude),
+    },
+    photoUrl: row.photoPath ? `/api/v1/photos/${row.photoPath}` : null,
+    notes: row.notes,
+    createdByUserId: row.createdByUserId,
+    createdAt: toIsoTimestamp(row.createdAt),
+    updatedAt: toIsoTimestamp(row.updatedAt),
   };
 }
 
 /**
- * Asset data access and management (ARCH-003, ARCH-005, ARCH-013). The number,
- * creator, and registration date are set by the server and never accepted from
- * the client (PRD-017, PRD-023). Photos go through `StorageService`, which
- * writes the file before the row and cleans it up on replace/delete
- * (TDR-016, ARCH-038, DB-013).
+ * Asset data-access boundary for the assets module (ARCH-011). Other modules
+ * consume these methods instead of importing the `Asset` entity directly.
+ * Automatic fields (`asset_number`, `created_at`, `updated_at`) are generated
+ * by PostgreSQL defaults and never written from client input.
  */
 @Injectable()
 export class AssetsService {
-  private readonly logger = new Logger(AssetsService.name);
+  private readonly logger: StructuredLogger;
 
   constructor(
-    @InjectRepository(Asset)
-    private readonly assets: Repository<Asset>,
-    private readonly categories: CategoriesService,
-    private readonly storage: StorageService,
-  ) {}
-
-  /**
-   * Creates an asset from the admin-supplied fields, defaulting the status to
-   * Good (PRD-014), storing the required point (PRD-021), setting the creator
-   * from the session (PRD-032), and letting the database assign the number
-   * (PRD-017) and the registration date (PRD-023). The photo is written first
-   * and removed if the insert fails (DB-013).
-   */
-  async create(
-    dto: CreateAssetDto,
-    userId: string,
-    photo: Express.Multer.File,
-  ): Promise<AssetResponse> {
-    await this.assertCategoryExists(dto.categoryId);
-
-    const id = uuidv7();
-    const photoPath = await this.storage.saveAssetPhoto(id, photo);
-
-    const asset = this.assets.create({
-      id,
-      name: dto.name,
-      categoryId: dto.categoryId,
-      status: dto.status ?? AssetStatus.Good,
-      location: toGeoJson(dto.location),
-      photoPath,
-      notes: dto.notes ?? null,
-      createdByUserId: userId,
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    private readonly categoriesService: CategoriesService,
+    @Inject(STORAGE_SERVICE) private readonly storage: StorageService,
+    configService: ConfigService,
+  ) {
+    const config = configService.getOrThrow<AppConfig>('app');
+    this.logger = new StructuredLogger({
+      logDir: config.logDir,
+      logLevel: config.logLevel,
+      logRetentionDays: config.logRetentionDays,
     });
+  }
+
+  async createAsset(
+    dto: CreateAssetDto,
+    photo: PhotoUpload,
+    context: AssetMutationContext,
+  ): Promise<AssetResponse> {
+    const name = dto.name.trim();
+    const category = await this.categoryOrThrow(dto.categoryId);
+    const id = uuidv7();
+    const status = dto.status ?? AssetStatus.Good;
+    const notes = dto.notes ?? null;
+    const { latitude, longitude } = dto.location;
+    let photoKey: string | null = null;
 
     try {
-      await this.assets.save(asset);
-    } catch (error) {
-      await this.deletePhotoQuietly(photoPath, 'create rollback');
-
-      if (isMissingCategory(error)) {
-        throw invalidCategory();
+      photoKey = await this.storage.savePhoto(photo, { required: false });
+      const rows = await this.dataSource.query<AssetRow[]>(
+        `INSERT INTO "assets" (
+           "id", "name", "name_search", "category_id", "status", "location",
+           "photo_path", "notes", "created_by_user_id"
+         )
+         VALUES (
+           $1, $2, $3, $4, $5::asset_status,
+           ST_SetSRID(ST_MakePoint($6, $7), 4326)::geography,
+           $8, $9, $10
+         )
+         RETURNING ${ASSET_SELECT}`,
+        [
+          id,
+          name,
+          normalizeAssetNameForSearch(name),
+          category.id,
+          status,
+          longitude,
+          latitude,
+          photoKey,
+          notes,
+          context.actorId,
+        ],
+      );
+      const row = rows[0];
+      if (!row) {
+        throw new Error('Asset insert returned no row');
       }
 
+      this.logger.securityEvent('asset_created', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 201,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetAssetId: row.id,
+        action: 'create_asset',
+        clientIp: context.clientIp,
+      });
+
+      return toAssetResponse(row, category);
+    } catch (error) {
+      if (photoKey !== null) {
+        try {
+          await this.storage.removePhoto(photoKey);
+        } catch {
+          // Keep the original insert failure; the stored orphan is not served.
+        }
+      }
+      if (isCategoryForeignKeyViolation(error)) {
+        throw categoryNotFound();
+      }
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('asset_create_failed', context, error, id);
+      }
       throw error;
     }
-
-    // `asset_number` is database-generated (`insert: false`), so reload the row
-    // to return the assigned number alongside the stored dates.
-    return this.findStored(asset.id);
   }
 
-  /**
-   * Returns one page of assets matching the search, category, and status
-   * filters, ordered by the requested safe field (PRD-022, TASK-023). The
-   * category names for the rows are resolved through `CategoriesService`
-   * instead of importing the category entity (ARCH-006, ARCH-011).
-   */
-  async findAll(query: ListAssetsQueryDto): Promise<AssetListResponse> {
-    const { page, pageSize, sort, order } = query;
-    const categories = await this.categories.findAll();
-    const categoryNames = new Map(
-      categories.map((category) => [category.id, category.name]),
-    );
-
-    const assets = this.assets.createQueryBuilder('asset');
-    this.applyFilters(assets, query, categories);
-
-    const [items, total] = await assets
-      .orderBy(SORT_COLUMNS[sort], order === 'asc' ? 'ASC' : 'DESC')
-      .skip((page - 1) * pageSize)
-      .take(pageSize)
-      .getManyAndCount();
-
-    return {
-      items: items.map((asset) =>
-        toAssetListItemResponse(asset, categoryNames),
-      ),
-      total,
-      page,
-      pageSize,
-    };
+  async getAsset(id: string): Promise<AssetResponse> {
+    const row = await this.findAssetRow(id);
+    const category = await this.categoryOrThrow(row.categoryId);
+    return toAssetResponse(row, category);
   }
 
-  /**
-   * Returns every asset matching the same search and filters as the list, with
-   * only the marker fields and no pagination (PRD-024, PRD-026, TASK-023).
-   */
-  async findMap(query: MapAssetsQueryDto): Promise<AssetMapResponse> {
-    const categories = await this.categories.findAll();
-    const assets = this.assets.createQueryBuilder('asset');
-    this.applyFilters(assets, query, categories);
-    assets.orderBy('asset.createdAt', 'DESC');
-
-    const rows = await assets.getMany();
-
-    return {
-      items: rows.map((asset) => {
-        const [lng, lat] = asset.location.coordinates;
-
-        return {
-          id: asset.id,
-          assetNumber: asset.assetNumber,
-          name: asset.name,
-          status: asset.status,
-          lat,
-          lng,
-        };
-      }),
-    };
-  }
-
-  /**
-   * Returns the existing assets within 50 metres (inclusive) of the chosen
-   * point, nearest first, omitting the asset being edited so it does not warn
-   * against itself (PRD-034, TASK-024).
-   */
-  async findNearby(query: NearbyAssetsQueryDto): Promise<NearbyAssetsResponse> {
-    return {
-      items: await findNearbyAssets(this.assets, query, query.excludeId),
-    };
-  }
-
-  /** Returns one asset or a 404 `ASSET_NOT_FOUND`. */
-  async findOne(id: string): Promise<AssetResponse> {
-    return toAssetResponse(await this.findAsset(id));
-  }
-
-  /**
-   * Updates the editable fields and location; the stored number, creator, and
-   * registration date stay unchanged (PRD-017, PRD-023). A replacement photo is
-   * written before the row update and the previous file is removed afterwards
-   * (ARCH-038, DB-013).
-   */
-  async update(
+  async updateAsset(
     id: string,
     dto: UpdateAssetDto,
-    photo?: Express.Multer.File,
+    context: AssetMutationContext,
   ): Promise<AssetResponse> {
-    const asset = await this.findAsset(id);
-    const previousPhotoPath = asset.photoPath;
-
-    if (dto.categoryId !== undefined && dto.categoryId !== asset.categoryId) {
-      await this.assertCategoryExists(dto.categoryId);
-      asset.categoryId = dto.categoryId;
+    if (
+      dto.name === undefined &&
+      dto.categoryId === undefined &&
+      dto.status === undefined &&
+      dto.location === undefined &&
+      dto.notes === undefined
+    ) {
+      throw emptyUpdate();
     }
 
-    const nextPhotoPath = photo
-      ? await this.storage.saveAssetPhoto(asset.id, photo)
-      : undefined;
+    const existing = await this.findAssetRow(id);
+    const category = await this.categoryOrThrow(
+      dto.categoryId ?? existing.categoryId,
+    );
+
+    const assignments: string[] = [];
+    const values: unknown[] = [id];
+    let parameterIndex = 1;
+    const changedFields: string[] = [];
+
+    const addAssignment = (columnSql: string, value: unknown): void => {
+      parameterIndex += 1;
+      values.push(value);
+      assignments.push(`${columnSql} = $${parameterIndex}`);
+    };
 
     if (dto.name !== undefined) {
-      asset.name = dto.name;
+      const name = dto.name.trim();
+      addAssignment('"name"', name);
+      addAssignment('"name_search"', normalizeAssetNameForSearch(name));
+      changedFields.push('name');
     }
-
+    if (dto.categoryId !== undefined) {
+      addAssignment('"category_id"', dto.categoryId);
+      changedFields.push('categoryId');
+    }
     if (dto.status !== undefined) {
-      asset.status = dto.status;
+      addAssignment('"status"', dto.status);
+      changedFields.push('status');
     }
-
     if (dto.location !== undefined) {
-      asset.location = toGeoJson(dto.location);
+      parameterIndex += 1;
+      values.push(dto.location.longitude);
+      const longitudeParameter = parameterIndex;
+      parameterIndex += 1;
+      values.push(dto.location.latitude);
+      const latitudeParameter = parameterIndex;
+      assignments.push(
+        `"location" = ST_SetSRID(ST_MakePoint($${longitudeParameter}, $${latitudeParameter}), 4326)::geography`,
+      );
+      changedFields.push('location');
     }
-
-    if (nextPhotoPath !== undefined) {
-      asset.photoPath = nextPhotoPath;
-    }
-
     if (dto.notes !== undefined) {
-      asset.notes = dto.notes;
+      addAssignment('"notes"', dto.notes);
+      changedFields.push('notes');
     }
+    assignments.push(`"updated_at" = now()`);
 
     try {
-      await this.assets.save(asset);
-    } catch (error) {
-      if (nextPhotoPath !== undefined) {
-        await this.deletePhotoQuietly(nextPhotoPath, 'replace rollback');
+      const rows = returnedRows<AssetRow>(
+        await this.dataSource.query<unknown>(
+          `UPDATE "assets"
+           SET ${assignments.join(', ')}
+           WHERE "id" = $1 AND "deleted_at" IS NULL
+           RETURNING ${ASSET_SELECT}`,
+          values,
+        ),
+      );
+      const row = rows[0];
+      if (!row) {
+        throw assetNotFound();
       }
 
-      if (isMissingCategory(error)) {
-        throw invalidCategory();
-      }
-
-      throw error;
-    }
-
-    if (nextPhotoPath !== undefined) {
-      await this.deletePhotoQuietly(previousPhotoPath, 'replace');
-    }
-
-    return this.findStored(id);
-  }
-
-  /**
-   * Permanently removes the row and then its photo; a cleanup failure is logged
-   * without restoring the deleted asset (PRD-018, DB-007, DB-013).
-   */
-  async remove(id: string): Promise<void> {
-    const asset = await this.findAsset(id);
-    const result = await this.assets.delete({ id: asset.id });
-
-    if (!result.affected) {
-      throw assetNotFound();
-    }
-
-    await this.deletePhotoQuietly(asset.photoPath, 'delete');
-  }
-
-  /** Returns the stored photo stream or a 404 when the file is missing. */
-  async getPhoto(id: string): Promise<AssetPhoto> {
-    const asset = await this.findAsset(id);
-
-    try {
-      return await this.storage.openAssetPhoto(asset.photoPath);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-        throw photoNotFound();
-      }
-
-      throw error;
-    }
-  }
-
-  /**
-   * Applies the shared filters with AND semantics (PRD-022, PRD-026). The
-   * search is a case-insensitive partial match on the number and name; a
-   * matching category name is turned into its category ids through
-   * `CategoriesService`, so no category table is joined or entity imported.
-   */
-  private applyFilters(
-    query: SelectQueryBuilder<Asset>,
-    filters: AssetFilterQueryDto,
-    categories: CategoryResponse[],
-  ): void {
-    if (filters.categoryId !== undefined) {
-      query.andWhere('asset.categoryId = :categoryId', {
-        categoryId: filters.categoryId,
+      this.logger.securityEvent('asset_updated', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 200,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetAssetId: row.id,
+        action: 'update_asset',
+        changedFields,
+        clientIp: context.clientIp,
       });
+
+      return toAssetResponse(row, category);
+    } catch (error) {
+      if (isCategoryForeignKeyViolation(error)) {
+        throw categoryNotFound();
+      }
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('asset_update_failed', context, error, id);
+      }
+      throw error;
     }
+  }
 
-    if (filters.status !== undefined) {
-      query.andWhere('asset.status = :status', { status: filters.status });
-    }
-
-    if (filters.search !== undefined && filters.search.length > 0) {
-      const pattern = `%${escapeLike(filters.search)}%`;
-      const categoryIds = this.categoryIdsMatching(categories, filters.search);
-
-      query.andWhere(
-        new Brackets((where) => {
-          where
-            .where('asset.assetNumber ILIKE :pattern', { pattern })
-            .orWhere('asset.name ILIKE :pattern', { pattern });
-
-          if (categoryIds.length > 0) {
-            where.orWhere('asset.categoryId IN (:...categoryIds)', {
-              categoryIds,
-            });
-          }
-        }),
+  async deleteAsset(id: string, context: AssetMutationContext): Promise<void> {
+    try {
+      const rows = returnedRows<{ id: string }>(
+        await this.dataSource.query<unknown>(
+          `UPDATE "assets"
+           SET "deleted_at" = now()
+           WHERE "id" = $1 AND "deleted_at" IS NULL
+           RETURNING "id"`,
+          [id],
+        ),
       );
-    }
-  }
+      if (rows.length === 0) {
+        throw assetNotFound();
+      }
 
-  /** The categories whose name contains the search term (PRD-022). */
-  private categoryIdsMatching(
-    categories: CategoryResponse[],
-    search: string,
-  ): string[] {
-    const needle = search.toLowerCase();
-
-    return categories
-      .filter((category) => category.name.toLowerCase().includes(needle))
-      .map((category) => category.id);
-  }
-
-  private async findAsset(id: string): Promise<Asset> {
-    const asset = await this.assets.findOne({ where: { id } });
-
-    if (!asset) {
-      throw assetNotFound();
-    }
-
-    return asset;
-  }
-
-  private async findStored(id: string): Promise<AssetResponse> {
-    return toAssetResponse(await this.findAsset(id));
-  }
-
-  /** Rejects a category id that no longer exists (DB-010, PRD-015). */
-  private async assertCategoryExists(categoryId: string): Promise<void> {
-    const categories = await this.categories.findAll();
-
-    if (!categories.some((category) => category.id === categoryId)) {
-      throw invalidCategory();
+      this.logger.securityEvent('asset_deleted', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 204,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetAssetId: id,
+        action: 'delete_asset',
+        clientIp: context.clientIp,
+      });
+    } catch (error) {
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('asset_delete_failed', context, error, id);
+      }
+      throw error;
     }
   }
 
   /**
-   * Removes a file without masking the failure that triggered the cleanup; the
-   * request keeps its original result.
+   * Attaches or replaces the single asset photo: the storage helper validates
+   * and writes the new file, this update switches `photo_path`, and only then
+   * is the previous file removed. A failed update removes the new file and
+   * keeps the old photo intact.
    */
-  private async deletePhotoQuietly(
-    photoPath: string,
-    action: string,
-  ): Promise<void> {
+  async updateAssetPhoto(
+    id: string,
+    photo: PhotoUpload,
+    context: AssetMutationContext,
+  ): Promise<AssetResponse> {
+    const existing = await this.findAssetRow(id);
+
     try {
-      await this.storage.deleteAssetPhoto(photoPath);
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      this.logger.warn(
-        `Could not remove asset photo "${photoPath}" during ${action}: ${reason}`,
+      await this.storage.replacePhoto(
+        existing.photoPath,
+        photo,
+        async (newKey: string): Promise<void> => {
+          const rows = returnedRows<{ id: string }>(
+            await this.dataSource.query<unknown>(
+              `UPDATE "assets"
+               SET "photo_path" = $2, "updated_at" = now()
+               WHERE "id" = $1 AND "deleted_at" IS NULL
+               RETURNING "id"`,
+              [id, newKey],
+            ),
+          );
+          if (rows.length === 0) {
+            throw assetNotFound();
+          }
+        },
       );
+    } catch (error) {
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('asset_photo_update_failed', context, error, id);
+      }
+      throw error;
     }
+
+    const updated = await this.findAssetRow(id);
+    const category = await this.categoryOrThrow(updated.categoryId);
+
+    this.logger.securityEvent('asset_photo_updated', {
+      requestId: context.requestId,
+      method: context.method,
+      route: context.route,
+      statusCode: 200,
+      actorId: context.actorId,
+      actorRole: context.actorRole ?? 'system_admin',
+      targetAssetId: id,
+      action: 'update_asset_photo',
+      changedFields: ['photo'],
+      clientIp: context.clientIp,
+    });
+
+    return toAssetResponse(updated, category);
+  }
+
+  /**
+   * Clears `photo_path` first and then removes the stored file. Removing an
+   * absent photo is a successful no-op; the row is retained.
+   */
+  async removeAssetPhoto(
+    id: string,
+    context: AssetMutationContext,
+  ): Promise<void> {
+    let previousPhotoKey: string | null = null;
+
+    try {
+      previousPhotoKey = await this.dataSource.transaction(
+        async (manager): Promise<string | null> => {
+          const rows = await manager.query<Array<{ photoPath: string | null }>>(
+            `SELECT "photo_path" AS "photoPath"
+             FROM "assets"
+             WHERE "id" = $1 AND "deleted_at" IS NULL
+             FOR UPDATE`,
+            [id],
+          );
+          const row = rows[0];
+          if (!row) {
+            throw assetNotFound();
+          }
+
+          await manager.query(
+            `UPDATE "assets"
+             SET "photo_path" = NULL, "updated_at" = now()
+             WHERE "id" = $1`,
+            [id],
+          );
+          return row.photoPath;
+        },
+      );
+
+      if (previousPhotoKey) {
+        try {
+          await this.storage.removePhoto(previousPhotoKey);
+        } catch {
+          this.logger.log('error', 'asset_photo_file_remove_failed', {
+            requestId: context.requestId,
+            method: context.method,
+            route: context.route,
+            actorId: context.actorId,
+            targetAssetId: id,
+          });
+        }
+      }
+
+      this.logger.securityEvent('asset_photo_removed', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 204,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetAssetId: id,
+        action: 'remove_asset_photo',
+        changedFields: ['photo'],
+        clientIp: context.clientIp,
+      });
+    } catch (error) {
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('asset_photo_remove_failed', context, error, id);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Live, non-deleted asset counts for the dashboard (TASK-026, ARCH-044):
+   * the overall total, one count for every category in deterministic category
+   * order (including zeros), and the three statuses in fixed order. When a
+   * transaction `manager` is provided, every read uses that transaction's
+   * snapshot.
+   */
+  async getAssetAggregates(manager?: EntityManager): Promise<AssetAggregates> {
+    const categories = await this.categoriesService.listAllCategories(manager);
+    const executor = manager ?? this.dataSource;
+    // Sequential reads keep a transaction-bound manager on its single client.
+    const totalRows = await executor.query<Array<{ total: number | string }>>(
+      `SELECT count(*)::int AS "total"
+       FROM "assets"
+       WHERE "deleted_at" IS NULL`,
+    );
+    const categoryRows = await executor.query<
+      Array<{ categoryId: string; count: number | string }>
+    >(
+      `SELECT "category_id" AS "categoryId", count(*)::int AS "count"
+       FROM "assets"
+       WHERE "deleted_at" IS NULL
+       GROUP BY "category_id"`,
+    );
+    const statusRows = await executor.query<
+      Array<{ status: AssetStatus; count: number | string }>
+    >(
+      `SELECT "status", count(*)::int AS "count"
+       FROM "assets"
+       WHERE "deleted_at" IS NULL
+       GROUP BY "status"`,
+    );
+
+    const categoryCounts = new Map(
+      categoryRows.map((row) => [row.categoryId, Number(row.count)]),
+    );
+    const statusCounts = new Map(
+      statusRows.map((row) => [row.status, Number(row.count)]),
+    );
+
+    return {
+      total: Number(totalRows[0]?.total ?? 0),
+      byCategory: categories.map((category) => ({
+        categoryId: category.id,
+        nameAr: category.nameAr,
+        nameEn: category.nameEn,
+        count: categoryCounts.get(category.id) ?? 0,
+      })),
+      byStatus: ASSET_STATUS_ORDER.map((status) => ({
+        status,
+        count: statusCounts.get(status) ?? 0,
+      })),
+    };
+  }
+
+  private async findAssetRow(id: string): Promise<AssetRow> {
+    const rows = await this.dataSource.query<AssetRow[]>(
+      `SELECT ${ASSET_SELECT}
+       FROM "assets"
+       WHERE "id" = $1 AND "deleted_at" IS NULL`,
+      [id],
+    );
+    const row = rows[0];
+    if (!row) {
+      throw assetNotFound();
+    }
+    return row;
+  }
+
+  private async categoryOrThrow(categoryId: string): Promise<CategoryResponse> {
+    const categories = await this.categoriesService.listAllCategories();
+    const category = categories.find((entry) => entry.id === categoryId);
+    if (!category) {
+      throw categoryNotFound();
+    }
+    return category;
+  }
+
+  private logWriteFailure(
+    event: string,
+    context: AssetMutationContext,
+    error: unknown,
+    targetAssetId?: string,
+  ): void {
+    const { code, constraint } = postgresErrorShape(error);
+    this.logger.log('error', event, {
+      requestId: context.requestId,
+      method: context.method,
+      route: context.route,
+      actorId: context.actorId,
+      ...(targetAssetId ? { targetAssetId } : {}),
+      ...(code ? { databaseErrorCode: code } : {}),
+      ...(constraint ? { constraint } : {}),
+    });
   }
 }

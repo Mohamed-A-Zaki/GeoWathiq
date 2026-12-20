@@ -1,0 +1,49 @@
+{
+  "back": "Back to assets",
+  "subtitle": "Registered {{date}}",
+  "loading": "Loading asset details",
+  "loadError": {
+    "title": "Could not load the asset",
+    "message": "Something went wrong while loading the asset.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Asset not found",
+    "message": "This asset does not exist or has been deleted.",
+    "back": "Back to assets"
+  },
+  "sections": {
+    "basic": "Basic information",
+    "location": "Location on the map",
+    "media": "Photo and notes",
+    "status": "Status"
+  },
+  "fields": {
+    "assetNumber": "Asset number",
+    "registrationDate": "Registration date",
+    "name": "Asset name",
+    "category": "Category",
+    "status": "Status",
+    "latitude": "Latitude",
+    "longitude": "Longitude"
+  },
+  "status": {
+    "hint": "Current asset status"
+  },
+  "categoryUnavailable": "Not available",
+  "photo": {
+    "label": "Asset photo",
+    "alt": "Photo of {{number}} — {{name}}",
+    "noPhoto": "No photo"
+  },
+  "notes": {
+    "label": "Notes",
+    "none": "No notes"
+  },
+  "location": {
+    "mapLabel": "Asset location map"
+  },
+  "actions": {
+    "viewOnMap": "View on map"
+  }
+}

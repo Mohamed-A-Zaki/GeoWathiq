@@ -1,42 +1,49 @@
-# TDR-016: Asset photo storage on local disk with a storage abstraction
+# TDR-016: Optional asset photo storage on local disk behind a storage abstraction
 
 - **Status:** Approved
-- **Date:** 2026-12-11
-- **Related:** [PRD-020](../prds/PRD-020-asset-photo.md), [PRD-013](../prds/PRD-013-asset-core-data-fields.md)
+- **Date:** 2026-12-16
+- **Related:** [PRD-020](../prds/PRD-020-asset-photo.md), [PRD-045](../prds/PRD-045-soft-deleted-asset-retention.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md)
 
 ## Context
-Every asset requires exactly one photo ([PRD-020](../prds/PRD-020-asset-photo.md)). The system runs locally for now and is an internal deployment for about 10,000 assets. Photo files must be stored durably and served back to the app.
+An asset may have zero or one optional photo: JPG or PNG up to 5 MB, replaceable, and retained when the asset is soft-deleted along with the asset record. The v1 prototype stores photos on local disk through a storage abstraction.
 
 ## Options offered and your choice
-**Question:** Where are the required asset photos stored?
 
 | # | Option | Recommended | Your choice |
 |---|---|---|---|
-| A | Local disk + storage abstraction | Yes | Yes |
-| B | S3-compatible object storage |  |  |
-| C | Not decided yet |  |  |
+| A | Keep local disk storage behind a storage interface, private to the API, optional photo_path column | ✅ | ✅ |
+| B | Store photo bytes in PostgreSQL |  | |
+| C | Use a cloud object store with external account credentials |  | |
+| D | Not decided yet | | |
 
-**Outcome:** Approved: option A chosen.
+**Outcome:** Approved: option A chosen by the technical owner on 2026-12-16 (written direction in the OpenCode session; see [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md)).
 
 ## Decision
-Asset photos are stored on the server's local filesystem in a configured uploads directory. The backend accesses storage through a small abstraction (interface) so the implementation can be swapped to object storage later without changing business logic. The database stores the photo reference/path, not the binary.
+Approved: Keep a storage abstraction with a local-disk implementation writing to a configured private uploads directory outside the web root. `assets.photo_path` is nullable for the optional photo. Validate extension plus magic bytes for JPG/PNG and enforce the 5 MB size limit at the API boundary before saving. Generate non-guessable stored filenames; serve photos only through an authenticated API endpoint (or signed local route) so anonymous users cannot fetch them. Replacing a photo writes the new file before updating the row, then removes the old file; a failed update leaves the old photo intact. Soft-deleting an asset keeps its photo file; no purge occurs. The interface allows future KSA-hosted object storage without schema changes.
 
 ## Options considered
-### Option A: Local disk + storage abstraction (chosen)
-- Pros: no extra service, simple for local/internal use, easy backup with the filesystem.
-- Cons: tied to one server's disk; scaling and redundancy are limited.
-### Option B: S3-compatible object storage
-- Pros: durable, scalable, easy to back up and serve.
-- Cons: adds a service (MinIO or cloud S3) and credentials to operate.
-- Why not: unnecessary for local-only, 10,000-asset internal use.
+### Option A: Keep local disk storage behind a storage interface, private to the API, optional photo_path column (recommended)
+- Pros: Reuses v1 storage code and local trial simplicity; keeps large binaries out of the database; future-proof via interface.
+- Cons: Local disk requires backup/restore procedure and disk capacity planning; no automatic malware scanner unless added.
+### Option B: Store photo bytes in PostgreSQL
+- Pros: Transactional with rows.
+- Cons: Bloats the database and backups; worse streaming performance; replacement churn.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option C: Use a cloud object store with external account credentials
+- Pros: Scalable managed storage.
+- Cons: Requires external account/credentials, possible paid service and hosting constraint approval; not needed for trial.
+- Why not recommended: weaker fit with the approved PRDs, healthy v1 reuse, or trial constraints.
+### Option D: Not decided yet
+- Not chosen: leaving the decision open would block any task relying on this TDR.
 
 ## Consequences
-- Positive: simplest working storage with a clear migration path.
-- Negative / trade-offs we accept: not redundant; disk capacity must be monitored.
-- Follow-ups: max file size, allowed types, and the storage path convention are defined in `SDD/ARCHITECTURE.md` and the database design.
+Positive: simple, private, reusable. Negative: backups must include uploads directory; disk permissions must be restricted. Follow-ups: [TASK-012](../tasks/TASK-012-photo-storage-backend.md), [TASK-022](../tasks/TASK-022-backup-restore-and-log-operations.md), [DB-013](../DATABASE.md#db-013), and documented backup/restore.
 
 ## Verification
-Uploading a photo for an asset stores a file on disk, the asset record references it, and the photo is displayed in asset details ([PRD-025](../prds/PRD-025-map-asset-details.md)).
+An asset saves without a photo; JPG/PNG up to 5 MB saves; other formats and oversized files are rejected; replacing leaves exactly one photo; soft-deleted asset retains its photo; anonymous photo request is denied.
 
 ## Revisit when
-The system moves to multi-instance deployment or needs durable off-host storage.
+Revisit before production hosting if object storage, malware scanning, or multi-instance deployment is required.
+
+## v1 traceability
+v1 TDR-016; Adjust (optional photo, retained on soft delete, no hard delete).

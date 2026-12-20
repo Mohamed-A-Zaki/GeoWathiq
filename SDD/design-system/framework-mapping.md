@@ -1,96 +1,67 @@
-# Framework mapping
+# Framework Mapping
 
-How the tokens in [tokens.md](tokens.md) land on the approved stack:
-**Tailwind CSS v4** ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)) and **shadcn/ui**
-([TDR-004](../tdrs/TDR-004-shadcn-ui.md)), with **Lucide** icons
-([iconography.md](iconography.md)). This file defines names and strategy only; it
-contains no values (values live in `tokens.md`).
+This file maps the tokens in [tokens.md](tokens.md) to the approved runtime stack: Tailwind CSS v4 ([TDR-003](../tdrs/TDR-003-tailwind-v4.md)) and shadcn/ui on Radix ([TDR-004](../tdrs/TDR-004-shadcn-ui.md)). **One runtime file** owns the mapping: `frontend/src/styles/theme.css` ([ARCH-020](../ARCHITECTURE.md#arch-020)). Values below reflect the prototype-aligned tokens under [DS-040](README.md#ds-040); the current `theme.css` does not yet match every value and is reconciled by the visual-parity tasks ([TASK-029](../tasks/TASK-029-design-tokens-and-shared-primitives-visual-parity.md), [TASK-030](../tasks/TASK-030-app-shell-visual-parity.md)).
 
-## Source of truth
+## Tailwind v4 `@theme`
 
-1. Define every **primitive** and **semantic** token once as a CSS custom
-   property in the Tailwind v4 `@theme` layer (CSS-first config; no
-   `tailwind.config.js` is required in v4).
-2. Map shadcn/ui's CSS variables to those semantic tokens in `:root`.
-3. Build components with semantic utilities/variants; never paste a hex, px,
-   duration, or shadow into a component.
+- Tokens are declared in `@theme static { ... }` using CSS custom properties; the generated utility names follow Tailwind v4 conventions (for example `--color-primary-600` → `bg-primary-600`, `text-primary-600`; `--spacing-4` → `p-4`; `--radius-sm` → `rounded-sm`; `--text-sm` + `--text-sm--line-height`).
+- The naming mapping from [tokens.md](tokens.md) is mechanical:
+  - `color.<family>.<step>` → `--color-<family>-<step>` (proto palette steps: primary 50/100/600/700/800; secondary 50/200/600/700; neutral 0/50/100/200/300/400/500/700/800/900; success 50/700; warning 50/500/700; danger 50/500/700, plus badge borders, toast success/error, action danger hover, map canvas, photo placeholder gradient)
+  - `color.text.primary` → `--color-text-primary`
+  - `color.surface.subtle` → `--color-surface-subtle`
+  - `color.action.primary` → `--color-action-primary`
+  - `color.status.good.bg` → `--color-status-good-bg`
+  - `color.map.marker.good` → `--color-map-marker-good`
+  - `space.<n>` → `--spacing-<n>` plus the base `--spacing: 4px`
+  - `radius.sm` 4px, `.md` 6px, `.lg` 8px, `.full` 9999px → `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-full`
+  - `text.<size>` with `--text-<size>--line-height` (fixed pixel scale, no Arabic multiplier; e.g. `text.md` 13px, `text.base` 14px, `text.xl` 16px, `text.3xl` 22px, `text.kpi` 28px, `text.display` 32px, `text.code` 52px)
+  - `duration.*`, `ease.*`, `z.*` (`z.sticky` 30, `z.overlay` 90, `z.toast` 120, map internals 3/4/5), `shadow.*`, `layout.*` (`layout.content.max` 1240px, `layout.sidebar.width` 228px, `.collapsed` 64px, `layout.header.height` 56px, `.touch.target.min` 44px, `.page.padding` 20px 24px 40px, `.page.padding.mobile` 14px 12px 32px), `dashboard.*` (`kpi.padding` 14px 16px, `kpi.value` 28px, `breakdown.height` 260px), `map.*`, `scrollbar.*` map to `--<path-with-dashes>`.
+- Semantic and component tokens reference primitives with `var(--color-...)`, so changing a primitive updates every consumer.
+- Font families: `--font-ar` (`'IBM Plex Sans Arabic','IBM Plex Sans','Segoe UI',Tahoma,sans-serif`), `--font-en` (`'IBM Plex Sans','Segoe UI',Tahoma,sans-serif`), `--font-mono` mapped from `font.*` tokens; `html[lang="en"] body` switches to `--font-en`.
+- Breakpoints: `--breakpoint-compact: 980px` and `--breakpoint-mobile: 640px` used with max-width queries to match the prototype's desktop-first behavior (or `max-compact:`/`max-mobile:` custom variants defined in `theme.css`).
 
-## Tailwind v4 `@theme` mapping
+## shadcn/ui variables
 
-Tailwind v4 derives utilities from theme variables. Naming follows the token
-tiers.
+shadcn/ui components consume CSS variables; keep them as **aliases** of semantic tokens in `:root`:
 
-| Token family | Tailwind theme variable(s) | Generates |
-|---|---|---|
-| `color.primary.*` / `.secondary.*` / `.neutral.*` | `--color-<family>-<step>` | `bg-*`, `text-*`, `border-*`, `ring-*` |
-| `color.success.*` / `.warning.*` / `.danger.*` | `--color-<status>-<step>` | status utilities |
-| `color.text.*`, `color.action.*`, `color.surface.*`, `color.border.*`, `color.focus.*` | `--color-<semantic-path>` | semantic utilities |
-| `color.status.*`, `color.map.*`, `color.chart.*` | `--color-<path>` | badge/marker/chart utilities |
-| `space.*` | `--spacing` (base unit) and `--spacing-<name>` | `p-*`, `m-*`, `gap-*` |
-| `radius.*` | `--radius-<name>` | `rounded-*` |
-| `shadow.*` | `--shadow-<name>` | `shadow-*` |
-| `border.width.*` | `--border-width-*` (or utility) | `border-*` widths |
-| `font.family.*` | `--font-<name>` | `font-*` |
-| `font.size.*` + line heights | `--text-<name>` and `--text-<name>--line-height` | `text-*` |
-| `font.weight.*` | `--font-weight-*` | `font-*` |
-| `layout.breakpoint.*` | `--breakpoint-*` | `sm:`, `md:`, `lg:` … |
-| `motion.duration.*` / `motion.easing.*` | `--duration-*` / `--ease-*` | `duration-*`, `ease-*` |
-| `icon.size.*` | `--icon-size-*` (or size utilities) | icon sizing |
-| `layout.*`, `z.*` | utility scales / CSS vars where supported | layout/z utilities |
-| `color.scrollbar.*`, `scrollbar.*`, `dashboard.*`, `button.icon.gap` | component CSS variables (`--scrollbar-*`, `--dashboard-*`) | component styles |
-
-## shadcn/ui CSS variable mapping
-
-shadcn components read these variables; assign each to the matching semantic
-token (do not introduce new values).
-
-| shadcn variable | Semantic token |
+| shadcn variable | Maps to semantic token |
 |---|---|
 | `--background` | `color.surface.subtle` |
 | `--foreground` | `color.text.primary` |
-| `--card` / `--card-foreground` | `color.surface.raised` / `color.text.primary` |
-| `--popover` / `--popover-foreground` | `color.surface.raised` / `color.text.primary` |
-| `--primary` / `--primary-foreground` | `color.action.primary` / `color.text.inverse` |
-| `--secondary` / `--secondary-foreground` | `color.secondary.50` / `color.action.secondary` |
-| `--muted` / `--muted-foreground` | `color.surface.muted` / `color.text.muted` |
-| `--accent` / `--accent-foreground` | `color.surface.muted` / `color.text.primary` |
-| `--destructive` / `--destructive-foreground` | `color.action.destructive` / `color.text.inverse` |
+| `--card`, `--popover` | `color.surface.raised` (`#FFFFFF`) |
+| `--card-foreground`, `--popover-foreground` | `color.text.primary` |
+| `--primary` | `color.action.primary` |
+| `--primary-foreground` | `color.text.inverse` |
+| `--secondary` | `color.secondary.50` |
+| `--secondary-foreground` | `color.secondary.700` |
+| `--muted` | `color.surface.muted` |
+| `--muted-foreground` | `color.text.muted` |
+| `--accent` | `color.primary.50` |
+| `--accent-foreground` | `color.primary.800` |
+| `--destructive` | `color.action.destructive` |
+| `--destructive-foreground` | `color.text.inverse` |
 | `--border` | `color.border.default` |
-| `--input` | `color.border.strong` |
-| `--ring` | `color.focus.ring` |
-| `--radius` | `radius.sm` |
-| `--chart-1` … `--chart-6` | `color.chart.1` … `.6` |
-| `--sidebar` / `--sidebar-foreground` | `color.surface.default` / `color.text.primary` |
+| `--input` | `color.border.default` (`#D5DBE3`) |
+| `--ring` | `color.focus.ring` (`#36566F`) |
+| `--radius` | `radius.md` (6px) |
 
-## Override strategy
+Component-level classes in `shared/ui/` use the Tailwind semantic utilities (`bg-background`, `text-foreground`, `border-input`, `ring-ring`, `bg-destructive`, etc.) and never raw hex values. Prototype component classes (`.btn`, `.card`, `.modal`, `.table-wrap`, etc.) are implemented as shared primitives or component wrappers in `shared/ui/` with variants.
 
-- **Extend, don't fight:** keep shadcn's component structure and Radix behavior;
-  customize only through theme variables and variant classes.
-- **One place for values:** primitives/semantics in the `@theme` layer; shadcn
-  variables are aliases of them.
-- **Variants, not overrides:** status badge variants and button variants are
-  defined as component variants mapped to tokens.
-- **RTL:** rely on Tailwind logical utilities (`ms-*`, `ps-*`, `text-start`);
-  do not add per-direction overrides. `dir` on `<html>` drives everything.
-- **Icons:** Lucide via `currentColor`; a small wrapper applies the RTL mirror
-  list from [iconography.md](iconography.md).
+## Direction and RTL utilities
 
-## What Tailwind/shadcn cannot express directly
+- Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `text-end`, `border-s`, `border-e`) are preferred over physical `ml/mr/pl/pr/left/right`.
+- Directional icons use `rtl:rotate-180` utilities or the `.flip` class (`html[dir="rtl"] .flip { transform: scaleX(-1) }`).
+- The language switch sets `dir` on `<html>`; no component sets its own `dir="ltr"` or `dir="auto"` ([DS-023](README.md#ds-023), [DS-031](README.md#ds-031)).
 
-| Need | Handling |
-|---|---|
-| Named z-index layers (`z.base`…`z.toast`) | Use a small custom utility or CSS var per layer; Tailwind has no `--z-*` theme namespace. |
-| Two-tone focus (ring + offset color) | Compose `outline` + `outline-offset` utilities in a focus-visible recipe. |
-| Map marker fills (Leaflet DOM, not React) | Set marker styles from the `color.map.marker.*` CSS variables in the Leaflet layer. |
-| Arabic line-height per size | Use the `font.size.*` Arabic line-height values via `leading-*` or a locale-aware text class. |
-| Overlay alpha color | `color.surface.overlay` is a value token; use it as a background, not a Tailwind palette step. |
-| Custom scrollbar styling | No Tailwind v4 utility; style `::-webkit-scrollbar*` plus `scrollbar-width`/`scrollbar-color` in global CSS using the `scrollbar.*` tokens. |
-| Inner-scroll layout | Fixed header/sidebar and a single scrolling `<main>` are composed with flex/grid height rules, not a Tailwind helper. |
+## Status and component classes
 
-## Version notes
+- Status badges use component tokens (`badge-bg-good`, `badge-fg-good`, `badge-border-good`, etc.) exposed through utility classes or small `cva` variants in `shared/ui/badge.tsx`.
+- Map markers are styled with marker tokens (`color.map.marker.*`) and glyphs `✓`/`!`/`×`; CSS is scoped to the map container, which sets `isolation: isolate; z-index: 0`. Clusters use `color.map.cluster.*`.
+- Map chrome (legend, attribution, overlay top) uses the `z.map.*` tokens inside the map card context; dialogs and toasts use `z.overlay` 90 and `z.toast` 120.
+- Scrollbar styles apply only to the `<main>` scroll container (`scrollbar.size` 8px, full radius, `surface.subtle` track, `border.strong` thumb).
 
-- Target **Tailwind v4** (CSS-first config, `@theme`) and the current
-  **shadcn/ui** Tailwind-v4 setup; pin versions in the lockfile.
-- Re-check shadcn variable names against its current docs at implementation time;
-  names above reflect the current convention. If they change, update this mapping
-  as a new decision rather than editing history.
+## Guardrails
+
+- Adding a token requires a new DS decision and an entry in both [tokens.md](tokens.md) and `theme.css`.
+- Do not create per-feature theme overrides; feature-specific visuals use shared components with variant props.
+- Before implementation, the current `frontend/src/styles/theme.css` reflects older values (for example 16px base type scale superseded by [DS-040](README.md#ds-040)); the parity tasks reconcile it with the approved [DS-040](README.md#ds-040) tokens and add missing tokens (prototype radius scale, headers, dashboard/breakdown, map marker/cluster, scrollbar, and z-index tokens).

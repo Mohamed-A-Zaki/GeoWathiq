@@ -23,7 +23,8 @@ This skill decides the **visual language**: colors, typography, spacing, layout 
 3. `SDD/prds/` is optional but valuable: it reveals the screens, user roles, languages (e.g. Arabic/RTL), accessibility needs, and the components the product actually needs. Read it if present.
 4. `SDD/ARCHITECTURE.md`, if present: align token and file naming with its conventions.
 5. Existing code or existing styles, if the project already has some: inspect the current theme, colors, and components before proposing anything. Adapt to what exists; never propose a design system that contradicts it without asking.
-6. An existing `SDD/design-system/` folder, if present: read it first and update it (see "Approving pending decisions later").
+6. `SDD/product-design/` (if present): the independent Product Design package (impact analysis, visual-review submission, interactive prototype). Reuse its classification (Reuse / Adjust / Remove / New) and visual-review findings; Product Design runs after Business Analysis approval and engineering studies may run in parallel with its visual review.
+7. An existing `SDD/design-system/` folder, if present: read it first and update it (see "Approving pending decisions later").
 
 If `SDD/tdrs/` does not exist or has no Approved UI/styling TDR, stop and tell the user to run `tdr-writer` first (offer to list what is missing). If the user gave no colors and no style direction, ask for them in Phase 2 as choices.
 
@@ -184,3 +185,12 @@ When the user comes back to a `SDD/design-system/` folder with Not approved deci
 Do not edit history. Add a new DS decision (next number), set the old one's decision-log row to `Superseded by DS-0XX`, update `tokens.md` and the affected files, and note in the new decision what existing UI must change (which tokens or components, in which order). Do not touch project files.
 
 After any change, keep the project in sync: run `python3 <skills-dir>/spec-driven-development/scripts/sdd_check.py impact <old ID>` to list every record that references the old decision, show that list to the user, and either update the dependents through their own skills or record them as pending. Never leave stale references silently. When this skill runs under the `spec-driven-development` skill, the change flow there performs the downstream updates.
+
+## Stage approval rules (v2 process, owner directions D-05 / N-03)
+
+- The written-answer gate applies to each decision, but **major stages are approved once per deliverable**, not per question, per record, or per routine action. Record the owner's written answers as given and request a written stage approval when the package is submitted (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications).
+- **Product Design is an independent stage** after Business Analysis approval. **Engineering studies may run in parallel** with visual review, provided the engineering approval required before implementation is not bypassed.
+- While a stage approval is pending, write proposed decisions as `Not approved` with their options, recommendation, owner, and verification. Never write `Approved` without the owner's recorded written answer.
+- **Traceability and reuse:** link the v1 baseline or superseded decisions, classify affected parts as Reuse, Adjust, Remove, or New, and reuse healthy components and specs instead of rebuilding everything.
+- **Measurement:** record actual time, tokens, cost, and rework separately where possible (human, AI, tool, total) in the project's measurement log.
+- Stop and ask before moving from one major stage to the next, and run `sdd_check.py check` (0 errors) before advancing.

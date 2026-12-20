@@ -1,78 +1,63 @@
 # Iconography
 
-Icon library: **Lucide** (chosen; the shadcn/ui default per
-[TDR-004](../tdrs/TDR-004-shadcn-ui.md)). Sizes live in [tokens.md](tokens.md).
+## Library ([DS-005](README.md#ds-005))
 
-## Style
+Icons come from **Lucide** (`lucide-react`); no inline SVG copies of standard icons ([ARCH-024](../ARCHITECTURE.md#arch-024)). Values are aligned to the prototype under [DS-040](README.md#ds-040): stroke width `icon.stroke.width` **1.8**, round caps and joins, inheriting `currentColor`. Do not mix icon libraries or hand-draw standard icons. The prototype's inline `<symbol>` set (`shield, pin, grid, box, map, layers, users, logout, plus, search, edit, trash, check, x, chev-r, chev-l, globe, lock, user, camera, alert, info, refresh, arrow, key, power, note, sort, filter, menu, eye, gps, flag`) maps to the Lucide equivalents below.
 
-- Outline icons, stroke `icon.stroke.width`, rounded line caps — matches the
-  minimal government style.
-- Color: inherit `currentColor`; set it from the surrounding text or a semantic
-  color token. Never hard-code an icon color.
-- Sizes: `icon.size.sm` inline with small text, `icon.size.md` for controls and
-  buttons, `icon.size.lg` for empty states and page headers. Use one size per
-  context.
+## Sizes
 
-## Status and map icons
-
-| Status | Icon (Lucide) | Color |
+| Token / class | Size | Use |
 |---|---|---|
-| Good | `circle-check` | `color.status.good.fg` |
-| Needs maintenance | `triangle-alert` | `color.status.maintenance.fg` |
-| Out of service | `circle-x` | `color.status.out.fg` |
+| `icon.size.sm` / `.icon-sm` | 16px | Inside badges, inputs, compact buttons, alert leading icon, legend markers |
+| `icon.size.md` / `.icon` | 18px | Default: buttons, navigation items, page header, quick cards, icon buttons, modal close |
+| `icon.size.lg` / `.icon-lg` | 22px | Empty state icon, not-authorized icon, brand/logo mark in brand panels |
 
-Map markers are filled with `color.map.marker.*`, carry a glyph in
-`color.map.marker.glyph`, and are always accompanied by the status label in the
-popup/panel — the shape/color is reinforcement, not the only signal.
+Icons inherit `currentColor` so contrast follows the text token of their context.
 
-## Action icons
+## Required icon set
 
-Action buttons keep their label and add a **leading** icon
-([DS-027](README.md#ds-027)):
+| Meaning | Prototype symbol | Lucide icon | Notes |
+|---|---|---|---|
+| Brand shield / logo | `shield` | `shield-check` or `shield` | Brand mark; same footprint in topbar and sign-in panel |
+| Dashboard | `grid` | `layout-grid` | Navigation and quick card |
+| Assets / registry | `box` | `package` / `boxes` | Navigation, quick card, empty state |
+| Map | `map` | `map` | Navigation and quick card |
+| Categories | `layers` | `layers` / `tags` | Navigation and quick card |
+| Accounts | `users` | `users` | Admin-only navigation and quick card |
+| Sign-out | `logout` | `log-out` | Icon button in topbar |
+| Sign-in | `lock` | `log-in` / `lock` | Sign-in page |
+| Language | `globe` | `languages` / `globe` | Language switch button |
+| Search | `search` | `search` | Filter bar and input icon |
+| Add / create | `plus` | `plus` | Direction-neutral |
+| Save | `check` | `check` | Leading icon on save buttons ([DS-027](README.md#ds-027)) |
+| Delete / close / remove | `trash`, `x` | `trash-2`, `x` | Delete confirm, dialog close, clear |
+| Edit | `edit` | `pencil` | Row action |
+| View details | `eye` | `eye` | Viewer row action and scope chip icon |
+| Back | `arrow` | `arrow-left` / `arrow-right` | Back link; mirrors logically in RTL |
+| Previous / next page | `chev-l`, `chev-r` | `chevron-left`, `chevron-right` | Logical previous/next; flip with reading direction |
+| Status Good | `check` | `check` | Badge and legend; map marker renders glyph `✓` |
+| Status Needs maintenance | `alert` | `triangle-alert` | Badge and legend; map marker renders glyph `!` |
+| Status Out of service | `x` | `circle-x` | Badge and legend; map marker renders glyph `×` |
+| Location pin / GPS | `pin`, `gps` | `map-pin`, `locate-fixed` | Asset form location picker and GPS shortcut |
+| Photo upload / camera | `camera` | `camera` / `image-plus` | Optional photo field |
+| Nearby warning | `alert` | `triangle-alert` | Non-blocking warning alert |
+| Info | `info` | `info` | Informational alert |
+| Error | `alert` | `circle-alert` | Inline error alert and toast |
+| Password reset | `key` | `key-round` | Separate explicit reset action |
+| Account status / toggle | `power` | `power` | Enable/disable account action; status badge uses good/inactive styles |
+| Sort | `sort` | `arrow-up-down` | Sortable table header |
+| Filter / menu / note / flag / layers / refresh | `filter`, `menu`, `note`, `flag`, `layers`, `refresh` | matching Lucide names | Secondary UI icons |
 
-| Action | Icon (Lucide) | Notes |
-|---|---|---|
-| Save / submit | `check` | Leading icon with the label; never icon-only |
-| Confirm delete | `trash-2` | Leading icon on the destructive confirm button |
-| Back | `arrow-left` | Icon-only back control in the page header; mirrors to `arrow-right` in RTL |
+## Map markers ([DS-032](README.md#ds-032))
 
-Row-menu actions (`pencil`, `trash-2`, `key-round`) keep their existing icons.
-Cancel stays text-only to avoid icon clutter in dialogs.
+Each map marker is a self-contained `divIcon` (no external marker image requests) using the status marker token color, white glyph (`✓` good, `!` needs maintenance, `×` out of service, rendered as text at 11px/700 inside the 28px circle) and a 2px white border (`shadow.marker`). Marker color is never the only cue: the glyph differs per status and a visible text legend explains all three. The selected marker receives a 3px outline in `color.secondary.600` with 2px offset and hover scales to 1.12. Clusters are 40px minimum circles with count text 12px/800, 3px white border, primary-700 fill, hover scale 1.08, expanded state secondary-700, focus outline 3px `color.secondary.600` with offset 3px.
 
 ## RTL mirroring
 
-Mirror **directional** icons in RTL; never mirror objects or symbols.
-
-| Mirror in RTL | Do not mirror |
-|---|---|
-| `arrow-left`, `arrow-right`, `chevron-left`, `chevron-right` | `map-pin`, `search`, `trash-2`, `pencil`, `plus`, `check`, `x` |
-| `arrow-left-to-line`, `arrow-right-to-line`, back/forward | `camera`, `image`, `calendar`, `user` |
-| `undo-2` / `redo-2`, list indentation arrows | Brand/language marks, status glyphs |
-
-Implement with a `dir="rtl"` aware wrapper that applies a horizontal flip to the
-mirror-list only.
+Mirror only directional icons (`arrow`, `chevron-*`, `log-in`/`log-out`, `undo`, `redo`, `list-ordered`) using `.flip` (`html[dir="rtl"] .flip { transform: scaleX(-1) }`) or Tailwind `rtl:rotate-180`, never by swapping the semantic meaning. Do not mirror `search`, `filter`, `check`, `trash-2`, `plus`, `map-pin`, status glyphs, or brand marks.
 
 ## Accessibility
 
-- Icon-only buttons **must** have an accessible name (`aria-label`) in the active
-  locale.
-- Decorative icons are `aria-hidden="true"`.
-- Icons that convey status are paired with visible text.
-- Do not shrink icons below `icon.size.sm`.
-
-## Usage set (initial inventory)
-
-`menu`, `search`, `filter`, `plus`, `pencil`, `trash-2`, `map-pin`, `map`,
-`camera`, `image`, `check`, `x`, `chevron-down`, `chevron-left`, `chevron-right`,
-`circle-check`, `triangle-alert`, `circle-x`, `log-out`, `languages`, `users`,
-`layout-dashboard`, `package`, `tags`.
-
-Add new icons only from Lucide; keep the same stroke style.
-
-## Do / Don't
-
-- **Do** pair an icon with a label wherever space allows; give save, delete, and
-  back controls the icons above.
-- **Do** mirror only the directional set in RTL.
-- **Don't** use filled and outline icons in the same context.
-- **Don't** use an icon as the only way to show asset status.
+- Decorative icons beside a visible text label use `aria-hidden="true"`.
+- Icon-only buttons (topbar logout, dialog close, row actions, back link, map details close) require a localized `aria-label` and a tooltip.
+- Status is always readable as text; glyph+color are reinforcement.

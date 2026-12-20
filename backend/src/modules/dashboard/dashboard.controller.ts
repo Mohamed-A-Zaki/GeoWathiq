@@ -1,27 +1,27 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Roles } from '../../common/decorators/roles.decorator';
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
+import type { AssetAggregates } from '../assets/assets.service';
 import { DashboardService } from './dashboard.service';
-import type { DashboardSummary } from './dashboard.types';
+import { DashboardSummaryResponseDto } from './dto/dashboard-summary-response.dto';
 
-/**
- * Dashboard summary endpoint (PRD-029). Every route requires a System Admin;
- * a Viewer is rejected by the global role guard with 403 and no data
- * (PRD-008, PRD-029).
- */
 @ApiTags('dashboard')
-@ApiCookieAuth()
 @Controller('dashboard')
-@Roles('system_admin')
 export class DashboardController {
-  constructor(private readonly dashboard: DashboardService) {}
+  constructor(private readonly dashboardService: DashboardService) {}
 
   @Get('summary')
   @ApiOperation({
     summary:
-      'Return the total, by-category, and by-status asset counts, including zeros',
+      'Get live non-deleted asset totals, every category count, and fixed-order status counts',
   })
-  async summary(): Promise<DashboardSummary> {
-    return this.dashboard.getSummary();
+  @ApiOkResponse({ type: DashboardSummaryResponseDto })
+  @ApiUnauthorizedResponse({ description: 'Authentication required.' })
+  getSummary(): Promise<AssetAggregates> {
+    return this.dashboardService.getSummary();
   }
 }

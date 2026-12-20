@@ -1,44 +1,81 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsIn, IsInt, ValidateIf } from 'class-validator';
 
-/** The sortable category fields (PRD-036); mapped to safe columns in the service. */
-export const CATEGORY_SORT_FIELDS = ['name', 'createdAt'] as const;
+export const CATEGORY_LIST_SORTS = ['name', 'created_at'] as const;
+export type CategoryListSort = (typeof CATEGORY_LIST_SORTS)[number];
 
-export type CategorySortField = (typeof CATEGORY_SORT_FIELDS)[number];
+export const CATEGORY_LIST_ORDERS = ['asc', 'desc'] as const;
+export type CategoryListOrder = (typeof CATEGORY_LIST_ORDERS)[number];
 
-/** The allowed sort directions (PRD-036). */
-export const CATEGORY_SORT_ORDERS = ['asc', 'desc'] as const;
+export const CATEGORY_LIST_LANGS = ['ar', 'en'] as const;
+export type CategoryListLang = (typeof CATEGORY_LIST_LANGS)[number];
 
-export type CategorySortOrder = (typeof CATEGORY_SORT_ORDERS)[number];
+function parsePage(value: unknown): unknown {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value === 'number') {
+    return Number.isSafeInteger(value) && value >= 1 ? value : Number.NaN;
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!/^[1-9]\d*$/.test(trimmed)) {
+      return Number.NaN;
+    }
+
+    const parsed = Number(trimmed);
+    return Number.isSafeInteger(parsed) ? parsed : Number.NaN;
+  }
+
+  return Number.NaN;
+}
 
 /**
- * The categories list query. Defaults are page 1, page size 10, newest first
- * (PRD-036).
+ * Category list query for `GET /api/v1/asset-categories` (PRD-036,
+ * TECH-SPEC-FEAT-002). Page size is fixed at 10 in the service; `lang`
+ * selects which bilingual name column is used when `sort=name` and defaults
+ * to Arabic.
  */
 export class ListCategoriesQueryDto {
-  @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page: number = 1;
+  @ApiPropertyOptional({
+    description: '1-based page number (default 1)',
+    minimum: 1,
+    default: 1,
+    type: Number,
+  })
+  @Transform(({ value }): unknown => parsePage(value))
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsInt({ message: 'PAGE_INVALID' })
+  page?: number;
 
-  @ApiPropertyOptional({ default: 10, minimum: 1, maximum: 100 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize: number = 10;
+  @ApiPropertyOptional({
+    description: 'Sortable category column (default created_at)',
+    enum: [...CATEGORY_LIST_SORTS],
+    default: 'created_at',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn([...CATEGORY_LIST_SORTS], { message: 'SORT_INVALID' })
+  sort?: CategoryListSort;
 
-  @ApiPropertyOptional({ enum: CATEGORY_SORT_FIELDS, default: 'createdAt' })
-  @IsOptional()
-  @IsIn(CATEGORY_SORT_FIELDS)
-  sort: CategorySortField = 'createdAt';
+  @ApiPropertyOptional({
+    description: 'Sort direction (default desc)',
+    enum: [...CATEGORY_LIST_ORDERS],
+    default: 'desc',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn([...CATEGORY_LIST_ORDERS], { message: 'ORDER_INVALID' })
+  order?: CategoryListOrder;
 
-  @ApiPropertyOptional({ enum: CATEGORY_SORT_ORDERS, default: 'desc' })
-  @IsOptional()
-  @IsIn(CATEGORY_SORT_ORDERS)
-  order: CategorySortOrder = 'desc';
+  @ApiPropertyOptional({
+    description:
+      'Active interface language selecting the name column for name sorting (default ar)',
+    enum: [...CATEGORY_LIST_LANGS],
+    default: 'ar',
+  })
+  @ValidateIf((_object, value) => value !== undefined)
+  @IsIn([...CATEGORY_LIST_LANGS], { message: 'LANG_INVALID' })
+  lang?: CategoryListLang;
 }

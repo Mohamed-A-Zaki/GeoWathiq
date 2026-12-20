@@ -14,10 +14,10 @@ const originalAdapter = apiClient.defaults.adapter
 const SIGNED_IN_USER = {
   id: '11111111-1111-1111-1111-111111111111',
   name: 'Admin User',
-  email: 'admin@example.com',
+  username: 'admin',
   role: 'system_admin',
-  mustChangePassword: false,
-}
+  status: 'active',
+} as const
 
 function respondWith(status: number): void {
   apiClient.defaults.adapter = async (config) => {
@@ -73,12 +73,12 @@ describe('apiClient session handling', () => {
     expect(queryClient.getQueryData(['assets'])).toBeUndefined()
   })
 
-  it('keeps the session on a login 401', async () => {
+  it('keeps the session on a sign-in 401', async () => {
     respondWith(401)
 
     await expect(
-      apiClient.post('/auth/login', {
-        email: 'admin@example.com',
+      apiClient.post('/auth/sign-in', {
+        username: 'admin',
         password: 'wrong-password',
       }),
     ).rejects.toBeInstanceOf(ApiError)

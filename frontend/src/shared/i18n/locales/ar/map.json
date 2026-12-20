@@ -20,10 +20,17 @@
   },
   "marker": {
     "title": "{{number}} — {{name}}",
-    "selected": "تم اختيار {{number}} — {{name}}."
+    "selected": "تم اختيار {{number}} — {{name}}.",
+    "label": "{{number}} — {{name}} — {{status}}",
+    "clusterLabel": "عدد الأصول في هذه المنطقة: {{count}}"
   },
   "legend": {
-    "title": "مفتاح الحالات"
+    "title": "مفتاح الحالات",
+    "statuses": {
+      "good": "بحالة جيدة",
+      "needsMaintenance": "يحتاج إلى صيانة",
+      "outOfService": "خارج الخدمة"
+    }
   },
   "details": {
     "title": "تفاصيل الأصل",

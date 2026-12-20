@@ -1,76 +1,102 @@
 # TDRs
 
-Technical decision records for GeoWathiq (جيو واثق). Each TDR records one decision. Product rules live in [../prds/README.md](../prds/README.md).
+Technical decision records for GeoWathiq. This is the v2 Engineering Planning package. Each TDR records one technical decision, its options, a recommendation, and the evidence. Product rules live in [../prds/README.md](../prds/README.md) and the coverage analysis in [../BUSINESS-ANALYSIS.md](../BUSINESS-ANALYSIS.md).
+
+**Status at a glance:** 24 records — 24 Approved, 0 Not approved, 0 Blocked. The technical owner approved the 22 TDRs on 2026-12-16 as part of the Engineering Planning & Technical Specifications stage, using the v1-baseline technical designs adjusted only where the approved v2 PRDs require ([approval record](../open-questions/APPROVALS-2026-12-16.md)). [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) were added and approved the same day by the technical owner's written answers ([answers record](../open-questions/ANSWERS-2026-12-16-additions.md)). Product Design and the design-system records were approved separately on 2026-12-16 in the Product Design stage.
 
 ## Index
 
-| ID | Title | Status | Summary |
+| ID | Title | Status | v1 traceability |
 |---|---|---|---|
-| [TDR-001](TDR-001-typescript.md) | Use TypeScript across frontend and backend | Approved | TypeScript strict in both apps, pinned via lockfile. |
-| [TDR-002](TDR-002-react-vite-spa.md) | Frontend is a React SPA built with Vite | Approved | React + Vite SPA, client-side routing. |
-| [TDR-003](TDR-003-tailwind-v4.md) | Styling with Tailwind CSS v4 | Approved | Tailwind v4 utilities driven by design-system tokens. |
-| [TDR-004](TDR-004-shadcn-ui.md) | UI components from shadcn/ui | Approved | shadcn/ui (Radix + Tailwind), themed to project tokens. |
-| [TDR-005](TDR-005-zustand.md) | Client state with Zustand | Approved | Small focused stores for client/UI state only. |
-| [TDR-006](TDR-006-tanstack-query.md) | Server state and data fetching with TanStack Query | Approved | Queries/mutations with cache invalidation for list, map, dashboard. |
-| [TDR-007](TDR-007-nestjs-v12.md) | Backend on NestJS v12 | Approved | NestJS v12 modules/controllers/services, guards, pipes. |
-| [TDR-008](TDR-008-postgres-postgis.md) | PostgreSQL with PostGIS | Approved | Postgres for data, PostGIS for location/proximity (50 m). |
-| [TDR-009](TDR-009-http-only-cookie-auth.md) | Authentication carried in an HTTP-only cookie | Approved | Session credential in HttpOnly/Secure/SameSite cookie. |
-| [TDR-010](TDR-010-repo-layout-separate-folders.md) | Separate frontend and backend folders in one repository | Approved | One repo with `frontend/`, `backend/`, `SDD/`. |
-| [TDR-011](TDR-011-scaffolding-clis.md) | Scaffold projects with the official Vite and NestJS CLIs | Approved | `vite` (React+TS) and `nest new` generators. |
-| [TDR-012](TDR-012-rest-api-openapi.md) | REST API with OpenAPI documentation | Approved | REST/JSON under `/api/v1`, OpenAPI/Swagger, validation. |
-| [TDR-013](TDR-013-typeorm-migrations.md) | Data modeling and migrations with TypeORM | Approved | TypeORM entities + migrations; raw SQL for PostGIS where needed. |
-| [TDR-014](TDR-014-stateless-jwt-cookie.md) | Stateless JWT in an HTTP-only cookie with a user-existence check | Approved | Long-lived JWT (no auto-expiry) + per-request user-exists check. |
-| [TDR-015](TDR-015-leaflet-openstreetmap.md) | Interactive map with Leaflet and OpenStreetMap | Approved | Leaflet/react-leaflet + OSM tiles, markers and pin capture. |
-| [TDR-016](TDR-016-photo-storage-local-disk.md) | Asset photo storage on local disk with a storage abstraction | Approved | Local uploads dir behind an interface; DB stores reference. |
-| [TDR-017](TDR-017-local-only-deferred-hosting.md) | Local-only runtime for now (production hosting deferred) | Approved | Run locally for now; production hosting deferred. |
-| [TDR-018](TDR-018-password-hashing-argon2id.md) | Password hashing with Argon2id | Approved | Argon2id hashes; passwords never stored/shown plain. |
-| [TDR-019](TDR-019-i18n-react-i18next.md) | Internationalization with react-i18next (Arabic-first, RTL/LTR) | Approved | react-i18next, default `ar`, `en` switch, persisted, RTL/LTR. |
-| [TDR-020](TDR-020-testing-strategy.md) | Testing with Vitest, Jest/Supertest, and Playwright | Approved | Vitest+RTL (FE), Jest+Supertest (BE), Playwright e2e. |
-| [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Linting and formatting with ESLint and Prettier | Approved | ESLint + Prettier + tsc check in both apps. |
+| [TDR-001](TDR-001-typescript.md) | TypeScript across frontend and backend | Approved | v1 [TDR-001](TDR-001-typescript.md) |
+| [TDR-002](TDR-002-react-vite-spa.md) | React SPA built with Vite | Approved | v1 [TDR-002](TDR-002-react-vite-spa.md) |
+| [TDR-003](TDR-003-tailwind-v4.md) | Tailwind CSS v4 driven by design-system tokens | Approved | v1 [TDR-003](TDR-003-tailwind-v4.md) |
+| [TDR-004](TDR-004-shadcn-ui.md) | UI components from shadcn/ui with Radix primitives | Approved | v1 [TDR-004](TDR-004-shadcn-ui.md) |
+| [TDR-005](TDR-005-zustand.md) | Client-side UI state with Zustand | Approved | v1 [TDR-005](TDR-005-zustand.md) |
+| [TDR-006](TDR-006-tanstack-query.md) | Server state with TanStack Query | Approved | v1 [TDR-006](TDR-006-tanstack-query.md) |
+| [TDR-007](TDR-007-nestjs-v12.md) | Backend on NestJS v12 | Approved | v1 [TDR-007](TDR-007-nestjs-v12.md) |
+| [TDR-008](TDR-008-postgres-postgis.md) | PostgreSQL with PostGIS | Approved | v1 [TDR-008](TDR-008-postgres-postgis.md) |
+| [TDR-009](TDR-009-http-only-cookie-auth.md) | Authentication carried in an HTTP-only cookie | Approved | v1 [TDR-009](TDR-009-http-only-cookie-auth.md) |
+| [TDR-010](TDR-010-repo-layout-separate-folders.md) | Separate frontend and backend folders in one repository | Approved | v1 [TDR-010](TDR-010-repo-layout-separate-folders.md) |
+| [TDR-011](TDR-011-scaffolding-clis.md) | Scaffolding with Vite and NestJS CLIs | Approved | v1 [TDR-011](TDR-011-scaffolding-clis.md) |
+| [TDR-012](TDR-012-rest-api-openapi.md) | REST API with OpenAPI documentation | Approved | v1 [TDR-012](TDR-012-rest-api-openapi.md) |
+| [TDR-013](TDR-013-typeorm-migrations.md) | Data modeling and migrations with TypeORM | Approved | v1 [TDR-013](TDR-013-typeorm-migrations.md) |
+| [TDR-014](TDR-014-stateless-jwt-cookie.md) | Expiring stateless JWT session cookie with per-request account check | Approved | v1 [TDR-014](TDR-014-stateless-jwt-cookie.md) (Adjust) |
+| [TDR-015](TDR-015-leaflet-openstreetmap.md) | Interactive map with Leaflet and OpenStreetMap | Approved | v1 [TDR-015](TDR-015-leaflet-openstreetmap.md) |
+| [TDR-016](TDR-016-photo-storage-local-disk.md) | Optional asset photo storage on local disk behind a storage abstraction | Approved | v1 [TDR-016](TDR-016-photo-storage-local-disk.md) |
+| [TDR-017](TDR-017-local-only-deferred-hosting.md) | Runnable trial delivery without a production environment; future KSA hosting compatible | Approved | v1 [TDR-017](TDR-017-local-only-deferred-hosting.md) |
+| [TDR-018](TDR-018-password-hashing-argon2id.md) | Password hashing with Argon2id and password policy | Approved | v1 [TDR-018](TDR-018-password-hashing-argon2id.md) |
+| [TDR-019](TDR-019-i18n-react-i18next.md) | Internationalization with react-i18next (Arabic-first, RTL/LTR) | Approved | v1 [TDR-019](TDR-019-i18n-react-i18next.md) |
+| [TDR-020](TDR-020-testing-strategy.md) | Testing with Vitest, Jest/Supertest, Playwright, and documented performance conditions | Approved | v1 [TDR-020](TDR-020-testing-strategy.md) |
+| [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Linting and formatting with ESLint and Prettier | Approved | v1 [TDR-021](TDR-021-lint-format-eslint-prettier.md) |
+| [TDR-022](TDR-022-validation-and-input-limits.md) | Validation rules and input limits for accounts and categories | Approved | New v2 TDR (N-02) |
+| [TDR-023](TDR-023-quality-matrix-test-execution.md) | Quality matrix for risk-based test execution and checkpoints | Approved | New v2 TDR (addition) |
+| [TDR-024](TDR-024-search-relevance-sort-contract.md) | Search relevance sort contract for the asset list API | Approved | New v2 TDR (addition) |
 
-## Stack at a glance
+## Stack at a glance (approved)
 
-| Layer | Choice |
-|---|---|
-| Language | TypeScript (FE+BE) — [TDR-001](TDR-001-typescript.md) |
-| Frontend | React + Vite SPA — [TDR-002](TDR-002-react-vite-spa.md) |
-| Styling | Tailwind CSS v4 — [TDR-003](TDR-003-tailwind-v4.md) |
-| UI components | shadcn/ui — [TDR-004](TDR-004-shadcn-ui.md) |
-| Client state | Zustand — [TDR-005](TDR-005-zustand.md) |
-| Server state | TanStack Query — [TDR-006](TDR-006-tanstack-query.md) |
-| Backend | NestJS v12 — [TDR-007](TDR-007-nestjs-v12.md) |
-| Database | PostgreSQL + PostGIS — [TDR-008](TDR-008-postgres-postgis.md) |
-| API | REST + OpenAPI (`/api/v1`) — [TDR-012](TDR-012-rest-api-openapi.md) |
-| ORM / migrations | TypeORM — [TDR-013](TDR-013-typeorm-migrations.md) |
-| Auth transport | HTTP-only cookie — [TDR-009](TDR-009-http-only-cookie-auth.md) |
-| Session | Stateless JWT + user-existence check — [TDR-014](TDR-014-stateless-jwt-cookie.md) |
-| Map | Leaflet + OpenStreetMap — [TDR-015](TDR-015-leaflet-openstreetmap.md) |
-| Photo storage | Local disk + storage abstraction — [TDR-016](TDR-016-photo-storage-local-disk.md) |
-| i18n | react-i18next (ar default, en) — [TDR-019](TDR-019-i18n-react-i18next.md) |
-| Password hashing | Argon2id — [TDR-018](TDR-018-password-hashing-argon2id.md) |
-| Testing | Vitest/RTL, Jest/Supertest, Playwright — [TDR-020](TDR-020-testing-strategy.md) |
-| Lint/format | ESLint + Prettier — [TDR-021](TDR-021-lint-format-eslint-prettier.md) |
-| Repo layout | `frontend/` + `backend/` — [TDR-010](TDR-010-repo-layout-separate-folders.md) |
-| Scaffolding | Vite CLI + NestJS CLI — [TDR-011](TDR-011-scaffolding-clis.md) |
-| Hosting | Local only for now — [TDR-017](TDR-017-local-only-deferred-hosting.md) |
+| Layer | Chosen technology | v1 reuse |
+|---|---|---|
+| Language | TypeScript strict in both apps — [TDR-001](TDR-001-typescript.md) | Reuse |
+| Frontend | React + Vite SPA — [TDR-002](TDR-002-react-vite-spa.md) | Reuse |
+| Styling | Tailwind CSS v4 + design tokens — [TDR-003](TDR-003-tailwind-v4.md) | Reuse/Adjust |
+| UI components | shadcn/ui (Radix) — [TDR-004](TDR-004-shadcn-ui.md) | Reuse |
+| Client state | Zustand — [TDR-005](TDR-005-zustand.md) | Reuse |
+| Server state | TanStack Query — [TDR-006](TDR-006-tanstack-query.md) | Reuse |
+| Backend | NestJS v12 — [TDR-007](TDR-007-nestjs-v12.md) | Reuse |
+| Database | PostgreSQL + PostGIS — [TDR-008](TDR-008-postgres-postgis.md) | Reuse/Adjust |
+| API | REST `/api/v1` + OpenAPI — [TDR-012](TDR-012-rest-api-openapi.md) | Reuse/Adjust |
+| Asset list relevance sort | `sort=relevance` on `GET /api/v1/assets` while searching with no chosen column; default `created_at desc`; map feed unchanged — [TDR-024](TDR-024-search-relevance-sort-contract.md) | New |
+| ORM/migrations | TypeORM — [TDR-013](TDR-013-typeorm-migrations.md) | Reuse/Adjust |
+| Auth transport | HTTP-only cookie — [TDR-009](TDR-009-http-only-cookie-auth.md) | Reuse |
+| Session | Expiring stateless JWT + per-request account check, 30-minute idle timeout and 8-hour absolute lifetime — [TDR-014](TDR-014-stateless-jwt-cookie.md) | Adjust |
+| Map | Leaflet + configurable OSM tiles, no geocoding — [TDR-015](TDR-015-leaflet-openstreetmap.md) | Reuse/Adjust |
+| Photo storage | Local disk behind storage abstraction — [TDR-016](TDR-016-photo-storage-local-disk.md) | Adjust |
+| Hashing | Argon2id — [TDR-018](TDR-018-password-hashing-argon2id.md) | Reuse/Adjust |
+| i18n | react-i18next, Arabic default, RTL/LTR, Riyadh dates — [TDR-019](TDR-019-i18n-react-i18next.md) | Reuse/Adjust |
+| Testing | Vitest/RTL, Jest/Supertest, Playwright + performance conditions — [TDR-020](TDR-020-testing-strategy.md); risk-based quality matrix — [TDR-023](TDR-023-quality-matrix-test-execution.md) | Reuse/Adjust/New |
+| Lint/format | ESLint + Prettier — [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Reuse |
+| Layout | `frontend/` + `backend/` + `e2e/` + `SDD/` — [TDR-010](TDR-010-repo-layout-separate-folders.md) | Reuse |
+| Scaffolding | Vite/Nest CLIs — [TDR-011](TDR-011-scaffolding-clis.md) | Reuse |
+| Delivery | Local trial, future KSA hosting compatible — [TDR-017](TDR-017-local-only-deferred-hosting.md) | Adjust |
+| Validation limits | Username/full-name/password/category/asset limits + shared validation rules — [TDR-022](TDR-022-validation-and-input-limits.md) | New/Adjust |
 
-## Not approved (pending)
+## Technical items addressed in this package
 
-None.
+| Item from Business Analysis §7 | Where addressed | Status |
+|---|---|---|
+| Stack keep/evolve (TQ-001) | [TDR-001](TDR-001-typescript.md) to [TDR-007](TDR-007-nestjs-v12.md), [TDR-010](TDR-010-repo-layout-separate-folders.md) to [TDR-021](TDR-021-lint-format-eslint-prettier.md) | Approved 2026-12-16 |
+| Hosting/operations incl. future KSA government hosting (TQ-002, BQ-018) | [TDR-017](TDR-017-local-only-deferred-hosting.md), PROJECT-TECHNICAL-SPEC delivery and operations | Approved 2026-12-16 |
+| Map provider, tiles, coordinate system, GPS, geocoding (TQ-003, BQ-028) | [TDR-015](TDR-015-leaflet-openstreetmap.md), PROJECT-TECHNICAL-SPEC map section | Approved 2026-12-16 |
+| Authentication mechanism (TQ-004) | [TDR-009](TDR-009-http-only-cookie-auth.md), [TDR-014](TDR-014-stateless-jwt-cookie.md) | Approved 2026-12-16 |
+| Photo storage, limits, malware, file naming (TQ-005) | [TDR-016](TDR-016-photo-storage-local-disk.md), [TDR-022](TDR-022-validation-and-input-limits.md) | Approved 2026-12-16 |
+| Backup, restore, data protection (TQ-006, BQ-033) | [TDR-017](TDR-017-local-only-deferred-hosting.md), PROJECT-TECHNICAL-SPEC backup/restore | Approved 2026-12-16 |
+| API shape (TQ-007) | [TDR-012](TDR-012-rest-api-openapi.md) | Approved 2026-12-16 |
+| Testing and documented performance conditions (TQ-008, D-01) | [TDR-020](TDR-020-testing-strategy.md), PROJECT-TECHNICAL-SPEC test conditions | Approved 2026-12-16 |
+| Monitoring, logging content/levels/retention/access, alerts (TQ-009, BQ-019) | [TDR-017](TDR-017-local-only-deferred-hosting.md), PROJECT-TECHNICAL-SPEC observability | Approved 2026-12-16 |
+| Clustering and indexes at 10,000 assets (TQ-010, D-02) | [TDR-008](TDR-008-postgres-postgis.md), [TDR-013](TDR-013-typeorm-migrations.md), [TDR-015](TDR-015-leaflet-openstreetmap.md), DATABASE.md indexes | Approved 2026-12-16 |
+| Import approach if approved later (TQ-011) | Out of current scope ([PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md)) | Not in scope |
+| Accessibility target and exact browsers at test time (TQ-012, D-03) | [TDR-020](TDR-020-testing-strategy.md), design system accessibility; stable Chrome/Edge/Firefox/Safari recorded in test evidence | Approved 2026-12-16 |
+| Session lifetime and idle timeout ([PRD-010](../prds/PRD-010-session-duration.md), BQ-007) | [TDR-014](TDR-014-stateless-jwt-cookie.md) (30 minutes idle / 8 hours absolute, configurable) | Approved 2026-12-16 |
+| First administrator bootstrap, credential protection, recovery (BQ-022) | [TDR-017](TDR-017-local-only-deferred-hosting.md), [TDR-022](TDR-022-validation-and-input-limits.md), ARCH, PROJECT-TECHNICAL-SPEC | Approved 2026-12-16 |
+| Username format and password policy, hashing, transport (BQ-005) | [TDR-009](TDR-009-http-only-cookie-auth.md), [TDR-014](TDR-014-stateless-jwt-cookie.md), [TDR-018](TDR-018-password-hashing-argon2id.md), [TDR-022](TDR-022-validation-and-input-limits.md) | Approved 2026-12-16 |
+| Asset number format/mechanism (BQ-009) | DATABASE.md [DB-002](../DATABASE.md#db-002), [TDR-013](TDR-013-typeorm-migrations.md) | Approved 2026-12-16 |
+| Registration date precision ([PRD-023](../prds/PRD-023-asset-registration-date.md)) | DATABASE.md [DB-008](../DATABASE.md#db-008) (`timestamptz` UTC; display Riyadh) | Approved 2026-12-16 |
 
-## Unconfirmed defaults
+## Approval status
 
-None (assumptions confirmed in the summary).
+The 22 TDR decisions of the Engineering Planning package are `Approved` by the technical owner on 2026-12-16, recorded with date, channel, and written answer in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). The approval uses the v1-baseline technical designs and the selected options, adjusted only where the approved v2 PRDs require. [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) are `Approved` by the technical owner's written answers recorded in [ANSWERS-2026-12-16-additions.md](../open-questions/ANSWERS-2026-12-16-additions.md). The Product Design visual stage and its design-system decisions were approved separately on 2026-12-16.
 
-## Deferred decisions
+## Approved defaults
 
-- Production hosting/deployment target (on-prem Docker Compose vs managed cloud), TLS, domain, backups, monitoring — deferred per [TDR-017](TDR-017-local-only-deferred-hosting.md). Revisit before pilot/production.
-- CI/CD pipeline and branching strategy — deferred until a hosting/repo workflow is chosen.
-- Email/notification delivery — no notification PRDs exist yet.
+The technical approval covers the session defaults in [TDR-014](TDR-014-stateless-jwt-cookie.md) (30 minutes idle timeout and 8 hours absolute lifetime, configurable by environment) and the validation limits in [TDR-022](TDR-022-validation-and-input-limits.md) (username 3–50 ASCII `A-Z a-z 0-9 . _ -`, full name 1–100, password 8–128, category names 1–100, description ≤500, photo threshold 5,242,880 bytes). The design values referenced by [TDR-003](TDR-003-tailwind-v4.md), [TDR-004](TDR-004-shadcn-ui.md), and [TDR-019](TDR-019-i18n-react-i18next.md) were approved with the Product Design / Design System stage on 2026-12-16.
 
 ## Glossary
 
 - **SPA:** Single-page application.
 - **JWT:** JSON Web Token.
-- **PostGIS:** PostgreSQL extension for geographic data.
-- **RTL/LTR:** Right-to-left / left-to-right text direction.
+- **PostGIS:** PostgreSQL spatial extension.
+- **RTL/LTR:** Right-to-left / left-to-right.
+- **OSM:** OpenStreetMap.
+- **CSRF:** Cross-Site Request Forgery.
+- **Argon2id:** memory-hard password hashing function.

@@ -4,138 +4,149 @@ import {
   createCleanup,
   photoFile,
   signInAsAdmin,
+  selectComboboxOption,
   uniqueName,
   useEnglish,
 } from './support';
 
-test.describe('asset registration', () => {
-  test.beforeEach(async ({ page }) => {
-    await useEnglish(page);
-  });
+test.beforeEach(async ({ page }) => {
+  await useEnglish(page);
+});
 
-  test('required fields, create, edit, and delete', async ({ page }) => {
-    test.setTimeout(90_000);
-    const cleanup = createCleanup();
-    const categoryName = uniqueName('Asset category');
-    const assetName = uniqueName('Temporary asset');
-    const updatedName = uniqueName('Updated asset');
-    const notes = uniqueName('Asset notes');
-    let categoryId: string | undefined;
-    let assetId: string | undefined;
+test('asset create with validation, photo, nearby warning, edit replace/remove, and soft delete', async ({
+  page,
+}) => {
+  const cleanup = createCleanup();
 
-    try {
-      await signInAsAdmin(page);
+  try {
+    await signInAsAdmin(page);
+    const client = api(page);
 
-      const category = await api(page).createCategory({ name: categoryName });
-      categoryId = cleanup.category(category.id);
+    const category = await client.createCategory({
+      nameAr: `\u0641\u0626\u0629 \u062a\u062c\u0631\u064a\u0628\u0629 ${Date.now()}`,
+      nameEn: uniqueName('E2E Asset Category'),
+      description: 'Temporary category for asset lifecycle checks',
+    });
+    cleanup.category(category.id);
 
-      await page.goto('/assets/new');
-      await expect(
-        page.getByRole('heading', { name: 'Add asset' }),
-      ).toBeVisible();
+    // Create form validation errors.
+    await page.goto('/assets/new');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Add new asset' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(
+      page.getByText('Asset name is required (up to 100 characters)'),
+    ).toBeVisible();
+    await expect(page.getByText('Category is required')).toBeVisible();
+    await expect(
+      page.getByText('Set a location inside Saudi Arabia'),
+    ).toBeVisible();
 
-      await page.getByRole('button', { name: 'Save asset' }).click();
-      await expect(page.getByText('This field is required.')).toHaveCount(2);
-      await expect(page.getByText('Location is required.')).toBeVisible();
-      await expect(page.getByText('A photo is required.')).toBeVisible();
-      await expect(page).toHaveURL(/\/assets\/new$/);
+    const firstAssetName = uniqueName('E2E Asset One');
+    await page.getByLabel(/^Asset name/).fill(firstAssetName);
+    await selectComboboxOption(page, 'Category', category.nameEn);
+    await page.getByLabel(/^Latitude/).fill('24.7136');
+    await page.getByLabel(/^Longitude/).fill('46.6753');
+    await expect(
+      page.getByText('No same-category assets within 10 metres'),
+    ).toBeVisible({ timeout: 15_000 });
 
-      await page.getByLabel(/^Name/).fill(assetName);
+    const photoInput = page.locator('input[type="file"]');
+    await photoInput.setInputFiles(photoFile());
+    await expect(page.getByText('asset.png')).toBeVisible();
 
-      const categorySelect = page.getByRole('combobox', {
-        name: 'Category',
-      });
-      await expect(categorySelect).toBeEnabled();
-      await categorySelect.click();
-      await page.getByRole('option', { name: categoryName }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Asset saved successfully')).toBeVisible();
+    await page.waitForURL('**/assets');
 
-      await page.getByRole('combobox', { name: 'Status' }).click();
-      await page.getByRole('option', { name: 'Needs maintenance' }).click();
+    const firstList = await client.listAssets({ search: firstAssetName });
+    const created = firstList.items.find(
+      (asset) => asset.name === firstAssetName,
+    );
+    expect(created).toBeTruthy();
+    cleanup.asset(created!.id);
+    expect(created!.photoUrl).toBeTruthy();
 
-      await page.getByLabel(/^Latitude/).fill('24.7136');
-      await page.getByLabel(/^Longitude/).fill('46.6753');
-      await page
-        .getByLabel(/^Photo/)
-        .setInputFiles(photoFile());
+    // Second same-category asset within 10 m shows the non-blocking warning.
+    const secondAssetName = uniqueName('E2E Asset Two');
+    await page.goto('/assets/new');
+    await page.getByLabel(/^Asset name/).fill(secondAssetName);
+    await selectComboboxOption(page, 'Category', category.nameEn);
+    await page.getByLabel(/^Latitude/).fill('24.71361');
+    await page.getByLabel(/^Longitude/).fill('46.67531');
+    await expect(
+      page.getByText('Warning: nearby asset in the same category'),
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(
+      page.getByText(
+        /1 asset\(s\) in the same category are within .* m\. You can still save\./,
+      ),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Asset saved successfully')).toBeVisible();
+    await page.waitForURL('**/assets');
+    const secondList = await client.listAssets({ search: secondAssetName });
+    const secondCreated = secondList.items.find(
+      (asset) => asset.name === secondAssetName,
+    );
+    expect(secondCreated).toBeTruthy();
+    cleanup.asset(secondCreated!.id);
 
-      await page.getByRole('button', { name: 'Save asset' }).click();
-      await expect(page.getByText('Asset created.')).toBeVisible();
-      await expect(page).toHaveURL(/\/assets$/);
+    // Edit: replace the photo and change the status.
+    await page.goto(`/assets/${created!.id}/edit`);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Edit asset' }),
+    ).toBeVisible();
+    await expect(page.getByText('Saved photo')).toBeVisible();
+    await selectComboboxOption(page, 'Status', 'Needs maintenance');
+    await page.locator('input[type="file"]').setInputFiles(photoFile());
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Asset saved successfully')).toBeVisible();
+    await page.waitForURL('**/assets');
 
-      const createdRow = page.getByRole('row').filter({ hasText: assetName });
-      await expect(createdRow).toHaveCount(1);
-      await expect(createdRow.getByText(categoryName)).toBeVisible();
-      await expect(createdRow.getByText('Needs maintenance')).toBeVisible();
+    const replaced = await client.getAsset(created!.id);
+    expect(replaced.status).toBe('needs_maintenance');
+    expect(replaced.photoUrl).toBeTruthy();
+    expect(replaced.updatedAt).not.toBe(created!.updatedAt);
 
-      const created = (await api(page).getAssets(assetName)).find(
-        (asset) => asset.name === assetName,
-      );
+    // Edit: remove the stored photo.
+    await page.goto(`/assets/${created!.id}/edit`);
+    await expect(page.getByText('Saved photo')).toBeVisible();
+    await page.getByRole('button', { name: 'Remove photo' }).click();
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('Asset saved successfully')).toBeVisible();
+    await page.waitForURL('**/assets');
+    const removed = await client.getAsset(created!.id);
+    expect(removed.photoUrl).toBeNull();
 
-      if (!created) {
-        throw new Error(`Created asset ${assetName} was not found`);
-      }
+    // Soft delete: cancel first, then confirm.
+    await page.goto(`/assets?search=${encodeURIComponent(firstAssetName)}`);
+    const row = page.locator('tbody tr').filter({ hasText: firstAssetName });
+    await expect(row).toBeVisible();
+    await row.getByRole('button', { name: 'Delete' }).click();
+    const dialog = page.getByRole('alertdialog');
+    await expect(dialog).toBeVisible();
+    await expect(
+      dialog.getByRole('heading', { name: 'Delete asset?' }),
+    ).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
 
-      assetId = cleanup.asset(created.id);
-      expect(created.assetNumber).toBeTruthy();
+    await row.getByRole('button', { name: 'Delete' }).click();
+    await page
+      .getByRole('alertdialog')
+      .getByRole('button', { name: 'Delete asset' })
+      .click();
+    await expect(
+      page.getByText('Asset deleted (retained, no restore)'),
+    ).toBeVisible();
+    await expect(page.getByText('No matching assets')).toBeVisible();
 
-      await page.goto(`/assets/${created.id}/edit`);
-      await expect(
-        page.getByRole('heading', { name: 'Edit asset' }),
-      ).toBeVisible();
-      await expect(page.getByText('Asset number', { exact: true })).toBeVisible();
-      await expect(
-        page.getByText(created.assetNumber, { exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByText('Registration date', { exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('textbox', { name: /Asset number/ }),
-      ).toHaveCount(0);
-
-      await page.getByLabel(/^Name/).fill(updatedName);
-      await page.getByLabel(/^Notes/).fill(notes);
-      await page.getByRole('combobox', { name: 'Status' }).click();
-      await page.getByRole('option', { name: 'Good' }).click();
-      await page.getByRole('button', { name: 'Save changes' }).click();
-
-      await expect(page.getByText('Asset updated.')).toBeVisible();
-      await expect(page).toHaveURL(/\/assets$/);
-
-      const updatedRow = page
-        .getByRole('row')
-        .filter({ hasText: updatedName });
-      await expect(updatedRow).toHaveCount(1);
-      await expect(updatedRow.getByText('Good')).toBeVisible();
-
-      const updated = await api(page).getAsset(created.id);
-      expect(updated.name).toBe(updatedName);
-      expect(updated.notes).toBe(notes);
-      expect(updated.status).toBe('good');
-
-      await updatedRow.getByRole('button', { name: 'Actions' }).click();
-      await page.getByRole('menuitem', { name: 'Delete' }).click();
-      const deleteDialog = page.getByRole('alertdialog');
-      await deleteDialog.getByRole('button', { name: 'Delete' }).click();
-      await expect(deleteDialog).toHaveCount(0);
-      await expect(updatedRow).toHaveCount(0);
-
-      const remaining = await api(page).getAssets(updatedName);
-      expect(remaining.some((asset) => asset.id === created.id)).toBeFalsy();
-    } finally {
-      await cleanup.run(page);
-    }
-
-    expect(categoryId && assetId).toBeTruthy();
-
-    const adminApi = api(page);
-    const [categories, assets] = await Promise.all([
-      adminApi.getCategories(),
-      adminApi.getAssets(updatedName),
-    ]);
-    expect(
-      categories.some((category) => category.id === categoryId),
-    ).toBeFalsy();
-    expect(assets.some((asset) => asset.id === assetId)).toBeFalsy();
-  });
+    await expect(client.getAsset(created!.id)).rejects.toMatchObject({
+      status: 404,
+    });
+  } finally {
+    await cleanup.run(page);
+  }
 });

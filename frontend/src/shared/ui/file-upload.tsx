@@ -31,9 +31,9 @@ export interface FileUploadProps {
 }
 
 /**
- * Reusable, styled single-file upload (DS-016): a dashed dropzone that opens a
- * hidden file input, a preview, drag-and-drop, and a clear action. It is
- * presentational only; validation stays with the owning field (PRD-020).
+ * Reusable, styled single-file upload (DS-016, DS-040): a dashed dropzone that
+ * opens a hidden file input, a preview, drag-and-drop, and a clear action. It
+ * is presentational only; validation stays with the owning field (PRD-020).
  */
 export function FileUpload({
   id,
@@ -122,7 +122,7 @@ export function FileUpload({
   }
 
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className={cn('flex flex-col gap-[var(--field-gap)]', className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <FieldLabel htmlFor={inputId} required={required}>
           {label}
@@ -141,76 +141,88 @@ export function FileUpload({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="flex h-32 w-32 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border border-dashed text-muted-foreground">
-          {previewSrc ? (
-            <img
-              src={previewSrc}
-              alt={previewAlt}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <ImagePlus className="size-8" aria-hidden="true" />
-          )}
-        </div>
+      <input
+        id={inputId}
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        disabled={disabled}
+        className="sr-only"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        onChange={handleInputChange}
+      />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <input
-            id={inputId}
-            ref={inputRef}
-            type="file"
-            accept={accept}
-            disabled={disabled}
-            className="sr-only"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={describedBy}
-            onChange={handleInputChange}
-          />
+      <button
+        type="button"
+        disabled={disabled}
+        aria-describedby={describedBy}
+        onClick={openPicker}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={cn(
+          'photo-drop flex w-full flex-col items-center justify-center gap-2 rounded-[var(--asset-photo-drop-radius)] border-[length:var(--asset-photo-drop-border-width)] border-dashed border-[var(--color-neutral-300)] bg-[var(--color-neutral-50)] p-[var(--asset-photo-drop-padding)] text-center text-[length:var(--text-md)] font-medium text-[var(--color-text-secondary)] transition-colors duration-fast ease-out',
+          'hover:border-[var(--asset-photo-drop-hover-border)] hover:bg-[var(--asset-photo-drop-hover-bg)]',
+          dragging &&
+            'border-[var(--asset-photo-drop-hover-border)] bg-[var(--asset-photo-drop-hover-bg)]',
+          disabled && 'cursor-not-allowed opacity-60',
+        )}
+      >
+        <Upload
+          aria-hidden="true"
+          className="size-[var(--icon-size-md)] text-[var(--color-text-muted)]"
+        />
+        <span>{previewSrc ? replaceText : chooseText}</span>
+      </button>
 
-          <button
-            type="button"
-            disabled={disabled}
-            aria-describedby={describedBy}
-            onClick={openPicker}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            className={cn(
-              'flex w-full items-center justify-center gap-2 rounded-[var(--input-radius)] border border-dashed border-[var(--input-border)] px-4 py-6 text-sm font-medium transition-colors',
-              'hover:border-[var(--input-border-focus)] hover:bg-[var(--color-surface-subtle)]',
-              dragging &&
-                'border-[var(--input-border-focus)] bg-[var(--color-surface-subtle)]',
-              disabled && 'cursor-not-allowed opacity-60',
+      {previewSrc || value || (existingUrl && existingText) ? (
+        <div className="flex items-center gap-[var(--asset-photo-preview-gap)] rounded-[var(--radius-md)] border border-[var(--color-border-default)] bg-[var(--asset-photo-preview-bg)] p-[var(--asset-photo-preview-padding)]">
+          <div className="flex size-[var(--asset-photo-thumb-size)] shrink-0 items-center justify-center overflow-hidden rounded-[var(--asset-photo-thumb-radius)] border border-[var(--color-border-default)] bg-[image:var(--asset-photo-thumb-gradient)] text-[var(--color-primary-700)]">
+            {previewSrc ? (
+              <img
+                src={previewSrc}
+                alt={previewAlt}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <ImagePlus
+                className="size-[var(--icon-size-md)]"
+                aria-hidden="true"
+              />
             )}
-          >
-            <Upload aria-hidden="true" className="size-4" />
-            <span>{previewSrc ? replaceText : chooseText}</span>
-          </button>
-
-          {hint ? (
-            <p id={helpId} className="text-sm text-muted-foreground">
-              {hint}
-            </p>
-          ) : null}
-
-          {value ? (
-            <p
-              className="truncate text-xs text-muted-foreground"
-              title={value.name}
-            >
-              {value.name}
-            </p>
-          ) : existingUrl && existingText ? (
-            <p className="text-xs text-muted-foreground">{existingText}</p>
-          ) : null}
+          </div>
+          <div className="min-w-0 flex-1">
+            {value ? (
+              <p
+                className="truncate text-[length:var(--text-sm-plus)] font-medium text-[var(--color-text-primary)]"
+                title={value.name}
+              >
+                {value.name}
+              </p>
+            ) : existingUrl && existingText ? (
+              <p className="text-[length:var(--text-sm-plus)] text-[var(--color-text-muted)]">
+                {existingText}
+              </p>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
+
+      {hint ? (
+        <p
+          id={helpId}
+          className="text-[length:var(--field-help-size)] leading-snug text-[var(--field-help-fg)]"
+        >
+          {hint}
+        </p>
+      ) : null}
 
       {error ? (
         <p
           id={errorId}
           role="alert"
-          className="text-sm text-[var(--color-status-out-fg)]"
+          className="text-[length:var(--field-error-size)] leading-snug text-[var(--field-error-fg)]"
         >
           {error}
         </p>

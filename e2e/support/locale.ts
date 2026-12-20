@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 export type SupportedLanguage = 'ar' | 'en';
 
-const LANGUAGE_STORAGE_KEY = 'geowathiq.language';
+const LANGUAGE_STORAGE_KEY = 'geowathiq.lang';
 const LANGUAGE_PIN_GUARD = 'geowathiq.e2e.language-pinned';
 
 /**
@@ -34,4 +34,9 @@ export async function pinLanguage(
 /** Pins English for specs that use English accessible names. */
 export function useEnglish(page: Page): Promise<void> {
   return pinLanguage(page, 'en');
+}
+
+/** Pins Arabic for RTL and bilingual specs. */
+export function useArabic(page: Page): Promise<void> {
+  return pinLanguage(page, 'ar');
 }

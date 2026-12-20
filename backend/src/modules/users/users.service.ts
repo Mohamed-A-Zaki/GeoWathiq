@@ -1,351 +1,504 @@
 import {
+  BadRequestException,
   ConflictException,
+  HttpException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import argon2 from 'argon2';
-import { DataSource, Repository } from 'typeorm';
-import { CreateUserDto } from './dto/create-user.dto';
-import {
-  ListUsersQueryDto,
-  type UserSortField,
-} from './dto/list-users-query.dto';
-import { ResetUserPasswordDto } from './dto/reset-user-password.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { User, UserRole } from './entities/user.entity';
+import { ConfigService } from '@nestjs/config';
+import { DataSource, type EntityManager, type Repository } from 'typeorm';
+import type { SystemRole } from '../../common/decorators/roles.decorator';
+import { StructuredLogger } from '../../common/interceptors/structured-logger';
+import type { AppConfig } from '../../config/configuration';
+import { PasswordHasher } from '../auth/password-hasher.service';
+import type { CreateUserDto } from './dto/create-user.dto';
+import type { ListUsersQueryDto } from './dto/list-users-query.dto';
+import type { ResetPasswordDto } from './dto/reset-password.dto';
+import type { UpdateUserDto } from './dto/update-user.dto';
+import { AccountStatus, User, UserRole } from './entities/user.entity';
 
-/** The credential-free account shape every users response uses. */
-export interface UserResponse {
+/** Account status values exposed through the Users service boundary (DB-005). */
+export type AccountStatusValue = 'active' | 'inactive';
+
+/**
+ * Account data returned by `UsersService`. `passwordHash` is only present for
+ * authentication checks and is never serialized into an API response.
+ */
+export interface AccountRecord {
   id: string;
   name: string;
-  email: string;
-  role: UserRole;
-  createdAt: Date;
-  updatedAt: Date;
+  username: string;
+  passwordHash: string;
+  role: SystemRole;
+  status: AccountStatusValue;
 }
 
-/** One page of accounts with its total (PRD-036). */
-export interface UserListResponse {
-  items: UserResponse[];
-  total: number;
+/** Credential-free account shape returned by every users endpoint. */
+export interface AccountResponse {
+  id: string;
+  name: string;
+  username: string;
+  role: SystemRole;
+  status: AccountStatusValue;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserListMeta {
   page: number;
   pageSize: number;
+  total: number;
+  totalPages: number;
 }
 
-/** Maps an allowed sort field to its safe user column (PRD-036). */
-const SORT_COLUMNS: Record<UserSortField, 'name' | 'createdAt'> = {
-  name: 'name',
-  createdAt: 'createdAt',
-};
+export interface UserListResult {
+  items: AccountResponse[];
+  meta: UserListMeta;
+}
 
-/** The PostgreSQL driver error fields the service maps to API errors. */
-interface PgError {
+export interface AccountMutationContext {
+  actorId: string;
+  actorRole?: string;
+  requestId: string;
+  route: string;
+  clientIp: string;
+  method: string;
+}
+
+const PAGE_SIZE = 10;
+const MAX_TRANSACTION_ATTEMPTS = 5;
+const POSTGRES_UNIQUE_VIOLATION = '23505';
+const POSTGRES_SERIALIZATION_FAILURE = '40001';
+const USERNAME_UNIQUE_INDEX = 'uix_users_username_lower';
+
+function toAccountRecord(user: User): AccountRecord {
+  return {
+    id: user.id,
+    name: user.name,
+    username: user.username,
+    passwordHash: user.passwordHash,
+    role: user.role,
+    status: user.status,
+  };
+}
+
+function toAccountResponse(user: User): AccountResponse {
+  return {
+    id: user.id,
+    name: user.name,
+    username: user.username,
+    role: user.role,
+    status: user.status,
+    createdAt: user.createdAt.toISOString(),
+    updatedAt: user.updatedAt.toISOString(),
+  };
+}
+
+interface PostgresErrorShape {
   code?: string;
   constraint?: string;
 }
 
-const EMAIL_UNIQUE_INDEX = 'uix_users_email';
-const CREATOR_FOREIGN_KEY = 'fk_assets_created_by';
+/** Reads PostgreSQL error details from a TypeORM driver error without leaks. */
+function postgresErrorShape(error: unknown): PostgresErrorShape {
+  if (error === null || typeof error !== 'object') {
+    return {};
+  }
+
+  const candidate = error as {
+    code?: unknown;
+    constraint?: unknown;
+    driverError?: unknown;
+  };
+  let driver: { code?: unknown; constraint?: unknown } | undefined;
+  if (
+    candidate.driverError !== null &&
+    typeof candidate.driverError === 'object'
+  ) {
+    driver = candidate.driverError;
+  }
+
+  const code =
+    typeof driver?.code === 'string'
+      ? driver.code
+      : typeof candidate.code === 'string'
+        ? candidate.code
+        : undefined;
+  const constraint =
+    typeof driver?.constraint === 'string'
+      ? driver.constraint
+      : typeof candidate.constraint === 'string'
+        ? candidate.constraint
+        : undefined;
+
+  return { code, constraint };
+}
+
+function isUsernameTakenError(error: unknown): boolean {
+  const { code, constraint } = postgresErrorShape(error);
+  return (
+    code === POSTGRES_UNIQUE_VIOLATION && constraint === USERNAME_UNIQUE_INDEX
+  );
+}
+
+function isSerializationFailure(error: unknown): boolean {
+  return postgresErrorShape(error).code === POSTGRES_SERIALIZATION_FAILURE;
+}
 
 function userNotFound(): NotFoundException {
   return new NotFoundException({
     code: 'USER_NOT_FOUND',
-    message: 'User not found',
+    message: 'Account not found',
   });
 }
 
-function duplicateEmail(): ConflictException {
+function usernameTaken(): ConflictException {
   return new ConflictException({
-    code: 'DUPLICATE_EMAIL',
-    message: 'A user with this email already exists',
+    code: 'USERNAME_TAKEN',
+    message: 'Username is already in use',
   });
 }
 
-function lastAdmin(): ConflictException {
+function selfActionNotAllowed(): ConflictException {
   return new ConflictException({
-    code: 'LAST_ADMIN',
-    message: 'At least one active System Admin is required',
+    code: 'SELF_ACTION_NOT_ALLOWED',
+    message: 'You cannot change your own role or deactivate your own account',
   });
 }
 
-function userCreatedAssets(): ConflictException {
+function lastActiveAdmin(): ConflictException {
   return new ConflictException({
-    code: 'USER_CREATED_ASSETS',
-    message: 'A user who created assets cannot be deleted',
+    code: 'LAST_ACTIVE_ADMIN',
+    message: 'At least one active System Admin must remain',
   });
 }
 
-function driverError(error: unknown): PgError | null {
-  if (typeof error !== 'object' || error === null) {
-    return null;
-  }
-
-  const candidate = error as { driverError?: unknown } & PgError;
-  const driver = candidate.driverError;
-
-  // TypeORM wraps driver failures in `QueryFailedError`, but duck typing also
-  // covers a raw pg error surfaced by a transaction or a different module copy.
-  if (typeof driver === 'object' && driver !== null) {
-    return driver;
-  }
-
-  return candidate;
+function emptyUpdate(): BadRequestException {
+  return new BadRequestException({
+    code: 'VALIDATION_FAILED',
+    message: 'Validation failed',
+    details: [
+      {
+        field: 'body',
+        code: 'AT_LEAST_ONE_FIELD_REQUIRED',
+        message: 'At least one of name, username, role, or status is required',
+      },
+    ],
+  });
 }
 
-function isViolation(
-  error: unknown,
-  codes: string | string[],
-  constraint: string,
-): boolean {
-  const driver = driverError(error);
-
-  if (!driver?.code || driver.constraint !== constraint) {
-    return false;
-  }
-
-  return Array.isArray(codes)
-    ? codes.includes(driver.code)
-    : driver.code === codes;
-}
-
-function normalizeEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-function toUserResponse(user: User): UserResponse {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    createdAt: user.createdAt,
-    updatedAt: user.updatedAt,
-  };
-}
-
-async function hashPassword(password: string): Promise<string> {
-  return argon2.hash(password, { type: argon2.argon2id });
+function serializationRetryDelay(attempt: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 10 * attempt);
+  });
 }
 
 /**
- * Account data access and admin account management (ARCH-011, ARCH-036).
- * Authentication consumes the lookups and `updatePassword`; the controller
- * exposes the admin-only CRUD, reset, and guard rules from PRD-009/PRD-032.
+ * Account data-access boundary for the users module (ARCH-011). Other modules
+ * consume these methods instead of importing the `User` entity directly.
  */
 @Injectable()
 export class UsersService {
+  private readonly logger: StructuredLogger;
+
   constructor(
-    @InjectRepository(User)
-    private readonly users: Repository<User>,
-    private readonly dataSource: DataSource,
-  ) {}
-
-  findByEmail(email: string): Promise<User | null> {
-    return this.users.findOne({
-      where: { email: normalizeEmail(email) },
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    private readonly passwordHasher: PasswordHasher,
+    configService: ConfigService,
+  ) {
+    const config = configService.getOrThrow<AppConfig>('app');
+    this.logger = new StructuredLogger({
+      logDir: config.logDir,
+      logLevel: config.logLevel,
+      logRetentionDays: config.logRetentionDays,
     });
   }
 
-  findById(id: string): Promise<User | null> {
-    return this.users.findOne({ where: { id } });
+  private repository(): Repository<User> {
+    return this.dataSource.getRepository(User);
   }
 
-  /**
-   * Returns one page of accounts without credential or forced-change fields,
-   * ordered by the requested safe field (PRD-036).
-   */
-  async findAll(query: ListUsersQueryDto): Promise<UserListResponse> {
-    const { page, pageSize, sort, order } = query;
-    const [users, total] = await this.users.findAndCount({
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      order: {
-        [SORT_COLUMNS[sort]]: order === 'asc' ? 'ASC' : 'DESC',
-      },
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    });
+  async findById(id: string): Promise<AccountRecord | null> {
+    const user = await this.repository().findOne({ where: { id } });
+    return user ? toAccountRecord(user) : null;
+  }
+
+  async findByUsernameLower(
+    usernameLower: string,
+  ): Promise<AccountRecord | null> {
+    const user = await this.repository()
+      .createQueryBuilder('user')
+      .where('lower(user.username) = :usernameLower', { usernameLower })
+      .getOne();
+    return user ? toAccountRecord(user) : null;
+  }
+
+  async listAccounts(query: ListUsersQueryDto): Promise<UserListResult> {
+    const requestedPage = query.page ?? 1;
+    const sort = query.sort ?? 'created_at';
+    const order = query.order ?? 'desc';
+    const repository = this.repository();
+    const total = await repository.count();
+    const totalPages = total === 0 ? 0 : Math.ceil(total / PAGE_SIZE);
+
+    if (total === 0) {
+      return {
+        items: [],
+        meta: { page: 1, pageSize: PAGE_SIZE, total: 0, totalPages: 0 },
+      };
+    }
+
+    const page = Math.min(requestedPage, totalPages);
+    const direction: 'ASC' | 'DESC' = order === 'asc' ? 'ASC' : 'DESC';
+    const sortColumn = sort === 'name' ? 'user.name' : 'user.createdAt';
+    const users = await repository
+      .createQueryBuilder('user')
+      .orderBy(sortColumn, direction)
+      .addOrderBy('user.id', direction)
+      .skip((page - 1) * PAGE_SIZE)
+      .take(PAGE_SIZE)
+      .getMany();
 
     return {
-      items: users.map(toUserResponse),
-      total,
-      page,
-      pageSize,
+      items: users.map(toAccountResponse),
+      meta: { page, pageSize: PAGE_SIZE, total, totalPages },
     };
   }
 
-  /**
-   * Creates an account with an Argon2id hash (TDR-018), a normalized unique
-   * email (DB-009), and no forced password change. A duplicate email is a
-   * 409 `DUPLICATE_EMAIL` conflict, including the unique-index race case.
-   */
-  async create(dto: CreateUserDto): Promise<UserResponse> {
-    const user = this.users.create({
-      name: dto.name,
-      email: normalizeEmail(dto.email),
-      passwordHash: await hashPassword(dto.password),
+  async createAccount(
+    dto: CreateUserDto,
+    context: AccountMutationContext,
+  ): Promise<AccountResponse> {
+    const passwordHash = await this.passwordHasher.hash(dto.password);
+    const repository = this.repository();
+    const user = repository.create({
+      name: dto.name.trim(),
+      username: dto.username.trim(),
+      passwordHash,
       role: dto.role,
-      mustChangePassword: false,
+      status: AccountStatus.Active,
     });
 
     try {
-      await this.users.save(user);
-    } catch (error) {
-      if (isViolation(error, '23505', EMAIL_UNIQUE_INDEX)) {
-        throw duplicateEmail();
-      }
-
-      throw error;
-    }
-
-    return toUserResponse(user);
-  }
-
-  /**
-   * Updates name, email, or role. Role changes run in a transaction that locks
-   * every admin row before counting (DB minimum-admin rule), so concurrent
-   * demotions cannot leave the system without a System Admin (PRD-009).
-   */
-  async update(id: string, dto: UpdateUserDto): Promise<UserResponse> {
-    try {
-      return await this.dataSource.transaction(async (manager) => {
-        const repository = manager.getRepository(User);
-        const admins = await this.lockAdmins(repository);
-        const user = await repository.findOne({ where: { id } });
-
-        if (!user) {
-          throw userNotFound();
-        }
-
-        const nextRole = dto.role ?? user.role;
-
-        if (
-          user.role === UserRole.SystemAdmin &&
-          nextRole === UserRole.Viewer &&
-          admins.length <= 1
-        ) {
-          throw lastAdmin();
-        }
-
-        if (dto.name !== undefined) {
-          user.name = dto.name;
-        }
-
-        if (dto.email !== undefined) {
-          user.email = normalizeEmail(dto.email);
-        }
-
-        user.role = nextRole;
-        await repository.save(user);
-
-        return toUserResponse(user);
+      const saved = await repository.save(user);
+      this.logger.securityEvent('account_created', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 201,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetUserId: saved.id,
+        action: 'create_account',
+        clientIp: context.clientIp,
       });
+      return toAccountResponse(saved);
     } catch (error) {
-      if (isViolation(error, '23505', EMAIL_UNIQUE_INDEX)) {
-        throw duplicateEmail();
+      if (isUsernameTakenError(error)) {
+        throw usernameTaken();
       }
-
+      this.logWriteFailure('account_create_failed', context, error);
       throw error;
     }
   }
 
-  /**
-   * Stores a new Argon2id hash and leaves `must_change_password` untouched
-   * (PRD-011): only the seeded initial admin is forced to change. A targeted
-   * update writes only `passwordHash`, so a concurrent delete is not
-   * resurrected and a concurrent edit is not reverted (PRD-032).
-   */
-  async resetPassword(
-    id: string,
-    dto: ResetUserPasswordDto,
-  ): Promise<UserResponse> {
-    const result = await this.users.update(
-      { id },
-      { passwordHash: await hashPassword(dto.password) },
-    );
-
-    if (!result.affected) {
-      throw userNotFound();
-    }
-
-    const user = await this.findById(id);
-
+  async getAccount(id: string): Promise<AccountResponse> {
+    const user = await this.repository().findOne({ where: { id } });
     if (!user) {
       throw userNotFound();
     }
-
-    return toUserResponse(user);
+    return toAccountResponse(user);
   }
 
-  /**
-   * Hard-deletes an account after locking the admin rows. The last admin is
-   * blocked (PRD-009); the `assets.created_by_user_id` FK maps to 409
-   * `USER_CREATED_ASSETS` for users who created assets (PRD-032, DB-003).
-   */
-  async remove(id: string): Promise<void> {
-    try {
-      await this.dataSource.transaction(async (manager) => {
-        const repository = manager.getRepository(User);
-        const admins = await this.lockAdmins(repository);
-        const user = await repository.findOne({ where: { id } });
+  async updateAccount(
+    id: string,
+    dto: UpdateUserDto,
+    context: AccountMutationContext,
+  ): Promise<AccountResponse> {
+    if (
+      dto.name === undefined &&
+      dto.username === undefined &&
+      dto.role === undefined &&
+      dto.status === undefined
+    ) {
+      throw emptyUpdate();
+    }
 
-        if (!user) {
+    try {
+      const updated = await this.runSerializableTransaction(async (manager) => {
+        const repository = manager.getRepository(User);
+        const target = await repository.findOne({ where: { id } });
+        if (!target) {
           throw userNotFound();
         }
 
-        if (user.role === UserRole.SystemAdmin && admins.length <= 1) {
-          throw lastAdmin();
+        const activeAdminCount = await manager.count(User, {
+          where: {
+            role: UserRole.SystemAdmin,
+            status: AccountStatus.Active,
+          },
+        });
+        const nextRole = dto.role ?? target.role;
+        const nextStatus = dto.status ?? target.status;
+        const wasActiveAdmin =
+          target.role === UserRole.SystemAdmin &&
+          target.status === AccountStatus.Active;
+        const willBeActiveAdmin =
+          nextRole === UserRole.SystemAdmin &&
+          nextStatus === AccountStatus.Active;
+        const remainingActiveAdmins =
+          activeAdminCount -
+          (wasActiveAdmin ? 1 : 0) +
+          (willBeActiveAdmin ? 1 : 0);
+
+        if (remainingActiveAdmins < 1) {
+          throw lastActiveAdmin();
         }
 
-        await repository.delete({ id });
-      });
-    } catch (error) {
-      // PostgreSQL raises 23001 for ON DELETE RESTRICT and 23503 for NO ACTION.
-      if (isViolation(error, ['23503', '23001'], CREATOR_FOREIGN_KEY)) {
-        throw userCreatedAssets();
-      }
+        if (target.id === context.actorId) {
+          const changesOwnRole =
+            dto.role !== undefined && dto.role !== target.role;
+          const disablesOwnAccount =
+            dto.status === AccountStatus.Inactive &&
+            target.status !== AccountStatus.Inactive;
+          if (changesOwnRole || disablesOwnAccount) {
+            throw selfActionNotAllowed();
+          }
+        }
 
+        const fields: Partial<User> = {};
+        if (dto.name !== undefined) {
+          fields.name = dto.name.trim();
+        }
+        if (dto.username !== undefined) {
+          fields.username = dto.username.trim();
+        }
+        if (dto.role !== undefined) {
+          fields.role = dto.role;
+        }
+        if (dto.status !== undefined) {
+          fields.status = dto.status;
+        }
+        fields.updatedAt = new Date();
+
+        await manager.update(User, { id }, fields);
+        const saved = await repository.findOne({ where: { id } });
+        if (!saved) {
+          throw userNotFound();
+        }
+        return saved;
+      });
+
+      const changedFields = (
+        ['name', 'username', 'role', 'status'] as const
+      ).filter((field) => dto[field] !== undefined);
+
+      this.logger.securityEvent('account_updated', {
+        requestId: context.requestId,
+        method: context.method,
+        route: context.route,
+        statusCode: 200,
+        actorId: context.actorId,
+        actorRole: context.actorRole ?? 'system_admin',
+        targetUserId: updated.id,
+        action: 'update_account',
+        changedFields,
+        clientIp: context.clientIp,
+      });
+
+      return toAccountResponse(updated);
+    } catch (error) {
+      if (isUsernameTakenError(error)) {
+        throw usernameTaken();
+      }
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure('account_update_failed', context, error, id);
+      }
       throw error;
     }
   }
 
-  /**
-   * Stores a new password hash and, when requested, clears the forced-change
-   * flag (PRD-035). Returns the updated user, or `null` when the account no
-   * longer exists.
-   */
-  async updatePassword(
+  async resetAccountPassword(
     id: string,
-    passwordHash: string,
-    clearMustChangePassword: boolean,
-  ): Promise<User | null> {
-    const patch: Partial<User> = { passwordHash };
-
-    if (clearMustChangePassword) {
-      patch.mustChangePassword = false;
+    dto: ResetPasswordDto,
+    context: AccountMutationContext,
+  ): Promise<void> {
+    const repository = this.repository();
+    const existing = await repository.findOne({ where: { id } });
+    if (!existing) {
+      throw userNotFound();
     }
 
-    await this.users.update({ id }, patch);
+    const passwordHash = await this.passwordHasher.hash(dto.newPassword);
 
-    return this.findById(id);
+    try {
+      const result = await repository.update(
+        { id },
+        { passwordHash, updatedAt: new Date() },
+      );
+      if (!result.affected) {
+        throw userNotFound();
+      }
+    } catch (error) {
+      if (!(error instanceof HttpException)) {
+        this.logWriteFailure(
+          'account_password_reset_failed',
+          context,
+          error,
+          id,
+        );
+      }
+      throw error;
+    }
+
+    this.logger.securityEvent('account_password_reset', {
+      requestId: context.requestId,
+      method: context.method,
+      route: context.route,
+      statusCode: 204,
+      actorId: context.actorId,
+      actorRole: context.actorRole ?? 'system_admin',
+      targetUserId: id,
+      action: 'reset_password',
+      clientIp: context.clientIp,
+    });
   }
 
-  /**
-   * Locks the System Admin rows in a stable order so competing demotions or
-   * deletions serialize; the returned rows are the admin count for the guards.
-   */
-  private lockAdmins(repository: Repository<User>): Promise<User[]> {
-    return repository.find({
-      where: { role: UserRole.SystemAdmin },
-      order: { id: 'ASC' },
-      lock: { mode: 'pessimistic_write' },
+  private async runSerializableTransaction<T>(
+    work: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await this.dataSource.transaction('SERIALIZABLE', work);
+      } catch (error) {
+        if (
+          isSerializationFailure(error) &&
+          attempt < MAX_TRANSACTION_ATTEMPTS
+        ) {
+          await serializationRetryDelay(attempt);
+          continue;
+        }
+        throw error;
+      }
+    }
+  }
+
+  private logWriteFailure(
+    event: string,
+    context: AccountMutationContext,
+    error: unknown,
+    targetUserId?: string,
+  ): void {
+    const { code, constraint } = postgresErrorShape(error);
+    this.logger.log('error', event, {
+      requestId: context.requestId,
+      method: context.method,
+      route: context.route,
+      actorId: context.actorId,
+      ...(targetUserId ? { targetUserId } : {}),
+      ...(code ? { databaseErrorCode: code } : {}),
+      ...(constraint ? { constraint } : {}),
     });
   }
 }

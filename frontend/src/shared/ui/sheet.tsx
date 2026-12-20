@@ -59,7 +59,7 @@ function SheetContent({
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          'fixed z-[var(--z-modal)] flex flex-col gap-4 bg-popover shadow-[var(--dialog-shadow)] data-[state=closed]:animate-out data-[state=closed]:duration-slow data-[state=open]:animate-in data-[state=open]:duration-base',
+          'fixed z-[var(--z-modal)] flex flex-col gap-4 border-[var(--color-border-default)] bg-[var(--color-surface-raised)] shadow-[var(--dialog-shadow)] data-[state=closed]:animate-out data-[state=closed]:duration-slow data-[state=open]:animate-in data-[state=open]:duration-base',
           side === 'right' &&
             'inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm',
           side === 'left' &&
@@ -74,8 +74,8 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-4 end-4 rounded-xs opacity-70 transition-opacity duration-fast hover:opacity-100 disabled:pointer-events-none data-[state=open]:bg-secondary">
-            <XIcon className="size-4" />
+          <SheetPrimitive.Close className="touch-hit-area absolute top-4 end-4 inline-flex size-[var(--button-icon-size)] items-center justify-center rounded-[var(--button-radius)] text-[var(--color-text-secondary)] opacity-70 transition-opacity duration-fast hover:bg-[var(--color-neutral-100)] hover:opacity-100 disabled:pointer-events-none">
+            <XIcon className="size-4" aria-hidden="true" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>
         )}
@@ -111,7 +111,10 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn('font-semibold text-foreground', className)}
+      className={cn(
+        'text-[length:var(--dialog-title-size)] font-bold text-[var(--color-text-primary)]',
+        className,
+      )}
       {...props}
     />
   )
@@ -124,7 +127,10 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn('text-sm text-muted-foreground', className)}
+      className={cn(
+        'text-[length:var(--text-md)] text-[var(--color-text-muted)]',
+        className,
+      )}
       {...props}
     />
   )

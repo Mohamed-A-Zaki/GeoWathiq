@@ -1,95 +1,34 @@
 # Accessibility
 
-Baseline: **WCAG 2.2 Level AA** (assumed default, confirmed). This is a
-government-facing product, so accessibility is a requirement, not an add-on.
+Baseline: **WCAG 2.2 AA** ([DS-017](README.md#ds-017)). Visual values align to the approved prototype under [DS-040](README.md#ds-040), while accessibility requirements below remain mandatory and take precedence where the prototype is silent. Final conformance is verified during implementation and testing under the documented conditions in the [Engineering Planning test conditions](../engineering-plan/TEST-CONDITIONS.md).
 
-## Contrast
+## Requirements
 
-Every recommended text/background and control/background pair is calculated and
-listed in [colors.md](colors.md) (calculated, not approximate). Rules:
+1. **Text contrast** ≥ 4.5:1; large text ≥ 3:1; UI components and graphical objects ≥ 3:1 (calculated pairs in [colors.md](colors.md)).
+2. **Keyboard:** every interactive element is reachable by Tab/Shift+Tab in logical visual order; Enter/Space activate; Escape closes dialogs/dropdowns; arrow keys move within select menus and pagination where appropriate; focus never gets trapped except inside a modal.
+3. **Visible focus:** focus-visible uses a 2px solid `color.focus.ring` outline (`#36566F`) with 2px offset; form controls use the focus border plus `0 0 0 3px rgba(54,86,111,.18)` shadow; never removed ([DS-024](README.md#ds-024), [DS-040](README.md#ds-040)).
+4. **Labels and errors:** every input has a persistent visible label and programmatic name; required fields marked; help text and errors associated via `aria-describedby`; error summary near the form and field-level messages; errors do not rely on color alone.
+5. **Status:** badges and map markers include text/glyph (`✓` / `!` / `×`), not color only ([DS-007](README.md#ds-007), [DS-032](README.md#ds-032)).
+6. **Targets:** touch targets ≥ 44×44 CSS px; the prototype's smaller visual controls (34–36px buttons, 30px page buttons, 28px markers) keep an invisible 44px hit area on pointer-coarse devices without changing their visual size ([DS-039](README.md#ds-039), [DS-040](README.md#ds-040)); pointer targets ≥ 24×24 on desktop.
+7. **Structure:** one main landmark, header, navigation, page title as `<h1>`, logical heading levels; tables use real headers (`th scope`); sortable headers expose `aria-sort`.
+8. **Dialogs:** `role="dialog"`, `aria-modal="true"`, labelled by title, focus moved inside on open and returned on close; background inert. The prototype's centered full-width mobile dialog with 16px gutters is the visual reference ([DS-040](README.md#ds-040)); focus and Escape behavior follow [DS-039](README.md#ds-039).
+9. **Live updates:** toasts and non-blocking warnings (`role="status"`), validation and submit errors (`role="alert"`), without stealing focus.
+10. **Images:** asset photos have localized alt text (name + asset number); decorative icons hidden from assistive tech.
+11. **Map:** Leaflet map has a labelled region; essential asset data is available in the details panel and in the asset list; the asset form has keyboard-editable latitude/longitude fields as an alternative to pin dragging; map markers are reachable via the list/details alternative (Leaflet markers are not keyboard-focusable by default, so the list/details panel must provide equivalent access).
+12. **Motion and animation:** respect `prefers-reduced-motion`; no flashing content; loading states announced without repeated noise; skeleton shimmer and smooth scrolling are disabled under reduced motion.
+13. **Zoom and reflow:** usable at 200% browser zoom and 320px CSS viewport width without loss of content or horizontal page scrolling; tables scroll within their card.
+14. **Language:** every screen and message is available in Arabic and English; `<html lang dir>` matches the active locale; document title is localized.
+15. **Charts:** every chart/bar breakdown has an accessible name and an adjacent or companion exact data view; zero-count rows are present in DOM and visible.
 
-- Normal text ≥ 4.5:1; large text (≥ `font.size.lg` bold or `font.size.2xl`) ≥ 3:1.
-- Control boundaries, focus indicators, and meaningful icons ≥ 3:1.
-- Decorative dividers (`color.border.default`) are not control boundaries and are
-  exempt; input/focus boundaries use `color.border.strong` / `color.focus.ring`.
-- Status is never color-only: always text, and an icon on the map.
-- The custom scrollbar thumb (`color.scrollbar.thumb`) is ≥3:1 against its track
-  (`color.scrollbar.track`); the thumb is always visible, and hover only raises
-  its contrast — it is never hidden.
+## Test approach
 
-## Focus
+- Automated checks during implementation: axe-core or equivalent in Playwright for all key pages in both languages and role types; keyboard smoke tests for login, asset create/edit, delete confirm, account create/edit/reset, category dialog, filters, pagination, map selection.
+- Manual review: focus order and visibility, screen-reader labels for Arabic and English, 200% zoom, reduced motion, color-blind simulation for status pairs.
+- Visual-parity checks record desktop/mobile and Arabic/English screenshots against the prototype excluding demo-only elements ([DS-040](README.md#ds-040)); accessibility defects found there are routed as tasks.
+- Report results in the task verification and the test evidence required by [TDR-020](../tdrs/TDR-020-testing-strategy.md).
 
-- Every focusable element shows a visible focus indicator:
-  `focus.width` outline in `color.focus.ring` with `focus.offset` offset in
-  `color.focus.offset`.
-- Focus is never removed (`outline: none`) without an equal or better replacement.
-- Focus order follows the DOM and visual order in both directions.
+## Known limits for the trial
 
-## Target size
-
-- Touch devices: interactive targets ≥ `layout.touch.target.min`, including
-  the compact table's row actions (increase hit area, not visual density).
-- Desktop pointer: at least the WCAG 2.2 minimum target size, with spacing
-  between adjacent targets.
-- Icon buttons keep `icon.size.md` glyphs inside a ≥ `space.8` hit area.
-
-## Keyboard
-
-- All functionality is keyboard-operable: create/edit/delete, search, filter,
-  map pin placement (with the text alternative), language switch, logout.
-- Menus, selects, dialogs, and drawers follow the standard keyboard model
-  (arrows, Enter/Space, Escape, Tab traps in modals, focus returns on close).
-- A "skip to content" link is the first focusable element.
-- The main content region is the scroll container and is keyboard-scrollable; it
-  keeps the `main` landmark and never traps focus.
-- No keyboard traps outside intentional modal containment.
-
-## Forms
-
-- Every control has a programmatic label; placeholders are not labels.
-- Required fields are marked visually and with `aria-required`; errors are
-  inline, specific, and linked with `aria-describedby` + `aria-invalid`.
-- Error summaries (if used) link to the field.
-- Do not disable submit to hide validation; validate and explain.
-
-## Color and meaning
-
-- Never use color as the only channel (status, errors, required, links).
-- Links in body text are underlined.
-- Charts use labels and patterns/values, not hue alone.
-
-## Motion
-
-- Honor `prefers-reduced-motion: reduce` (see [motion.md](motion.md)).
-- No content is gated on animation completion.
-
-## Screen reader and structure
-
-- One `<h1>` per page; headings in order.
-- Landmarks: `header`, `nav`, `main`, `aside` for panels; `aria-current` for the
-  active nav item.
-- Tables use real `table`/`th`/`caption` semantics; sortable headers expose
-  `aria-sort`.
-- Live regions: toasts (`role="status"`), errors (`role="alert"`), and async
-  results are announced politely.
-- The map has a keyboard-focusable container, an announced status legend, and a
-  text list alternative (asset list) so map-only information is never lost.
-- Icon-only controls (page-header back, row-action menu) expose a localized
-  `aria-label`; icons that decorate a labelled action are `aria-hidden`.
-- Images: the asset photo has meaningful alt text; decorative images are hidden.
-
-## Language and direction
-
-- `<html lang>` and `dir` follow the active locale (Arabic default, RTL;
-  English, LTR) — [TDR-019](../tdrs/TDR-019-i18n-react-i18next.md).
-- Announce language changes within the page when mixed runs appear.
-- Numbers and dates use the locale formatting rules in
-  [rtl-and-i18n.md](rtl-and-i18n.md).
-
-## Testing
-
-- Automated: axe (or equivalent) on key screens in both locales.
-- Manual: keyboard-only pass, screen-reader pass on login, asset list, asset form,
-  map, and dashboard; zoom to 200% and 400% without loss of function.
-- These checks are recorded against tasks during implementation, not asserted
-  here.
+- Leaflet pan/zoom gestures are pointer/touch-first; keyboard alternative fields cover location entry in the asset form, and map details are mirrored in asset details/list views.
+- No separate screen reader-specific build is planned; standard semantic HTML and ARIA are used.
+- Accessibility defects found in implementation are fixed through a new task or a review finding routed by the SDD process, never by silent edits.

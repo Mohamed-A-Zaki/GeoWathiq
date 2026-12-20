@@ -1,30 +1,42 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Transform, type TransformFnParams } from 'class-transformer';
-import { IsEmail, IsEnum, IsNotEmpty, IsString } from 'class-validator';
+import { IsEnum } from 'class-validator';
+import {
+  IsValidFullName,
+  IsValidPassword,
+  IsValidUsername,
+} from '../../../common/validation';
 import { UserRole } from '../entities/user.entity';
 
-/** Trims and lowercases the account email before validation and storage. */
-function normalizeEmail({ value }: TransformFnParams): unknown {
-  return typeof value === 'string' ? value.trim().toLowerCase() : value;
-}
-
+/** System Admin account creation payload (PRD-002, PRD-047, TDR-022). */
 export class CreateUserDto {
-  @ApiProperty({ example: 'Field Inspector' })
-  @IsString()
-  @IsNotEmpty()
+  @ApiProperty({
+    example: 'System Admin',
+    description: 'Full name (trimmed, 1-100 characters)',
+  })
+  @IsValidFullName()
   name: string;
 
-  @ApiProperty({ example: 'inspector@example.com' })
-  @Transform(normalizeEmail)
-  @IsEmail()
-  email: string;
+  @ApiProperty({
+    example: 'admin.user',
+    description:
+      'Username (trimmed, 3-50 ASCII letters, digits, dots, underscores, or hyphens)',
+  })
+  @IsValidUsername()
+  username: string;
 
-  @ApiProperty({ enum: UserRole, example: UserRole.Viewer })
-  @IsEnum(UserRole)
-  role: UserRole;
-
-  @ApiProperty({ example: 'initial-password' })
-  @IsString()
-  @IsNotEmpty()
+  @ApiProperty({
+    example: 'ExamplePass1',
+    description: 'Initial password (8-128 printable characters, never trimmed)',
+    writeOnly: true,
+  })
+  @IsValidPassword()
   password: string;
+
+  @ApiProperty({
+    enum: UserRole,
+    example: UserRole.Viewer,
+    description: 'Account role',
+  })
+  @IsEnum(UserRole, { message: 'ROLE_INVALID' })
+  role: UserRole;
 }

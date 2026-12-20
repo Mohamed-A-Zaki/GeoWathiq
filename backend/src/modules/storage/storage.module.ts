@@ -1,8 +1,16 @@
 import { Module } from '@nestjs/common';
-import { StorageService } from './storage.service';
+import { LocalDiskStorageAdapter } from './local-disk-storage.adapter';
+import { PhotoValidator } from './photo-validator.service';
+import { PhotosController } from './photos.controller';
+import { STORAGE_SERVICE } from './storage.service';
 
 @Module({
-  providers: [StorageService],
-  exports: [StorageService],
+  controllers: [PhotosController],
+  providers: [
+    PhotoValidator,
+    LocalDiskStorageAdapter,
+    { provide: STORAGE_SERVICE, useExisting: LocalDiskStorageAdapter },
+  ],
+  exports: [STORAGE_SERVICE, PhotoValidator],
 })
 export class StorageModule {}

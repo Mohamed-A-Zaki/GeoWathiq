@@ -1,18 +1,23 @@
-import { Injectable } from '@nestjs/common';
-import { DashboardCountsQuery } from './data-access/dashboard-counts.query';
-import type { DashboardSummary } from './dashboard.types';
+import { Inject, Injectable } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { AssetsService, type AssetAggregates } from '../assets/assets.service';
 
 /**
- * The dashboard indicators (PRD-029). The totals include every asset, with no
- * status filter, so out-of-service assets are counted (PRD-031); empty
- * categories and statuses are still returned with a count of 0 (PRD-030).
+ * Dashboard aggregate boundary (ARCH-044): every summary is computed in one
+ * read-only REPEATABLE READ transaction so total, category, and status counts
+ * come from the same snapshot.
  */
 @Injectable()
 export class DashboardService {
-  constructor(private readonly counts: DashboardCountsQuery) {}
+  constructor(
+    @Inject(DataSource) private readonly dataSource: DataSource,
+    private readonly assetsService: AssetsService,
+  ) {}
 
-  /** Returns the total, by-category, and by-status asset counts. */
-  getSummary(): Promise<DashboardSummary> {
-    return this.counts.load();
+  getSummary(): Promise<AssetAggregates> {
+    return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
+      await manager.query('SET TRANSACTION READ ONLY');
+      return this.assetsService.getAssetAggregates(manager);
+    });
   }
 }

@@ -8,6 +8,13 @@ A big project is organized as epics -> features -> tasks (optionally mirrored to
 
 Everything the process produces lives in `SDD/` (specs and plan only). Application code lives at the project root, laid out as `SDD/ARCHITECTURE.md` says.
 
+## Business confirmation gate (v2 baseline reset)
+
+- No spec decision is `Approved` without a recorded written answer from its owner: the client/business owner for business decisions, the technical owner for technical decisions. Record who answered, the date, the channel, and the answer itself.
+- An agent recommendation, a chat summary, or silence is not a decision.
+- Open questions are recorded with an ID (`BQ-NNN` for business, `TQ-NNN` for technical), their options, recommendation, owner, and status. Nothing is implemented on an unconfirmed decision.
+- The v1 baseline is archived at tag `v1-baseline`; the current work is on `baseline/v2`. The prototype is frozen until the new specs are confirmed. See `SDD/PROCESS.md`.
+
 ## How to work
 
 - Start with the `spec-driven-development` skill (in `.agents/skills`). It detects where the project is, runs the next step with the right skill, stops between steps to confirm, and asks only at decision points.
@@ -20,7 +27,9 @@ Everything the process produces lives in `SDD/` (specs and plan only). Applicati
 - Write code only for a task whose status is `Ready` in `SDD/tasks/`, using `task-implementer`. One task at a time. Code goes at the project root, never inside `SDD/`.
 - Never build on anything marked `Not decided yet`, `Not approved`, or `Blocked`. A recommended option is not a decision.
 - Never edit a decided spec. Record a new decision and mark the old one `Superseded by ...`, then update everything that referenced it (use `impact <ID>`), in step order.
-- Stop and ask before moving from one step to the next, and between implemented tasks.
+- Approve **major stages/deliverables** with recorded written approvals (Business Analysis, Product Design visual review, Engineering Planning & Technical Specifications); do not require separate approval for every question, PRD, record, task, or routine action. Written answers still gate each decision.
+- Product Design is an independent stage after Business Analysis approval; engineering studies may run in parallel with visual review without bypassing engineering approval before implementation. Preserve traceability/reuse (classify Reuse, Adjust, Remove, New) and keep the measurement log (time, tokens, cost, rework for human, AI, tool, total where possible).
+- Stop and ask before moving from one major stage to the next, and between implemented tasks.
 - No ad hoc changes: every code change is a task (Build, Fix, or Refactor) and every spec change is a new decision. When the user reports a bug or issue (`bug: ...`), triage it first (defect, spec gap, works as specified, new requirement, structure problem), confirm the route, then follow it. Stay inside this system.
 - Work on one feature at a time and read only that feature's records.
 - Parallel threads: one git worktree per thread, one claimed task per thread, disjoint `Touches`; spec work happens in one thread at a time.

@@ -1,173 +1,308 @@
-import type { GeoJsonPoint } from '../../modules/assets/entities/asset.entity';
-import { AssetStatus } from '../../modules/assets/entities/asset.entity';
-import { UserRole } from '../../modules/users/entities/user.entity';
+import { isPointInsideKsa } from '../../common/location/ksa-boundary';
+import {
+  AssetStatus,
+  type GeoJsonPoint,
+} from '../../modules/assets/entities/asset.entity';
+import {
+  AccountStatus,
+  UserRole,
+} from '../../modules/users/entities/user.entity';
+
+/** Demo dataset revision recorded in command output (TEST-CONDITIONS). */
+export const DEMO_SEED_REVISION = 1;
+
+export const DEMO_ACCOUNT_COUNT = 50;
+export const DEMO_SYSTEM_ADMIN_COUNT = 10;
+export const DEMO_VIEWER_COUNT = 40;
+export const DEMO_ACTIVE_ACCOUNT_COUNT = 40;
+export const DEMO_INACTIVE_ACCOUNT_COUNT = 10;
+export const DEMO_ACTIVE_SYSTEM_ADMIN_COUNT = 8;
+export const DEMO_INACTIVE_SYSTEM_ADMIN_COUNT = 2;
+export const DEMO_ACTIVE_VIEWER_COUNT = 32;
+export const DEMO_INACTIVE_VIEWER_COUNT = 8;
+
+export const DEMO_CATEGORY_COUNT = 10;
+export const DEMO_INITIAL_CATEGORY_COUNT = 3;
+export const DEMO_TEST_CATEGORY_COUNT = 7;
+
+export const DEMO_NON_DELETED_ASSET_COUNT = 10_000;
+export const DEMO_SOFT_DELETED_ASSET_COUNT = 100;
+export const DEMO_TOTAL_ASSET_COUNT =
+  DEMO_NON_DELETED_ASSET_COUNT + DEMO_SOFT_DELETED_ASSET_COUNT;
 
 /**
- * Demo seed dataset for local development (DB-014, TASK-066). These are
- * throw-away accounts and records: the passwords are deliberately trivial and
- * must never be used outside a local, disposable database.
+ * Photo selection is a deterministic permutation: multiplying the asset
+ * index by 19 modulo 10,000 is a bijection (19 and 10,000 are coprime), so
+ * slots 0..499 select exactly 500 assets spread across all categories, status
+ * groups, coordinates, and dates. Slots 0..249 get PNG, 250..499 get JPG.
  */
-export const DEMO_ADMIN_PASSWORD = 'admin';
-export const DEMO_VIEWER_PASSWORD = 'user';
-export const DEMO_ASSET_COUNT = 300;
+export const DEMO_PHOTO_ASSET_COUNT = 500;
+export const DEMO_PNG_PHOTO_COUNT = 250;
+export const DEMO_JPG_PHOTO_COUNT = 250;
+const DEMO_PHOTO_SELECTION_MULTIPLIER = 19;
+
+export const DEMO_STATUS_GOOD_COUNT = 6_000;
+export const DEMO_STATUS_NEEDS_MAINTENANCE_COUNT = 2_500;
+export const DEMO_STATUS_OUT_OF_SERVICE_COUNT = 1_500;
+const DEMO_STATUS_CYCLE = 20;
+const DEMO_STATUS_GOOD_SLOTS = 12;
+const DEMO_STATUS_NEEDS_MAINTENANCE_SLOTS = 5;
+const DEMO_STATUS_MULTIPLIER = 7;
+
+export const DEMO_DENSE_CLUSTER_ASSET_COUNT = 1_000;
+export const DEMO_DENSE_CLUSTER_CENTER = {
+  latitude: 24.7136,
+  longitude: 46.6753,
+} as const;
+
+export const DEMO_REGISTRATION_DATE_START = '2026-01-01';
+export const DEMO_REGISTRATION_DATE_END = '2026-11-30';
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+const DEMO_REGISTRATION_START_UTC = Date.UTC(2026, 0, 1, 0, 0, 0);
+// 2026-01-01 through 2026-11-30 inclusive.
+const DEMO_REGISTRATION_WINDOW_DAYS = 334;
+
+export type DemoPhotoFormat = 'png' | 'jpg';
 
 export interface DemoCategoryDefinition {
-  name: string;
-  itemLabel: string;
+  nameAr: string;
+  nameEn: string;
   description: string;
+  itemLabel: string;
   color: [number, number, number];
 }
 
-/** Ten meaningful Riyadh field-asset categories (DB-014). */
-export const DEMO_CATEGORIES: DemoCategoryDefinition[] = [
-  {
-    name: 'أعمدة الإنارة',
-    itemLabel: 'عمود إنارة',
-    description: 'أعمدة إنارة الشوارع والطرق الرئيسية',
-    color: [96, 125, 139],
-  },
-  {
-    name: 'الأشجار',
-    itemLabel: 'شجرة',
-    description: 'أشجار الزينة والظل في الشوارع والحدائق',
-    color: [46, 125, 50],
-  },
-  {
-    name: 'اللوحات الإرشادية',
-    itemLabel: 'لوحة إرشادية',
-    description: 'لوحات إرشادية وتوجيهية للمرور والمشاة',
-    color: [21, 101, 192],
-  },
-  {
-    name: 'إشارات المرور',
-    itemLabel: 'إشارة مرور',
-    description: 'إشارات مرور ضوئية عند التقاطعات',
-    color: [198, 40, 40],
-  },
-  {
-    name: 'صناديق الكهرباء',
-    itemLabel: 'صندوق كهرباء',
-    description: 'صناديق توزيع الكهرباء في الأحياء',
-    color: [255, 143, 0],
-  },
-  {
-    name: 'حاويات النفايات',
-    itemLabel: 'حاوية نفايات',
-    description: 'حاويات النفايات في الشوارع والأحياء',
-    color: [84, 110, 122],
-  },
-  {
-    name: 'مقاعد الحدائق',
-    itemLabel: 'مقعد حديقة',
-    description: 'مقاعد في الحدائق والمتنزهات العامة',
-    color: [121, 85, 72],
-  },
-  {
-    name: 'كاميرات المراقبة',
-    itemLabel: 'كاميرا مراقبة',
-    description: 'كاميرات مراقبة أمنية في المواقع الحيوية',
-    color: [69, 90, 100],
-  },
-  {
-    name: 'صنابير المياه',
-    itemLabel: 'صنبور مياه',
-    description: 'صنابير مياه للاستخدام العام',
-    color: [0, 131, 143],
-  },
-  {
-    name: 'مواقف السيارات',
-    itemLabel: 'موقف سيارات',
-    description: 'مواقف سيارات منظمة في المرافق العامة',
-    color: [40, 53, 147],
-  },
+function defineCategory(
+  nameAr: string,
+  nameEn: string,
+  descriptionAr: string,
+  descriptionEn: string,
+  itemLabel: string,
+  color: [number, number, number],
+): DemoCategoryDefinition {
+  return {
+    nameAr,
+    nameEn,
+    description: `${descriptionAr} / ${descriptionEn}`,
+    itemLabel,
+    color,
+  };
+}
+
+/**
+ * Ten bilingual categories: the three initial categories from DB-012 plus
+ * seven seeded test categories (TEST-CONDITIONS). `description` is the single
+ * text column allowed by DB-017, filled with both languages.
+ */
+export const DEMO_CATEGORIES: readonly DemoCategoryDefinition[] = [
+  defineCategory(
+    'أعمدة الإنارة',
+    'Light poles',
+    'أعمدة إنارة الشوارع والطرق الرئيسية',
+    'Street and main-road lighting poles',
+    'عمود إنارة',
+    [96, 125, 139],
+  ),
+  defineCategory(
+    'الأشجار',
+    'Trees',
+    'أشجار الزينة والظل في الشوارع والحدائق',
+    'Ornamental and shade trees on streets and in parks',
+    'شجرة',
+    [46, 125, 50],
+  ),
+  defineCategory(
+    'اللوحات الإرشادية',
+    'Guide signs',
+    'لوحات إرشادية وتوجيهية للمرور والمشاة',
+    'Traffic and pedestrian guide signs',
+    'لوحة إرشادية',
+    [21, 101, 192],
+  ),
+  defineCategory(
+    'إشارات المرور',
+    'Traffic signals',
+    'إشارات المرور الضوئية عند التقاطعات',
+    'Traffic light signals at intersections',
+    'إشارة مرور',
+    [198, 40, 40],
+  ),
+  defineCategory(
+    'صناديق الكهرباء',
+    'Electrical boxes',
+    'صناديق توزيع الكهرباء في الأحياء',
+    'Electricity distribution boxes in neighborhoods',
+    'صندوق كهرباء',
+    [255, 143, 0],
+  ),
+  defineCategory(
+    'حاويات النفايات',
+    'Waste containers',
+    'حاويات النفايات في الشوارع والأحياء',
+    'Waste containers on streets and in neighborhoods',
+    'حاوية نفايات',
+    [84, 110, 122],
+  ),
+  defineCategory(
+    'مقاعد الحدائق',
+    'Park benches',
+    'مقاعد في الحدائق والمتنزهات العامة',
+    'Benches in public parks and gardens',
+    'مقعد حديقة',
+    [121, 85, 72],
+  ),
+  defineCategory(
+    'كاميرات المراقبة',
+    'Surveillance cameras',
+    'كاميرات مراقبة أمنية في المواقع الحيوية',
+    'Security surveillance cameras at vital sites',
+    'كاميرا مراقبة',
+    [69, 90, 100],
+  ),
+  defineCategory(
+    'صنابير المياه',
+    'Water taps',
+    'صنابير مياه للاستخدام العام',
+    'Public water taps',
+    'صنبور مياه',
+    [0, 131, 143],
+  ),
+  defineCategory(
+    'مواقف السيارات',
+    'Parking lots',
+    'مواقف سيارات منظمة في المرافق العامة',
+    'Organized parking areas at public facilities',
+    'موقف سيارات',
+    [40, 53, 147],
+  ),
 ];
 
 export interface DemoUserDefinition {
+  username: string;
   name: string;
-  email: string;
   role: UserRole;
-  password: string;
+  status: AccountStatus;
 }
 
-const DEMO_ADMINS = [
-  {
-    name: 'عبدالله بن محمد القحطاني',
-    email: 'abdullah.alqahtani@geowathiq.sa',
-  },
-  { name: 'سارة بنت فهد العتيبي', email: 'sarah.alotaibi@geowathiq.sa' },
-  { name: 'محمد بن سعد الشهري', email: 'mohammed.alshehri@geowathiq.sa' },
-  { name: 'نورة بنت عبدالعزيز الدوسري', email: 'noura.aldosari@geowathiq.sa' },
-  { name: 'خالد بن إبراهيم العنزي', email: 'khaled.alanazi@geowathiq.sa' },
-  { name: 'منى بنت سليمان الحربي', email: 'mona.alharbi@geowathiq.sa' },
-  { name: 'فهد بن عبدالرحمن الغامدي', email: 'fahd.alghamdi@geowathiq.sa' },
-  { name: 'ريم بنت ناصر الزهراني', email: 'reem.alzahrani@geowathiq.sa' },
-  { name: 'سلطان بن أحمد المطيري', email: 'sultan.almutairi@geowathiq.sa' },
-  { name: 'هند بنت يوسف السبيعي', email: 'hind.alsubaie@geowathiq.sa' },
+const DEMO_ADMIN_NAMES = [
+  'عبدالله بن محمد القحطاني',
+  'سارة بنت فهد العتيبي',
+  'محمد بن سعد الشهري',
+  'نورة بنت عبدالعزيز الدوسري',
+  'خالد بن إبراهيم العنزي',
+  'منى بنت سليمان الحربي',
+  'فهد بن عبدالرحمن الغامدي',
+  'ريم بنت ناصر الزهراني',
+  'سلطان بن أحمد المطيري',
+  'هند بنت يوسف السبيعي',
 ] as const;
 
-const DEMO_VIEWERS = [
-  { name: 'أحمد بن علي الشمري', email: 'ahmed.alshammari@geowathiq.sa' },
-  { name: 'لطيفة بنت سلطان البقمي', email: 'latifa.albogami@geowathiq.sa' },
-  { name: 'عمر بن خالد الجهني', email: 'omar.aljohani@geowathiq.sa' },
-  { name: 'أمل بنت محمد الرشيدي', email: 'amal.alrashidi@geowathiq.sa' },
-  { name: 'يوسف بن عبدالله العمري', email: 'yousef.alomari@geowathiq.sa' },
-  { name: 'دانة بنت فيصل الطويرقي', email: 'dana.altuwaijri@geowathiq.sa' },
-  { name: 'مشعل بن ناصر الحارثي', email: 'mishal.alharthi@geowathiq.sa' },
-  { name: 'غادة بنت سعد السلمي', email: 'ghada.alsulami@geowathiq.sa' },
-  { name: 'تركي بن عبدالعزيز الخالدي', email: 'turki.alkhaldi@geowathiq.sa' },
-  {
-    name: 'جواهر بنت إبراهيم القحطاني',
-    email: 'jawahir.alqahtani@geowathiq.sa',
-  },
-  { name: 'بندر بن محمد العتيبي', email: 'bandar.alotaibi@geowathiq.sa' },
-  { name: 'شهد بنت أحمد الشهري', email: 'shahad.alshehri@geowathiq.sa' },
-  { name: 'راشد بن سالم الدوسري', email: 'rashed.aldosari@geowathiq.sa' },
-  { name: 'مريم بنت عبدالله العنزي', email: 'mariam.alanazi@geowathiq.sa' },
-  { name: 'زياد بن فهد الحربي', email: 'ziad.alharbi@geowathiq.sa' },
-  { name: 'نوف بنت خالد الغامدي', email: 'nouf.alghamdi@geowathiq.sa' },
-  { name: 'سامي بن عمر الزهراني', email: 'sami.alzahrani@geowathiq.sa' },
-  { name: 'هيفاء بنت يوسف المطيري', email: 'haifa.almutairi@geowathiq.sa' },
-  { name: 'ناصر بن سعد السبيعي', email: 'nasser.alsubaie@geowathiq.sa' },
-  { name: 'بدور بنت علي الشمري', email: 'budur.alshammari@geowathiq.sa' },
-  { name: 'وليد بن راشد البقمي', email: 'walid.albogami@geowathiq.sa' },
-  { name: 'عبير بنت تركي الجهني', email: 'abeer.aljohani@geowathiq.sa' },
-  { name: 'ماجد بن سلطان الرشيدي', email: 'majed.alrashidi@geowathiq.sa' },
-  { name: 'رنا بنت مشعل العمري', email: 'rana.alomari@geowathiq.sa' },
-  { name: 'طلال بن بندر الطويرقي', email: 'talal.altuwaijri@geowathiq.sa' },
-  { name: 'لمياء بنت سامي الحارثي', email: 'lamia.alharthi@geowathiq.sa' },
-  { name: 'إبراهيم بن ناصر السلمي', email: 'ibrahim.alsulami@geowathiq.sa' },
-  { name: 'أروى بنت زياد الخالدي', email: 'arwa.alkhaldi@geowathiq.sa' },
-  { name: 'حسن بن عبدالله القحطاني', email: 'hassan.alqahtani@geowathiq.sa' },
-  { name: 'رغد بنت محمد العتيبي', email: 'raghad.alotaibi@geowathiq.sa' },
-  { name: 'فيصل بن سعد الشهري', email: 'faisal.alshehri@geowathiq.sa' },
-  { name: 'جمانة بنت خالد الدوسري', email: 'jumanah.aldosari@geowathiq.sa' },
-  { name: 'سعود بن أحمد العنزي', email: 'saud.alanazi@geowathiq.sa' },
-  { name: 'ليان بنت فهد الحربي', email: 'layan.alharbi@geowathiq.sa' },
-  { name: 'معاذ بن يوسف الغامدي', email: 'muadh.alghamdi@geowathiq.sa' },
-  { name: 'شروق بنت عمر الزهراني', email: 'shurooq.alzahrani@geowathiq.sa' },
-  { name: 'راكان بن سامي المطيري', email: 'rakan.almutairi@geowathiq.sa' },
-  { name: 'دلال بنت ناصر السبيعي', email: 'dalal.alsubaie@geowathiq.sa' },
-  { name: 'أنس بن راشد الشمري', email: 'anas.alshammari@geowathiq.sa' },
-  { name: 'ريان بن تركي البقمي', email: 'rayan.albogami@geowathiq.sa' },
+const DEMO_VIEWER_NAMES = [
+  'أحمد بن علي الشمري',
+  'لطيفة بنت سلطان البقمي',
+  'عمر بن خالد الجهني',
+  'أمل بنت محمد الرشيدي',
+  'يوسف بن عبدالله العمري',
+  'دانة بنت فيصل الطويرقي',
+  'مشعل بن ناصر الحارثي',
+  'غادة بنت سعد السلمي',
+  'تركي بن عبدالعزيز الخالدي',
+  'جواهر بنت إبراهيم القحطاني',
+  'بندر بن محمد العتيبي',
+  'شهد بنت أحمد الشهري',
+  'راشد بن سالم الدوسري',
+  'مريم بنت عبدالله العنزي',
+  'زياد بن فهد الحربي',
+  'نوف بنت خالد الغامدي',
+  'سامي بن عمر الزهراني',
+  'هيفاء بنت يوسف المطيري',
+  'ناصر بن سعد السبيعي',
+  'بدور بنت علي الشمري',
+  'وليد بن راشد البقمي',
+  'عبير بنت تركي الجهني',
+  'ماجد بن سلطان الرشيدي',
+  'رنا بنت مشعل العمري',
+  'طلال بن بندر الطويرقي',
+  'لمياء بنت سامي الحارثي',
+  'إبراهيم بن ناصر السلمي',
+  'أروى بنت زياد الخالدي',
+  'حسن بن عبدالله القحطاني',
+  'رغد بنت محمد العتيبي',
+  'فيصل بن سعد الشهري',
+  'جمانة بنت خالد الدوسري',
+  'سعود بن أحمد العنزي',
+  'ليان بنت فهد الحربي',
+  'معاذ بن يوسف الغامدي',
+  'شروق بنت عمر الزهراني',
+  'راكان بن سامي المطيري',
+  'دلال بنت ناصر السبيعي',
+  'أنس بن راشد الشمري',
+  'ريان بن تركي البقمي',
 ] as const;
 
-/** Ten System Admins (password `admin`) and forty Viewers (password `user`). */
-export const DEMO_USERS: DemoUserDefinition[] = [
-  ...DEMO_ADMINS.map((user) => ({
-    ...user,
-    role: UserRole.SystemAdmin,
-    password: DEMO_ADMIN_PASSWORD,
-  })),
-  ...DEMO_VIEWERS.map((user) => ({
-    ...user,
-    role: UserRole.Viewer,
-    password: DEMO_VIEWER_PASSWORD,
-  })),
-];
+function buildDemoUsers(): DemoUserDefinition[] {
+  const users: DemoUserDefinition[] = [];
 
-const DEMO_ADMIN_COUNT = DEMO_ADMINS.length;
+  DEMO_ADMIN_NAMES.forEach((name, index) => {
+    users.push({
+      username: `admin.${String(index + 1).padStart(2, '0')}`,
+      name,
+      role: UserRole.SystemAdmin,
+      status:
+        index < DEMO_ACTIVE_SYSTEM_ADMIN_COUNT
+          ? AccountStatus.Active
+          : AccountStatus.Inactive,
+    });
+  });
 
-const STREETS = [
+  DEMO_VIEWER_NAMES.forEach((name, index) => {
+    users.push({
+      username: `viewer.${String(index + 1).padStart(2, '0')}`,
+      name,
+      role: UserRole.Viewer,
+      status:
+        index < DEMO_ACTIVE_VIEWER_COUNT
+          ? AccountStatus.Active
+          : AccountStatus.Inactive,
+    });
+  });
+
+  return users;
+}
+
+/** 10 System Admins and 40 Viewers; 40 active and 10 inactive. */
+export const DEMO_USERS: readonly DemoUserDefinition[] = buildDemoUsers();
+
+export const DEMO_ASSET_STATUSES = [
+  AssetStatus.Good,
+  AssetStatus.NeedsMaintenance,
+  AssetStatus.OutOfService,
+] as const;
+
+/** Deterministic status distribution: 6,000 good, 2,500 maintenance, 1,500 out. */
+export function demoAssetStatus(assetIndex: number): AssetStatus {
+  const slot = (assetIndex * DEMO_STATUS_MULTIPLIER) % DEMO_STATUS_CYCLE;
+
+  if (slot < DEMO_STATUS_GOOD_SLOTS) {
+    return AssetStatus.Good;
+  }
+
+  if (slot < DEMO_STATUS_GOOD_SLOTS + DEMO_STATUS_NEEDS_MAINTENANCE_SLOTS) {
+    return AssetStatus.NeedsMaintenance;
+  }
+
+  return AssetStatus.OutOfService;
+}
+
+/** Assets rotate across all ten categories. */
+export function demoAssetCategoryIndex(assetIndex: number): number {
+  return assetIndex % DEMO_CATEGORY_COUNT;
+}
+
+const DEMO_STREETS = [
   'شارع الملك فهد',
   'طريق الملك عبدالله',
   'شارع العليا العام',
@@ -185,7 +320,7 @@ const STREETS = [
   'شارع الستين',
 ] as const;
 
-const DISTRICTS = [
+const DEMO_DISTRICTS = [
   'حي العليا',
   'حي الملقا',
   'حي حطين',
@@ -211,127 +346,254 @@ const DISTRICTS = [
 const GOOD_NOTES = [
   'تم التحقق من السلامة أثناء الجولة الميدانية',
   'الأصل يعمل بشكل سليم',
-];
+] as const;
 
 const MAINTENANCE_NOTES = [
   'تحتاج إلى صيانة دورية',
   'تلف جزئي يحتاج إلى معالجة',
   'بحاجة إلى استبدال قطع',
-];
+] as const;
 
 const OUT_OF_SERVICE_NOTES = [
   'خارج الخدمة بانتظار الإصلاح',
   'متضررة ولا تعمل حاليًا',
+] as const;
+
+interface CitySpread {
+  name: string;
+  latitude: number;
+  longitude: number;
+  spreadLatitude: number;
+  spreadLongitude: number;
+}
+
+/** City centres spread across Saudi Arabia; every generated point is checked. */
+const SPREAD_CITIES: readonly CitySpread[] = [
+  {
+    name: 'Riyadh',
+    latitude: 24.7136,
+    longitude: 46.6753,
+    spreadLatitude: 0.25,
+    spreadLongitude: 0.25,
+  },
+  {
+    name: 'Dammam',
+    latitude: 26.35,
+    longitude: 50.0,
+    spreadLatitude: 0.12,
+    spreadLongitude: 0.12,
+  },
+  {
+    name: 'Buraydah',
+    latitude: 26.326,
+    longitude: 43.975,
+    spreadLatitude: 0.25,
+    spreadLongitude: 0.25,
+  },
+  {
+    name: 'Hail',
+    latitude: 27.5219,
+    longitude: 41.6907,
+    spreadLatitude: 0.25,
+    spreadLongitude: 0.25,
+  },
+  {
+    name: 'Madinah',
+    latitude: 24.4672,
+    longitude: 39.6111,
+    spreadLatitude: 0.18,
+    spreadLongitude: 0.18,
+  },
+  {
+    name: 'Makkah',
+    latitude: 21.3891,
+    longitude: 39.8579,
+    spreadLatitude: 0.12,
+    spreadLongitude: 0.12,
+  },
+  {
+    name: 'Abha',
+    latitude: 18.2164,
+    longitude: 42.5053,
+    spreadLatitude: 0.12,
+    spreadLongitude: 0.12,
+  },
+  {
+    name: 'Tabuk',
+    latitude: 28.3838,
+    longitude: 36.555,
+    spreadLatitude: 0.18,
+    spreadLongitude: 0.18,
+  },
+  {
+    name: 'Bisha',
+    latitude: 19.9844,
+    longitude: 42.6056,
+    spreadLatitude: 0.18,
+    spreadLongitude: 0.18,
+  },
+  {
+    name: 'Sakaka',
+    latitude: 29.9697,
+    longitude: 40.2064,
+    spreadLatitude: 0.18,
+    spreadLongitude: 0.18,
+  },
 ];
 
-const RIYADH_BOUNDS = {
-  minLat: 24.55,
-  maxLat: 24.9,
-  minLng: 46.4,
-  maxLng: 46.95,
-} as const;
-
-const GRID_COLUMNS = 20;
-const GRID_ROWS = DEMO_ASSET_COUNT / GRID_COLUMNS;
-
-export interface DemoAssetDefinition {
-  name: string;
-  categoryName: string;
-  status: AssetStatus;
-  location: GeoJsonPoint;
-  notes: string | null;
-  creatorIndex: number;
-  color: [number, number, number];
-}
+const DENSE_CLUSTER_GRID_SIZE = 32;
+const DENSE_CLUSTER_SPAN_DEGREES = 0.004;
+const SPREAD_GRID_SIDE = 17;
+const SPREAD_GRID_CENTER_CELL = Math.floor(
+  (SPREAD_GRID_SIDE * SPREAD_GRID_SIDE) / 2,
+);
+// Skip each city's exact centre cell so spread points never overlap the dense
+// cluster centre; every other cell stays reachable (37 is coprime with 288).
+const SPREAD_GRID_CELLS = SPREAD_GRID_SIDE * SPREAD_GRID_SIDE - 1;
 
 function roundCoordinate(value: number): number {
   return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(Math.max(value, min), max);
-}
+function makeKsaPoint(latitude: number, longitude: number): GeoJsonPoint {
+  const roundedLatitude = roundCoordinate(latitude);
+  const roundedLongitude = roundCoordinate(longitude);
 
-function jitter(index: number, axis: number): number {
-  const step = (index * (axis === 0 ? 37 : 53) + axis * 11) % 17;
-
-  return (step - 8) * 0.00015;
-}
-
-/** Deterministic Riyadh point for an asset; keeps the 300 points spread out. */
-function locationFor(index: number): GeoJsonPoint {
-  const column = index % GRID_COLUMNS;
-  const row = Math.floor(index / GRID_COLUMNS) % GRID_ROWS;
-  const lat =
-    RIYADH_BOUNDS.minLat +
-    (row / (GRID_ROWS - 1)) * (RIYADH_BOUNDS.maxLat - RIYADH_BOUNDS.minLat) +
-    jitter(index, 0);
-  const lng =
-    RIYADH_BOUNDS.minLng +
-    (column / (GRID_COLUMNS - 1)) *
-      (RIYADH_BOUNDS.maxLng - RIYADH_BOUNDS.minLng) +
-    jitter(index, 1);
+  if (!isPointInsideKsa(roundedLatitude, roundedLongitude)) {
+    throw new Error(
+      `Generated demo coordinate is outside the KSA boundary (${roundedLatitude}, ${roundedLongitude})`,
+    );
+  }
 
   return {
     type: 'Point',
-    coordinates: [
-      roundCoordinate(clamp(lng, RIYADH_BOUNDS.minLng, RIYADH_BOUNDS.maxLng)),
-      roundCoordinate(clamp(lat, RIYADH_BOUNDS.minLat, RIYADH_BOUNDS.maxLat)),
-    ],
+    coordinates: [roundedLongitude, roundedLatitude],
   };
 }
 
-/** 70% good, 20% needs maintenance, 10% out of service. */
-function statusFor(index: number): AssetStatus {
-  const bucket = index % 10;
+/** 1,000 denser points within roughly one square kilometre of central Riyadh. */
+export function demoDenseClusterLocation(index: number): GeoJsonPoint {
+  const cell = index % (DENSE_CLUSTER_GRID_SIZE * DENSE_CLUSTER_GRID_SIZE);
+  const column = cell % DENSE_CLUSTER_GRID_SIZE;
+  const row = Math.floor(cell / DENSE_CLUSTER_GRID_SIZE);
+  const rowOffset = (row / (DENSE_CLUSTER_GRID_SIZE - 1)) * 2 - 1;
+  const columnOffset = (column / (DENSE_CLUSTER_GRID_SIZE - 1)) * 2 - 1;
 
-  if (bucket === 9) {
-    return AssetStatus.OutOfService;
-  }
-
-  if (bucket >= 7) {
-    return AssetStatus.NeedsMaintenance;
-  }
-
-  return AssetStatus.Good;
+  return makeKsaPoint(
+    DEMO_DENSE_CLUSTER_CENTER.latitude + rowOffset * DENSE_CLUSTER_SPAN_DEGREES,
+    DEMO_DENSE_CLUSTER_CENTER.longitude +
+      columnOffset * DENSE_CLUSTER_SPAN_DEGREES,
+  );
 }
 
-function notesFor(index: number, status: AssetStatus): string | null {
-  if (status === AssetStatus.NeedsMaintenance) {
-    return MAINTENANCE_NOTES[index % MAINTENANCE_NOTES.length];
+/** Deterministic point spread around one of the KSA city centres. */
+export function demoSpreadLocation(sequence: number): GeoJsonPoint {
+  const city = SPREAD_CITIES[sequence % SPREAD_CITIES.length];
+  const rawCell = (sequence * 37) % SPREAD_GRID_CELLS;
+  const cell = rawCell >= SPREAD_GRID_CENTER_CELL ? rawCell + 1 : rawCell;
+  const column = cell % SPREAD_GRID_SIDE;
+  const row = Math.floor(cell / SPREAD_GRID_SIDE);
+  const rowOffset = (row - 8) / 8;
+  const columnOffset = (column - 8) / 8;
+
+  return makeKsaPoint(
+    city.latitude + rowOffset * city.spreadLatitude,
+    city.longitude + columnOffset * city.spreadLongitude,
+  );
+}
+
+/** Non-deleted assets 0..999 form a dense Riyadh cluster. */
+export function demoAssetLocation(
+  assetIndex: number,
+  softDeleted: boolean,
+): GeoJsonPoint {
+  if (!softDeleted && assetIndex < DEMO_DENSE_CLUSTER_ASSET_COUNT) {
+    return demoDenseClusterLocation(assetIndex);
   }
 
-  if (status === AssetStatus.OutOfService) {
-    return OUT_OF_SERVICE_NOTES[index % OUT_OF_SERVICE_NOTES.length];
-  }
+  const spreadSequence = softDeleted
+    ? DEMO_NON_DELETED_ASSET_COUNT - DEMO_DENSE_CLUSTER_ASSET_COUNT + assetIndex
+    : assetIndex - DEMO_DENSE_CLUSTER_ASSET_COUNT;
 
-  if (index % 5 === 0) {
-    return GOOD_NOTES[index % GOOD_NOTES.length];
-  }
-
-  return null;
+  return demoSpreadLocation(spreadSequence);
 }
 
 /**
- * Builds the deterministic 300-asset demo set, rotating the ten categories and
- * the ten demo admins as creators (DB-014).
+ * Returns the deterministic photo slot (0..499) for a non-deleted asset
+ * index, or null when that asset has no photo.
  */
-export function buildDemoAssets(): DemoAssetDefinition[] {
-  return Array.from({ length: DEMO_ASSET_COUNT }, (_, index) => {
-    const category = DEMO_CATEGORIES[index % DEMO_CATEGORIES.length];
-    const status = statusFor(index);
-    const serial = index + 1;
-    const street = STREETS[(index * 7) % STREETS.length];
-    const district = DISTRICTS[(index * 3) % DISTRICTS.length];
+export function demoPhotoSlot(assetIndex: number): number | null {
+  const slot =
+    (assetIndex * DEMO_PHOTO_SELECTION_MULTIPLIER) %
+    DEMO_NON_DELETED_ASSET_COUNT;
 
-    return {
-      name: `${category.itemLabel} ${serial} - ${street} (${district})`,
-      categoryName: category.name,
-      status,
-      location: locationFor(index),
-      notes: notesFor(index, status),
-      creatorIndex: index % DEMO_ADMIN_COUNT,
-      color: category.color,
-    };
-  });
+  return slot < DEMO_PHOTO_ASSET_COUNT ? slot : null;
+}
+
+/** Slots 0..249 are PNG and slots 250..499 are JPG: 250 of each format. */
+export function demoPhotoFormat(assetIndex: number): DemoPhotoFormat | null {
+  const slot = demoPhotoSlot(assetIndex);
+
+  if (slot === null) {
+    return null;
+  }
+
+  return slot < DEMO_PNG_PHOTO_COUNT ? 'png' : 'jpg';
+}
+
+export function demoAssetName(
+  assetIndex: number,
+  category: DemoCategoryDefinition,
+): string {
+  const street = DEMO_STREETS[assetIndex % DEMO_STREETS.length];
+  const district =
+    DEMO_DISTRICTS[
+      Math.floor(assetIndex / DEMO_STREETS.length) % DEMO_DISTRICTS.length
+    ];
+
+  return `${category.itemLabel} - ${street} - ${district} ${String(assetIndex + 1).padStart(5, '0')}`;
+}
+
+export function demoAssetNotes(
+  status: AssetStatus,
+  assetIndex: number,
+): string {
+  if (status === AssetStatus.NeedsMaintenance) {
+    return MAINTENANCE_NOTES[assetIndex % MAINTENANCE_NOTES.length];
+  }
+
+  if (status === AssetStatus.OutOfService) {
+    return OUT_OF_SERVICE_NOTES[assetIndex % OUT_OF_SERVICE_NOTES.length];
+  }
+
+  return GOOD_NOTES[assetIndex % GOOD_NOTES.length];
+}
+
+/** Registration dates cover every day of 2026-01-01 through 2026-11-30. */
+export function demoAssetCreatedAt(assetIndex: number): Date {
+  const dayOffset = (assetIndex * 73) % DEMO_REGISTRATION_WINDOW_DAYS;
+  const hour = (assetIndex * 7) % 24;
+  const minute = (assetIndex * 13) % 60;
+
+  return new Date(
+    DEMO_REGISTRATION_START_UTC +
+      dayOffset * DAY_MS +
+      hour * HOUR_MS +
+      minute * MINUTE_MS,
+  );
+}
+
+/** Soft-deleted rows are registered in the same window and deleted 1-5 days later. */
+export function demoSoftDeletedTimestamps(deletedIndex: number): {
+  createdAt: Date;
+  deletedAt: Date;
+} {
+  const createdAt = demoAssetCreatedAt(
+    DEMO_NON_DELETED_ASSET_COUNT + deletedIndex,
+  );
+  const deletedAt = new Date(
+    createdAt.getTime() + (1 + (deletedIndex % 5)) * DAY_MS,
+  );
+
+  return { createdAt, deletedAt };
 }

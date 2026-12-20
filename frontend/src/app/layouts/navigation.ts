@@ -15,7 +15,7 @@ import {
 export { isSystemAdmin, roleLabelKey, SYSTEM_ADMIN_ROLE }
 
 export type NavigationKey =
-  'assets' | 'map' | 'users' | 'categories' | 'dashboard'
+  'dashboard' | 'assets' | 'map' | 'categories' | 'accounts'
 
 export interface NavigationItem {
   key: NavigationKey
@@ -26,25 +26,19 @@ export interface NavigationItem {
 }
 
 /**
- * Sidebar/nav model. Assets and Map are visible to both roles; Dashboard,
- * Users, and Categories are System Admin only (PRD-008, PRD-037). Hidden links
+ * Sidebar/nav model (PRD-037, ARCH-039). Dashboard, Assets, and Map are visible
+ * to both roles; Categories and Accounts are System Admin only. Hidden links
  * are never the security boundary; server guards stay authoritative (PRD-007).
- * `/` is the admin Dashboard home (PRD-037).
  */
 export const APP_NAVIGATION: readonly NavigationItem[] = [
-  {
-    key: 'dashboard',
-    to: '/',
-    icon: LayoutDashboard,
-    adminOnly: true,
-  },
+  { key: 'dashboard', to: '/', icon: LayoutDashboard, adminOnly: false },
   { key: 'assets', to: '/assets', icon: Boxes, adminOnly: false },
   { key: 'map', to: '/map', icon: MapIcon, adminOnly: false },
-  { key: 'users', to: '/users', icon: Users, adminOnly: true },
   { key: 'categories', to: '/categories', icon: Tags, adminOnly: true },
+  { key: 'accounts', to: '/accounts', icon: Users, adminOnly: true },
 ]
 
-/** The navigation entries the current role may see (PRD-008). */
+/** The navigation entries the current role may see (PRD-037, ARCH-039). */
 export function visibleNavigation(role: string | undefined): NavigationItem[] {
   return APP_NAVIGATION.filter((item) => !item.adminOnly || isSystemAdmin(role))
 }

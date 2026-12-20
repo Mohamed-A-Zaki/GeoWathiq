@@ -1,1 +1,1 @@
-export { UsersPage } from './pages/UsersPage'
+export { AccountsPage } from './pages/AccountsPage'
