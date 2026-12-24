@@ -4,6 +4,7 @@ import arAssetDetails from './locales/ar/asset-details.json'
 import arAssetForm from './locales/ar/asset-form.json'
 import arAssets from './locales/ar/assets.json'
 import arAssetsLocation from './locales/ar/assets-location.json'
+import arAssistant from './locales/ar/assistant.json'
 import arAuth from './locales/ar/auth.json'
 import arCategories from './locales/ar/categories.json'
 import arCommon from './locales/ar/common.json'
@@ -17,6 +18,7 @@ import enAssetDetails from './locales/en/asset-details.json'
 import enAssetForm from './locales/en/asset-form.json'
 import enAssets from './locales/en/assets.json'
 import enAssetsLocation from './locales/en/assets-location.json'
+import enAssistant from './locales/en/assistant.json'
 import enAuth from './locales/en/auth.json'
 import enCategories from './locales/en/categories.json'
 import enCommon from './locales/en/common.json'
@@ -53,6 +55,7 @@ export const resources = {
     shell: arShell,
     users: arUsers,
     validation: arValidation,
+    assistant: arAssistant,
   },
   en: {
     common: enCommon,
@@ -68,6 +71,7 @@ export const resources = {
     shell: enShell,
     users: enUsers,
     validation: enValidation,
+    assistant: enAssistant,
   },
 } as const
 
@@ -163,6 +167,7 @@ void i18n.use(initReactI18next).init({
     'shell',
     'users',
     'validation',
+    'assistant',
   ],
   interpolation: { escapeValue: false },
   // Bundled resources: initialize synchronously so the first render and the

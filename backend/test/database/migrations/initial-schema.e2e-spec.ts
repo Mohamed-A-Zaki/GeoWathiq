@@ -354,9 +354,9 @@ describe('Initial schema migration and entities (database integration)', () => {
     dataSource = createSchemaDataSource(testDatabaseUrl);
     await dataSource.initialize();
 
-    // The database behind TEST_DATABASE_URL is disposable. Undo an applied
-    // migration and clear any leftovers from an interrupted earlier run so the
-    // first `migration:run` below exercises a fresh database.
+    // The database behind TEST_DATABASE_URL is disposable. Revert every
+    // applied migration and clear any leftovers from an interrupted earlier
+    // run so the first `migration:run` below exercises a fresh database.
     const migrationsTable = await dataSource.query<
       Array<{ table_name: string | null }>
     >(`SELECT to_regclass('public.migrations') AS table_name`);
@@ -364,8 +364,9 @@ describe('Initial schema migration and entities (database integration)', () => {
       const applied = await dataSource.query<Array<{ name: string }>>(
         `SELECT name FROM "migrations"`,
       );
-      if (applied.some((row) => row.name === MIGRATION_NAME)) {
-        await dataSource.undoLastMigration();
+      for (let index = 0; index < applied.length; index += 1) {
+        const revert = runMigrationCommand('migration:revert', testDatabaseUrl);
+        expectSuccessful(revert, testDatabaseUrl);
       }
     }
 
@@ -739,8 +740,15 @@ describe('Initial schema migration and entities (database integration)', () => {
       const migrations = await dataSource.query<
         Array<{ name: string; timestamp: string }>
       >(`SELECT name, timestamp FROM migrations ORDER BY id`);
-      expect(migrations).toHaveLength(1);
-      expect(migrations[0]?.name).toBe(MIGRATION_NAME);
+      const initialRows = migrations.filter(
+        (row) => row.name === MIGRATION_NAME,
+      );
+      expect(initialRows).toEqual([
+        { name: MIGRATION_NAME, timestamp: '1797498845268' },
+      ]);
+      expect(new Set(migrations.map((row) => row.name)).size).toBe(
+        migrations.length,
+      );
 
       const before = await schemaSnapshot();
       const secondRun = runMigrationCommand('migration:run', testDatabaseUrl);
@@ -752,7 +760,7 @@ describe('Initial schema migration and entities (database integration)', () => {
       const migrationsAfter = await dataSource.query<Array<{ name: string }>>(
         `SELECT name FROM migrations ORDER BY id`,
       );
-      expect(migrationsAfter).toHaveLength(1);
+      expect(migrationsAfter).toHaveLength(migrations.length);
     });
 
     it('keeps entity metadata aligned with the migrated schema', async () => {
@@ -1170,14 +1178,29 @@ describe('Initial schema migration and entities (database integration)', () => {
   });
 
   describe('migration revert', () => {
-    it('removes only the objects created by the migration in one revert', async () => {
+    it('reverts every applied migration in reverse order and keeps unrelated objects', async () => {
       await dataSource.query(
         `CREATE TABLE "revert_sentinel" ("id" integer NOT NULL)`,
       );
       await dataSource.query(`INSERT INTO "revert_sentinel" ("id") VALUES (1)`);
 
-      const revert = runMigrationCommand('migration:revert', testDatabaseUrl);
-      expectSuccessful(revert, testDatabaseUrl);
+      const applied = await dataSource.query<Array<{ name: string }>>(
+        `SELECT name FROM migrations ORDER BY id DESC`,
+      );
+      expect(applied.length).toBeGreaterThan(0);
+      expect(applied.map((row) => row.name)).toContain(MIGRATION_NAME);
+
+      for (let index = 0; index < applied.length; index += 1) {
+        const revert = runMigrationCommand('migration:revert', testDatabaseUrl);
+        expectSuccessful(revert, testDatabaseUrl);
+
+        const remaining = await dataSource.query<Array<{ name: string }>>(
+          `SELECT name FROM migrations ORDER BY id DESC`,
+        );
+        expect(remaining.map((row) => row.name)).toEqual(
+          applied.slice(index + 1).map((row) => row.name),
+        );
+      }
 
       const tables = await dataSource.query<
         Array<{ table_name: string | null }>

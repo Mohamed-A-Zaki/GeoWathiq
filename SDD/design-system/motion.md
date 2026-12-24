@@ -27,6 +27,7 @@ Motion confirms actions and directs attention; it never replaces feedback or del
 | Skeletons | 1.2s infinite shimmer `linear-gradient(90deg, n100 25%, n50 37%, n100 63%)` with `background-size: 400% 100%` | — | Static under reduced motion |
 | Map markers / clusters | 120ms ease-out transform on hover (`scale(1.12)` / `scale(1.08)`) | 120ms | No marker bounce |
 | Main scroll | `scroll-behavior: smooth` on `.main` | — | Removed under reduced motion |
+| Assistant streaming/typing dots and text cursor | Three 6px dots pulse with `duration.skeleton` 1.2s infinite; inline text cursor is static/reduced to a simple opacity pulse | Stop pulsing when the reply completes | Decorative only; under reduced motion dots are static and no cursor blink plays; never delays or replaces the final reply text ([DS-053](README.md#ds-053)) |
 
 ## Reduced motion
 

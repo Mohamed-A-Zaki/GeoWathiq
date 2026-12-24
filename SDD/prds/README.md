@@ -2,7 +2,7 @@
 
 This folder holds the v2 product decisions. Each PRD records one decision, the options offered, and the owner's choice. Numbers are permanent and reuse the v1 numbers for traceability; five superseded decisions are kept as `Superseded` records.
 
-**Status at a glance:** 49 records — 44 Approved, 0 Not approved, 5 Superseded. All 38 business questions are answered; the answers are recorded in [ANSWERS-2026-12-16.md](../open-questions/ANSWERS-2026-12-16.md). [PRD-039](PRD-039-first-release-scope-and-exclusions.md) to [PRD-046](PRD-046-security-requirements-baseline.md) carry the additional decisions from the same answer batch. [PRD-048](PRD-048-asset-search-relevance-ordering.md) is the 2026-12-16 search-relevance addition, answered in [ANSWERS-2026-12-16-additions.md](../open-questions/ANSWERS-2026-12-16-additions.md). [PRD-049](PRD-049-standalone-asset-details-page.md) is the 2026-12-20 standalone asset details page addition, answered in [ANSWERS-2026-12-20-viewer-details-and-photos.md](../open-questions/ANSWERS-2026-12-20-viewer-details-and-photos.md).
+**Status at a glance:** 58 records — 52 Approved, 0 Not approved, 6 Superseded. All 38 business questions are answered; the answers are recorded in [ANSWERS-2026-12-16.md](../open-questions/ANSWERS-2026-12-16.md). [PRD-039](PRD-039-first-release-scope-and-exclusions.md) to [PRD-046](PRD-046-security-requirements-baseline.md) carry the additional decisions from the same answer batch. [PRD-048](PRD-048-asset-search-relevance-ordering.md) is the 2026-12-16 search-relevance addition, answered in [ANSWERS-2026-12-16-additions.md](../open-questions/ANSWERS-2026-12-16-additions.md). [PRD-049](PRD-049-standalone-asset-details-page.md) is the 2026-12-20 standalone asset details page addition, answered in [ANSWERS-2026-12-20-viewer-details-and-photos.md](../open-questions/ANSWERS-2026-12-20-viewer-details-and-photos.md). [PRD-050](PRD-050-ai-assistant-access-and-permissions.md) to [PRD-058](PRD-058-ai-assistant-action-logging-in-technical-logs.md) are the 2026-12-24 AI assistant additions for [FEAT-005](../features/FEAT-005-ai-assistant.md), answered in [ANSWERS-2026-12-24-ai-assistant.md](../open-questions/ANSWERS-2026-12-24-ai-assistant.md) and [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md). [PRD-057](PRD-057-ai-assistant-action-audit-logging.md) is superseded by [PRD-058](PRD-058-ai-assistant-action-logging-in-technical-logs.md), which keeps the no-business-audit-table rule of [PRD-044](PRD-044-business-audit-and-technical-logging.md) and logs assistant write actions in the existing technical/security logs.
 
 | ID | Decision | Status | Feature | Date |
 |---|---|---|---|---|
@@ -55,6 +55,19 @@ This folder holds the v2 product decisions. Each PRD records one decision, the o
 | [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md) | Account core fields and edit/reset separation | Approved | [FEAT-001](../features/FEAT-001-foundation-access.md) | 2026-12-16 |
 | [PRD-048](PRD-048-asset-search-relevance-ordering.md) | Asset search relevance ordering | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-16 |
 | [PRD-049](PRD-049-standalone-asset-details-page.md) | Standalone asset details page | Approved | [FEAT-002](../features/FEAT-002-asset-registry.md) | 2026-12-20 |
+| [PRD-050](PRD-050-ai-assistant-access-and-permissions.md) | AI assistant access and permission boundaries | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-051](PRD-051-ai-assistant-task-and-question-scope.md) | AI assistant task scope and data-only questions | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-052](PRD-052-ai-assistant-write-confirmation.md) | AI assistant write-action confirmation | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-053](PRD-053-ai-assistant-per-user-chats-page.md) | AI assistant per-user chats page and conversation history | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-054](PRD-054-ai-assistant-shared-memory.md) | AI assistant shared memory across a user's chats | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-055](PRD-055-ai-assistant-reply-language.md) | AI assistant reply language | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-056](PRD-056-ai-assistant-error-and-unavailable-model.md) | AI assistant error and unavailable-model behavior | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-057](PRD-057-ai-assistant-action-audit-logging.md) | AI assistant action audit logging | Superseded by [PRD-058](PRD-058-ai-assistant-action-logging-in-technical-logs.md) | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+| [PRD-058](PRD-058-ai-assistant-action-logging-in-technical-logs.md) | AI assistant write-action logging in technical and security logs | Approved | [FEAT-005](../features/FEAT-005-ai-assistant.md) | 2026-12-24 |
+
+## Out of scope / for later ADRs
+
+Technical choices for the AI assistant are not PRD decisions and are deferred to the TDR step: the OpenCode SDK integration, the free-model selection and quota handling, how memory is stored and extracted, streaming versus non-streaming responses, and the API/tool contract shape between the assistant and the backend.
 
 ## Reading a record
 

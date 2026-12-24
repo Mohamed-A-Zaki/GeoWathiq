@@ -36,6 +36,14 @@
 - Backend errors return a machine-readable code plus localization keys/messages; the frontend renders the localized version and never shows raw stack traces.
 - Missing translation keys are treated as defects; tests cover both locales for key flows.
 
+## AI assistant content ([DS-046](README.md#ds-046) to [DS-054](README.md#ds-054))
+
+- The assistant chats page follows the page direction and logical properties: the conversation list pane is at the inline-start, borders use `border-inline-end`, and the mobile Sheet opens from the inline-start; in LTR the same rules place the list at the left and bubbles swap sides automatically.
+- User bubbles align to the inline-end, assistant bubbles to the inline-start; action rows in confirmation cards (Confirm/Cancel) follow reading order with the primary confirm at the inline-end side; `send-horizontal` mirrors with `rtl:rotate-180`; `sparkles`, `brain`, `ellipsis-vertical`, `refresh-cw`, `check`, `x`, and `trash-2` do not mirror.
+- Message text, chat titles, confirmation summaries, and memory summaries follow the page direction; mixed-script tokens (asset numbers such as `AST-000123`, dates, coordinates) use bidi isolation (`<bdi>` or `unicode-bidi: isolate`) per [DS-023](README.md#ds-023)/[DS-031](README.md#ds-031), never a forced `dir="ltr"`/`dir="auto"` on containers.
+- The assistant's reply language follows the language of the user's latest message ([PRD-055](../prds/PRD-055-ai-assistant-reply-language.md)) independently of the UI locale; UI labels, empty states, errors, and confirmation-card headings remain in the active UI language.
+- Memory summaries and chat titles are shown exactly as stored, with paragraphs/lists wrapping naturally; clearing memory or deleting a chat only changes the user's own data and keeps all other localized UI strings unaffected.
+
 ## Arabic typography and search
 
 - Arabic text uses `font.arabic` with the Arabic line-height tokens; never apply letter-spacing or uppercase transforms to Arabic.

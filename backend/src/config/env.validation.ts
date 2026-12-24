@@ -1,4 +1,11 @@
-import type { AppConfig, LogLevel, NodeEnvironment } from './configuration';
+import {
+  DEFAULT_ASSISTANT_MODEL,
+  DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES,
+  type AppConfig,
+  type AssistantConfig,
+  type LogLevel,
+  type NodeEnvironment,
+} from './configuration';
 
 export const REQUIRED_ENV_VARS = ['DATABASE_URL', 'JWT_SECRET'] as const;
 
@@ -289,6 +296,26 @@ function parseAllowedOrigins(
   return normalized;
 }
 
+function parseAssistantModel(input: EnvInput): string {
+  const raw = rawValue(input, 'ASSISTANT_MODEL');
+
+  if (isBlank(raw)) {
+    return DEFAULT_ASSISTANT_MODEL;
+  }
+
+  return raw!.trim();
+}
+
+function parseAssistantApiKey(input: EnvInput): string | null {
+  const raw = rawValue(input, 'ASSISTANT_API_KEY');
+
+  if (isBlank(raw)) {
+    return null;
+  }
+
+  return raw!.trim();
+}
+
 function parseDefaultedPath(
   input: EnvInput,
   name: string,
@@ -400,6 +427,19 @@ export function parseEnv(input: EnvInput): AppConfig {
     errors,
   );
 
+  const assistant: AssistantConfig = {
+    model: parseAssistantModel(input),
+    apiKey: parseAssistantApiKey(input),
+    pendingActionTtlMinutes: parseInteger(
+      input,
+      'ASSISTANT_PENDING_ACTION_TTL_MINUTES',
+      DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES,
+      1,
+      undefined,
+      errors,
+    ),
+  };
+
   if (errors.length > 0) {
     throw new Error(`Invalid environment configuration: ${errors.join('; ')}`);
   }
@@ -425,6 +465,7 @@ export function parseEnv(input: EnvInput): AppConfig {
     logLevel,
     logRetentionDays,
     isProduction: nodeEnv === 'production',
+    assistant,
   };
 }
 

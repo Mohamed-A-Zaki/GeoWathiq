@@ -136,6 +136,118 @@ describe('design token mapping (DS-040)', () => {
     expect(themeCss).toContain('--dialog-max-width: var(--layout-modal-max);')
   })
 
+  it('adds the assistant component tokens as aliases without new colors or fonts', () => {
+    const start = themeCss.indexOf('/* Component tokens - Assistant')
+    const end = themeCss.indexOf('/* Component tokens - Shell scrollbar', start)
+
+    expect(start).toBeGreaterThan(-1)
+    expect(end).toBeGreaterThan(start)
+
+    const assistantBlock = themeCss.slice(start, end)
+    const declarations = [
+      ...assistantBlock.matchAll(/(--assistant-[a-z-]+): ([^;]+);/g),
+    ]
+    const declaredNames = new Set(declarations.map(([, name]) => name))
+
+    // Every DS-054 assistant token from tokens.md is present.
+    const requiredTokens = [
+      '--assistant-workspace-height',
+      '--assistant-workspace-height-mobile',
+      '--assistant-workspace-min-height',
+      '--assistant-list-width',
+      '--assistant-list-sheet-width',
+      '--assistant-list-sheet-max-width',
+      '--assistant-thread-max-width',
+      '--assistant-thread-padding',
+      '--assistant-thread-gap',
+      '--assistant-bubble-max-width',
+      '--assistant-bubble-max-width-mobile',
+      '--assistant-bubble-radius',
+      '--assistant-avatar-size',
+      '--assistant-confirm-radius',
+      '--assistant-confirm-padding',
+      '--assistant-composer-textarea-min-height',
+      '--assistant-composer-textarea-max-height',
+      '--assistant-composer-textarea-radius',
+      '--assistant-composer-send-size',
+      '--assistant-memory-dialog-max-width',
+      '--assistant-summary-max-height',
+      '--assistant-typing-dot-size',
+      '--assistant-cursor-width',
+      '--assistant-cursor-bg',
+      '--assistant-streaming-duration',
+    ]
+    for (const token of requiredTokens) {
+      expect(declaredNames.has(token)).toBe(true)
+    }
+
+    // Color, radius, shadow, typography, and motion values stay token aliases.
+    expect(assistantBlock).toContain(
+      '--assistant-workspace-bg: var(--color-surface-default);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-workspace-radius: var(--radius-lg);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-list-item-active-bg: var(--color-primary-50);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-list-item-active-border: var(--color-primary-100);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-bubble-user-bg: var(--color-primary-50);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-bubble-user-border: var(--color-primary-100);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-confirm-bg: var(--color-status-maintenance-bg);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-confirm-border: var(--color-status-maintenance-border);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-confirm-heading-fg: var(--color-status-maintenance-fg);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-composer-textarea-font: var(--text-md-plus);',
+    )
+    expect(assistantBlock).toContain(
+      '--assistant-streaming-duration: var(--duration-skeleton);',
+    )
+
+    const colorDeclarations = declarations.filter(([, name]) =>
+      /-(bg|fg|border)$/.test(name),
+    )
+    expect(colorDeclarations.length).toBeGreaterThan(0)
+    for (const [, , value] of colorDeclarations) {
+      expect(value).toMatch(/^var\(--color-[a-z0-9-]+\)$|^transparent$/)
+    }
+
+    // No raw palette literals or font families are introduced.
+    expect(assistantBlock).not.toMatch(/#[0-9a-fA-F]{3,8}\b/)
+    expect(assistantBlock).not.toMatch(/\b(?:rgba?|hsla?)\s*\(/)
+    expect(assistantBlock).not.toContain('font-family')
+    expect(assistantBlock).not.toMatch(/--font-/)
+
+    // Every referenced design token already exists in the theme.
+    for (const [, , value] of declarations) {
+      for (const match of value.matchAll(/var\((--[a-z0-9-]+)\)/g)) {
+        expect(themeCss).toContain(`${match[1]}:`)
+      }
+    }
+
+    // Existing tokens remain unchanged next to the assistant additions.
+    expect(themeCss).toContain('--color-primary-600: #176B52;')
+    expect(themeCss).toContain(
+      '--color-surface-default: var(--color-neutral-0);',
+    )
+    expect(themeCss).toContain('--radius-lg: 8px;')
+    expect(themeCss).toContain(
+      '--shadow-lg: 0 8px 24px -6px rgba(15, 27, 42, 0.18);',
+    )
+  })
+
   it('keeps the not-authorized 403 code above the WCAG AA large-text contrast floor', () => {
     // color.secondary.200 (#B0C0D0) is only about 1.9:1 on white and fails
     // axe color-contrast (serious); color.secondary.600 is about 7.5:1.

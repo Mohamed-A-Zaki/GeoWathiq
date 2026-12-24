@@ -15,6 +15,8 @@ All values are defined in [tokens.md](tokens.md); this file explains roles and u
 
 Brand green (`color.primary.600`) and success green (`color.success.700`) are different shades so a primary button and a Good badge never look alike.
 
+AI assistant surfaces reuse the existing roles without a new palette: user bubbles and the active chat item use `color.primary.50` with `color.primary.100` borders; assistant replies use `color.surface.default` with `color.border.default`; the write-confirmation card uses the warning/maintenance status pair (`color.status.maintenance.bg/fg/border`); the memory and thread surfaces use `color.surface.subtle`/`color.surface.default`. Assistant reply text is `color.text.primary` on `color.surface.default` (17.35:1), and the thread background behind assistant cards is `color.surface.subtle` (card text remains on white).
+
 ## Status colors
 
 Used by badges, table status cells, map markers, and dashboard status indicators. Status is always shown with text; map markers add a distinct glyph shape ([DS-007](README.md#ds-007), [DS-032](README.md#ds-032)).
@@ -77,6 +79,10 @@ Role badges use `color.secondary.50` background, `color.secondary.700` foregroun
 | `color.map.marker.glyph` on `color.map.marker.maintenance` | 3.19:1 | AA (UI, ≥3:1) |
 | `color.map.marker.glyph` on `color.map.marker.out` | 4.83:1 | AA (UI) |
 | `color.scrollbar.thumb` on `color.scrollbar.track` | 6.06:1 | ≥3:1 (UI) |
+| `color.text.primary` on `color.primary.50` (assistant user bubble, active chat item) | 15.55:1 | AAA |
+| `color.text.secondary` on `color.primary.50` (assistant user bubble secondary text) | 8.43:1 | AA+ |
+| `color.text.muted` on `color.primary.50` (assistant user bubble metadata) | 5.73:1 | AA+ |
+| `color.primary.700` on `color.primary.50` (active chat item title) | 7.30:1 | AA+ |
 
 `color.border.default` is a decorative divider and input rest border; `color.border.strong` is the neutral hover border for secondary/outline controls.
 

@@ -100,6 +100,9 @@ Backend variables (see [backend/.env.example](../../backend/.env.example)):
 | `UPLOADS_DIR` | Yes | Private directory for asset photos (default `./uploads`, resolved from `backend/`) |
 | `LOG_DIR` / `LOG_LEVEL` / `LOG_RETENTION_DAYS` | No | Defaults `./logs` / `info` / `90` |
 | `ARGON2_*` | No | Commented tuning parameters; leave unset for the trial |
+| `ASSISTANT_MODEL` | No (default `opencode/deepseek-v4.1-flash-free`) | OpenCode model id in `opencode/<model-id>` form; changing it requires no code change |
+| `ASSISTANT_API_KEY` | No (no default) | SECRET. OpenCode Console personal or service-account key with Models-only permission; leaving it empty makes assistant endpoints return the unavailable error without stopping the backend |
+| `ASSISTANT_PENDING_ACTION_TTL_MINUTES` | No (default `30`) | Positive integer; lifetime in minutes of a pending assistant write-action confirmation |
 | `BOOTSTRAP_ADMIN_USERNAME` / `BOOTSTRAP_ADMIN_FULL_NAME` / `BOOTSTRAP_ADMIN_PASSWORD` | Seed only | Fill for the one-time `seed:setup`, then remove `BOOTSTRAP_ADMIN_PASSWORD` from the runtime environment |
 | `DEMO_PASSWORD` | Demo seed only | SECRET. Local/test-only password for the 50 demo accounts |
 | `BACKUP_ROOT` / `PG_BIN` | Operations only | See [backup-restore-and-logs.md](backup-restore-and-logs.md) |
@@ -111,6 +114,32 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 # or on a machine with OpenSSL
 openssl rand -hex 32
 ```
+
+### AI assistant environment and key
+
+The assistant is configured only through the backend environment; the frontend
+never receives an assistant key. Set:
+
+- `ASSISTANT_MODEL=opencode/deepseek-v4.1-flash-free` (default; use
+  `opencode/<model-id>` for another free or paid OpenCode model).
+- `ASSISTANT_API_KEY=` (secret, no default). Create an OpenCode Console
+  personal or service-account API key with Models-only permission at
+  `https://opencode.ai/console` -> API keys, then put it only in the untracked
+  local `backend/.env` (or the test environment). Never commit the key, paste it
+  into docs, tickets, or chat, or put it in any `VITE_*` frontend variable.
+- `ASSISTANT_PENDING_ACTION_TTL_MINUTES=30` (default; positive integer).
+
+Leaving `ASSISTANT_API_KEY` empty is valid: the backend starts normally and
+assistant endpoints return the unavailable error instead of silently using
+another model. Invalid explicitly supplied values (for example a TTL of `0`)
+fail startup validation like the other variables.
+
+The assistant live-model tests read the same backend environment
+(`ASSISTANT_MODEL`, `ASSISTANT_API_KEY`) and call the real configured free
+model through the embedded host. They require network access, valid credentials,
+and available free-model quota, and they **fail rather than skip** when the
+credentials or quota are unavailable; no fake model is substituted
+([TDR-033](../../SDD/tdrs/TDR-033-assistant-live-model-testing.md)).
 
 Frontend variables (see [frontend/.env.example](../../frontend/.env.example)):
 `VITE_API_BASE_URL` (default `/api/v1`), `VITE_TILE_URL`, and

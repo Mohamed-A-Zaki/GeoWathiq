@@ -1,0 +1,149 @@
+{
+  "title": "AI assistant",
+  "sidebarLabel": "AI assistant",
+  "subtitle": "Ask about assets, categories, and indicators, or request permitted tasks.",
+  "chats": {
+    "trigger": "Chats",
+    "title": "Chats",
+    "sheetTitle": "Chats",
+    "sheetClose": "Close chats",
+    "count": "{{count}}",
+    "countLabel": "{{count}} chats",
+    "newChat": "New chat",
+    "emptyTitle": "No conversations yet",
+    "emptyDescription": "Start a new chat to ask about GeoWathiq data or request a task.",
+    "loading": "Loading chats...",
+    "errorTitle": "Could not load chats",
+    "errorMessage": "Something went wrong while loading your chats.",
+    "retry": "Retry",
+    "actions": "Chat actions",
+    "rename": "Rename",
+    "delete": "Delete",
+    "updatedAt": "Updated {{date}}"
+  },
+  "rename": {
+    "title": "Rename chat",
+    "description": "Choose a new title for this chat.",
+    "label": "Chat title",
+    "placeholder": "Chat title",
+    "counter": "{{count}}/{{max}}",
+    "save": "Save",
+    "cancel": "Cancel",
+    "emptyError": "Enter a title for the chat.",
+    "maxLengthError": "The title must be {{max}} characters or fewer.",
+    "saveError": "Could not rename the chat. Try again.",
+    "successToast": "Chat renamed.",
+    "errorToast": "Could not rename the chat."
+  },
+  "deleteDialog": {
+    "title": "Delete chat?",
+    "description": "\"{{title}}\" and all of its messages will be permanently deleted. This cannot be undone.",
+    "confirm": "Delete",
+    "cancel": "Cancel",
+    "error": "Could not delete the chat. Try again.",
+    "successToast": "Chat deleted.",
+    "errorToast": "Could not delete the chat."
+  },
+  "thread": {
+    "assistantLabel": "AI assistant",
+    "userLabel": "You",
+    "loading": "Loading conversation...",
+    "emptyTitle": "Ask about GeoWathiq",
+    "emptyDescription": "Ask about assets, categories, and dashboard indicators, or request tasks you are allowed to perform.",
+    "readOnlyNote": "Your role can ask questions and read data. Write actions are not available for your role.",
+    "newMessages": "New messages",
+    "loadError": "Could not load this conversation. Try again.",
+    "retry": "Retry"
+  },
+  "conversationUnavailable": {
+    "title": "Chat unavailable",
+    "description": "This chat is not available for your account. It may have been deleted or the link is invalid."
+  },
+  "composer": {
+    "label": "Message the assistant",
+    "placeholder": "Ask about assets, categories, or indicators...",
+    "send": "Send",
+    "hint": "Enter to send, Shift+Enter for a new line",
+    "streamingStatus": "Assistant is replying...",
+    "blankError": "Enter a message before sending.",
+    "disabledWhileStreaming": "Wait for the assistant to finish replying."
+  },
+  "pendingAction": {
+    "labels": {
+      "heading": "Action waiting for confirmation",
+      "summary": "Summary",
+      "target": "Target",
+      "expiresAt": "Expires {{date}}",
+      "result": "Result",
+      "failureReason": "Failure reason"
+    },
+    "actions": {
+      "confirm": "Confirm",
+      "cancel": "Cancel",
+      "confirmBusy": "Confirming...",
+      "cancelBusy": "Cancelling..."
+    },
+    "actionTypes": {
+      "assetCreate": "Add asset",
+      "assetUpdate": "Edit asset",
+      "assetStatusChange": "Change asset status",
+      "assetDelete": "Delete asset",
+      "categoryCreate": "Add category",
+      "categoryUpdate": "Edit category",
+      "categoryDelete": "Delete category"
+    },
+    "statuses": {
+      "pending": "Needs confirmation",
+      "executed": "Done",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "superseded": "Replaced by a newer request",
+      "expired": "Expired"
+    },
+    "descriptions": {
+      "pending": "Review the summary and confirm or cancel this action.",
+      "executed": "This action was completed.",
+      "failed": "This action failed and no change was made.",
+      "cancelled": "This action was cancelled and no change was made.",
+      "superseded": "A newer request replaced this action. It was not executed.",
+      "expired": "This action expired before it was confirmed. Ask the assistant again to prepare it."
+    },
+    "messages": {
+      "expired": "This action has expired. Ask the assistant to prepare a new request.",
+      "error": "Could not update the action. Try again.",
+      "confirmError": "Could not confirm the action. Check its status and try again.",
+      "cancelError": "Could not cancel the action. Check its status and try again."
+    }
+  },
+  "memory": {
+    "button": "Memory",
+    "title": "Assistant memory",
+    "description": "Memory is shared across your chats and is visible only to you.",
+    "loading": "Loading memory...",
+    "emptyTitle": "Nothing remembered yet",
+    "emptyDescription": "When you ask the assistant to remember something, it appears here.",
+    "close": "Close",
+    "clear": "Clear memory",
+    "clearConfirmTitle": "Clear assistant memory?",
+    "clearConfirmDescription": "Clearing memory affects future assistant replies. Your saved chats and messages stay available.",
+    "clearConfirm": "Clear memory",
+    "clearCancel": "Cancel",
+    "clearBusy": "Clearing memory...",
+    "clearSuccessToast": "Assistant memory cleared.",
+    "clearError": "Could not clear memory. Nothing was removed; try again.",
+    "loadError": "Could not load memory. Try again.",
+    "retry": "Retry",
+    "unavailable": "Assistant memory is unavailable right now. Try again later."
+  },
+  "errors": {
+    "modelUnavailable": "The assistant is currently unavailable. Your message was kept and no action was executed.",
+    "turnError": "Something went wrong while getting a reply. Your message was kept and no action was executed.",
+    "generic": "Something went wrong. Try again.",
+    "network": "Could not reach the assistant. Check your connection and try again.",
+    "retry": "Retry"
+  },
+  "roleRefusal": {
+    "writeNotAllowed": "This action is not allowed for your role. You can ask questions and read data only.",
+    "readOnlyNotice": "Your role can view and ask only. Contact a System Admin if you need changes."
+  }
+}

@@ -4,6 +4,29 @@ import { parseEnv } from './env.validation';
 export type NodeEnvironment = 'development' | 'test' | 'production';
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
+export const DEFAULT_ASSISTANT_MODEL = 'opencode/deepseek-v4.1-flash-free';
+export const DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES = 30;
+
+export interface AssistantConfig {
+  model: string;
+  /** Optional OpenCode Console key; `null` when unset. Never log or return it. */
+  apiKey: string | null;
+  pendingActionTtlMinutes: number;
+}
+
+/**
+ * Explicit "assistant configured" check: the key must be present and the model
+ * non-empty. Missing configuration yields the assistant-unavailable behavior
+ * instead of stopping the backend.
+ */
+export function isAssistantConfigured(assistant: AssistantConfig): boolean {
+  return (
+    assistant.apiKey !== null &&
+    assistant.apiKey.trim() !== '' &&
+    assistant.model.trim() !== ''
+  );
+}
+
 export interface AppConfig {
   nodeEnv: NodeEnvironment;
   port: number;
@@ -26,6 +49,7 @@ export interface AppConfig {
   logLevel: LogLevel;
   logRetentionDays: number;
   isProduction: boolean;
+  assistant: AssistantConfig;
 }
 
 /**

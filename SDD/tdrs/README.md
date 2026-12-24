@@ -2,7 +2,7 @@
 
 Technical decision records for GeoWathiq. This is the v2 Engineering Planning package. Each TDR records one technical decision, its options, a recommendation, and the evidence. Product rules live in [../prds/README.md](../prds/README.md) and the coverage analysis in [../BUSINESS-ANALYSIS.md](../BUSINESS-ANALYSIS.md).
 
-**Status at a glance:** 24 records — 24 Approved, 0 Not approved, 0 Blocked. The technical owner approved the 22 TDRs on 2026-12-16 as part of the Engineering Planning & Technical Specifications stage, using the v1-baseline technical designs adjusted only where the approved v2 PRDs require ([approval record](../open-questions/APPROVALS-2026-12-16.md)). [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) were added and approved the same day by the technical owner's written answers ([answers record](../open-questions/ANSWERS-2026-12-16-additions.md)). Product Design and the design-system records were approved separately on 2026-12-16 in the Product Design stage.
+**Status at a glance:** 33 records — 33 Approved, 0 Not approved, 0 Blocked. [TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md) to [TDR-033](TDR-033-assistant-live-model-testing.md) are the 2026-12-24 AI assistant additions for [FEAT-005](../features/FEAT-005-ai-assistant.md), approved by the technical owner's written answers in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md). The technical owner approved the 22 TDRs on 2026-12-16 as part of the Engineering Planning & Technical Specifications stage, using the v1-baseline technical designs adjusted only where the approved v2 PRDs require ([approval record](../open-questions/APPROVALS-2026-12-16.md)). [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) were added and approved the same day by the technical owner's written answers ([answers record](../open-questions/ANSWERS-2026-12-16-additions.md)). Product Design and the design-system records were approved separately on 2026-12-16 in the Product Design stage.
 
 ## Index
 
@@ -32,6 +32,15 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 | [TDR-022](TDR-022-validation-and-input-limits.md) | Validation rules and input limits for accounts and categories | Approved | New v2 TDR (N-02) |
 | [TDR-023](TDR-023-quality-matrix-test-execution.md) | Quality matrix for risk-based test execution and checkpoints | Approved | New v2 TDR (addition) |
 | [TDR-024](TDR-024-search-relevance-sort-contract.md) | Search relevance sort contract for the asset list API | Approved | New v2 TDR (addition) |
+| [TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md) | AI assistant runtime uses the embedded OpenCode SDK in-process | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-026](TDR-026-assistant-model-provider-configuration.md) | AI assistant model and provider configuration with a free configurable default | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-027](TDR-027-assistant-tools-in-process-handlers.md) | AI assistant tools are in-process NestJS handlers over existing services | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-028](TDR-028-assistant-server-side-pending-action-confirmation.md) | Write-action confirmation uses a server-side pending action bound to the conversation | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-029](TDR-029-assistant-postgres-source-of-truth.md) | Assistant conversations are stored in Postgres as the source of truth | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-030](TDR-030-assistant-shared-memory-summary.md) | Shared assistant memory is a model-maintained per-user summary in Postgres | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-031](TDR-031-assistant-sse-streaming-api.md) | Assistant replies stream over SSE on the existing REST API | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-032](TDR-032-assistant-locked-down-agent-configuration.md) | Assistant runs as a dedicated locked-down OpenCode agent with only GeoWathiq tools | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
+| [TDR-033](TDR-033-assistant-live-model-testing.md) | Assistant behavior tests call the live free model | Approved | New v2 TDR ([FEAT-005](../features/FEAT-005-ai-assistant.md) addition) |
 
 ## Stack at a glance (approved)
 
@@ -60,6 +69,15 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 | Scaffolding | Vite/Nest CLIs — [TDR-011](TDR-011-scaffolding-clis.md) | Reuse |
 | Delivery | Local trial, future KSA hosting compatible — [TDR-017](TDR-017-local-only-deferred-hosting.md) | Adjust |
 | Validation limits | Username/full-name/password/category/asset limits + shared validation rules — [TDR-022](TDR-022-validation-and-input-limits.md) | New/Adjust |
+| AI assistant runtime | Embedded `@opencode/sdk` (V2, 2.6.x) in-process in NestJS — [TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md) | New |
+| AI assistant model | Free `opencode/deepseek-v4.1-flash-free` default, provider/model configurable by env — [TDR-026](TDR-026-assistant-model-provider-configuration.md) | New |
+| AI assistant tools | In-process NestJS tool handlers over existing services with server-injected user context — [TDR-027](TDR-027-assistant-tools-in-process-handlers.md) | New |
+| AI write confirmation | Server-side pending action bound to the conversation; confirm/cancel endpoints execute via existing services — [TDR-028](TDR-028-assistant-server-side-pending-action-confirmation.md) | New |
+| AI chat persistence | Postgres/TypeORM source of truth; conversation mapped 1:1 to an OpenCode session — [TDR-029](TDR-029-assistant-postgres-source-of-truth.md) | New |
+| AI memory | Model-maintained per-user summary in Postgres + explicit remember/forget, viewable/clearable — [TDR-030](TDR-030-assistant-shared-memory-summary.md) | New |
+| AI chat transport | SSE streaming on `/api/v1/assistant` REST endpoints with existing cookie auth — [TDR-031](TDR-031-assistant-sse-streaming-api.md) | New |
+| AI agent guardrails | Dedicated locked-down `assistant` OpenCode agent; built-in tools disabled, only GeoWathiq tools — [TDR-032](TDR-032-assistant-locked-down-agent-configuration.md) | New |
+| AI assistant testing | Live free-model behavior tests + deterministic tests for state machine, ownership, and security — [TDR-033](TDR-033-assistant-live-model-testing.md) | New |
 
 ## Technical items addressed in this package
 
@@ -86,6 +104,8 @@ Technical decision records for GeoWathiq. This is the v2 Engineering Planning pa
 ## Approval status
 
 The 22 TDR decisions of the Engineering Planning package are `Approved` by the technical owner on 2026-12-16, recorded with date, channel, and written answer in [APPROVALS-2026-12-16.md](../open-questions/APPROVALS-2026-12-16.md). The approval uses the v1-baseline technical designs and the selected options, adjusted only where the approved v2 PRDs require. [TDR-023](TDR-023-quality-matrix-test-execution.md) and [TDR-024](TDR-024-search-relevance-sort-contract.md) are `Approved` by the technical owner's written answers recorded in [ANSWERS-2026-12-16-additions.md](../open-questions/ANSWERS-2026-12-16-additions.md). The Product Design visual stage and its design-system decisions were approved separately on 2026-12-16.
+
+The AI assistant TDRs ([TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md) to [TDR-033](TDR-033-assistant-live-model-testing.md)) are `Approved` by the technical owner's written choice answers on 2026-12-24 recorded in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md).
 
 ## Approved defaults
 

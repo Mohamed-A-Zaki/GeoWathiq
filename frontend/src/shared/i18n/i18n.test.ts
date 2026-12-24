@@ -1,7 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import indexHtml from '../../../index.html?raw'
+import arAssistant from './locales/ar/assistant.json'
+import enAssistant from './locales/en/assistant.json'
 
 const LANGUAGE_STORAGE_KEY = 'geowathiq.lang'
+
+type LocaleTree = { [key: string]: string | LocaleTree }
+
+function flattenLocale(tree: LocaleTree, prefix = ''): Record<string, string> {
+  return Object.entries(tree).reduce<Record<string, string>>(
+    (flat, [key, value]) => {
+      const path = prefix ? `${prefix}.${key}` : key
+      if (typeof value === 'string') {
+        flat[path] = value
+      } else {
+        Object.assign(flat, flattenLocale(value, path))
+      }
+      return flat
+    },
+    {},
+  )
+}
 
 async function importConfig() {
   vi.resetModules()
@@ -75,5 +94,121 @@ describe('i18n configuration', () => {
     expect(entry.DEFAULT_LANGUAGE).toBe('ar')
     expect(entry.getCurrentLanguage()).toBe('ar')
     expect(typeof entry.setLanguage).toBe('function')
+  })
+})
+
+describe('assistant namespace', () => {
+  const arFlat = flattenLocale(arAssistant as LocaleTree)
+  const enFlat = flattenLocale(enAssistant as LocaleTree)
+  const arKeys = Object.keys(arFlat).sort()
+  const enKeys = Object.keys(enFlat).sort()
+
+  it('has identical, non-empty Arabic and English keys', () => {
+    expect(arKeys).toEqual(enKeys)
+    expect(arKeys.length).toBeGreaterThan(0)
+
+    for (const key of arKeys) {
+      expect(arFlat[key].trim().length).toBeGreaterThan(0)
+      expect(enFlat[key].trim().length).toBeGreaterThan(0)
+    }
+  })
+
+  it('covers the fixed assistant interface copy and states', () => {
+    const requiredKeys = [
+      'title',
+      'sidebarLabel',
+      'chats.newChat',
+      'chats.rename',
+      'chats.delete',
+      'chats.countLabel',
+      'chats.emptyTitle',
+      'chats.emptyDescription',
+      'chats.actions',
+      'chats.trigger',
+      'chats.sheetTitle',
+      'rename.title',
+      'rename.counter',
+      'rename.emptyError',
+      'rename.maxLengthError',
+      'deleteDialog.title',
+      'deleteDialog.description',
+      'deleteDialog.confirm',
+      'thread.assistantLabel',
+      'thread.userLabel',
+      'thread.emptyTitle',
+      'thread.emptyDescription',
+      'thread.readOnlyNote',
+      'thread.loadError',
+      'thread.retry',
+      'conversationUnavailable.title',
+      'conversationUnavailable.description',
+      'composer.placeholder',
+      'composer.send',
+      'composer.hint',
+      'composer.streamingStatus',
+      'composer.blankError',
+      'pendingAction.labels.heading',
+      'pendingAction.actions.confirm',
+      'pendingAction.actions.cancel',
+      'pendingAction.statuses.pending',
+      'pendingAction.statuses.executed',
+      'pendingAction.statuses.failed',
+      'pendingAction.statuses.cancelled',
+      'pendingAction.statuses.superseded',
+      'pendingAction.statuses.expired',
+      'pendingAction.messages.expired',
+      'pendingAction.messages.error',
+      'pendingAction.messages.confirmError',
+      'pendingAction.messages.cancelError',
+      'memory.button',
+      'memory.title',
+      'memory.description',
+      'memory.emptyTitle',
+      'memory.emptyDescription',
+      'memory.clear',
+      'memory.clearConfirmTitle',
+      'memory.clearConfirmDescription',
+      'memory.clearConfirm',
+      'memory.clearSuccessToast',
+      'memory.clearError',
+      'memory.retry',
+      'errors.modelUnavailable',
+      'errors.turnError',
+      'errors.generic',
+      'errors.retry',
+      'roleRefusal.writeNotAllowed',
+      'roleRefusal.readOnlyNotice',
+    ]
+    for (const key of requiredKeys) {
+      expect(arFlat).toHaveProperty(key)
+      expect(enFlat).toHaveProperty(key)
+    }
+
+    expect(arFlat.title).toBe('المساعد الذكي')
+    expect(enFlat.title).toBe('AI assistant')
+    expect(arFlat.sidebarLabel).toBe('المساعد الذكي')
+    expect(enFlat.sidebarLabel).toBe('AI assistant')
+    expect(enFlat['composer.streamingStatus']).toBe('Assistant is replying...')
+    expect(arFlat['composer.streamingStatus']).toBe('المساعد يرد الآن...')
+  })
+
+  it('registers the assistant namespace and resolves keys in both languages', async () => {
+    const { i18n, resources } = await importConfig()
+
+    expect(typeof resources.ar.assistant).toBe('object')
+    expect(typeof resources.en.assistant).toBe('object')
+    expect(i18n.options.ns).toContain('assistant')
+
+    expect(i18n.t('assistant:title')).toBe('المساعد الذكي')
+    expect(i18n.t('assistant:composer.streamingStatus')).toBe(
+      'المساعد يرد الآن...',
+    )
+
+    await i18n.changeLanguage('en')
+
+    expect(i18n.t('assistant:title')).toBe('AI assistant')
+    expect(i18n.t('assistant:composer.streamingStatus')).toBe(
+      'Assistant is replying...',
+    )
   })
 })

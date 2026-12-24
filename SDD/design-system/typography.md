@@ -47,3 +47,7 @@ Weights used: 400 regular, 500 medium, 600 semibold, 700 bold, 800 extrabold (cl
 - Dates display Gregorian `DD/MM/YYYY` in the Riyadh timezone (UTC+3), for example `16/12/2026` for registration dates and date filters.
 - Asset numbers (`AST-000123`), coordinates, and counts use Western digits; numeric table cells, KPI values, status counts, coordinate boxes, and character counters use `font-variant-numeric: tabular-nums`.
 - Charts and tables use the same number formatting; no Arabic-Indic digits are shown in this release.
+
+## AI assistant text
+
+Assistant bubbles, confirmation summaries, and memory summaries reuse the existing scale: message body `text.md` 13px / 1.65 (line height chosen for mixed Arabic/Latin chat text), chat titles `text.md` 600, role/meta `text.xs.plus` 11.5px `color.text.muted`, confirmation-card headings `text.md` 600, memory summary `text.md` 13px / 1.65, and composer input `text.md.plus` 13.5px. No new font family or text size is introduced; reply language follows the user's latest message independently of the UI language ([PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [DS-054](README.md#ds-054)).

@@ -47,6 +47,11 @@ Icons inherit `currentColor` so contrast follows the text token of their context
 | Account status / toggle | `power` | `power` | Enable/disable account action; status badge uses good/inactive styles |
 | Sort | `sort` | `arrow-up-down` | Sortable table header |
 | Filter / menu / note / flag / layers / refresh | `filter`, `menu`, `note`, `flag`, `layers`, `refresh` | matching Lucide names | Secondary UI icons |
+| AI assistant navigation/avatar | — | `sparkles` | Sidebar item after Dashboard, assistant avatar, assistant empty state ([DS-046](README.md#ds-046), [DS-048](README.md#ds-048), [DS-053](README.md#ds-053)); decorative when paired with text |
+| Chat actions menu | — | `ellipsis-vertical` | Overflow menu trigger on each conversation list item ([DS-050](README.md#ds-050)); requires a localized `aria-label` |
+| Memory | — | `brain` | Memory button in the chats page header ([DS-051](README.md#ds-051)) |
+| Send message | — | `send-horizontal` | Composer send button ([DS-052](README.md#ds-052)); directional, mirrors in RTL |
+| Retry failed turn | — | `refresh-cw` | Retry action in assistant error state ([DS-053](README.md#ds-053)); not mirrored |
 
 ## Map markers ([DS-032](README.md#ds-032))
 
@@ -54,7 +59,7 @@ Each map marker is a self-contained `divIcon` (no external marker image requests
 
 ## RTL mirroring
 
-Mirror only directional icons (`arrow`, `chevron-*`, `log-in`/`log-out`, `undo`, `redo`, `list-ordered`) using `.flip` (`html[dir="rtl"] .flip { transform: scaleX(-1) }`) or Tailwind `rtl:rotate-180`, never by swapping the semantic meaning. Do not mirror `search`, `filter`, `check`, `trash-2`, `plus`, `map-pin`, status glyphs, or brand marks.
+Mirror only directional icons (`arrow`, `chevron-*`, `log-in`/`log-out`, `undo`, `redo`, `list-ordered`, `send-horizontal`) using `.flip` (`html[dir="rtl"] .flip { transform: scaleX(-1) }`) or Tailwind `rtl:rotate-180`, never by swapping the semantic meaning. Do not mirror `search`, `filter`, `check`, `trash-2`, `plus`, `map-pin`, status glyphs, brand marks, `sparkles`, `brain`, `ellipsis-vertical`, or `refresh-cw`.
 
 ## Accessibility
 

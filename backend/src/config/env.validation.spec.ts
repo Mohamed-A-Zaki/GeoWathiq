@@ -1,3 +1,8 @@
+import {
+  DEFAULT_ASSISTANT_MODEL,
+  DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES,
+  isAssistantConfigured,
+} from './configuration';
 import { parseEnv, validateEnv } from './env.validation';
 
 const validDatabaseUrl =
@@ -37,6 +42,11 @@ describe('parseEnv', () => {
       logLevel: 'info',
       logRetentionDays: 90,
       isProduction: false,
+      assistant: {
+        model: DEFAULT_ASSISTANT_MODEL,
+        apiKey: null,
+        pendingActionTtlMinutes: DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES,
+      },
     });
   });
 
@@ -60,6 +70,9 @@ describe('parseEnv', () => {
         LOG_DIR: '/var/log/geowathiq',
         LOG_LEVEL: 'debug',
         LOG_RETENTION_DAYS: '30',
+        ASSISTANT_MODEL: 'opencode/another-free-model',
+        ASSISTANT_API_KEY: 'test-secret',
+        ASSISTANT_PENDING_ACTION_TTL_MINUTES: '45',
       }),
     );
 
@@ -85,6 +98,11 @@ describe('parseEnv', () => {
       logLevel: 'debug',
       logRetentionDays: 30,
       isProduction: true,
+      assistant: {
+        model: 'opencode/another-free-model',
+        apiKey: 'test-secret',
+        pendingActionTtlMinutes: 45,
+      },
     });
   });
 
@@ -187,6 +205,89 @@ describe('parseEnv', () => {
     expect(() =>
       parseEnv(validEnv({ ARGON2_MEMORY_KIB: '64', ARGON2_PARALLELISM: '9' })),
     ).toThrow(/ARGON2_MEMORY_KIB must be at least 8 times ARGON2_PARALLELISM/);
+  });
+});
+
+describe('assistant configuration', () => {
+  it('uses the free default model and 30-minute TTL and reports not configured without a key', () => {
+    const config = parseEnv(validEnv());
+
+    expect(config.assistant.model).toBe('opencode/deepseek-v4.1-flash-free');
+    expect(config.assistant.pendingActionTtlMinutes).toBe(30);
+    expect(config.assistant.apiKey).toBeNull();
+    expect(isAssistantConfigured(config.assistant)).toBe(false);
+  });
+
+  it('falls back to the default model when ASSISTANT_MODEL is empty', () => {
+    const config = parseEnv(validEnv({ ASSISTANT_MODEL: '   ' }));
+
+    expect(config.assistant.model).toBe(DEFAULT_ASSISTANT_MODEL);
+  });
+
+  it('accepts a custom model without a code change', () => {
+    const config = parseEnv(
+      validEnv({ ASSISTANT_MODEL: 'opencode/another-free-model' }),
+    );
+
+    expect(config.assistant.model).toBe('opencode/another-free-model');
+  });
+
+  it('reports configured when the key is present and a valid TTL is supplied', () => {
+    const config = parseEnv(
+      validEnv({
+        ASSISTANT_API_KEY: 'test-secret',
+        ASSISTANT_PENDING_ACTION_TTL_MINUTES: '45',
+      }),
+    );
+
+    expect(config.assistant.pendingActionTtlMinutes).toBe(45);
+    expect(isAssistantConfigured(config.assistant)).toBe(true);
+  });
+
+  it('treats an empty key as not configured without failing validation', () => {
+    const config = parseEnv(validEnv({ ASSISTANT_API_KEY: '' }));
+
+    expect(config.assistant.apiKey).toBeNull();
+    expect(isAssistantConfigured(config.assistant)).toBe(false);
+  });
+
+  it.each([
+    ['0', /ASSISTANT_PENDING_ACTION_TTL_MINUTES must be an integer at least 1/],
+    ['-5', /ASSISTANT_PENDING_ACTION_TTL_MINUTES must be an integer/],
+    ['abc', /ASSISTANT_PENDING_ACTION_TTL_MINUTES must be an integer/],
+  ])('rejects ASSISTANT_PENDING_ACTION_TTL_MINUTES=%p', (value, expected) => {
+    expect(() =>
+      parseEnv(validEnv({ ASSISTANT_PENDING_ACTION_TTL_MINUTES: value })),
+    ).toThrow(expected);
+  });
+
+  it('never exposes ASSISTANT_API_KEY in validation errors', () => {
+    const secret = 'test-secret-value-never-echo';
+
+    try {
+      parseEnv(
+        validEnv({
+          ASSISTANT_API_KEY: secret,
+          ASSISTANT_PENDING_ACTION_TTL_MINUTES: '0',
+        }),
+      );
+      throw new Error('expected parseEnv to throw');
+    } catch (error) {
+      expect((error as Error).message).toContain(
+        'ASSISTANT_PENDING_ACTION_TTL_MINUTES',
+      );
+      expect((error as Error).message).not.toContain(secret);
+    }
+  });
+
+  it('marks the assistant not configured when the model is empty on a config object', () => {
+    expect(
+      isAssistantConfigured({
+        model: '',
+        apiKey: 'test-secret',
+        pendingActionTtlMinutes: 30,
+      }),
+    ).toBe(false);
   });
 });
 
