@@ -1,6 +1,6 @@
 # TASK-070: Implement the assistant write-proposal tools for asset and category actions
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
@@ -56,3 +56,36 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-24
+- **Finished:** 2026-12-24
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/src/modules/assistant/tools/assistant-write-proposal.tools.ts | Created | Seven allowlisted write-proposal tool definitions and handlers for asset create/update/status-change/soft-delete and category create/update/delete; strips model-supplied identity/role/status/state keys, validates the server context and Viewer refusal first, validates arguments with shared rules and existing service reads, builds exact normalized payloads and human-readable summaries, and creates proposals only through `AssistantPendingActionsService.createProposal` with zero asset/category writes and safe error mapping (How steps 1–5) |
+| backend/test/assistant/tools-write-proposal/jest.config.json | Created | Dedicated Jest configuration for the deterministic write-proposal tool suite (How step 6) |
+| backend/test/assistant/tools-write-proposal/assistant-write-proposal.tools.spec.ts | Created | Deterministic mocked-service tests for all seven valid System Admin proposals and zero writes, Viewer refusal, validation and business-rule failures, safe service-error mapping, ignored authority/status/state overrides, and same-conversation superseding through the proposal service (How step 6) |
+| backend/test/assistant/tools-write-proposal/assistant-write-proposal-tools.boundaries.spec.ts | Created | Static boundary tests for allowed service/rules imports only, no repositories/entities/SQL/ORM or service write calls, direct pending-action access only through `createProposal`, no logging, and no confirm/cancel/execute/approve/bypass tool across assistant tool modules and the allowlist (How steps 5–6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a System Admin asks the assistant to perform any of the seven asset/category actions, When the model calls a write-proposal tool with valid arguments, Then exactly one `pending` pending action is created through `AssistantPendingActionsService` with the exact operation, target, payload, and summary, and no asset or category row is created, updated, or deleted | `assistant-write-proposal.tools.spec.ts > System Admin valid proposals` (all seven `propose_*` tests) | Pass |
+| 2 | Given a Viewer asks the assistant to add, edit, change status of, or delete an asset or category, When a write-proposal tool is called, Then it refuses with a role-permission message, creates no pending action, and changes no data | `assistant-write-proposal.tools.spec.ts > Viewer refusal > refuses <tool> for a Viewer with a role-permission message and creates nothing` (all seven tools); `still refuses a Viewer when the model supplies admin role, user id, and approval overrides`; `rejects invalid server context before reading data or creating proposals` | Pass |
+| 3 | Given invalid arguments or a violation of existing business rules, When a write-proposal tool is called, Then it returns the real validation/business reason and creates no pending action that could be confirmable | `assistant-write-proposal.tools.spec.ts > validation and business-rule failures` (asset create, update/status, soft-delete, duplicate/required category names, category update, in-use category delete, and service-error mapping tests) | Pass |
+| 4 | Given model arguments that try to override user id, role, status, or pending-action state, When a tool runs, Then those values are ignored and the server-injected context and lifecycle rules decide the outcome | `assistant-write-proposal.tools.spec.ts > model-supplied identity, status, and state overrides > ignores model-supplied actor, conversation, approval, status, and pending-state keys and uses server context only`; `ignores a model-supplied status on tools that do not accept asset status` | Pass |
+| 5 | Given a previously pending proposal in the same conversation, When a new valid write proposal is created, Then the earlier one becomes `superseded` through [TASK-067](TASK-067-assistant-pending-actions-lifecycle.md) and only the new one is `pending` | `assistant-write-proposal.tools.spec.ts > superseding through the pending-actions service > sends each new proposal in the same conversation through createProposal so the earlier pending one becomes superseded`; the tool always delegates each proposal to `createProposal` with the same server-derived conversation and user | Pass |
+| 6 | Given all assistant tools, When inspected, Then none exposes confirm, cancel, execute, or approve, and write-proposal handlers cannot mutate assets or categories directly | `assistant-write-proposal.tools.spec.ts > definitions and schemas` (exact names/schemas, no forbidden tools); `assistant-write-proposal-tools.boundaries.spec.ts` (imports, no repository/entity/SQL, no write methods, no confirm/cancel/execute/approve/bypass across all tool modules and allowlist, no logging) | Pass |
+| 7 | Given the new deterministic tests, backend type check, lint on changed files, and format check, When they run, Then all pass | Jest write-proposal suite: 2 suites / 33 tests passed; backend `tsc --noEmit`: passed; ESLint on changed TypeScript files: passed; Prettier check on changed files: passed | Pass |
+
+Commands run: `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config test/assistant/tools-write-proposal/jest.config.json --runInBand` : 2 suites / 33 tests passed; `.\node_modules\.bin\tsc.cmd --noEmit` : passed; `.\node_modules\.bin\eslint.cmd src/modules/assistant/tools/assistant-write-proposal.tools.ts test/assistant/tools-write-proposal/assistant-write-proposal.tools.spec.ts test/assistant/tools-write-proposal/assistant-write-proposal-tools.boundaries.spec.ts` : passed; `.\node_modules\.bin\prettier.cmd --check src/modules/assistant/tools/assistant-write-proposal.tools.ts test/assistant/tools-write-proposal/assistant-write-proposal.tools.spec.ts test/assistant/tools-write-proposal/assistant-write-proposal-tools.boundaries.spec.ts test/assistant/tools-write-proposal/jest.config.json` : passed; `python .agents/skills/spec-driven-development/scripts/sdd_check.py linkify` : completed; `python .agents/skills/spec-driven-development/scripts/sdd_check.py check` : 0 errors.
+
+### Deviations
+- None.
+
+### Follow-ups
+- The new `backend/test/assistant/tools-write-proposal/` deterministic suite runs through its dedicated Jest config like the existing `tools-read`/`tools-memory` suites; the default `yarn test` config only covers `src/`. A package script can be added later if desired.

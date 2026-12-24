@@ -24,6 +24,6 @@ import { AssetsSearchRepository } from './data-access/search/asset-search.query'
     AssetsProximityRepository,
     AssetsSearchRepository,
   ],
-  exports: [AssetsService],
+  exports: [AssetsService, AssetsSearchService],
 })
 export class AssetsModule {}

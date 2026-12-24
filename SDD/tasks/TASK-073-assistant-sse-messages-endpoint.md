@@ -1,6 +1,6 @@
 # TASK-073: Add the SSE conversation create and message endpoints
 
-- **Status:** Ready
+- **Status:** In progress
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-029](../tdrs/TDR-029-assistant-postgres-source-of-truth.md), [TDR-031](../tdrs/TDR-031-assistant-sse-streaming-api.md), [ARCH-053](../ARCHITECTURE.md#arch-053), [ARCH-054](../ARCHITECTURE.md#arch-054), [ARCH-055](../ARCHITECTURE.md#arch-055), [ARCH-063](../ARCHITECTURE.md#arch-063)
 - **Touches:** backend/src/modules/assistant/controllers/assistant-sse.controller.ts, backend/src/modules/assistant/dto/assistant-sse.dto.ts, backend/src/modules/assistant/sse/assistant-sse-writer.ts, backend/src/modules/assistant/assistant.module.ts, backend/test/assistant/sse/
-- **Thread:** None
+- **Thread:** main
 - **Issue:** [#181](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/181)
 
 ## What
@@ -76,3 +76,52 @@ None
 ## Spec changes
 
 - [ARCHITECTURE.md](../ARCHITECTURE.md#arch-063) added as [ARCH-063](../ARCHITECTURE.md#arch-063): `POST /api/v1/assistant/conversations` accepts the first user message, atomically creates the conversation and first user message (title per [DB-019](../DATABASE.md#db-019)), and streams the first turn as SSE with the same events and turn rules as later messages; later messages use `POST /api/v1/assistant/conversations/:conversationId/messages`.
+
+## Implementation record
+
+- **Started:** 2026-12-24
+- **Finished:** 2026-12-25
+- **Result:** In progress (Awaiting verification: the DB-backed `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` suite could not be run because `TEST_DATABASE_URL` is unset in this environment; run it with a test PostgreSQL database before marking Done)
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/src/modules/assistant/sse/assistant-sse-writer.ts | Created | Named SSE event constants (`delta`, `proposal`, `result`, `error`, `done`), JSON `data` serialization, SSE headers, flushes each event, idempotent single terminal `done` (How step 1) |
+| backend/src/modules/assistant/dto/assistant-sse.dto.ts | Created | `SendAssistantMessageDto` validation plus OpenAPI DTOs, examples, `x-sse-events` extension, and decorators for both routes and all five events (How step 5) |
+| backend/src/modules/assistant/controllers/assistant-sse.controller.ts | Created | `AssistantSseController` with both POST SSE routes, pre-stream JSON error envelopes, abort-to-turn wiring, and post-stream `error` then `done` handling (How steps 2-4) |
+| backend/src/modules/assistant/assistant.module.ts | Modified | Registered `AssistantSseController` (How step 7) |
+| backend/test/assistant/sse/jest.config.json | Created | Jest config for the deterministic SSE suite |
+| backend/test/assistant/sse/assistant-sse.controller.spec.ts | Created | 12 deterministic Supertest tests using a fake turn/host adapter, store, and DataSource covering all acceptance criteria and OpenAPI documentation (How step 6) |
+| backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts | Modified | Updated the two stale OpenAPI assertions that expected no `post` on the two assistant paths, per the user's written choice on 2026-12-25 (outside original Touches; see Deviations) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Valid first message creates exactly one conversation and first user message atomically and streams named JSON events ending in one `done` | `assistant-sse.controller.spec.ts > POST /api/v1/assistant/conversations creates the conversation and first message atomically and streams the first turn` | Pass |
+| 2 | Owned conversation later message persists the user message before the model call and uses the same event contract and turn rules | `assistant-sse.controller.spec.ts > POST /api/v1/assistant/conversations/:conversationId/messages streams a later turn and persists the user message before the host call` | Pass |
+| 3 | Invalid body, unauthenticated/disabled user, unconfigured assistant, missing/foreign conversation, or in-flight turn returns the JSON envelope with the right status, starts no SSE stream, and creates nothing on rejected create | `assistant-sse.controller.spec.ts > rejects invalid ...`, `rejects disabled accounts and roles without assistant access`, `returns 503 without streaming when the assistant is not configured`, `returns 404 for a missing or foreign conversation without starting a stream`, `returns 409 without streaming when a turn is already in flight` | Pass |
+| 4 | Failure after streaming started emits an `error` event with the standard envelope then exactly one `done` | `assistant-sse.controller.spec.ts > emits an error envelope event followed by a single done when a turn fails after streaming starts`, `streams an assistant unavailable error event when the host adapter throws AssistantUnavailableError` | Pass |
+| 5 | Event names are exactly `delta`, `proposal`, `result`, `error`, and `done`; every `data` line is valid JSON; shapes match OpenAPI | `assistant-sse.controller.spec.ts` stream-contract tests asserting SSE headers and parsed JSON payloads for each event, including proposal shape | Pass |
+| 6 | Client disconnect mid-turn aborts cleanly, releases the in-flight lock, leaves persisted rows consistent, and allows a subsequent message | `assistant-sse.controller.spec.ts > aborting the client connection mid-turn releases the in-flight lock for the next message` | Pass |
+| 7 | Both SSE routes and all five events are documented and tests, type check, lint, and format pass | `assistant-sse.controller.spec.ts > documents both SSE routes, the request DTO, the error envelope, and all five named events in OpenAPI` (asserts generated `/api/docs-json` paths, `text/event-stream`, `x-sse-events`, payload schemas and examples); typecheck, ESLint, Prettier | Pass |
+
+Commands run:
+- `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config test/assistant/sse/jest.config.json --runInBand` (backend/) : 1 suite passed, 12 tests passed
+- `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config test/assistant/turn-orchestration/jest.config.json --runInBand` (backend/) : 1 suite passed, 14 tests passed (dependency regression check)
+- `npm run typecheck` (backend/) : passed
+- `.\node_modules\.bin\eslint.cmd ...` on all changed files : passed with no output
+- `.\node_modules\.bin\prettier.cmd --check ...` on all changed files : all matched files use Prettier code style
+- DB-backed `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` : Not run — `TEST_DATABASE_URL` is unset in this environment
+
+### Deviations
+- **Message length limit:** How step 2 says to validate non-empty text "with the existing message limit", but no numeric assistant-message length limit exists in the approved specs; the controller/DTO uses the same trimmed non-empty validation as the existing assistant conversation service and invents no limit. Recorded as a follow-up.
+- **Out-of-Touches test update:** `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` asserted that both assistant paths had no `post` operation, which contradicts the new SSE POST routes. The user answered "Update stale assertions (Recommended)" on 2026-12-25, and only those assertions (plus the test title) were updated to expect the SSE POST routes and `text/event-stream` content.
+- **Unavailable handling:** `ApiExceptionFilter` rewrites bodies for status >= 500 exceptions, so the controller catches `AssistantUnavailableError` before streaming and writes the 503 standard envelope directly instead of relying on the filter.
+- **Abort edge case:** The abort signal is wired to both response `close` (when not already ended) and request `aborted`; on abort the controller stops iterating and calls the turn iterator's `return()` if not completed so the in-flight lock is released.
+
+### Follow-ups
+- Confirm and record whether the assistant message request needs a numeric maximum length in the owning spec; if added, update DTO validation and tests.
+- Run `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` against a test PostgreSQL database (`TEST_DATABASE_URL`) to verify the updated OpenAPI assertions and the full DB-backed conversation suite.
+- Record the Touches update for `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` in the task record or tracker if required.
+- Pre-existing unrelated failure observed outside this task: `backend/test/assistant/opencode/assistant-boundaries.spec.ts`; not investigated or changed here.
+
