@@ -737,9 +737,7 @@
   --unauth-text-size: var(--text-md);
   --unauth-text-max-width: 380px;
 
-  /* Component tokens - Assistant (DS-046 to DS-054) */
-  --assistant-workspace-height: calc(100dvh - 116px);
-  --assistant-workspace-height-mobile: calc(100dvh - 102px);
+  /* Component tokens - Assistant (DS-046 to DS-055) */
   --assistant-workspace-min-height: 480px;
   --assistant-workspace-bg: var(--color-surface-default);
   --assistant-workspace-border: var(--color-border-default);

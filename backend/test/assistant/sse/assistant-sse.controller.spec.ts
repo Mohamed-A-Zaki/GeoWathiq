@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
+import { EventEmitter } from 'node:events';
 import {
   request as httpRequest,
   type IncomingMessage,
@@ -1262,6 +1263,47 @@ describe('AssistantSseController', () => {
         content: 'Second reply',
       },
     ]);
+  });
+
+  it('detaches the named response close and request aborted listeners after every turn', async () => {
+    const events: AsyncIterable<never> = {
+      [Symbol.asyncIterator]: () => ({
+        next: () => Promise.resolve({ done: true as const, value: undefined }),
+      }),
+    };
+    const startNewConversationTurn = jest.fn(() =>
+      Promise.resolve({ conversationId: CONVERSATION_A, events }),
+    );
+    const controller = new AssistantSseController({
+      startNewConversationTurn,
+    } as unknown as AssistantTurnService);
+
+    const response = new EventEmitter();
+    Object.assign(response, {
+      writableEnded: false,
+      writableFinished: false,
+      destroyed: false,
+      headersSent: false,
+      setHeader: jest.fn(),
+      flushHeaders: jest.fn(),
+      write: jest.fn(),
+      end: jest.fn(),
+    });
+    const request = new EventEmitter();
+    Object.assign(request, {
+      user: { id: ADMIN_ID, role: 'system_admin' },
+    });
+
+    for (let turn = 0; turn < 2; turn += 1) {
+      await controller.createConversationTurn(
+        { message: 'Hello' },
+        request as never,
+        response as never,
+      );
+      expect(response.listenerCount('close')).toBe(0);
+      expect(request.listenerCount('aborted')).toBe(0);
+    }
+    expect(startNewConversationTurn).toHaveBeenCalledTimes(2);
   });
 
   it('documents both SSE routes, the request DTO, the error envelope, and all five named events in OpenAPI', () => {

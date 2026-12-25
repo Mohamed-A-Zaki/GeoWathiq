@@ -98,6 +98,46 @@ export interface AssistantSdkRawEvent {
   readonly data?: unknown;
 }
 
+/** Minimal structural view of a tool entry exposed by the SDK tool editor. */
+export interface AssistantSdkToolEditorEntry {
+  readonly id?: unknown;
+  readonly name?: unknown;
+}
+
+/** Minimal structural view of the SDK plugin tool editor used to lock tools. */
+export interface AssistantSdkToolEditor {
+  list(): ReadonlyArray<AssistantSdkToolEditorEntry>;
+  remove(id: string): void;
+  add(tool: {
+    readonly name: string;
+    readonly description: string;
+    readonly input: Readonly<Record<string, unknown>>;
+    readonly execute: (
+      input: unknown,
+      context: { readonly sessionID?: unknown },
+    ) => Promise<{ readonly content: string }>;
+  }): void;
+}
+
+/** Minimal structural view of the SDK tool domain available to a plugin. */
+export interface AssistantSdkPluginToolDomain {
+  transform(
+    callback: (editor: AssistantSdkToolEditor) => void,
+  ): Promise<unknown>;
+  reload(): Promise<void>;
+}
+
+/** Minimal structural view of the context passed to an SDK plugin setup. */
+export interface AssistantSdkPluginContext {
+  readonly tool: AssistantSdkPluginToolDomain;
+}
+
+/** Minimal structural view of a raw in-process SDK plugin. */
+export interface AssistantSdkPlugin {
+  readonly id: string;
+  setup(context: AssistantSdkPluginContext): unknown;
+}
+
 export interface AssistantSdkHost {
   readonly sessions: {
     create(input?: {
@@ -128,6 +168,7 @@ export interface AssistantSdkCreateOptions {
   readonly config?: {
     readonly content?: string;
   };
+  readonly plugins?: ReadonlyArray<AssistantSdkPlugin>;
 }
 
 export interface AssistantSdkModule {

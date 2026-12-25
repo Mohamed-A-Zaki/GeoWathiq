@@ -342,7 +342,7 @@ export function AssistantChatsPage() {
   }
 
   return (
-    <>
+    <div data-slot="assistant-page" className="flex min-h-0 flex-1 flex-col">
       <PageHeader
         title={t('title')}
         subtitle={t('subtitle')}
@@ -359,7 +359,7 @@ export function AssistantChatsPage() {
 
       <div
         data-slot="assistant-workspace"
-        className="flex h-[var(--assistant-workspace-height)] min-h-[var(--assistant-workspace-min-height)] min-w-0 overflow-hidden rounded-[var(--assistant-workspace-radius)] border border-[var(--assistant-workspace-border)] bg-[var(--assistant-workspace-bg)] max-compact:h-[var(--assistant-workspace-height-mobile)]"
+        className="flex min-h-[var(--assistant-workspace-min-height)] min-w-0 flex-1 overflow-hidden rounded-[var(--assistant-workspace-radius)] border border-[var(--assistant-workspace-border)] bg-[var(--assistant-workspace-bg)]"
       >
         <ConversationList
           activeConversationId={chatId}
@@ -413,6 +413,6 @@ export function AssistantChatsPage() {
 
         <MemoryDialog open={memoryOpen} onOpenChange={setMemoryOpen} />
       </div>
-    </>
+    </div>
   )
 }

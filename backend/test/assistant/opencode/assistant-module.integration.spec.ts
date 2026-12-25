@@ -41,12 +41,51 @@ function createFakeHost(): FakeHost {
     Promise.resolve(undefined),
   );
   const close = jest.fn<Promise<void>, []>(() => Promise.resolve());
-  const subscribe = jest.fn(() => ({
-    [Symbol.asyncIterator]: async function* () {
-      await Promise.resolve();
-      yield { type: 'session.idle', data: { sessionID: 'session-created' } };
-    },
-  }));
+  const subscribe = jest.fn((options?: { readonly signal?: AbortSignal }) => {
+    const signal = options?.signal;
+    const buffered: Array<{ type: string; data: Record<string, unknown> }> = [
+      { type: 'server.connected', data: {} },
+    ];
+    const waiters: Array<() => void> = [];
+    let ended = false;
+    const wake = (): void => {
+      for (const waiter of waiters.splice(0)) {
+        waiter();
+      }
+    };
+    signal?.addEventListener(
+      'abort',
+      () => {
+        ended = true;
+        wake();
+      },
+      { once: true },
+    );
+    return {
+      [Symbol.asyncIterator]: () => ({
+        next: async (): Promise<
+          IteratorResult<{ type: string; data: Record<string, unknown> }>
+        > => {
+          while (true) {
+            if (buffered.length > 0) {
+              return { done: false, value: buffered.shift()! };
+            }
+            if (ended || signal?.aborted) {
+              return { done: true, value: undefined };
+            }
+            await new Promise<void>((resolve) => {
+              waiters.push(resolve);
+            });
+          }
+        },
+        return: () => {
+          ended = true;
+          wake();
+          return Promise.resolve({ done: true as const, value: undefined });
+        },
+      }),
+    };
+  });
   const host: AssistantSdkHost = {
     sessions: { create, prompt },
     events: { subscribe },
@@ -170,9 +209,16 @@ describe('AssistantModule / OpenCode host lifecycle (integration)', () => {
       expect(content).toContain(
         '"model":"opencode/configured-integration-model"',
       );
+      expect(content).toContain('"default_agent":"assistant"');
+      expect(content).toContain('"assistant":{"description":');
+      expect(content).toContain('"mode":"primary"');
+      expect(content).toContain('"effect":"deny"');
       expect(content).toContain(
         '"providers":{"opencode":{"settings":{"apiKey":"integration-secret-key"}}}',
       );
+      expect(content).not.toContain('"transcript"');
+      expect(options?.plugins).toHaveLength(1);
+      expect(options?.plugins?.[0]?.id).toBe('geowathiq-assistant-tools');
 
       await expect(adapter.createSession({ title: 'Chat' })).resolves.toEqual({
         sessionId: 'session-created',

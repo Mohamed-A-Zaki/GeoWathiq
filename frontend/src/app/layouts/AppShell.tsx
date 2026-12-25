@@ -181,10 +181,10 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="custom-scrollbar relative min-w-0 flex-1 overflow-y-auto overscroll-contain p-[var(--shell-main-padding)] max-mobile:p-[var(--shell-main-padding-mobile)]"
+          className="custom-scrollbar relative flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-[var(--shell-main-padding)] max-mobile:p-[var(--shell-main-padding-mobile)]"
           tabIndex={0}
         >
-          <div className="mx-auto flex w-full min-w-0 max-w-[var(--shell-main-inner-max)] flex-col gap-6">
+          <div className="mx-auto flex min-h-0 w-full min-w-0 max-w-[var(--shell-main-inner-max)] flex-1 flex-col gap-6">
             {pageHeader ? (
               <PageHeader
                 {...pageHeader}

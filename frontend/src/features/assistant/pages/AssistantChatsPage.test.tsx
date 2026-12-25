@@ -357,10 +357,28 @@ describe('AssistantChatsPage routing and navigation', () => {
       ).toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/assistant')
 
+      const page = document.querySelector('[data-slot="assistant-page"]')
+      expect(page).not.toBeNull()
+      expect(page).toHaveClass('flex', 'flex-1', 'min-h-0', 'flex-col')
+
       const workspace = document.querySelector(
         '[data-slot="assistant-workspace"]',
       )
       expect(workspace).not.toBeNull()
+      expect(page?.children).toHaveLength(2)
+      expect(page?.children[0].tagName).toBe('HEADER')
+      expect(page?.children[1]).toBe(workspace)
+      expect(workspace).toHaveClass(
+        'flex',
+        'flex-1',
+        'min-h-[var(--assistant-workspace-min-height)]',
+        'min-w-0',
+        'overflow-hidden',
+      )
+      expect(workspace).not.toHaveClass('h-[var(--assistant-workspace-height)]')
+      expect(workspace).not.toHaveClass(
+        'max-compact:h-[var(--assistant-workspace-height-mobile)]',
+      )
 
       const navigation = screen.getByRole('navigation', {
         name: 'Main navigation',
@@ -548,10 +566,13 @@ describe('AssistantChatsPage workspace and URL state', () => {
     )
     expect(workspace?.className).toContain('overflow-hidden')
     const pane = screen.getByRole('complementary', { name: 'Chats' })
+    expect(pane.className).toContain('flex')
+    expect(pane.className).toContain('h-full')
+    expect(pane.className).toContain('min-h-0')
     expect(pane.className).toContain('--assistant-list-width')
     expect(pane.className).toContain('border-e')
     expect(pane.querySelector('[tabindex="-1"]')?.className).toContain(
-      'overflow-y-auto',
+      'min-h-0 flex-1 overflow-y-auto',
     )
     expect(log.className).toContain('overflow-y-auto')
     expect(

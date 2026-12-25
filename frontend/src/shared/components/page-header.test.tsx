@@ -96,7 +96,43 @@ describe('PageHeader', () => {
     }).parentElement
     expect(actionSlot).not.toBeNull()
     expect(actionSlot).not.toHaveClass('shrink-0')
-    expect(actionSlot).toHaveClass('flex', 'flex-wrap', 'min-w-0')
+    expect(actionSlot).toHaveClass(
+      'flex',
+      'flex-wrap',
+      'min-w-0',
+      'items-center',
+      'gap-[var(--page-actions-gap)]',
+    )
+  })
+
+  it('keeps the action gap and shrink-0 beside a back link', () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <MemoryRouter>
+          <PageHeader
+            title="Asset details"
+            subtitle="Read-only details."
+            backTo="/assets"
+            backLabel="Back to assets"
+            action={<button type="button">View on map</button>}
+          />
+        </MemoryRouter>
+      </I18nextProvider>,
+    )
+
+    const titleBlock = screen.getByRole('heading', { level: 1 }).parentElement
+    expect(titleBlock).toHaveClass('flex', 'min-w-0', 'flex-col', 'flex-1')
+
+    const actionSlot = screen.getByRole('button', {
+      name: 'View on map',
+    }).parentElement
+    expect(actionSlot).toHaveClass(
+      'flex',
+      'items-center',
+      'gap-[var(--page-actions-gap)]',
+      'shrink-0',
+    )
+    expect(actionSlot).not.toHaveClass('flex-wrap', 'min-w-0')
   })
 
   it('keeps the wrapping header and action slot in Arabic', async () => {

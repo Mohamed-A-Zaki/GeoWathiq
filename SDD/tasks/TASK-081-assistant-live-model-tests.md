@@ -5,7 +5,7 @@
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
 - **Depends on:** [TASK-060](TASK-060-assistant-schema-migration-and-entities.md), [TASK-061](TASK-061-assistant-config-and-env.md), [TASK-062](TASK-062-assistant-opencode-host-adapter.md), [TASK-063](TASK-063-assistant-locked-down-agent-definition.md), [TASK-064](TASK-064-assistant-memory-service-and-api.md), [TASK-065](TASK-065-assistant-memory-tools.md), [TASK-066](TASK-066-assistant-conversations-service-and-api.md), [TASK-067](TASK-067-assistant-pending-actions-lifecycle.md), [TASK-068](TASK-068-assistant-pending-actions-confirm-cancel.md), [TASK-069](TASK-069-assistant-read-tools.md), [TASK-070](TASK-070-assistant-write-proposal-tools.md), [TASK-071](TASK-071-assistant-tool-bridge.md), [TASK-072](TASK-072-assistant-turn-orchestration.md), [TASK-073](TASK-073-assistant-sse-messages-endpoint.md)
-- **Blocked by:** The embedded OpenCode host wiring is incomplete: `OpenCodeHostAdapter.createHost()` passes only model and API key (no locked-down `assistant` agent definition/instructions and no GeoWathiq tool plugin), `prompt()` forwards tool names only as metadata and drops handlers, and `rebuildSession()` passes the transcript only as metadata. A Fix task owned through `task-planner` (outside TASK-081's Touches) must wire the agent/tools/transcript to the real host before the live tests can pass.
+- **Blocked by:** Live-model verification is blocked by the external provider: the host-wiring blocker was fixed by [TASK-084](TASK-084-assistant-host-wiring-and-event-delivery-fix.md) (Done 2026-12-25), but the configured free OpenCode model returns HTTP 429 `provider.free-limit` (`FreeUsageLimitError`, free usage limit reached) so the live tests cannot pass until quota resets or a provider key/model with available quota is configured.
 - **Sources:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [PRD-054](../prds/PRD-054-ai-assistant-shared-memory.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [PRD-058](../prds/PRD-058-ai-assistant-action-logging-in-technical-logs.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [TDR-025](../tdrs/TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-026](../tdrs/TDR-026-assistant-model-provider-configuration.md), [TDR-033](../tdrs/TDR-033-assistant-live-model-testing.md), [ARCH-062](../ARCHITECTURE.md#arch-062), [ARCH-063](../ARCHITECTURE.md#arch-063)
 - **Touches:** backend/test/assistant-live/, backend/test/assistant-live/jest-live.json, backend/package.json, backend/tsconfig.json
 - **Thread:** None
@@ -81,7 +81,7 @@ None
 
 - **Started:** 2026-12-25
 - **Finished:** Not finished
-- **Result:** Blocked (missing production wiring of the locked-down assistant agent, in-process tools, and rebuilt transcript into the real embedded OpenCode host; owner chose on 2026-12-25 to route a Fix task through `task-planner` before implementing TASK-081)
+- **Result:** Blocked (host wiring fixed by [TASK-084](TASK-084-assistant-host-wiring-and-event-delivery-fix.md) on 2026-12-25; live-model verification now blocked by the configured free provider returning HTTP 429 `FreeUsageLimitError` / free usage limit reached)
 
 ### Files
 | Path | Change | Purpose |

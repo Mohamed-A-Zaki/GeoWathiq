@@ -196,13 +196,20 @@ describe('AppShell', () => {
       'shrink-0',
     )
     expect(main).toHaveClass(
+      'flex',
+      'flex-col',
       'p-[var(--shell-main-padding)]',
       'max-mobile:p-[var(--shell-main-padding-mobile)]',
     )
     expect(main.firstElementChild).toHaveClass(
       'mx-auto',
+      'flex',
       'w-full',
+      'min-w-0',
       'max-w-[var(--shell-main-inner-max)]',
+      'flex-1',
+      'flex-col',
+      'gap-6',
     )
   })
 
@@ -432,12 +439,21 @@ describe('AppShell', () => {
     expect(main).toHaveAttribute('id', 'main-content')
     expect(main).toHaveAttribute('tabindex', '0')
     expect(main).toHaveClass(
+      'flex',
+      'flex-col',
       'overflow-y-auto',
       'overscroll-contain',
       'custom-scrollbar',
       'relative',
       'flex-1',
       'min-w-0',
+    )
+    expect(main.firstElementChild).toHaveClass(
+      'flex',
+      'flex-1',
+      'min-h-0',
+      'min-w-0',
+      'flex-col',
     )
     expect(root).toHaveClass('flex', 'h-dvh', 'flex-col', 'overflow-hidden')
     expect(header).not.toHaveClass('sticky')
