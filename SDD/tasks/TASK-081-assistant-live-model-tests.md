@@ -1,11 +1,11 @@
 # TASK-081: Add the backend live-model assistant test suite
 
-- **Status:** Ready
+- **Status:** Blocked
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
 - **Depends on:** [TASK-060](TASK-060-assistant-schema-migration-and-entities.md), [TASK-061](TASK-061-assistant-config-and-env.md), [TASK-062](TASK-062-assistant-opencode-host-adapter.md), [TASK-063](TASK-063-assistant-locked-down-agent-definition.md), [TASK-064](TASK-064-assistant-memory-service-and-api.md), [TASK-065](TASK-065-assistant-memory-tools.md), [TASK-066](TASK-066-assistant-conversations-service-and-api.md), [TASK-067](TASK-067-assistant-pending-actions-lifecycle.md), [TASK-068](TASK-068-assistant-pending-actions-confirm-cancel.md), [TASK-069](TASK-069-assistant-read-tools.md), [TASK-070](TASK-070-assistant-write-proposal-tools.md), [TASK-071](TASK-071-assistant-tool-bridge.md), [TASK-072](TASK-072-assistant-turn-orchestration.md), [TASK-073](TASK-073-assistant-sse-messages-endpoint.md)
-- **Blocked by:** None
+- **Blocked by:** The embedded OpenCode host wiring is incomplete: `OpenCodeHostAdapter.createHost()` passes only model and API key (no locked-down `assistant` agent definition/instructions and no GeoWathiq tool plugin), `prompt()` forwards tool names only as metadata and drops handlers, and `rebuildSession()` passes the transcript only as metadata. A Fix task owned through `task-planner` (outside TASK-081's Touches) must wire the agent/tools/transcript to the real host before the live tests can pass.
 - **Sources:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [PRD-054](../prds/PRD-054-ai-assistant-shared-memory.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [PRD-058](../prds/PRD-058-ai-assistant-action-logging-in-technical-logs.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [TDR-025](../tdrs/TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-026](../tdrs/TDR-026-assistant-model-provider-configuration.md), [TDR-033](../tdrs/TDR-033-assistant-live-model-testing.md), [ARCH-062](../ARCHITECTURE.md#arch-062), [ARCH-063](../ARCHITECTURE.md#arch-063)
 - **Touches:** backend/test/assistant-live/, backend/test/assistant-live/jest-live.json, backend/package.json, backend/tsconfig.json
 - **Thread:** None
@@ -49,7 +49,12 @@ Add a separate Jest configuration and `test:assistant:live` script with `backend
 
 ## Blockers
 
-None (runtime prerequisites for executing the live suite: valid `ASSISTANT_API_KEY`, network, free-model quota, and a dedicated non-production test database; this is not a planning blocker per planning Q6)
+Production host wiring is incomplete (found in pre-flight on 2026-12-25; routing to `task-planner` for a Fix task):
+
+- `backend/src/modules/assistant/opencode/opencode-host.adapter.ts` calls `OpenCode.create({ config: { content } })` with only `model` and `providers.opencode.settings.apiKey`; it registers no locked-down `assistant` agent definition/instructions ([TDR-032](../tdrs/TDR-032-assistant-locked-down-agent-configuration.md)) and no GeoWathiq tool plugin ([TDR-027](../tdrs/TDR-027-assistant-tools-in-process-handlers.md)).
+- `prompt()` accepts `input.tools` but forwards only their names inside `metadata.geoWathiq.toolNames`; the in-process handlers never reach the host, so the real model cannot call read/write-proposal/memory tools.
+- `rebuildSession()` sends the stored transcript only as `metadata.geoWathiq.transcript`; a rebuilt host session is not seeded with that transcript, so conversation context is lost to the real model.
+- Runtime prerequisite still needed to execute the suite once wiring is fixed: valid `ASSISTANT_API_KEY` (currently absent from `backend/.env`), network, free-model quota, and a dedicated non-production test database. Per planning Q6 these runtime prerequisites are not a planning blocker.
 
 ## Open questions
 
@@ -71,3 +76,39 @@ None
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-25
+- **Finished:** Not finished
+- **Result:** Blocked (missing production wiring of the locked-down assistant agent, in-process tools, and rebuilt transcript into the real embedded OpenCode host; owner chose on 2026-12-25 to route a Fix task through `task-planner` before implementing TASK-081)
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| None | — | No TASK-081 code, test, or config file was changed; pre-flight stopped before implementation. |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Live config/script boots the real host with configured free model and key | Not run (blocked before implementation) | Not run |
+| 2 | Missing key/unreachable/quota fails clearly, never skips/mocks | Not run (blocked before implementation) | Not run |
+| 3 | Default `yarn --cwd backend test` discovers no live spec | Not run (blocked before implementation) | Not run |
+| 4 | Live suite verifies model behavior (data questions, write confirm/cancel/supersede, permissions, chats, memory, language, logging) | Not run (blocked before implementation; production host does not wire tools/agent/transcript to the real model) | Not run |
+| 5 | Test users/data cleanup and no production data touched | Not run (blocked before implementation) | Not run |
+| 6 | Live-test documentation clear | Not run (blocked before implementation) | Not run |
+| 7 | Type check, lint, format, default exclusion check pass; live result recorded | Not run (blocked before implementation) | Not run |
+
+Commands run (pre-flight only):
+- `python .agents/skills/spec-driven-development/scripts/sdd_check.py check` : 0 errors, 5 warnings; flagged TASK-081 depending on [TASK-073](TASK-073-assistant-sse-messages-endpoint.md) (`In progress`) and a stale PRD reference
+- Verified dependency [TASK-073](TASK-073-assistant-sse-messages-endpoint.md)'s DB-backed suite against a disposable PostgreSQL 19 test instance with PostGIS (`TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/geowathiq_test`): `backend/test/assistant/conversations/jest.config.json` : 1 suite passed, 15 tests passed; [TASK-073](TASK-073-assistant-sse-messages-endpoint.md) marked Done and claim released
+- Inspected `backend/src/modules/assistant/opencode/opencode-host.adapter.ts`, `assistant-turn.service.ts`, `assistant-tool-bridge.ts`, `assistant-agent.definition.ts`, `assistant.module.ts`, and `@opencode/sdk` type declarations : confirmed the host receives no agent definition/instructions and no tool plugin; tool handlers and rebuilt transcript are passed as metadata only
+
+### Deviations
+- First verified dependency [TASK-073](TASK-073-assistant-sse-messages-endpoint.md) in the same session (owner answer 2026-12-25: "Verify [TASK-073](TASK-073-assistant-sse-messages-endpoint.md) first, then TASK-081 (Recommended)") by creating a disposable local PostgreSQL test database; [TASK-073](TASK-073-assistant-sse-messages-endpoint.md) is now Done.
+- Stopped TASK-081 before any code change after pre-flight found the production host wiring gap; owner answer 2026-12-25: "Route a Fix task first (Recommended)".
+
+### Follow-ups
+- Route through `task-planner` a Fix task owning `backend/src/modules/assistant/` to register the locked-down `assistant` agent definition/instructions and the in-process read/write-proposal/memory tool handlers with the real `@opencode/sdk` host (for example as an SDK plugin / agent config) and to seed rebuilt sessions with the bounded transcript, per [TDR-025](../tdrs/TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-027](../tdrs/TDR-027-assistant-tools-in-process-handlers.md), and [TDR-032](../tdrs/TDR-032-assistant-locked-down-agent-configuration.md).
+- Pre-existing unrelated failure observed outside this task: `backend/test/assistant/opencode/assistant-boundaries.spec.ts` (already listed as a follow-up in [TASK-072](TASK-072-assistant-turn-orchestration.md)).
+- Runtime prerequisite for executing the live suite after the Fix task: set `ASSISTANT_API_KEY` (and optionally `ASSISTANT_MODEL`) in the backend environment; it is currently absent from `backend/.env`.

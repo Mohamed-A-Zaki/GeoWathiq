@@ -65,6 +65,58 @@ Chrome and Edge use the locally installed branded browsers (`channel: 'chrome'`
 and `channel: 'msedge'`). Record any browser that is unavailable as `not run`
 with its reason in the evidence rather than skipping silently.
 
+## Assistant suites
+
+The AI assistant has two Playwright suites ([TDR-033](../SDD/tdrs/TDR-033-assistant-live-model-testing.md),
+[ARCH-062](../SDD/ARCHITECTURE.md#arch-062), [ARCH-064](../SDD/ARCHITECTURE.md#arch-064)):
+
+- `e2e/assistant.spec.ts` — deterministic UI mechanics. It signs in with the
+  existing helpers, intercepts the assistant REST/SSE endpoints with controlled
+  responses (no real model calls), and runs in the default `yarn test:e2e`
+  run. It covers sidebar placement and active state in Arabic and English, the
+  new-chat empty state, composer keyboard behavior, streaming/typing/disabled
+  states and incremental deltas, inline error and manual Retry with no
+  auto-retry, all pending-action card statuses and single-shot Confirm/Cancel,
+  conversation rename/delete dialogs and URL sync, memory dialog view/clear,
+  invalid/foreign `?chat=` and assistant-unavailable states, the 375 px mobile
+  list Sheet without horizontal overflow, and axe/keyboard checks.
+- `e2e/assistant-live.spec.ts` — real live-model browser flows against the real
+  frontend, backend, database, and configured free model. It never mocks
+  assistant endpoints (except one dedicated route-intercepted failure case that
+  asserts no fabricated reply). It covers Arabic and English replies, grounded
+  data answers, write proposals with no change until Confirm, confirmed
+  execution with the actual result, Cancel leaving data unchanged, Viewer
+  refusal and reads, shared memory remember/recall/dialog/clear keeping chats,
+  reload persistence via `?chat=`, and the unavailable-model failure state.
+
+Run the live suite only through its dedicated script and config:
+
+```bash
+yarn test:e2e:assistant:live
+```
+
+`e2e/assistant-live.config.ts` runs only `e2e/assistant-live.spec.ts` on
+Chromium. The default `playwright.config.ts` excludes `assistant-live.spec.ts`
+from every project (desktop and mobile), so the default e2e run and CI never
+call the live model.
+
+Live prerequisites:
+
+- `ASSISTANT_API_KEY` (and optionally `ASSISTANT_MODEL`) configured in
+  `backend/.env`, with the backend restarted so it uses them.
+- Network access and available free-model quota; no paid models.
+- The local stack running (or let the config start it) and the database
+  seeded with the demo/system setup, including `E2E_ADMIN_*` credentials.
+- Dedicated non-production data only. The suite creates temporary users and
+  uniquely prefixed assets/categories per run and cleans up conversations,
+  memory, assets, categories, and users in `afterAll`; never point it at
+  production-like data.
+
+The live suite fails instead of skipping (`test.skip` is not used) when
+`ASSISTANT_API_KEY`/model configuration is missing or when the model is
+unavailable, quota is exhausted, or authentication fails. The failure message
+states the prerequisite or model problem.
+
 ## Accessibility reports and checkpoints
 
 - `e2e/accessibility.spec.ts` runs axe-core in Arabic and English on the
@@ -104,6 +156,7 @@ From the repository root:
 ```bash
 yarn test:e2e                 # default Chromium project
 yarn test:e2e:ui              # interactive UI mode
+yarn test:e2e:assistant:live  # live-model assistant flows (separate config)
 E2E_NO_WEBSERVER=1 yarn test:e2e   # against an already running stack
 ```
 

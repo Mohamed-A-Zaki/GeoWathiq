@@ -1,6 +1,6 @@
 # TASK-073: Add the SSE conversation create and message endpoints
 
-- **Status:** In progress
+- **Status:** Done
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
@@ -8,7 +8,7 @@
 - **Blocked by:** None
 - **Sources:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [TDR-012](../tdrs/TDR-012-rest-api-openapi.md), [TDR-029](../tdrs/TDR-029-assistant-postgres-source-of-truth.md), [TDR-031](../tdrs/TDR-031-assistant-sse-streaming-api.md), [ARCH-053](../ARCHITECTURE.md#arch-053), [ARCH-054](../ARCHITECTURE.md#arch-054), [ARCH-055](../ARCHITECTURE.md#arch-055), [ARCH-063](../ARCHITECTURE.md#arch-063)
 - **Touches:** backend/src/modules/assistant/controllers/assistant-sse.controller.ts, backend/src/modules/assistant/dto/assistant-sse.dto.ts, backend/src/modules/assistant/sse/assistant-sse-writer.ts, backend/src/modules/assistant/assistant.module.ts, backend/test/assistant/sse/
-- **Thread:** main
+- **Thread:** None
 - **Issue:** [#181](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/181)
 
 ## What
@@ -81,7 +81,7 @@ None
 
 - **Started:** 2026-12-24
 - **Finished:** 2026-12-25
-- **Result:** In progress (Awaiting verification: the DB-backed `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` suite could not be run because `TEST_DATABASE_URL` is unset in this environment; run it with a test PostgreSQL database before marking Done)
+- **Result:** Done
 
 ### Files
 | Path | Change | Purpose |
@@ -111,7 +111,7 @@ Commands run:
 - `npm run typecheck` (backend/) : passed
 - `.\node_modules\.bin\eslint.cmd ...` on all changed files : passed with no output
 - `.\node_modules\.bin\prettier.cmd --check ...` on all changed files : all matched files use Prettier code style
-- DB-backed `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` : Not run — `TEST_DATABASE_URL` is unset in this environment
+- DB-backed `backend/test/assistant/conversations/assistant-conversations.e2e-spec.ts` (run on 2026-12-25 against a disposable PostgreSQL 19 test instance on port 55432 with PostGIS, `TEST_DATABASE_URL=postgres://postgres@127.0.0.1:55432/geowathiq_test`, separate from the development database) : 1 suite passed, 15 tests passed, 0 failed
 
 ### Deviations
 - **Message length limit:** How step 2 says to validate non-empty text "with the existing message limit", but no numeric assistant-message length limit exists in the approved specs; the controller/DTO uses the same trimmed non-empty validation as the existing assistant conversation service and invents no limit. Recorded as a follow-up.

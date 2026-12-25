@@ -1,6 +1,6 @@
 # TASK-082: Add Playwright assistant UI mechanics and live-model E2E suites
 
-- **Status:** Ready
+- **Status:** In progress
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
@@ -73,3 +73,48 @@ None
 ## Spec changes
 
 - [ARCHITECTURE.md](../ARCHITECTURE.md#arch-064) added as [ARCH-064](../ARCHITECTURE.md#arch-064): live-model Playwright flows live in `e2e/assistant-live.spec.ts`, run only through the separate `test:e2e:assistant:live` script, are excluded from the default e2e run, and fail rather than skip when the model is unavailable; UI mechanics stay in `e2e/assistant.spec.ts` with controlled backend responses.
+
+## Implementation record
+
+- **Started:** 2026-12-25
+- **Finished:** 2026-12-25
+- **Result:** In progress (Awaiting verification: the live-model flows in `e2e/assistant-live.spec.ts` require a valid free-model `ASSISTANT_API_KEY` and the [TASK-081](TASK-081-assistant-live-model-tests.md) host-wiring Fix before they can execute end to end. The mechanics suite, type checks, format check, and the live suite's fail-not-skip prerequisite behavior passed.)
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| `e2e/assistant.spec.ts` | Created | Deterministic UI mechanics suite with a stateful `page.route` mock of assistant REST/SSE, covering sidebar placement/active state (Arabic/English), new-chat empty state, composer blank/Shift+Enter/Enter behavior, typing/status/disabled/incremental deltas, inline error + manual Retry with no auto-retry, all six proposal statuses, single Confirm, Cancel without confirm, superseded/non-pending read-only cards, conversation rename/delete dialogs/validation/URL sync, memory dialog read/empty/clear success/failure, invalid/foreign `?chat=` unavailable state, assistant-unavailable thread state, 375 px mobile list Sheet with no horizontal overflow, keyboard/focus checks, and axe scans in Arabic and English (How steps 2, 4; AC 3, 6) |
+| `e2e/assistant-live.spec.ts` | Created | Live-model browser suite against the real stack and free model with dedicated temporary users, unique `runToken` data, and `afterAll` cleanup; covers grounded Arabic answer + Arabic reply and English follow-up/reply, reload persistence via `?chat=`, asset create/edit/status-change/soft-delete and category create/edit/delete proposals with no change before Confirm and actual results after, Cancel leaving data unchanged, Viewer write refusal and reads, memory remember/recall/dialog/clear keeping chats, and one dedicated route-intercepted unavailable/retry failure with no fabricated reply; fails clearly with no `test.skip` when prerequisites are missing (How steps 3, 6; AC 2, 4, 5) |
+| `e2e/assistant-live.config.ts` | Created | Dedicated Chromium-only config running only `assistant-live.spec.ts` (8 tests) with root-correct paths/webServer; used only by `test:e2e:assistant:live` (How steps 1, 3; AC 2) |
+| `playwright.config.ts` | Modified | Excludes `assistant-live.spec.ts` from every desktop and mobile project while preserving the responsive-only mobile project and exclusion patterns; default list shows assistant mechanics and no live spec (How step 1; AC 1) |
+| `package.json` | Modified | Added root script `test:e2e:assistant:live` with the required `--config e2e/assistant-live.config.ts` invocation and env loading (How steps 1, 3; AC 2) |
+| `e2e/README.md` | Modified | Documented both assistant suites, scripts, live prerequisites (`ASSISTANT_API_KEY`/`ASSISTANT_MODEL`, network, free-model quota, seeded local stack, dedicated non-production data), default-run exclusion, fail-not-skip rule, and shared support reuse (How step 4; AC 6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Default Playwright collection includes `e2e/assistant.spec.ts` and excludes `e2e/assistant-live.spec.ts` from every project | `yarn test:e2e --list` | Pass: 36 tests in 10 files; all 19 `assistant.spec.ts` tests listed on `chromium`; `assistant-live.spec.ts` absent |
+| 2 | `yarn test:e2e:assistant:live` uses `e2e/assistant-live.config.ts`, runs only `assistant-live.spec.ts`, and fails clearly when prerequisites are unavailable | `yarn test:e2e:assistant:live --list`; `yarn test:e2e:assistant:live` | Pass for config/selection/failure behavior: lists 8 tests in 1 file; actual run failed at `beforeAll` with `Live assistant suite prerequisite missing: ASSISTANT_API_KEY is not set...` (1 failed, 7 did not run) and no test was skipped |
+| 3 | Mechanics suite verifies controlled backend UI mechanics, keyboard/composer/streaming/error/proposal/dialog/URL/availability/mobile/a11y coverage in Arabic and English for relevant roles | `yarn test:e2e -- e2e/assistant.spec.ts` | Pass: 19/19 tests passed in 1.8m (final run) |
+| 4 | Live suite verifies real Arabic/English replies, grounded data answers, proposal Confirm/Cancel behavior, Viewer refusal/reads, memory remember/recall/clear keeping chats, reload persistence, and non-production cleanup | `yarn test:e2e:assistant:live` | Pending verification (not run end to end): blocked by missing `ASSISTANT_API_KEY`, and live host wiring remains `Blocked` in [TASK-081](TASK-081-assistant-live-model-tests.md); the suite fails clearly as required and contains no `test.skip` |
+| 5 | Live suite fails clearly with no mocked model response and no skip for missing key/quota/network/model failure | `yarn test:e2e:assistant:live` with missing `ASSISTANT_API_KEY` | Pass: clear prerequisite error before any model call; no mocked model response and no skip |
+| 6 | `e2e/README.md` documents both suites, scripts, prerequisites, exclusions, fail-not-skip, and non-production data rules | Review of `e2e/README.md` | Pass |
+| 7 | Mechanics suite, type checks, lint on changed files, and format check pass | `yarn --cwd frontend typecheck`; temporary root tsconfig + `frontend tsc -p .tmp-e2e-tsconfig.json`; `backend/node_modules/.bin/prettier.cmd --config backend/.prettierrc --check` on changed files | Pass for type check and format: frontend typecheck passed; e2e/config files type-checked with 0 errors; Prettier check passed on `e2e/assistant.spec.ts`, `e2e/assistant-live.spec.ts`, `e2e/assistant-live.config.ts`, `playwright.config.ts`, `package.json`, and `e2e/README.md`. No root/e2e ESLint configuration exists, so lint on changed e2e files is not applicable |
+
+Commands run:
+- `yarn test:e2e -- e2e/assistant.spec.ts` — final run 19 passed (1.8m); intermediate runs exposed selector/mock-cache issues that were fixed in the spec.
+- `yarn test:e2e --list` — 36 tests in 10 files, mechanics suite included, live suite excluded.
+- `yarn test:e2e:assistant:live --list` — 8 tests in 1 file.
+- `yarn test:e2e:assistant:live` — failed at `beforeAll` with the clear missing `ASSISTANT_API_KEY` prerequisite message; 7 tests did not run; no skips.
+- `yarn --cwd frontend typecheck` — passed.
+- Temporary `.tmp-e2e-tsconfig.json` + `frontend/node_modules/.bin/tsc.cmd -p .tmp-e2e-tsconfig.json` — passed with 0 errors; temporary config removed.
+- `backend/node_modules/.bin/prettier.cmd --config backend/.prettierrc --check ...` — passed for all changed files.
+
+### Deviations
+- Dependency gate exception: `TASK-073` was `In progress` when this task was claimed (approved by the user in writing on 2026-12-25); it is `Done` now.
+- No new environment variables were introduced (`ASSISTANT_API_KEY` and `ASSISTANT_MODEL` are backend `.env` variables already loaded by the script), so `e2e/.env.example` was left unchanged and the live prerequisites are documented in `e2e/README.md`.
+- Local environment: the demo users `admin.01` and `viewer.01` in the local non-production database had password hashes that did not match the untracked `e2e/.env`; both were updated to the local `e2e/.env` passwords so the mechanics suite could authenticate. No repository file or production data was changed.
+
+### Follow-ups
+- Run `yarn test:e2e:assistant:live` end to end once a valid free-model `ASSISTANT_API_KEY` is available and the [TASK-081](TASK-081-assistant-live-model-tests.md) host-wiring Fix lands; record the real pass/fail result then.
+- Observation for triage: a failed assistant turn currently renders both the persisted error event alert and the live inline error alert (two `[data-slot="assistant-error-alert"]` nodes, only one with Retry). The mechanics spec scopes to the Retry-bearing alert; if duplicate alerts are unintended, route it through triage rather than changing behavior here.

@@ -31,8 +31,10 @@ function SidebarNav({ items }: SidebarNavProps) {
       <div className="p-[var(--shell-nav-label-padding)] text-[length:var(--shell-nav-label-size)] text-[var(--shell-nav-label-fg)] tracking-[var(--shell-nav-label-tracking)] max-compact:hidden">
         {t('nav.label')}
       </div>
-      {items.map(({ key, to, icon: Icon }) => {
-        const label = t(`nav.${key}`)
+      {items.map(({ key, to, icon: Icon, labelKey, labelNamespace }) => {
+        const label = labelKey
+          ? t(labelKey, { ns: labelNamespace })
+          : t(`nav.${key}`)
 
         return (
           <NavLink

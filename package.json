@@ -5,6 +5,7 @@
   "scripts": {
     "test:e2e": "node --env-file-if-exists=backend/.env --env-file-if-exists=e2e/.env ./node_modules/@playwright/test/cli.js test",
     "test:e2e:ui": "node --env-file-if-exists=backend/.env --env-file-if-exists=e2e/.env ./node_modules/@playwright/test/cli.js test --ui",
+    "test:e2e:assistant:live": "node --env-file-if-exists=backend/.env --env-file-if-exists=e2e/.env ./node_modules/@playwright/test/cli.js test --config e2e/assistant-live.config.ts",
     "test:perf": "node --env-file-if-exists=backend/.env --env-file-if-exists=e2e/.env ./backend/node_modules/ts-node/dist/bin.js --project backend/tsconfig.json backend/test/performance/run.ts",
     "test:perf:selftest": "node ./backend/node_modules/ts-node/dist/bin.js --project backend/tsconfig.json backend/test/performance/selftest.ts"
   },

@@ -1,6 +1,6 @@
 # TASK-078: Build the assistant pending-action confirmation card
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
@@ -56,3 +56,37 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-25
+- **Finished:** 2026-12-25
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| frontend/src/features/assistant/lib/pending-action-status.ts | Created | `PendingActionViewModel`, action-type/status i18n key maps, badge/icon/surface presentation per status, expiry resolution, result formatting, and pending-action view-model mapper (How steps 1, 5) |
+| frontend/src/features/assistant/lib/pending-action-status.test.ts | Created | Unit tests for maps, expiry resolution, result formatting, and view-model mapping |
+| frontend/src/features/assistant/components/pending-action/PendingActionCard.tsx | Created | Inline durable confirmation card with six status states, exact server summary/target/expiry, Confirm/Cancel wired to [TASK-075](TASK-075-assistant-api-client-and-streaming-hooks.md) mutations, per-card busy guard, expiry timer, local failure/result display, reconciliation, accessibility, and RTL/mobile layout (How steps 2-5) |
+| frontend/src/features/assistant/components/pending-action/index.ts | Created | Local component barrel export |
+| frontend/src/features/assistant/components/pending-action/PendingActionCard.test.tsx | Created | Colocated Vitest/RTL tests covering the six statuses, confirm/cancel wiring and double-click guard, failure/conflict/expired/network reconciliation, supersede, expiry timer, escaping, keyboard/focus, and Arabic/RTL labels (How step 6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a pending proposal in the thread, When the card renders, Then it shows the exact server summary, action type, target, expiry, and Confirm/Cancel actions on approved warning/maintenance tokens, with no data change and no automatic confirmation. | `PendingActionCard.test.tsx > renders a pending proposal exactly with maintenance styling and enabled Confirm/Cancel, with no automatic request` and `> renders Arabic labels, RTL layout, and the Arabic result name` | Pass |
+| 2 | Given the user clicks Confirm, When the request is in flight, Then both actions are disabled and a second click does not send another request; When the backend responds `executed`, Then the card shows the actual result and becomes read-only. | `PendingActionCard.test.tsx > confirms once for the exact pending action, disables both buttons during flight, and shows the returned execution result` | Pass |
+| 3 | Given the backend reports failure, cancellation, superseding, expiry, or a conflict/expired error on confirm/cancel, When the card updates, Then it shows the matching terminal state with localized explanation and no enabled Confirm/Cancel, and no local data is presented as successfully changed. | `PendingActionCard.test.tsx > renders the read-only executed/failed/cancelled/superseded/expired state...` (5 parameterized cases), `> shows the server-reported failed terminal state...`, `> reconciles an expired confirm conflict...`, `> locks actions on a not-pending conflict...`, `> adopts an authoritative action returned by onReconcile after a conflict`, `> shows a localized error and re-enables actions after a network error...`, `> expires on its timer without auto-confirming or cancelling` | Pass |
+| 4 | Given the user clicks Cancel, When it succeeds, Then the card becomes `cancelled`, no data is changed, and the cancel mutation was used; Given the user changes the request in the composer instead of clicking Confirm, Then no confirm request is sent. | `PendingActionCard.test.tsx > sends a single cancel request and never calls confirm, then shows the cancelled state` and `> does not confirm or cancel when rerendered for a newer proposal` | Pass |
+| 5 | Given a newer proposal supersedes an older pending card, When the update arrives, Then the older card becomes `superseded` and read-only while the newer card is actionable. | `PendingActionCard.test.tsx > locks actions on a not-pending conflict, reconciles the transcript, and adopts the superseded prop without a user action` and `> does not confirm or cancel when rerendered for a newer proposal` | Pass |
+| 6 | Given a pending card with a failed response or failure reason, When text is rendered, Then it is escaped and shown through localized labels/i18n keys with accessible buttons and keyboard operation in Arabic and English. | `PendingActionCard.test.tsx > renders hostile result, failure, and summary text as escaped text`, `> supports keyboard focus and Enter activation on the action buttons`, `> renders Arabic labels, RTL layout, and the Arabic result name` | Pass |
+| 7 | Given the colocated Vitest/RTL tests, frontend type check, lint on changed files, and format check, When they run, Then all pass. | Commands run below | Pass |
+
+Commands run: `yarn test src/features/assistant/components/pending-action src/features/assistant/lib` (2 files, 29 tests passed); `yarn typecheck` (passed); `yarn eslint <5 changed/created files>` (passed); `yarn prettier --check <5 changed/created files>` (passed). Also covered the helper layer with `pending-action-status.test.ts` (10 tests).
+
+### Deviations
+- None. Because the lifecycle API has no GET-by-id pending-action endpoint, conflict/expiry/network errors reconcile by invalidating `assistantKeys.messages(conversationId)` and optionally invoking the card's `onReconcile` callback; until fresh authoritative props arrive, a not-pending conflict keeps the actions disabled with the localized error and an expired error switches the card to the read-only expired state.
+
+### Follow-ups
+- None in scope. [TASK-080](TASK-080-assistant-chats-page-and-route.md) should map transcript proposal/confirmation/result events to `PendingActionViewModel` (for example with `toPendingActionViewModel`) and pass `onReconcile` so refreshed transcript data updates cards in place.

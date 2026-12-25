@@ -13,31 +13,38 @@ const NO_WEBSERVER = process.env.E2E_NO_WEBSERVER === '1';
  * Base URL, API URL, browser selection, and server startup are controlled by
  * environment variables documented in `e2e/README.md`.
  */
+/**
+ * The live-model Playwright suite runs only through `test:e2e:assistant:live`
+ * (ARCH-064) and is excluded from every default project.
+ */
+const LIVE_ASSISTANT_SPEC = /assistant-live\.spec\.ts/;
+const RESPONSIVE_SPEC = /responsive\.spec\.ts/;
+
 const desktopProjects: Project[] = [
   {
     name: 'chromium',
     use: { ...devices['Desktop Chrome'] },
-    testIgnore: /responsive\.spec\.ts/,
+    testIgnore: [RESPONSIVE_SPEC, LIVE_ASSISTANT_SPEC],
   },
   {
     name: 'chrome',
     use: { ...devices['Desktop Chrome'], channel: 'chrome' },
-    testIgnore: /responsive\.spec\.ts/,
+    testIgnore: [RESPONSIVE_SPEC, LIVE_ASSISTANT_SPEC],
   },
   {
     name: 'edge',
     use: { ...devices['Desktop Edge'], channel: 'msedge' },
-    testIgnore: /responsive\.spec\.ts/,
+    testIgnore: [RESPONSIVE_SPEC, LIVE_ASSISTANT_SPEC],
   },
   {
     name: 'firefox',
     use: { ...devices['Desktop Firefox'] },
-    testIgnore: /responsive\.spec\.ts/,
+    testIgnore: [RESPONSIVE_SPEC, LIVE_ASSISTANT_SPEC],
   },
   {
     name: 'webkit',
     use: { ...devices['Desktop Safari'] },
-    testIgnore: /responsive\.spec\.ts/,
+    testIgnore: [RESPONSIVE_SPEC, LIVE_ASSISTANT_SPEC],
   },
 ];
 
@@ -51,7 +58,8 @@ const mobileProjects: Project[] = [
       isMobile: true,
       hasTouch: true,
     },
-    testMatch: /responsive\.spec\.ts/,
+    testMatch: RESPONSIVE_SPEC,
+    testIgnore: LIVE_ASSISTANT_SPEC,
   },
 ];
 
@@ -63,7 +71,10 @@ const requested = (process.env.E2E_PROJECTS ?? 'chromium')
 const projects =
   requested.includes('all') || requested.includes('*')
     ? allProjects
-    : allProjects.filter((project) => requested.includes(project.name));
+    : allProjects.filter(
+        (project) =>
+          project.name !== undefined && requested.includes(project.name),
+      );
 
 if (projects.length === 0) {
   throw new Error(
