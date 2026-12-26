@@ -23,7 +23,7 @@ import {
   ASSISTANT_HOST_ADAPTER,
   AssistantUnavailableError,
   type AssistantHostAdapter,
-} from '../opencode/assistant-host.adapter';
+} from '../groq/assistant-host.adapter';
 import {
   AssistantMemoryService,
   type AssistantMemoryState,

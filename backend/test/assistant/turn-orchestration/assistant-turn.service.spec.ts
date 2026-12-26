@@ -26,7 +26,7 @@ import {
   type AssistantRebuildSessionInput,
   type AssistantSessionInput,
   type AssistantToolContext,
-} from '../../../src/modules/assistant/opencode/assistant-host.adapter';
+} from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
   AssistantMemoryService,
   sanitizeMemorySummary,

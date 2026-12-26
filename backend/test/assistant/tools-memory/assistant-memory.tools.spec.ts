@@ -5,7 +5,7 @@ import {
   ASSISTANT_MEMORY_TOOL_NAMES,
   ASSISTANT_TOOL_ALLOWLIST,
 } from '../../../src/modules/assistant/agent/assistant-agent.allowlist';
-import type { AssistantToolContext } from '../../../src/modules/assistant/opencode/assistant-host.adapter';
+import type { AssistantToolContext } from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
   AssistantMemoryService,
   ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH,
@@ -183,6 +183,34 @@ describe('assistant memory tools', () => {
     expect(await service.getSummary(USER_A)).toBe(
       'Prefers Arabic replies\nWorks in Riyadh',
     );
+  });
+
+  it('forgets an unambiguous saved fact when the request omits is', async () => {
+    const fact = 'preferred project nickname is Cedar123';
+    await service.setSummary(USER_A, fact + '\nCedar123 is a project');
+    await service.setSummary(USER_B, fact);
+    expect(
+      await handlers.forget(
+        { item: 'My preferred project nickname Cedar123' },
+        CONTEXT_A,
+      ),
+    ).toMatchObject({ ok: true, removed: true });
+    expect(await service.getSummary(USER_A)).toBe('Cedar123 is a project');
+    expect(await service.getSummary(USER_B)).toBe(fact);
+  });
+
+  it('does not guess between different facts or accept a shortened value', async () => {
+    const facts = 'project is nickname Cedar123\nproject nickname is Cedar123';
+    await service.setSummary(USER_A, facts);
+    for (const item of [
+      'project nickname Cedar123',
+      'project nickname Cedar',
+    ]) {
+      expect(await handlers.forget({ item }, CONTEXT_A)).toMatchObject({
+        removed: false,
+      });
+      expect(await service.getSummary(USER_A)).toBe(facts);
+    }
   });
 
   it('forget removes only the matching item, preserves the rest, and reports no match', async () => {

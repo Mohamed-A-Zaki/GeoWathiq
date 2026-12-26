@@ -3,7 +3,7 @@ import type { AssistantMemoryToolName } from '../agent/assistant-agent.allowlist
 import type {
   AssistantToolContext,
   AssistantToolDefinition,
-} from '../opencode/assistant-host.adapter';
+} from '../groq/assistant-host.adapter';
 import {
   ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH,
   type AssistantMemoryService,
@@ -304,6 +304,22 @@ async function handleForget(
         }
       });
     }
+  }
+
+  // The user may omit "is" when naming a saved fact. Only match an
+  // entire, unique statement here. Do not drop words from the value.
+  if (query && matched.size === 0) {
+    const requested = query.replace(/^my /, '');
+    const candidates: number[] = [];
+    comparisons.forEach((line, index) => {
+      const fact = line.replace(/^my /, '');
+      const split = fact.indexOf(' is ');
+      if (split <= 0 || fact.indexOf(' is ', split + 1) !== -1) return;
+      const subject = fact.slice(0, split);
+      const value = fact.slice(split + 4);
+      if (value && requested === subject + ' ' + value) candidates.push(index);
+    });
+    if (candidates.length === 1) matched.add(candidates[0]);
   }
 
   if (matched.size === 0) {

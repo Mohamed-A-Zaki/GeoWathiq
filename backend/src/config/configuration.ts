@@ -4,25 +4,29 @@ import { parseEnv } from './env.validation';
 export type NodeEnvironment = 'development' | 'test' | 'production';
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
-export const DEFAULT_ASSISTANT_MODEL = 'opencode/deepseek-v4.1-flash-free';
+export const DEFAULT_ASSISTANT_MODEL = 'openai/gpt-oss-120b';
 export const DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES = 30;
 
 export interface AssistantConfig {
   model: string;
-  /** Optional OpenCode Console key; `null` when unset. Never log or return it. */
-  apiKey: string | null;
+  /** Whether an explicitly configured `ASSISTANT_MODEL` has the required shape. */
+  modelValid: boolean;
+  /** Groq Cloud API key from `GROQ_API_KEY`; `null` when unset. Never log or return it. */
+  groqApiKey: string | null;
   pendingActionTtlMinutes: number;
 }
 
 /**
- * Explicit "assistant configured" check: the key must be present and the model
- * non-empty. Missing configuration yields the assistant-unavailable behavior
- * instead of stopping the backend.
+ * Explicit "assistant configured" check: the model must be valid and non-empty
+ * and a non-blank Groq API key must be present. Missing or malformed
+ * configuration yields the assistant-unavailable behavior instead of stopping
+ * the backend.
  */
 export function isAssistantConfigured(assistant: AssistantConfig): boolean {
   return (
-    assistant.apiKey !== null &&
-    assistant.apiKey.trim() !== '' &&
+    assistant.groqApiKey !== null &&
+    assistant.groqApiKey.trim() !== '' &&
+    assistant.modelValid === true &&
     assistant.model.trim() !== ''
   );
 }

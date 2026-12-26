@@ -691,10 +691,17 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(page).toHaveURL(/\/assistant$/);
     await expect(links.nth(1)).toHaveAttribute('aria-current', 'page');
     await expect(links.nth(0)).not.toHaveAttribute('aria-current', 'page');
-    const activeBackground = await links
-      .nth(1)
-      .evaluate((element) => window.getComputedStyle(element).backgroundColor);
-    expect(activeBackground).not.toBe(dashboardBackground);
+    // The sidebar link transitions its background colour, so wait for the
+    // active state to settle before comparing the computed colours.
+    await expect
+      .poll(() =>
+        links
+          .nth(1)
+          .evaluate(
+            (element) => window.getComputedStyle(element).backgroundColor,
+          ),
+      )
+      .not.toBe(dashboardBackground);
   });
 }
 

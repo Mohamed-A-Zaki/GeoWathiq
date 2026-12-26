@@ -1,45 +1,60 @@
 /**
- * Single source of tool names for the locked-down `assistant` agent
- * (TDR-032, ARCH-048, ARCH-050). The agent definition and the later tool
- * bridge must use these groups rather than their own string literals.
+ * Tool names for the locked-down `assistant` agent (TDR-035, TDR-037,
+ * ARCH-048, ARCH-050). Group names, the exact tool allowlist, and the derived
+ * types come from the single code-owned catalog in
+ * `tools/assistant-tool-catalog.ts`; no hand-written string list lives here.
  */
 
-export const ASSISTANT_READ_TOOL_NAMES = [
-  'list_assets',
-  'get_asset',
-  'list_categories',
-  'get_dashboard_indicators',
-  'list_map_assets',
-] as const;
+import {
+  ASSISTANT_TOOL_CATALOG,
+  type AssistantToolCatalogEntry,
+  type AssistantToolGroup,
+} from '../tools/assistant-tool-catalog';
 
-export const ASSISTANT_WRITE_PROPOSAL_TOOL_NAMES = [
-  'propose_asset_create',
-  'propose_asset_update',
-  'propose_asset_status_change',
-  'propose_asset_soft_delete',
-  'propose_category_create',
-  'propose_category_update',
-  'propose_category_delete',
-] as const;
+type CatalogEntry = (typeof ASSISTANT_TOOL_CATALOG)[number];
 
-export const ASSISTANT_MEMORY_TOOL_NAMES = ['remember', 'forget'] as const;
+export type AssistantToolName = CatalogEntry['name'];
+export type AssistantReadToolName = Extract<
+  CatalogEntry,
+  { readonly group: 'read' }
+>['name'];
+export type AssistantWriteProposalToolName = Extract<
+  CatalogEntry,
+  { readonly group: 'write-proposal' }
+>['name'];
+export type AssistantMemoryToolName = Extract<
+  CatalogEntry,
+  { readonly group: 'memory' }
+>['name'];
+
+function namesForGroup(group: AssistantToolGroup): readonly string[] {
+  return Object.freeze(
+    ASSISTANT_TOOL_CATALOG.filter((entry) => entry.group === group).map(
+      (entry) => entry.name,
+    ),
+  );
+}
+
+export const ASSISTANT_READ_TOOL_NAMES: readonly AssistantReadToolName[] =
+  namesForGroup('read') as readonly AssistantReadToolName[];
+
+export const ASSISTANT_WRITE_PROPOSAL_TOOL_NAMES: readonly AssistantWriteProposalToolName[] =
+  namesForGroup('write-proposal') as readonly AssistantWriteProposalToolName[];
+
+export const ASSISTANT_MEMORY_TOOL_NAMES: readonly AssistantMemoryToolName[] =
+  namesForGroup('memory') as readonly AssistantMemoryToolName[];
 
 /**
- * Exact GeoWathiq-only tool allowlist. It intentionally includes no
- * confirm/cancel/execute/approve operation and no built-in host tool.
+ * Exact GeoWathiq-only tool allowlist derived from the catalog. It
+ * intentionally includes no confirm/cancel/execute/approve operation and no
+ * built-in host tool.
  */
-export const ASSISTANT_TOOL_ALLOWLIST = Object.freeze([
-  ...ASSISTANT_READ_TOOL_NAMES,
-  ...ASSISTANT_WRITE_PROPOSAL_TOOL_NAMES,
-  ...ASSISTANT_MEMORY_TOOL_NAMES,
-] as const);
-
-export type AssistantReadToolName = (typeof ASSISTANT_READ_TOOL_NAMES)[number];
-export type AssistantWriteProposalToolName =
-  (typeof ASSISTANT_WRITE_PROPOSAL_TOOL_NAMES)[number];
-export type AssistantMemoryToolName =
-  (typeof ASSISTANT_MEMORY_TOOL_NAMES)[number];
-export type AssistantToolName = (typeof ASSISTANT_TOOL_ALLOWLIST)[number];
+export const ASSISTANT_TOOL_ALLOWLIST: readonly AssistantToolName[] =
+  Object.freeze(
+    ASSISTANT_TOOL_CATALOG.map(
+      (entry: AssistantToolCatalogEntry) => entry.name as AssistantToolName,
+    ),
+  );
 
 export interface AssistantToolCallAllowed {
   readonly allowed: true;

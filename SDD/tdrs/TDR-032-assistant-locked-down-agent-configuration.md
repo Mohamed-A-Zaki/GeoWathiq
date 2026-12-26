@@ -1,6 +1,6 @@
 # TDR-032: Assistant runs as a dedicated locked-down OpenCode agent with only GeoWathiq tools
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-037](TDR-037-assistant-locked-down-agent-local-serve.md)
 - **Date:** 2026-12-24
 - **Related:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-054](../prds/PRD-054-ai-assistant-shared-memory.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [PRD-058](../prds/PRD-058-ai-assistant-action-logging-in-technical-logs.md), [TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-027](TDR-027-assistant-tools-in-process-handlers.md)
 - **Sources:** Written choice answer recorded in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md) (Q8 option A)

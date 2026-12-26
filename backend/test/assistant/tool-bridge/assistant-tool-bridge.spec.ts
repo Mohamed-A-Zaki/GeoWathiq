@@ -11,7 +11,7 @@ import type {
   AssistantSessionInput,
   AssistantToolContext,
   AssistantToolDefinition,
-} from '../../../src/modules/assistant/opencode/assistant-host.adapter';
+} from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
   ASSISTANT_TOOL_FAILED_MESSAGE,
   ASSISTANT_TOOL_NOT_ALLOWED_MESSAGE,
@@ -752,7 +752,7 @@ describe('assistant tool bridge', () => {
     );
     for (const specifier of relativeImports) {
       expect(specifier).toMatch(
-        /^\.\.\/(agent|opencode|services)\/|^\.\/assistant-(memory|read|write-proposal)\.tools$|^\.\/tool-context$/,
+        /^\.\.\/(agent|groq|services)\/|^\.\/assistant-(memory|read|write-proposal)\.tools$|^\.\/assistant-tool-catalog$|^\.\/tool-context$/,
       );
     }
   });

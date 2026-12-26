@@ -1,6 +1,6 @@
 # TDR-026: AI assistant model and provider configuration with a free configurable default
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-036](TDR-036-assistant-model-provider-env-for-local-serve.md)
 - **Date:** 2026-12-24
 - **Related:** [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-017](TDR-017-local-only-deferred-hosting.md)
 - **Sources:** Written choice answer recorded in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md) (Q2 option A)

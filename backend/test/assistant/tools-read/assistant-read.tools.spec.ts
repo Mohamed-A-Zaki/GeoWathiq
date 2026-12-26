@@ -7,7 +7,7 @@ import {
   ASSISTANT_READ_TOOL_NAMES,
   ASSISTANT_TOOL_ALLOWLIST,
 } from '../../../src/modules/assistant/agent/assistant-agent.allowlist';
-import type { AssistantToolContext } from '../../../src/modules/assistant/opencode/assistant-host.adapter';
+import type { AssistantToolContext } from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
   createAssistantReadToolDefinitions,
   createAssistantReadToolHandlers,

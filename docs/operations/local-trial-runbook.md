@@ -100,8 +100,8 @@ Backend variables (see [backend/.env.example](../../backend/.env.example)):
 | `UPLOADS_DIR` | Yes | Private directory for asset photos (default `./uploads`, resolved from `backend/`) |
 | `LOG_DIR` / `LOG_LEVEL` / `LOG_RETENTION_DAYS` | No | Defaults `./logs` / `info` / `90` |
 | `ARGON2_*` | No | Commented tuning parameters; leave unset for the trial |
-| `ASSISTANT_MODEL` | No (default `opencode/deepseek-v4.1-flash-free`) | OpenCode model id in `opencode/<model-id>` form; changing it requires no code change |
-| `ASSISTANT_API_KEY` | No (no default) | SECRET. OpenCode Console personal or service-account key with Models-only permission; leaving it empty makes assistant endpoints return the unavailable error without stopping the backend |
+| `ASSISTANT_MODEL` | No | Defaults to `openai/gpt-oss-120b` on Groq Cloud. |
+| `GROQ_API_KEY` | Assistant only | SECRET. Set only in the untracked backend environment. |
 | `ASSISTANT_PENDING_ACTION_TTL_MINUTES` | No (default `30`) | Positive integer; lifetime in minutes of a pending assistant write-action confirmation |
 | `BOOTSTRAP_ADMIN_USERNAME` / `BOOTSTRAP_ADMIN_FULL_NAME` / `BOOTSTRAP_ADMIN_PASSWORD` | Seed only | Fill for the one-time `seed:setup`, then remove `BOOTSTRAP_ADMIN_PASSWORD` from the runtime environment |
 | `DEMO_PASSWORD` | Demo seed only | SECRET. Local/test-only password for the 50 demo accounts |
@@ -117,29 +117,29 @@ openssl rand -hex 32
 
 ### AI assistant environment and key
 
-The assistant is configured only through the backend environment; the frontend
-never receives an assistant key. Set:
+Set `GROQ_API_KEY` in the untracked `backend/.env` and restart the backend.
+The backend sends streaming requests to `https://api.groq.com/openai/v1` with
+`ASSISTANT_MODEL=openai/gpt-oss-120b` by default. No local model process is needed.
+Missing credentials, invalid configuration, network failures or exhausted quota
+make the assistant unavailable without switching models. Other routes stay up.
+Do not log credentials or copy them into frontend variables.
 
-- `ASSISTANT_MODEL=opencode/deepseek-v4.1-flash-free` (default; use
-  `opencode/<model-id>` for another free or paid OpenCode model).
-- `ASSISTANT_API_KEY=` (secret, no default). Create an OpenCode Console
-  personal or service-account API key with Models-only permission at
-  `https://opencode.ai/console` -> API keys, then put it only in the untracked
-  local `backend/.env` (or the test environment). Never commit the key, paste it
-  into docs, tickets, or chat, or put it in any `VITE_*` frontend variable.
-- `ASSISTANT_PENDING_ACTION_TTL_MINUTES=30` (default; positive integer).
+Use an isolated non-production stack with seeded accounts and a dedicated
+`TEST_DATABASE_URL` pointing at the same test database. Run
+`yarn --cwd backend test:assistant:live` and `yarn test:e2e:assistant:live`
+separately. Both require live Groq access and fail on unavailable prerequisites.
+See [live verification](../../SDD/tdrs/TDR-043-assistant-live-model-testing-groq-direct.md).
 
-Leaving `ASSISTANT_API_KEY` empty is valid: the backend starts normally and
-assistant endpoints return the unavailable error instead of silently using
-another model. Invalid explicitly supplied values (for example a TTL of `0`)
-fail startup validation like the other variables.
-
-The assistant live-model tests read the same backend environment
-(`ASSISTANT_MODEL`, `ASSISTANT_API_KEY`) and call the real configured free
-model through the embedded host. They require network access, valid credentials,
-and available free-model quota, and they **fail rather than skip** when the
-credentials or quota are unavailable; no fake model is substituted
-([TDR-033](../../SDD/tdrs/TDR-033-assistant-live-model-testing.md)).
+The [live test guide](../../backend/test/assistant-live/README.md) covers the dedicated
+database, demo seed, cleanup and both opt-in commands. They are excluded from
+default tests. Run them sequentially and set `ASSISTANT_LIVE_INTERVAL_MS=42000`
+in the test shell to space out turns on a constrained account. Record failures
+without secrets. Missing or blank credentials make the assistant unavailable.
+Groq uses `https://api.groq.com/openai/v1` directly, with no fallback. Old
+OpenCode variables are ignored and no executable or bridge is needed.
+See [TDR-040](../../SDD/tdrs/TDR-040-assistant-groq-direct-openai-compatible-runtime.md),
+[TDR-043](../../SDD/tdrs/TDR-043-assistant-live-model-testing-groq-direct.md) and
+[ARCH-075](../../SDD/ARCHITECTURE.md#arch-075).
 
 Frontend variables (see [frontend/.env.example](../../frontend/.env.example)):
 `VITE_API_BASE_URL` (default `/api/v1`), `VITE_TILE_URL`, and

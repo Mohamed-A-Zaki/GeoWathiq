@@ -4,7 +4,7 @@ import { AssistantActionType } from '../entities/assistant-pending-action.entity
 import type {
   AssistantToolContext,
   AssistantToolDefinition,
-} from '../opencode/assistant-host.adapter';
+} from '../groq/assistant-host.adapter';
 import type { AssetsService } from '../../assets/assets.service';
 import type { CategoriesService } from '../../categories/categories.service';
 import type {

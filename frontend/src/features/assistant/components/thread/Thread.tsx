@@ -147,7 +147,7 @@ export function Thread({
 
   let body: ReactNode
 
-  if (isLoading) {
+  if (isLoading && !hasLiveContent) {
     body = <ThreadSkeleton />
   } else if (showLoadError) {
     body = (

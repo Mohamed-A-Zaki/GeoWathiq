@@ -19,7 +19,7 @@ export const ASSISTANT_AGENT_DESCRIPTION =
   'Locked-down GeoWathiq assistant restricted to GeoWathiq data tools and GeoWathiq write-proposal actions.';
 
 /**
- * OpenCode built-in and host tools disabled for the assistant agent.
+ * Built-in and host tools disabled for the assistant agent.
  * `*` disables every built-in tool by default; the explicit names keep the
  * locked-down intent readable for tests and configuration auditing.
  */

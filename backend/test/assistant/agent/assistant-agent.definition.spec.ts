@@ -108,8 +108,8 @@ describe('locked-down assistant agent definition', () => {
   });
 
   it('selects the configured model through the configuration hook without hardcoding a model id', () => {
-    expect(selectAssistantAgentModel({ model: ' opencode/test-model ' })).toBe(
-      'opencode/test-model',
+    expect(selectAssistantAgentModel({ model: ' openai/test-model ' })).toBe(
+      'openai/test-model',
     );
     expect(selectAssistantAgentModel({ model: '' })).toBeNull();
     expect(selectAssistantAgentModel({ model: '   ' })).toBeNull();
@@ -151,6 +151,10 @@ describe('locked-down assistant agent definition', () => {
     expect(instructions).toMatch(/not allowed for their role/i);
     expect(instructions).toMatch(
       /Never store passwords, API keys, tokens, credentials, or any secret in memory/i,
+    );
+    expect(instructions).toContain('Copy the exact matching saved line');
+    expect(instructions).toContain(
+      'Only report deletion when forget returns removed=true',
     );
     expect(instructions).toMatch(/Never reveal or use another user's memory/i);
     expect(instructions).toMatch(

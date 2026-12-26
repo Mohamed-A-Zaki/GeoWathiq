@@ -23,8 +23,8 @@ import {
 import {
   ASSISTANT_HOST_ADAPTER,
   type AssistantHostAdapter,
-} from '../../../src/modules/assistant/opencode/assistant-host.adapter';
-import { OpenCodeHostAdapter } from '../../../src/modules/assistant/opencode/opencode-host.adapter';
+} from '../../../src/modules/assistant/groq/assistant-host.adapter';
+import { GroqHostAdapter } from '../../../src/modules/assistant/groq/groq-host.adapter';
 import {
   AssistantMemoryService,
   EMPTY_ASSISTANT_MEMORY,
@@ -114,8 +114,8 @@ function configFor(logDir: string, configured: boolean): AppConfig {
     ...base,
     assistant: {
       ...base.assistant,
-      model: 'opencode/configured-memory-model',
-      apiKey: configured ? 'memory-test-config-key' : null,
+      model: 'openai/configured-memory-model',
+      groqApiKey: configured ? 'memory-test-config-key' : null,
     },
   };
 }
@@ -142,7 +142,7 @@ async function createApp(
   })
     .overrideProvider(ConfigService)
     .useValue(configServiceFor(config))
-    .overrideProvider(OpenCodeHostAdapter)
+    .overrideProvider(GroqHostAdapter)
     .useValue(adapter)
     .overrideProvider(ASSISTANT_HOST_ADAPTER)
     .useValue(adapter)

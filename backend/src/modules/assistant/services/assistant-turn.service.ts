@@ -29,8 +29,9 @@ import {
   type AssistantHostAdapter,
   type AssistantHostEvent,
   type AssistantHostSession,
+  type AssistantPromptInput,
   type AssistantToolContext,
-} from '../opencode/assistant-host.adapter';
+} from '../groq/assistant-host.adapter';
 import {
   createAssistantToolBridgeForServices,
   type AssistantBoundTurn,
@@ -141,6 +142,7 @@ interface TurnExecutionContext {
   readonly currentUserMessageId: string;
   readonly userMessage: string;
   readonly promptText: string;
+  readonly historyText: string;
   readonly sessionId: string;
   readonly sessionRebuilt: boolean;
   readonly signal?: AbortSignal;
@@ -491,6 +493,7 @@ export class AssistantTurnService {
       currentUserMessageId: params.currentUserMessageId,
       userMessage: params.userMessage,
       promptText,
+      historyText: params.userMessage,
       sessionId,
       sessionRebuilt,
       signal: params.signal,
@@ -646,7 +649,6 @@ export class AssistantTurnService {
     let hasOutput = false;
     let currentSessionId = context.sessionId;
     let sessionRebuilt = context.sessionRebuilt;
-
     try {
       while (true) {
         let iterator: AsyncIterator<AssistantHostEvent> | null = null;
@@ -663,10 +665,14 @@ export class AssistantTurnService {
         };
 
         try {
-          const promptInput = this.toolBridge.createPromptInput(boundTurn, {
-            sessionId: currentSessionId,
-            text: context.promptText,
-          });
+          const promptInput: AssistantPromptInput = {
+            signal,
+            historyText: context.historyText,
+            ...this.toolBridge.createPromptInput(boundTurn, {
+              sessionId: currentSessionId,
+              text: context.promptText,
+            }),
+          };
           await this.hostAdapter.prompt(promptInput);
 
           if (signal?.aborted) {

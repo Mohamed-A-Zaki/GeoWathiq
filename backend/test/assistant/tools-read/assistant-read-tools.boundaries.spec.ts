@@ -25,7 +25,7 @@ describe('assistant read tools boundaries', () => {
       [
         '@nestjs/common',
         '../agent/assistant-agent.allowlist',
-        '../opencode/assistant-host.adapter',
+        '../groq/assistant-host.adapter',
         '../../assets/assets-search.service',
         '../../assets/assets.service',
         '../../categories/categories.service',

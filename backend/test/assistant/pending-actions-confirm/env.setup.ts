@@ -23,6 +23,6 @@ process.env.LOG_DIR = join(testRoot, 'logs');
 process.env.LOG_LEVEL = 'info';
 process.env.LOG_RETENTION_DAYS = '90';
 
-delete process.env.ASSISTANT_API_KEY;
+delete process.env.GROQ_API_KEY;
 delete process.env.ASSISTANT_MODEL;
 delete process.env.ASSISTANT_PENDING_ACTION_TTL_MINUTES;

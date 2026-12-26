@@ -1,0 +1,59 @@
+# TDR-043: Assistant live-model behavior tests run against the direct Groq Cloud runtime
+
+- **Status:** Approved
+- **Date:** 2026-12-26
+- **Related:** [TDR-020](TDR-020-testing-strategy.md), [TDR-023](TDR-023-quality-matrix-test-execution.md), [TDR-029](TDR-029-assistant-postgres-source-of-truth.md), [TDR-033](TDR-033-assistant-live-model-testing.md), [TDR-034](TDR-034-assistant-local-opencode-serve-runtime.md), [TDR-035](TDR-035-assistant-tools-loopback-bridge.md), [TDR-037](TDR-037-assistant-locked-down-agent-local-serve.md), [TDR-038](TDR-038-assistant-live-model-testing-local-serve.md), [TDR-040](TDR-040-assistant-groq-direct-openai-compatible-runtime.md), [TDR-041](TDR-041-assistant-in-process-function-calling-tools.md), [TDR-042](TDR-042-assistant-backend-owned-locked-down-agent-groq.md), [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [ARCH-075](../ARCHITECTURE.md#arch-075), [ARCH-062](../ARCHITECTURE.md#arch-062), [ARCH-064](../ARCHITECTURE.md#arch-064)
+- **Sources:** Written choice answers recorded in [ANSWERS-2026-12-26-assistant-groq-direct-openai-compatible.md](../open-questions/ANSWERS-2026-12-26-assistant-groq-direct-openai-compatible.md) (Q1 option A, Q2 option C, Q3 option A) carrying forward the testing choice in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md) (Q9 option B)
+- **Supersedes:** [TDR-038](TDR-038-assistant-live-model-testing-local-serve.md)
+
+## Context
+The assistant's behavior tests were approved as live-model tests calling the real configured free model through the assistant's real runtime, with deterministic tests kept for non-model parts ([TDR-033](TDR-033-assistant-live-model-testing.md)). The runtime moved to a backend-supervised local `opencode serve` on 2026-12-25 ([TDR-038](TDR-038-assistant-live-model-testing-local-serve.md)); on 2026-12-26 the owner chose direct Groq Cloud calls from the backend with model `openai/gpt-oss-120b` and `GROQ_API_KEY` ([TDR-040](TDR-040-assistant-groq-direct-openai-compatible-runtime.md)). Live-model behavior tests therefore exercise the real backend calling the real Groq API with the configured model and key, in-process tool calling, and the locked-down agent instructions, with no child server or local OpenCode executable. Deterministic tests remain as approved; [TDR-020](TDR-020-testing-strategy.md) and [TDR-023](TDR-023-quality-matrix-test-execution.md) still apply.
+
+## Options offered and your choice
+
+### Q9 (2026-12-24): How are the assistant tests written? (carried forward onto direct Groq)
+
+| # | Option | Recommended | Your choice |
+|---|---|---|---|
+| A | Deterministic stub/fake model for automated tests plus an optional manual live smoke test | ✅ | |
+| B | Automated tests call the real free model (live model tests) | | ✅ |
+| C | Not decided yet | | |
+
+**Outcome:** Approved: option B chosen on 2026-12-24; carried forward unchanged onto the direct Groq runtime by the 2026-12-26 route choices ([TDR-040](TDR-040-assistant-groq-direct-openai-compatible-runtime.md)).
+
+## Decision
+Automated tests of the assistant's model-driven behavior call the live configured model through the real backend and Groq adapter; deterministic fakes are not the strategy for those behavior tests.
+
+- **Runtime under test:** live-model behavior tests boot the real NestJS backend with the assistant module configured from the same environment as the app (`GROQ_API_KEY`, `ASSISTANT_MODEL` default `openai/gpt-oss-120b`) and reach the real Groq Cloud OpenAI-compatible API at `https://api.groq.com/openai/v1` through the real adapter, in-process tool handlers, and code-owned agent instructions of [TDR-040](TDR-040-assistant-groq-direct-openai-compatible-runtime.md), [TDR-041](TDR-041-assistant-in-process-function-calling-tools.md), and [TDR-042](TDR-042-assistant-backend-owned-locked-down-agent-groq.md). No `opencode` executable, child process, local server, plugin, or bridge is involved. A fake adapter/HTTP transport is used only for deterministic tests of non-model behavior.
+- **Deterministic tests remain** for the non-model parts: persistence, ownership, rename/delete, pending-action state machine, memory storage/clearing, authorization, endpoint validation, tool-loop mechanics (tool-call assembly, allowlist rejection, duplicate `tool_call_id` protection, round limit), adapter request/stream/error mapping with a stubbed HTTP transport (including missing key/model, HTTP 401/403/404/429/5xx, network failure, timeout, abort), and error mapping to [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md). These follow the existing Jest/Supertest and Vitest/RTL setup and run in the default test suites without network or a real key.
+- **Live-model behavior tests** run through the backend against the real Groq model: for example, Arabic vs English reply language, out-of-scope refusal, read tool usage through in-process function calling, write proposal creation without data mutation, Viewer write refusal, absence/denial of non-allowlisted/host tools, memory use across conversations, zero-result answers, and no secret/key leakage.
+- **Environment dependency:** live-model tests require network access, a non-blank `GROQ_API_KEY` configured by the owner in the backend environment (never printed, logged, or committed), the configured model available on Groq, and available free-tier quota/rate limit. When the key is missing/blank, the model is unavailable, quota/rate limits are reached (including HTTP 429), or the network fails, the live-model tests fail rather than silently passing, skipping, or substituting a fake; the implementation record must state the model used, the date, commands, and honest pass/fail evidence without the key value.
+- **Honest failure record:** if live tests fail (for example missing key, HTTP 401/403, HTTP 404 model not found, HTTP 429 rate/free-limit, 5xx, or network error), the failure is recorded as failed verification (not hidden by changing the model/credential source or skipping tests) and triggers the revisit path of [TDR-040](TDR-040-assistant-groq-direct-openai-compatible-runtime.md).
+- **Flakiness handling:** assertions on model output are outcome-based (e.g., detected language, refusal present, pending action created with the expected operation/target) rather than exact wording; where the model needs retries for non-determinism, the test records the actual attempts and outcome. Live tests do not add hidden automatic retries inside the app.
+- **Test lifecycle:** live suites use a dedicated non-production test database/seed and unique per-run data with cleanup; they verify the backend starts with the configured assistant and tear down cleanly with no background handles or listeners left behind. No child process or bridge endpoint exists to clean up.
+- **E2E:** Playwright covers UI flows; assistant e2e tests that exercise model replies are live-model tests against the real Groq-backed backend through the separate `test:e2e:assistant:live` script, while UI mechanics (stream rendering, confirm/cancel buttons, memory panel) are verified in `e2e/assistant.spec.ts` with controlled backend responses.
+- **Safety:** live tests use dedicated test data/users and never run against production data; the key stays in environment configuration and never appears in test output, logs, snapshots, failing diffs, or reports; no real non-test key is hard-coded in source or test files.
+
+## Options considered
+### Option B: Live free-model tests against direct Groq (chosen, carried forward)
+- Pros: tests the real model's actual behavior with the real backend, Groq request/stream/function-calling shapes, in-process tool execution, agent instructions, language, confirmation, and refusal; catches prompt/tool-schema/agent-instruction/adapter problems that a fake would miss; matches the owner's preference to test against the real free model.
+- Cons: slower, requires network, a valid `GROQ_API_KEY`, and free-tier quota; non-deterministic outputs make assertions outcome-based and can be flaky; quota exhaustion or rate limits fail the suite; costs tokens/time on the free tier; requires cleanup of test data.
+
+### Option A: Deterministic stub + manual live smoke
+- Pros: fast, deterministic, no network/key/quota dependency in routine tests; can assert exact request sequences.
+- Cons: does not prove the real model follows scope/language/tool-call instructions through the Groq API and in-process tools; a fake can hide real prompt/tool-calling/agent failures.
+- Why not: the owner chose live-model tests to prove actual assistant behavior; deterministic tests remain for non-model parts.
+
+## Consequences
+- Positive: real confidence that the configured `openai/gpt-oss-120b` model works through the direct Groq adapter, in-process function calling, locked-down agent instructions, and DB-backed assistant flows; live failures are visible and recorded honestly; no OpenCode binary or child-process setup is required for live testing.
+- Negative / trade-offs we accept: live tests are environment-dependent and can fail due to missing key, quota/rate limits, provider outage, or network; they need a configured `GROQ_API_KEY`; longer test durations; cleanup must prevent leftover test data; live verification may fail until the owner adds a working key.
+- Follow-ups: add the backend live suite under `backend/test/assistant-live/` and the `test:assistant:live` script; update `e2e/assistant-live.spec.ts`, `e2e/README.md`, and the runbook for `GROQ_API_KEY`/`ASSISTANT_MODEL`; keep deterministic tests for adapter and tool-loop mechanics; record model/date/commands/evidence in task implementation records ([TASK-091](../tasks/TASK-091-assistant-live-model-tests-local-serve.md)).
+
+## Verification
+- The live-model behavior tests run against the configured Groq model through the real backend and Groq adapter and cover: Arabic reply to Arabic input, English reply to English input, polite refusal of an unrelated question, read queries using in-process function-calling tools, write proposal creation with no data change before confirmation, confirm executes once, cancel changes nothing, Viewer write refusal, non-allowlisted/host tools unavailable, and memory use across two conversations of the same user.
+- Deterministic tests cover the pending-action state machine (double confirm, cancel, supersede, expiry, ownership), conversation ownership/rename/delete, memory view/clear, tool-loop mechanics and duplicate protection, adapter request/stream/error mapping with stubbed HTTP responses (missing/blank key, 401/403/404/429/5xx, timeout, network error), and error mapping; they run without network or a real key.
+- A live run with the model or key made unavailable fails the live tests rather than skipping or faking; simulated-failure tests confirm the [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md) error behavior; no fake model is silently substituted and the key never appears in output.
+- Running the live suites records the configured model, date, exact commands, and pass/fail evidence in [TASK-091](../tasks/TASK-091-assistant-live-model-tests-local-serve.md) and [TASK-082](../tasks/TASK-082-assistant-e2e-ui-mechanics.md) without the key value.
+
+## Revisit when
+Live-model tests become too slow or flaky for routine runs, Groq free-tier quotas/rate limits change (including persistent HTTP 429), CI runs without Groq credentials (consider splitting live tests into a separately triggered suite while keeping the live-model decision), or the runtime/provider changes again.

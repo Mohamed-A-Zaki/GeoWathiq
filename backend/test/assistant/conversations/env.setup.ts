@@ -24,5 +24,5 @@ process.env.LOG_LEVEL = 'info';
 process.env.LOG_RETENTION_DAYS = '90';
 
 // The app is built unconfigured by default; tests override the saved config.
-delete process.env.ASSISTANT_API_KEY;
+delete process.env.GROQ_API_KEY;
 delete process.env.ASSISTANT_MODEL;

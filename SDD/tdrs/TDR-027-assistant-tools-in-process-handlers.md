@@ -1,6 +1,6 @@
 # TDR-027: AI assistant tools are in-process NestJS handlers over existing services
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-035](TDR-035-assistant-tools-loopback-bridge.md)
 - **Date:** 2026-12-24
 - **Related:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-058](../prds/PRD-058-ai-assistant-action-logging-in-technical-logs.md), [TDR-007](TDR-007-nestjs-v12.md), [TDR-012](TDR-012-rest-api-openapi.md), [TDR-025](TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-028](TDR-028-assistant-server-side-pending-action-confirmation.md)
 - **Sources:** Written choice answer recorded in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md) (Q3 option A)

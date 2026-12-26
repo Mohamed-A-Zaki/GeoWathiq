@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 const testRoot = join(
   tmpdir(),
-  'geowathiq-assistant-opencode-tests',
+  'geowathiq-assistant-groq-tests',
   String(process.pid),
 );
 
@@ -25,4 +25,4 @@ process.env.LOG_RETENTION_DAYS = '90';
 
 // Each test file opts in explicitly before importing AppModule.
 delete process.env.ASSISTANT_MODEL;
-delete process.env.ASSISTANT_API_KEY;
+delete process.env.GROQ_API_KEY;

@@ -337,6 +337,46 @@ describe('Thread', () => {
     expect(screen.queryByText('Ask about GeoWathiq')).toBeNull()
   })
 
+  it('keeps a failed or streaming live turn visible instead of the skeleton while the transcript loads', () => {
+    const onRetry = vi.fn()
+    const { container, rerenderThread } = renderThread({
+      isLoading: true,
+      liveTurn: {
+        userMessage: 'Message kept while loading',
+        streamingText: '',
+        isStreaming: false,
+        error: new ApiError('ASSISTANT_TURN_FAILED', 'failed'),
+        onRetry,
+      },
+    })
+
+    expect(container.querySelector('[data-slot="thread-skeleton"]')).toBeNull()
+    expect(screen.queryByText('Loading conversation...')).toBeNull()
+    expect(
+      container.querySelectorAll(
+        '[data-slot="message-bubble"][data-role="user"]',
+      ),
+    ).toHaveLength(1)
+    expect(screen.getByText('Message kept while loading')).toBeInTheDocument()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Something went wrong while getting a reply. Your message was kept and no action was executed.',
+    )
+    expect(screen.getAllByRole('button', { name: 'Retry' })).toHaveLength(1)
+
+    rerenderThread({
+      isLoading: true,
+      liveTurn: {
+        userMessage: 'Show assets',
+        streamingText: 'Loading reply',
+        isStreaming: true,
+      },
+    })
+    expect(container.querySelector('[data-slot="thread-skeleton"]')).toBeNull()
+    expect(screen.getByText('Show assets')).toBeInTheDocument()
+    expect(screen.getByText('Loading reply')).toBeInTheDocument()
+  })
+
   it('shows typing dots before the first delta, an inline cursor during deltas, and no token announcements', () => {
     const { container, rerenderThread } = renderThread({
       liveTurn: {

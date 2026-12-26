@@ -21,7 +21,7 @@ import {
   ApiAssistantSseStream,
   SendAssistantMessageDto,
 } from '../dto/assistant-sse.dto';
-import { AssistantUnavailableError } from '../opencode/assistant-host.adapter';
+import { AssistantUnavailableError } from '../groq/assistant-host.adapter';
 import {
   AssistantTurnService,
   type AssistantTurnStream,

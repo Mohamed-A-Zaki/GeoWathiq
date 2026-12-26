@@ -29,7 +29,7 @@ describe('assistant write-proposal tools boundaries', () => {
         '../../../common/validation/rules',
         '../agent/assistant-agent.allowlist',
         '../entities/assistant-pending-action.entity',
-        '../opencode/assistant-host.adapter',
+        '../groq/assistant-host.adapter',
         '../services/assistant-pending-actions.service',
         '../../assets/assets.service',
         '../../categories/categories.service',

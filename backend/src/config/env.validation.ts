@@ -296,18 +296,33 @@ function parseAllowedOrigins(
   return normalized;
 }
 
-function parseAssistantModel(input: EnvInput): string {
+/**
+ * A Groq model ID: non-empty, without whitespace, control characters, or the
+ * old OpenCode `#variant` suffix.
+ */
+const ASSISTANT_MODEL_PATTERN = /^[^\s#\p{Cc}]+$/u;
+
+function parseAssistantModel(input: EnvInput): {
+  model: string;
+  modelValid: boolean;
+} {
   const raw = rawValue(input, 'ASSISTANT_MODEL');
 
   if (isBlank(raw)) {
-    return DEFAULT_ASSISTANT_MODEL;
+    return { model: DEFAULT_ASSISTANT_MODEL, modelValid: true };
   }
 
-  return raw!.trim();
+  const model = raw!.trim();
+  return { model, modelValid: ASSISTANT_MODEL_PATTERN.test(model) };
 }
 
-function parseAssistantApiKey(input: EnvInput): string | null {
-  const raw = rawValue(input, 'ASSISTANT_API_KEY');
+/**
+ * `GROQ_API_KEY` is optional at startup: absent/blank keeps the backend
+ * running with the assistant unavailable. A non-blank value is trimmed and
+ * never logged, echoed, or included in validation errors.
+ */
+function parseGroqApiKey(input: EnvInput): string | null {
+  const raw = rawValue(input, 'GROQ_API_KEY');
 
   if (isBlank(raw)) {
     return null;
@@ -427,9 +442,11 @@ export function parseEnv(input: EnvInput): AppConfig {
     errors,
   );
 
+  const assistantModel = parseAssistantModel(input);
   const assistant: AssistantConfig = {
-    model: parseAssistantModel(input),
-    apiKey: parseAssistantApiKey(input),
+    model: assistantModel.model,
+    modelValid: assistantModel.modelValid,
+    groqApiKey: parseGroqApiKey(input),
     pendingActionTtlMinutes: parseInteger(
       input,
       'ASSISTANT_PENDING_ACTION_TTL_MINUTES',

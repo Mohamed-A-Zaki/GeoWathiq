@@ -9,6 +9,7 @@
 - **Sources:** [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [DS-047](../design-system/README.md#ds-047), [DS-055](../design-system/README.md#ds-055), [answer](../open-questions/ANSWERS-2026-12-25-assistant-scroll-fix.md)
 - **Touches:** frontend/src/app/layouts/AppShell.tsx, frontend/src/app/layouts/AppShell.test.tsx, frontend/src/features/assistant/pages/AssistantChatsPage.tsx, frontend/src/features/assistant/pages/AssistantChatsPage.test.tsx
 - **Thread:** None
+- **Issue:** [#193](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/193)
 
 ## What
 

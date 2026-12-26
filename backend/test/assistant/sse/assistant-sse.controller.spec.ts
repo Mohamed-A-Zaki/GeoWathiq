@@ -47,7 +47,7 @@ import {
   type AssistantPromptInput,
   type AssistantRebuildSessionInput,
   type AssistantSessionInput,
-} from '../../../src/modules/assistant/opencode/assistant-host.adapter';
+} from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
   deriveConversationTitle,
   conversationNotFound,

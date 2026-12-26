@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   ASSISTANT_MEMORY_TOOL_NAMES,
   ASSISTANT_READ_TOOL_NAMES,
@@ -8,6 +10,7 @@ import {
   isAssistantToolName,
   validateAssistantToolCall,
 } from '../../../src/modules/assistant/agent/assistant-agent.allowlist';
+import { ASSISTANT_TOOL_CATALOG } from '../../../src/modules/assistant/tools/assistant-tool-catalog';
 
 const NON_ALLOWLISTED_TOOLS = [
   'bash',
@@ -64,6 +67,46 @@ describe('assistant tool allowlist', () => {
     );
     expect(ASSISTANT_TOOL_ALLOWLIST).toHaveLength(14);
     expect(Object.isFrozen(ASSISTANT_TOOL_ALLOWLIST)).toBe(true);
+  });
+
+  it('derives every group and the allowlist from the single tool catalog with no hand-written names', () => {
+    expect(ASSISTANT_READ_TOOL_NAMES).toEqual(
+      ASSISTANT_TOOL_CATALOG.filter((entry) => entry.group === 'read').map(
+        (entry) => entry.name,
+      ),
+    );
+    expect(ASSISTANT_WRITE_PROPOSAL_TOOL_NAMES).toEqual(
+      ASSISTANT_TOOL_CATALOG.filter(
+        (entry) => entry.group === 'write-proposal',
+      ).map((entry) => entry.name),
+    );
+    expect(ASSISTANT_MEMORY_TOOL_NAMES).toEqual(
+      ASSISTANT_TOOL_CATALOG.filter((entry) => entry.group === 'memory').map(
+        (entry) => entry.name,
+      ),
+    );
+    expect(ASSISTANT_TOOL_ALLOWLIST).toEqual(
+      ASSISTANT_TOOL_CATALOG.map((entry) => entry.name),
+    );
+
+    const source = readFileSync(
+      join(
+        __dirname,
+        '..',
+        '..',
+        '..',
+        'src',
+        'modules',
+        'assistant',
+        'agent',
+        'assistant-agent.allowlist.ts',
+      ),
+      'utf8',
+    );
+    for (const entry of ASSISTANT_TOOL_CATALOG) {
+      expect(source).not.toContain(`'${entry.name}'`);
+      expect(source).not.toContain(`"${entry.name}"`);
+    }
   });
 
   it('accepts every allowlisted GeoWathiq tool name', () => {

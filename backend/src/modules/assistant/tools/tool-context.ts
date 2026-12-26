@@ -1,13 +1,13 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
-import type { AssistantToolContext } from '../opencode/assistant-host.adapter';
+import type { AssistantToolContext } from '../groq/assistant-host.adapter';
 
 /**
  * Server-derived per-turn tool context (TDR-027, TDR-032, ARCH-050).
  *
  * A context is created only from the authenticated session and the turn
  * orchestration using `createAssistantTurnToolContext`. Model-supplied
- * arguments and OpenCode session metadata are never passed to this module and
+ * arguments and provider metadata are never passed to this module and
  * cannot populate, replace, or extend the acting user's identity.
  */
 

@@ -447,14 +447,18 @@ describe('AppShell', () => {
       'relative',
       'flex-1',
       'min-w-0',
+      'p-[var(--shell-main-padding)]',
+      'max-mobile:p-[var(--shell-main-padding-mobile)]',
     )
     expect(main.firstElementChild).toHaveClass(
       'flex',
       'flex-1',
-      'min-h-0',
+      'min-h-fit',
+      'has-[[data-slot=assistant-page]]:min-h-0',
       'min-w-0',
       'flex-col',
     )
+    expect(main.firstElementChild).not.toHaveClass('min-h-0')
     expect(root).toHaveClass('flex', 'h-dvh', 'flex-col', 'overflow-hidden')
     expect(header).not.toHaveClass('sticky')
     expect(header).toHaveClass('shrink-0')
@@ -474,6 +478,33 @@ describe('AppShell', () => {
     )
     expect(root?.querySelectorAll('.custom-scrollbar')).toHaveLength(1)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps the assistant-scoped min-height override for the main inner wrapper', () => {
+    renderShell({
+      children: (
+        <div data-slot="assistant-page" style={{ minHeight: '2000px' }}>
+          Assistant content
+        </div>
+      ),
+    })
+
+    const main = screen.getByRole('main')
+
+    expect(main.firstElementChild).toHaveClass(
+      'min-h-fit',
+      'has-[[data-slot=assistant-page]]:min-h-0',
+    )
+    expect(main.firstElementChild).not.toHaveClass('min-h-0')
+    expect(main).toHaveClass(
+      'overflow-y-auto',
+      'custom-scrollbar',
+      'p-[var(--shell-main-padding)]',
+      'max-mobile:p-[var(--shell-main-padding-mobile)]',
+    )
+    expect(
+      document.querySelectorAll('[data-slot="assistant-page"]'),
+    ).toHaveLength(1)
   })
 
   it('renders the page header slots above page content', () => {

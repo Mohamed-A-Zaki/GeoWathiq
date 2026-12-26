@@ -1,3 +1,4 @@
+import type { App } from 'supertest/types';
 import 'reflect-metadata';
 
 import {
@@ -28,8 +29,8 @@ import {
 import {
   ASSISTANT_HOST_ADAPTER,
   type AssistantHostAdapter,
-} from '../../../src/modules/assistant/opencode/assistant-host.adapter';
-import { OpenCodeHostAdapter } from '../../../src/modules/assistant/opencode/opencode-host.adapter';
+} from '../../../src/modules/assistant/groq/assistant-host.adapter';
+import { GroqHostAdapter } from '../../../src/modules/assistant/groq/groq-host.adapter';
 import {
   AssistantPendingActionsService,
   type AssistantPendingActionRecord,
@@ -111,8 +112,8 @@ function configFor(logDir: string): AppConfig {
     ...base,
     assistant: {
       ...base.assistant,
-      model: 'opencode/configured-confirm-model',
-      apiKey: null,
+      model: 'openai/configured-confirm-model',
+      groqApiKey: null,
     },
   };
 }
@@ -146,7 +147,7 @@ function sessionCookie(response: { headers: unknown }): string {
 }
 
 describe('Assistant pending-action confirm/cancel (real PostgreSQL + HTTP)', () => {
-  let app: INestApplication;
+  let app: INestApplication<App>;
   let dataSource: DataSource;
   let service: AssistantPendingActionsService;
   let passwordHash: string;
@@ -158,13 +159,14 @@ describe('Assistant pending-action confirm/cancel (real PostgreSQL + HTTP)', () 
     })
       .overrideProvider(ConfigService)
       .useValue(configServiceFor(configFor(logDirectory)))
-      .overrideProvider(OpenCodeHostAdapter)
+      .overrideProvider(GroqHostAdapter)
       .useValue(stubHostAdapter())
       .overrideProvider(ASSISTANT_HOST_ADAPTER)
       .useValue(stubHostAdapter())
       .compile();
 
-    const nestApp = moduleFixture.createNestApplication();
+    const nestApp =
+      moduleFixture.createNestApplication<INestApplication<App>>();
     configureApp(nestApp);
     await nestApp.init();
     return nestApp;

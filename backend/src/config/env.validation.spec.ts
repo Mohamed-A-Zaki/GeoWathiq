@@ -44,7 +44,8 @@ describe('parseEnv', () => {
       isProduction: false,
       assistant: {
         model: DEFAULT_ASSISTANT_MODEL,
-        apiKey: null,
+        modelValid: true,
+        groqApiKey: null,
         pendingActionTtlMinutes: DEFAULT_ASSISTANT_PENDING_ACTION_TTL_MINUTES,
       },
     });
@@ -70,8 +71,8 @@ describe('parseEnv', () => {
         LOG_DIR: '/var/log/geowathiq',
         LOG_LEVEL: 'debug',
         LOG_RETENTION_DAYS: '30',
-        ASSISTANT_MODEL: 'opencode/another-free-model',
-        ASSISTANT_API_KEY: 'test-secret',
+        ASSISTANT_MODEL: 'openai/gpt-oss-20b',
+        GROQ_API_KEY: 'test-groq-secret',
         ASSISTANT_PENDING_ACTION_TTL_MINUTES: '45',
       }),
     );
@@ -99,8 +100,9 @@ describe('parseEnv', () => {
       logRetentionDays: 30,
       isProduction: true,
       assistant: {
-        model: 'opencode/another-free-model',
-        apiKey: 'test-secret',
+        model: 'openai/gpt-oss-20b',
+        modelValid: true,
+        groqApiKey: 'test-groq-secret',
         pendingActionTtlMinutes: 45,
       },
     });
@@ -209,47 +211,131 @@ describe('parseEnv', () => {
 });
 
 describe('assistant configuration', () => {
-  it('uses the free default model and 30-minute TTL and reports not configured without a key', () => {
+  it('ignores legacy credentials and paths', () => {
+    expect(
+      parseEnv(
+        validEnv({
+          ASSISTANT_API_KEY: 'old',
+          ASSISTANT_RUNTIME_DIR: 'old',
+          ASSISTANT_OPENCODE_BIN: 'old',
+        }),
+      ).assistant,
+    ).toEqual(parseEnv(validEnv()).assistant);
+  });
+  it('does not expose secrets in errors', () => {
+    expect(() =>
+      parseEnv(
+        validEnv({
+          GROQ_API_KEY: 'private-key',
+          ASSISTANT_MODEL: 'bad model',
+          PORT: 'invalid',
+        }),
+      ),
+    ).toThrow(/^(?![\s\S]*(private-key|bad model))/);
+  });
+  it('uses the approved defaults and reports not configured without a key', () => {
     const config = parseEnv(validEnv());
 
-    expect(config.assistant.model).toBe('opencode/deepseek-v4.1-flash-free');
-    expect(config.assistant.pendingActionTtlMinutes).toBe(30);
-    expect(config.assistant.apiKey).toBeNull();
+    expect(config.assistant).toEqual({
+      model: 'openai/gpt-oss-120b',
+      modelValid: true,
+      groqApiKey: null,
+      pendingActionTtlMinutes: 30,
+    });
     expect(isAssistantConfigured(config.assistant)).toBe(false);
   });
 
-  it('falls back to the default model when ASSISTANT_MODEL is empty', () => {
+  it('falls back to the valid default model when ASSISTANT_MODEL is empty', () => {
     const config = parseEnv(validEnv({ ASSISTANT_MODEL: '   ' }));
 
     expect(config.assistant.model).toBe(DEFAULT_ASSISTANT_MODEL);
+    expect(config.assistant.modelValid).toBe(true);
   });
 
-  it('accepts a custom model without a code change', () => {
-    const config = parseEnv(
-      validEnv({ ASSISTANT_MODEL: 'opencode/another-free-model' }),
-    );
+  it.each([
+    [' openai/gpt-oss-20b ', 'openai/gpt-oss-20b'],
+    ['model', 'model'],
+  ])(
+    'accepts a valid custom model %p and reports configured with a key',
+    (rawModel, expectedModel) => {
+      const config = parseEnv(
+        validEnv({
+          ASSISTANT_MODEL: rawModel,
+          GROQ_API_KEY: 'test-secret',
+        }),
+      );
 
-    expect(config.assistant.model).toBe('opencode/another-free-model');
-  });
+      expect(config.assistant.model).toBe(expectedModel);
+      expect(config.assistant.modelValid).toBe(true);
+      expect(isAssistantConfigured(config.assistant)).toBe(true);
+    },
+  );
+
+  it.each([
+    'opencode/model with space',
+    'opencode/model#',
+    'opencode/model#two#variants',
+    'opencode#variant/model',
+  ])(
+    'marks an explicit malformed model %p invalid without throwing',
+    (model) => {
+      const errorSpy = jest
+        .spyOn(console, 'error')
+        .mockImplementation(() => undefined);
+      const logSpy = jest
+        .spyOn(console, 'log')
+        .mockImplementation(() => undefined);
+      const warnSpy = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      let config: ReturnType<typeof parseEnv> | undefined;
+
+      try {
+        expect(() => {
+          config = parseEnv(
+            validEnv({
+              ASSISTANT_MODEL: ` ${model} `,
+              GROQ_API_KEY: 'test-secret',
+            }),
+          );
+        }).not.toThrow();
+        expect(errorSpy).not.toHaveBeenCalled();
+        expect(logSpy).not.toHaveBeenCalled();
+        expect(warnSpy).not.toHaveBeenCalled();
+      } finally {
+        errorSpy.mockRestore();
+        logSpy.mockRestore();
+        warnSpy.mockRestore();
+      }
+
+      expect(config?.assistant.model).toBe(model);
+      expect(config?.assistant.modelValid).toBe(false);
+      expect(isAssistantConfigured(config!.assistant)).toBe(false);
+    },
+  );
 
   it('reports configured when the key is present and a valid TTL is supplied', () => {
     const config = parseEnv(
       validEnv({
-        ASSISTANT_API_KEY: 'test-secret',
+        GROQ_API_KEY: 'test-secret',
         ASSISTANT_PENDING_ACTION_TTL_MINUTES: '45',
       }),
     );
 
     expect(config.assistant.pendingActionTtlMinutes).toBe(45);
+    expect(config.assistant.modelValid).toBe(true);
     expect(isAssistantConfigured(config.assistant)).toBe(true);
   });
 
-  it('treats an empty key as not configured without failing validation', () => {
-    const config = parseEnv(validEnv({ ASSISTANT_API_KEY: '' }));
+  it.each(['', '   '])(
+    'treats a blank key %p as not configured without failing validation',
+    (groqApiKey) => {
+      const config = parseEnv(validEnv({ GROQ_API_KEY: groqApiKey }));
 
-    expect(config.assistant.apiKey).toBeNull();
-    expect(isAssistantConfigured(config.assistant)).toBe(false);
-  });
+      expect(config.assistant.groqApiKey).toBeNull();
+      expect(isAssistantConfigured(config.assistant)).toBe(false);
+    },
+  );
 
   it.each([
     ['0', /ASSISTANT_PENDING_ACTION_TTL_MINUTES must be an integer at least 1/],
@@ -261,31 +347,20 @@ describe('assistant configuration', () => {
     ).toThrow(expected);
   });
 
-  it('never exposes ASSISTANT_API_KEY in validation errors', () => {
-    const secret = 'test-secret-value-never-echo';
+  it('marks the assistant not configured when the model is empty or invalid on a config object', () => {
+    const base = {
+      groqApiKey: 'test-secret',
+      pendingActionTtlMinutes: 30,
+    };
 
-    try {
-      parseEnv(
-        validEnv({
-          ASSISTANT_API_KEY: secret,
-          ASSISTANT_PENDING_ACTION_TTL_MINUTES: '0',
-        }),
-      );
-      throw new Error('expected parseEnv to throw');
-    } catch (error) {
-      expect((error as Error).message).toContain(
-        'ASSISTANT_PENDING_ACTION_TTL_MINUTES',
-      );
-      expect((error as Error).message).not.toContain(secret);
-    }
-  });
-
-  it('marks the assistant not configured when the model is empty on a config object', () => {
+    expect(
+      isAssistantConfigured({ ...base, model: '', modelValid: true }),
+    ).toBe(false);
     expect(
       isAssistantConfigured({
-        model: '',
-        apiKey: 'test-secret',
-        pendingActionTtlMinutes: 30,
+        ...base,
+        model: 'malformed-model',
+        modelValid: false,
       }),
     ).toBe(false);
   });

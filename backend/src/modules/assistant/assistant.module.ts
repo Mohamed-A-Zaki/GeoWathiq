@@ -1,3 +1,4 @@
+import { GroqHostAdapter } from './groq/groq-host.adapter';
 import { Module } from '@nestjs/common';
 import { AssetsSearchService } from '../assets/assets-search.service';
 import { AssetsModule } from '../assets/assets.module';
@@ -10,14 +11,7 @@ import { AssistantConversationsController } from './controllers/assistant-conver
 import { AssistantMemoryController } from './controllers/assistant-memory.controller';
 import { AssistantPendingActionsController } from './controllers/assistant-pending-actions.controller';
 import { AssistantSseController } from './controllers/assistant-sse.controller';
-import {
-  ASSISTANT_HOST_ADAPTER,
-  ASSISTANT_SDK_LOADER,
-} from './opencode/assistant-host.adapter';
-import {
-  OpenCodeHostAdapter,
-  loadOpenCodeSdk,
-} from './opencode/opencode-host.adapter';
+import { ASSISTANT_HOST_ADAPTER } from './groq/assistant-host.adapter';
 import { AssistantConversationsService } from './services/assistant-conversations.service';
 import { AssistantMemoryService } from './services/assistant-memory.service';
 import { AssistantMessagesService } from './services/assistant-messages.service';
@@ -37,9 +31,8 @@ import {
     AssistantSseController,
   ],
   providers: [
-    { provide: ASSISTANT_SDK_LOADER, useValue: loadOpenCodeSdk },
-    OpenCodeHostAdapter,
-    { provide: ASSISTANT_HOST_ADAPTER, useExisting: OpenCodeHostAdapter },
+    GroqHostAdapter,
+    { provide: ASSISTANT_HOST_ADAPTER, useExisting: GroqHostAdapter },
     AssistantMemoryService,
     AssistantConversationsService,
     AssistantMessagesService,

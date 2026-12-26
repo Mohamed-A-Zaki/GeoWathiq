@@ -1,6 +1,6 @@
 # TDR-033: Assistant behavior tests call the live free model
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-038](TDR-038-assistant-live-model-testing-local-serve.md)
 - **Date:** 2026-12-24
 - **Related:** [TDR-020](TDR-020-testing-strategy.md), [TDR-023](TDR-023-quality-matrix-test-execution.md), [TDR-026](TDR-026-assistant-model-provider-configuration.md), [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md)
 - **Sources:** Written choice answer recorded in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md) (Q9 option B)

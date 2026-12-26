@@ -9,6 +9,7 @@
 - **Sources:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-052](../prds/PRD-052-ai-assistant-write-confirmation.md), [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [PRD-054](../prds/PRD-054-ai-assistant-shared-memory.md), [PRD-055](../prds/PRD-055-ai-assistant-reply-language.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [TDR-025](../tdrs/TDR-025-assistant-opencode-sdk-embedded-runtime.md), [TDR-027](../tdrs/TDR-027-assistant-tools-in-process-handlers.md), [TDR-031](../tdrs/TDR-031-assistant-sse-streaming-api.md), [TDR-032](../tdrs/TDR-032-assistant-locked-down-agent-configuration.md), [ARCH-047](../ARCHITECTURE.md#arch-047), [ARCH-048](../ARCHITECTURE.md#arch-048), [ARCH-050](../ARCHITECTURE.md#arch-050), [ARCH-055](../ARCHITECTURE.md#arch-055), [ARCH-063](../ARCHITECTURE.md#arch-063), [answer](../open-questions/ANSWERS-2026-12-25-assistant-host-fix.md)
 - **Touches:** backend/src/modules/assistant/opencode/, backend/src/modules/assistant/controllers/assistant-sse.controller.ts, backend/test/assistant/opencode/, backend/test/assistant/sse/assistant-sse.controller.spec.ts
 - **Thread:** None
+- **Issue:** [#192](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/192)
 
 ## What
 

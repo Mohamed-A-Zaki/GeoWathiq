@@ -184,7 +184,7 @@ export function AppShell({
           className="custom-scrollbar relative flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-[var(--shell-main-padding)] max-mobile:p-[var(--shell-main-padding-mobile)]"
           tabIndex={0}
         >
-          <div className="mx-auto flex min-h-0 w-full min-w-0 max-w-[var(--shell-main-inner-max)] flex-1 flex-col gap-6">
+          <div className="mx-auto flex min-h-fit has-[[data-slot=assistant-page]]:min-h-0 w-full min-w-0 max-w-[var(--shell-main-inner-max)] flex-1 flex-col gap-6">
             {pageHeader ? (
               <PageHeader
                 {...pageHeader}

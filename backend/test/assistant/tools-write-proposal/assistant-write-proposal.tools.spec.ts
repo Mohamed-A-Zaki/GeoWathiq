@@ -11,7 +11,7 @@ import {
   AssistantActionType,
   AssistantPendingActionStatus,
 } from '../../../src/modules/assistant/entities/assistant-pending-action.entity';
-import type { AssistantToolContext } from '../../../src/modules/assistant/opencode/assistant-host.adapter';
+import type { AssistantToolContext } from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
   createAssistantWriteProposalToolDefinitions,
   createAssistantWriteProposalToolHandlers,

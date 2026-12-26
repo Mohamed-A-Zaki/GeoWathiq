@@ -10,12 +10,17 @@ import {
   validateAssistantToolCall,
   type AssistantToolName,
 } from '../agent/assistant-agent.allowlist';
+import {
+  ASSISTANT_TOOL_CATALOG,
+  ASSISTANT_TOOL_GROUPS,
+  type AssistantToolCatalogEntry,
+} from './assistant-tool-catalog';
 import type {
   AssistantPromptInput,
   AssistantSessionInput,
   AssistantToolContext,
   AssistantToolDefinition,
-} from '../opencode/assistant-host.adapter';
+} from '../groq/assistant-host.adapter';
 import {
   createAssistantMemoryToolDefinitions,
   createAssistantMemoryToolHandlers,
@@ -55,7 +60,7 @@ import {
  *    never trusted; identity fields are stripped from model input.
  * 3. `createSessionInput` always selects the locked-down `assistant` agent,
  *    whose definition in `agent/` disables every built-in/host tool. The
- *    OpenCode host adapter owns the inline host configuration and loads no
+ *    Groq adapter sends only the catalog functions and loads no
  *    user/global plugin or tool config; this bridge never enables a built-in.
  * 4. Confirm/cancel/execute remains only in the server-side pending-action
  *    endpoints and can never be registered or invoked through this bridge.
@@ -73,6 +78,11 @@ export type AssistantToolHandlerMap = Readonly<
 export interface AssistantToolBridgeInput {
   readonly handlers: AssistantToolHandlerMap;
   readonly definitions: readonly AssistantToolDefinition[];
+  /**
+   * Test seam defaulting to the code-owned catalog. Production code never
+   * supplies this: the catalog is static source code.
+   */
+  readonly catalog?: readonly AssistantToolCatalogEntry[];
 }
 
 /** Safe error envelope returned to the model instead of raw failures. */
@@ -97,8 +107,6 @@ const FORBIDDEN_TOOL_NAME_PATTERN = /(confirm|cancel|execute|approve|bypass)/i;
 const BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set(
   ASSISTANT_DISABLED_BUILTIN_TOOL_NAMES,
 );
-
-const ALLOWLIST_SET: ReadonlySet<string> = new Set(ASSISTANT_TOOL_ALLOWLIST);
 
 /**
  * Identity/conversation overrides a model may try to smuggle into tool
@@ -244,10 +252,117 @@ function stripModelContextOverrides(input: unknown): unknown {
   );
 }
 
-function validateBridgeConfiguration(
-  input: AssistantToolBridgeInput,
-): Map<AssistantToolName, AssistantToolDefinition> {
+function validateCatalogEntries(
+  rawCatalog: unknown,
+  problems: string[],
+): AssistantToolCatalogEntry[] {
+  if (!Array.isArray(rawCatalog)) {
+    problems.push('catalog must be an array');
+    return [];
+  }
+
+  const seen = new Set<string>();
+  const validEntries: AssistantToolCatalogEntry[] = [];
+  for (const raw of rawCatalog) {
+    if (
+      typeof raw !== 'object' ||
+      raw === null ||
+      typeof (raw as { name?: unknown }).name !== 'string' ||
+      (raw as { name: string }).name.trim() === ''
+    ) {
+      problems.push('catalog contains an invalid entry');
+      continue;
+    }
+    const entry = raw as AssistantToolCatalogEntry;
+    const name = entry.name;
+    if (seen.has(name)) {
+      problems.push(`duplicate catalog entry: ${name}`);
+      continue;
+    }
+    seen.add(name);
+
+    if (BUILTIN_TOOL_NAMES.has(name)) {
+      problems.push(`catalog exposes disabled built-in tool: ${name}`);
+      continue;
+    }
+    if (FORBIDDEN_TOOL_NAME_PATTERN.test(name)) {
+      problems.push(`catalog exposes a forbidden operation: ${name}`);
+      continue;
+    }
+
+    let valid = true;
+    if (!(ASSISTANT_TOOL_GROUPS as readonly string[]).includes(entry.group)) {
+      problems.push(`catalog entry ${name} has an invalid group`);
+      valid = false;
+    }
+    if (
+      typeof entry.description !== 'string' ||
+      entry.description.trim() === ''
+    ) {
+      problems.push(`catalog entry ${name} is missing a description`);
+      valid = false;
+    }
+    if (!isRecord(entry.inputSchema)) {
+      problems.push(`catalog entry ${name} is missing an input schema`);
+      valid = false;
+    }
+    if (entry.handlerKey !== name) {
+      problems.push(`catalog entry ${name} has an invalid handler key`);
+      valid = false;
+    }
+    if (valid) {
+      validEntries.push(entry);
+    }
+  }
+  return validEntries;
+}
+
+function validateBridgeConfiguration(input: AssistantToolBridgeInput): {
+  readonly definitions: Map<AssistantToolName, AssistantToolDefinition>;
+  readonly expectedNames: readonly AssistantToolName[];
+} {
   const problems: string[] = [];
+
+  const catalogEntries = validateCatalogEntries(
+    input.catalog ?? ASSISTANT_TOOL_CATALOG,
+    problems,
+  );
+  const catalogNames = catalogEntries.map(
+    (entry) => entry.name as AssistantToolName,
+  );
+  const catalogNameSet = new Set<string>(catalogNames);
+  const allowlistNameSet = new Set<string>(ASSISTANT_TOOL_ALLOWLIST);
+  const missingFromAllowlist = catalogNames.filter(
+    (name) => !allowlistNameSet.has(name),
+  );
+  const unexpectedInAllowlist = ASSISTANT_TOOL_ALLOWLIST.filter(
+    (name) => !catalogNameSet.has(name),
+  );
+  if (missingFromAllowlist.length > 0) {
+    problems.push(
+      `allowlist is missing tools: ${missingFromAllowlist.join(', ')}`,
+    );
+  }
+  if (unexpectedInAllowlist.length > 0) {
+    problems.push(
+      `allowlist has unexpected tools: ${unexpectedInAllowlist.join(', ')}`,
+    );
+  }
+  const allowlistOrderMismatch =
+    missingFromAllowlist.length === 0 &&
+    unexpectedInAllowlist.length === 0 &&
+    (catalogNames.length !== ASSISTANT_TOOL_ALLOWLIST.length ||
+      catalogNames.some(
+        (name, index) => name !== ASSISTANT_TOOL_ALLOWLIST[index],
+      ));
+  if (allowlistOrderMismatch) {
+    problems.push(
+      `allowlist order does not match the catalog: ${catalogNames.join(', ')}`,
+    );
+  }
+  if (problems.length > 0) {
+    throw new AssistantToolBridgeConfigurationError(problems);
+  }
 
   if (!isRecord(input.handlers)) {
     throw new AssistantToolBridgeConfigurationError(['handlers must be a map']);
@@ -260,13 +375,15 @@ function validateBridgeConfiguration(
 
   const handlers: AssistantToolHandlerMap = input.handlers;
   const definitions: readonly AssistantToolDefinition[] = input.definitions;
+  const expectedNames = catalogNames;
+  const expectedNameSet: ReadonlySet<string> = catalogNameSet;
 
   const handlerNames = Object.keys(handlers);
-  const missingHandlers = ASSISTANT_TOOL_ALLOWLIST.filter(
+  const missingHandlers = expectedNames.filter(
     (name) => !isFunction(handlers[name]),
   );
   const unexpectedHandlers = handlerNames.filter(
-    (name) => !ALLOWLIST_SET.has(name),
+    (name) => !expectedNameSet.has(name),
   );
 
   if (missingHandlers.length > 0) {
@@ -288,7 +405,7 @@ function validateBridgeConfiguration(
     }
 
     const name = definition.name;
-    if (!ALLOWLIST_SET.has(name)) {
+    if (!expectedNameSet.has(name)) {
       if (BUILTIN_TOOL_NAMES.has(name)) {
         problems.push(`definition exposes disabled built-in tool: ${name}`);
       } else if (FORBIDDEN_TOOL_NAME_PATTERN.test(name)) {
@@ -318,7 +435,7 @@ function validateBridgeConfiguration(
     definitionMap.set(name as AssistantToolName, definition);
   }
 
-  const missingDefinitions = ASSISTANT_TOOL_ALLOWLIST.filter(
+  const missingDefinitions = expectedNames.filter(
     (name) => !definitionMap.has(name),
   );
   if (missingDefinitions.length > 0) {
@@ -329,21 +446,50 @@ function validateBridgeConfiguration(
     throw new AssistantToolBridgeConfigurationError(problems);
   }
 
-  return definitionMap;
+  return { definitions: definitionMap, expectedNames };
 }
 
-function buildLockedAgentConfiguration(): AssistantLockedAgentConfiguration {
+function buildLockedAgentConfiguration(
+  expectedNames: readonly AssistantToolName[],
+): AssistantLockedAgentConfiguration {
   const definition = ASSISTANT_AGENT_DEFINITION;
-
+  const allowedSet = new Set<string>(definition.allowedTools);
+  const expectedSet = new Set<string>(expectedNames);
+  const missingFromAgent = expectedNames.filter(
+    (name) => !allowedSet.has(name),
+  );
+  const unexpectedInAgent = definition.allowedTools.filter(
+    (name) => !expectedSet.has(name),
+  );
+  const orderMismatch =
+    missingFromAgent.length === 0 &&
+    unexpectedInAgent.length === 0 &&
+    (definition.allowedTools.length !== expectedNames.length ||
+      definition.allowedTools.some(
+        (name, index) => name !== expectedNames[index],
+      ));
   if (
-    definition.allowedTools.length !== ASSISTANT_TOOL_ALLOWLIST.length ||
-    definition.allowedTools.some(
-      (name, index) => name !== ASSISTANT_TOOL_ALLOWLIST[index],
-    )
+    missingFromAgent.length > 0 ||
+    unexpectedInAgent.length > 0 ||
+    orderMismatch
   ) {
-    throw new AssistantToolBridgeConfigurationError([
-      'agent allowlist does not match the bridge allowlist',
-    ]);
+    const problems: string[] = [];
+    if (missingFromAgent.length > 0) {
+      problems.push(
+        `agent allowlist is missing tools: ${missingFromAgent.join(', ')}`,
+      );
+    }
+    if (unexpectedInAgent.length > 0) {
+      problems.push(
+        `agent allowlist has unexpected tools: ${unexpectedInAgent.join(', ')}`,
+      );
+    }
+    if (orderMismatch) {
+      problems.push(
+        `agent allowlist order does not match the catalog: ${definition.allowedTools.join(', ')}`,
+      );
+    }
+    throw new AssistantToolBridgeConfigurationError(problems);
   }
   if (definition.disabledBuiltInTools['*'] !== false) {
     throw new AssistantToolBridgeConfigurationError([
@@ -371,9 +517,9 @@ function buildLockedAgentConfiguration(): AssistantLockedAgentConfiguration {
 export function createAssistantToolBridge(
   input: AssistantToolBridgeInput,
 ): AssistantToolBridge {
-  const definitions = validateBridgeConfiguration(input);
+  const { definitions, expectedNames } = validateBridgeConfiguration(input);
   const handlers = input.handlers;
-  const agentConfiguration = buildLockedAgentConfiguration();
+  const agentConfiguration = buildLockedAgentConfiguration(expectedNames);
 
   const bindTurn = (
     contextSource: AssistantTurnContextSource,
@@ -422,7 +568,7 @@ export function createAssistantToolBridge(
     };
 
     const tools = Object.freeze(
-      ASSISTANT_TOOL_ALLOWLIST.map((name) => {
+      expectedNames.map((name) => {
         const definition = definitions.get(name)!;
         return Object.freeze({
           name,
@@ -435,14 +581,14 @@ export function createAssistantToolBridge(
 
     return Object.freeze({
       context,
-      toolNames: ASSISTANT_TOOL_ALLOWLIST,
+      toolNames: expectedNames,
       tools,
       callTool,
     });
   };
 
   return Object.freeze({
-    allowedToolNames: ASSISTANT_TOOL_ALLOWLIST,
+    allowedToolNames: expectedNames,
     agentConfiguration,
     createSessionInput(
       input: { readonly title?: string } = {},

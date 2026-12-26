@@ -1,7 +1,7 @@
 import type { DataSource } from 'typeorm';
 import { AssistantConversation } from '../entities/assistant-conversation.entity';
 import { AssistantMessageKind } from '../entities/assistant-message.entity';
-import type { AssistantRebuildSessionInput } from '../opencode/assistant-host.adapter';
+import type { AssistantRebuildSessionInput } from '../groq/assistant-host.adapter';
 import { conversationNotFound } from './assistant-conversations.service';
 import type { AssistantMessageRecord } from './assistant-messages.service';
 import type { AssistantToolBridge } from '../tools/assistant-tool-bridge';
@@ -10,7 +10,7 @@ import type { AssistantToolRole } from '../tools/tool-context';
 /**
  * Session recovery helpers for assistant turns (TDR-029, TDR-032, ARCH-055).
  *
- * Postgres is the source of truth: a conversation keeps one OpenCode session
+ * Postgres is the source of truth: a conversation keeps one opaque session
  * id, and if that session is missing or reported lost the executor rebuilds
  * it from a bounded recent window of the stored transcript instead of keeping
  * unbounded session state or using another user's data.

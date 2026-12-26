@@ -67,7 +67,7 @@ with its reason in the evidence rather than skipping silently.
 
 ## Assistant suites
 
-The AI assistant has two Playwright suites ([TDR-033](../SDD/tdrs/TDR-033-assistant-live-model-testing.md),
+The AI assistant has two Playwright suites ([TDR-043](../SDD/tdrs/TDR-043-assistant-live-model-testing-groq-direct.md),
 [ARCH-062](../SDD/ARCHITECTURE.md#arch-062), [ARCH-064](../SDD/ARCHITECTURE.md#arch-064)):
 
 - `e2e/assistant.spec.ts` — deterministic UI mechanics. It signs in with the
@@ -81,13 +81,12 @@ The AI assistant has two Playwright suites ([TDR-033](../SDD/tdrs/TDR-033-assist
   invalid/foreign `?chat=` and assistant-unavailable states, the 375 px mobile
   list Sheet without horizontal overflow, and axe/keyboard checks.
 - `e2e/assistant-live.spec.ts` — real live-model browser flows against the real
-  frontend, backend, database, and configured free model. It never mocks
-  assistant endpoints (except one dedicated route-intercepted failure case that
-  asserts no fabricated reply). It covers Arabic and English replies, grounded
+  frontend, backend, database, and Groq Cloud model. It never mocks
+  assistant endpoints. It covers Arabic and English replies, grounded
   data answers, write proposals with no change until Confirm, confirmed
   execution with the actual result, Cancel leaving data unchanged, Viewer
   refusal and reads, shared memory remember/recall/dialog/clear keeping chats,
-  reload persistence via `?chat=`, and the unavailable-model failure state.
+  and reload persistence via `?chat=`.
 
 Run the live suite only through its dedicated script and config:
 
@@ -100,11 +99,22 @@ Chromium. The default `playwright.config.ts` excludes `assistant-live.spec.ts`
 from every project (desktop and mobile), so the default e2e run and CI never
 call the live model.
 
+The [live test guide](../backend/test/assistant-live/README.md) covers the dedicated
+database, demo seed, cleanup and both opt-in commands. They are excluded from
+default tests. Run them sequentially and set `ASSISTANT_LIVE_INTERVAL_MS=42000`
+in the test shell to space out turns on a constrained account. Record failures
+without secrets. Missing or blank credentials make the assistant unavailable.
+Groq uses `https://api.groq.com/openai/v1` directly, with no fallback. Old
+OpenCode variables are ignored and no executable or bridge is needed.
+See [TDR-040](../SDD/tdrs/TDR-040-assistant-groq-direct-openai-compatible-runtime.md),
+[TDR-043](../SDD/tdrs/TDR-043-assistant-live-model-testing-groq-direct.md) and
+[ARCH-075](../SDD/ARCHITECTURE.md#arch-075).
+
 Live prerequisites:
 
-- `ASSISTANT_API_KEY` (and optionally `ASSISTANT_MODEL`) configured in
+- `GROQ_API_KEY` (and optionally `ASSISTANT_MODEL`) configured in
   `backend/.env`, with the backend restarted so it uses them.
-- Network access and available free-model quota; no paid models.
+- Network access and available Groq quota for `openai/gpt-oss-120b`. Use a dedicated test database and never put the key in frontend variables.
 - The local stack running (or let the config start it) and the database
   seeded with the demo/system setup, including `E2E_ADMIN_*` credentials.
 - Dedicated non-production data only. The suite creates temporary users and
@@ -113,7 +123,7 @@ Live prerequisites:
   production-like data.
 
 The live suite fails instead of skipping (`test.skip` is not used) when
-`ASSISTANT_API_KEY`/model configuration is missing or when the model is
+`GROQ_API_KEY`/model configuration is missing or when the model is
 unavailable, quota is exhausted, or authentication fails. The failure message
 states the prerequisite or model problem.
 

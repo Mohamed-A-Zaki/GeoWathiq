@@ -1,0 +1,6 @@
+{
+  "testEnvironment": "node",
+  "testMatch": ["<rootDir>/**/*.live-spec.ts"],
+  "testTimeout": 420000,
+  "transform": { "^.+[.]ts$": "ts-jest" }
+}

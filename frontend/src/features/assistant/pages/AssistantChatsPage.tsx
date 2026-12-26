@@ -87,6 +87,7 @@ export function AssistantChatsPage() {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [memoryOpen, setMemoryOpen] = useState(false)
   const [createdChatId, setCreatedChatId] = useState<string | null>(null)
+  const [turnBaselineSeq, setTurnBaselineSeq] = useState(0)
   const sendingRef = useRef(false)
   const resetTokenRef = useRef(0)
   const previousChatIdRef = useRef<string | null>(chatId)
@@ -188,7 +189,7 @@ export function AssistantChatsPage() {
     chatId !== null &&
     (isLoadingThread || isUnavailable || isAssistantDown || isLoadError)
 
-  const messages =
+  const persistedMessages =
     chatId !== null &&
     messagesQuery.isSuccess &&
     !isUnavailable &&
@@ -196,6 +197,9 @@ export function AssistantChatsPage() {
     !isLoadError
       ? (messagesQuery.data ?? [])
       : []
+  const messages = showLiveTurn
+    ? persistedMessages.filter((message) => message.seq <= turnBaselineSeq)
+    : persistedMessages
 
   const activeTitle = chatId
     ? isUnavailable
@@ -216,6 +220,18 @@ export function AssistantChatsPage() {
     sendingRef.current = true
     const token = ++resetTokenRef.current
     const targetConversationId = chatId
+    if (!hasLiveContent) {
+      const loadedMessages =
+        chatId !== null && messagesQuery.isSuccess
+          ? (messagesQuery.data ?? [])
+          : []
+      setTurnBaselineSeq(
+        loadedMessages.reduce(
+          (highest, message) => Math.max(highest, message.seq),
+          0,
+        ),
+      )
+    }
     try {
       const result = await sendMessage({
         conversationId: targetConversationId,

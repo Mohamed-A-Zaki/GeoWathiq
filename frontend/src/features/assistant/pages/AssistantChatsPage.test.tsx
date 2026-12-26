@@ -23,6 +23,7 @@ import {
   fetchMemory,
   renameConversation,
 } from '../api/assistant.api'
+import { assistantKeys } from '../api/assistant.keys'
 import {
   streamAssistantConversation,
   streamAssistantMessage,
@@ -717,6 +718,196 @@ describe('AssistantChatsPage streaming, errors, and pending actions', () => {
     ).toBeInTheDocument()
     expect(fetchConversationMessages).toHaveBeenCalledTimes(2)
     expect(screen.getByLabelText('Message the assistant')).not.toBeDisabled()
+  })
+
+  it('renders a failed first turn once and keeps it visible while its transcript loads', async () => {
+    const user = userEvent.setup()
+    const { router, queryClient } = renderPage('/assistant')
+    const { stream, getOptions } = setupCreateStream()
+    const persisted = deferred<AssistantMessage[]>()
+    const failedMessages = [
+      makeMessage({
+        id: 'failed-u1',
+        seq: 1,
+        kind: 'user_message',
+        content: 'fail once',
+      }),
+      makeMessage({
+        id: 'failed-e1',
+        seq: 2,
+        kind: 'error',
+        content:
+          'Something went wrong while getting a reply. Your message was kept and no action was executed.',
+        metadata: { code: 'ASSISTANT_TURN_FAILED' },
+      }),
+    ]
+    let newChatFetches = 0
+    vi.mocked(fetchConversationMessages).mockImplementation(
+      (conversationId) => {
+        if (conversationId === NEW_CONV.id) {
+          newChatFetches += 1
+          if (newChatFetches === 1) {
+            return persisted.promise
+          }
+        }
+        return Promise.resolve([...(currentMessages[conversationId] ?? [])])
+      },
+    )
+    expect(await screen.findByText('Ask about GeoWathiq')).toBeInTheDocument()
+
+    const composer = screen.getByLabelText('Message the assistant')
+    await user.type(composer, 'fail once')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => {
+      expect(streamAssistantConversation).toHaveBeenCalledTimes(1)
+    })
+
+    const apiError = new ApiError(
+      'ASSISTANT_TURN_FAILED',
+      'Mock turn failure',
+      undefined,
+      500,
+    )
+    await act(async () => {
+      getOptions().onError?.(apiError)
+      getOptions().onDone?.({ conversationId: NEW_CONV.id })
+      stream.reject(apiError)
+    })
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe(`?chat=${NEW_CONV.id}`)
+    })
+    expect(newChatFetches).toBe(1)
+    const log = screen.getByRole('log', { name: 'AI assistant' })
+    const expectSingleFailedTurn = () => {
+      expect(document.querySelector('[data-slot="thread-skeleton"]')).toBeNull()
+      expect(
+        log.querySelectorAll('[data-slot="message-bubble"][data-role="user"]'),
+      ).toHaveLength(1)
+      expect(within(log).getByText('fail once')).toBeInTheDocument()
+      expect(
+        log.querySelectorAll('[data-slot="assistant-error-alert"]'),
+      ).toHaveLength(1)
+      expect(within(log).getByRole('alert')).toHaveTextContent(
+        'Something went wrong while getting a reply. Your message was kept and no action was executed.',
+      )
+      expect(
+        within(log).getAllByRole('button', { name: 'Retry' }),
+      ).toHaveLength(1)
+    }
+    expectSingleFailedTurn()
+
+    currentMessages[NEW_CONV.id] = failedMessages
+    await act(async () => {
+      persisted.resolve(failedMessages)
+      await persisted.promise
+    })
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(assistantKeys.messages(NEW_CONV.id))?.status,
+      ).toBe('success')
+    })
+    expectSingleFailedTurn()
+  })
+
+  it('keeps a successful first turn visible while navigation loads and shows the persisted transcript once after it settles', async () => {
+    const user = userEvent.setup()
+    const { router, queryClient } = renderPage('/assistant')
+    const { stream, getOptions } = setupCreateStream()
+    const persisted = deferred<AssistantMessage[]>()
+    let newChatFetches = 0
+    vi.mocked(fetchConversationMessages).mockImplementation(
+      (conversationId) => {
+        if (conversationId === NEW_CONV.id) {
+          newChatFetches += 1
+          if (newChatFetches === 1) {
+            return persisted.promise
+          }
+        }
+        return Promise.resolve([...(currentMessages[conversationId] ?? [])])
+      },
+    )
+    expect(await screen.findByText('Ask about GeoWathiq')).toBeInTheDocument()
+
+    const composer = screen.getByLabelText('Message the assistant')
+    await user.type(composer, 'Show me assets')
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    await waitFor(() => {
+      expect(streamAssistantConversation).toHaveBeenCalledTimes(1)
+    })
+    await act(async () => {
+      getOptions().onDelta?.({ delta: 'Hello world' })
+    })
+    const log = screen.getByRole('log', { name: 'AI assistant' })
+    expect(within(log).getByText('Hello world')).toBeInTheDocument()
+
+    currentConversations = [NEW_CONV, CONV_A, CONV_B]
+    currentMessages[NEW_CONV.id] = [
+      makeMessage({
+        id: 'new-u1',
+        seq: 1,
+        kind: 'user_message',
+        content: 'Show me assets',
+      }),
+      makeMessage({
+        id: 'new-a1',
+        seq: 2,
+        kind: 'assistant_message',
+        content: 'Persisted final reply',
+      }),
+    ]
+    act(() => {
+      getOptions().onDone?.({ conversationId: NEW_CONV.id })
+    })
+    await waitFor(() => {
+      expect(router.state.location.search).toBe(`?chat=${NEW_CONV.id}`)
+    })
+    expect(newChatFetches).toBe(1)
+    expect(document.querySelector('[data-slot="thread-skeleton"]')).toBeNull()
+    expect(within(log).getByText('Hello world')).toBeInTheDocument()
+    expect(
+      log.querySelectorAll('[data-slot="message-bubble"][data-role="user"]'),
+    ).toHaveLength(1)
+    expect(screen.queryByText('Persisted final reply')).toBeNull()
+
+    await act(async () => {
+      persisted.resolve([...currentMessages[NEW_CONV.id]])
+      await persisted.promise
+    })
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryState(assistantKeys.messages(NEW_CONV.id))?.status,
+      ).toBe('success')
+    })
+    expect(document.querySelector('[data-slot="thread-skeleton"]')).toBeNull()
+    expect(within(log).getByText('Hello world')).toBeInTheDocument()
+    expect(
+      log.querySelectorAll('[data-slot="message-bubble"][data-role="user"]'),
+    ).toHaveLength(1)
+    expect(
+      log.querySelectorAll(
+        '[data-slot="message-bubble"][data-role="assistant"]',
+      ),
+    ).toHaveLength(1)
+    expect(screen.queryByText('Persisted final reply')).toBeNull()
+
+    await act(async () => {
+      stream.resolve({ conversationId: NEW_CONV.id })
+    })
+    await waitFor(() => {
+      expect(within(log).getByText('Persisted final reply')).toBeInTheDocument()
+    })
+    expect(document.querySelector('[data-slot="thread-skeleton"]')).toBeNull()
+    expect(within(log).queryByText('Hello world')).toBeNull()
+    expect(
+      log.querySelectorAll('[data-slot="message-bubble"][data-role="user"]'),
+    ).toHaveLength(1)
+    expect(within(log).getByText('Show me assets')).toBeInTheDocument()
+    expect(
+      log.querySelectorAll(
+        '[data-slot="message-bubble"][data-role="assistant"]',
+      ),
+    ).toHaveLength(1)
   })
 
   it('keeps a failed turn inline with manual Retry and never retries automatically', async () => {

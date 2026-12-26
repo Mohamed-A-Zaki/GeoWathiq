@@ -3,7 +3,7 @@ import type { AssistantReadToolName } from '../agent/assistant-agent.allowlist';
 import type {
   AssistantToolContext,
   AssistantToolDefinition,
-} from '../opencode/assistant-host.adapter';
+} from '../groq/assistant-host.adapter';
 import type { AssetsSearchService } from '../../assets/assets-search.service';
 import type { AssetsService } from '../../assets/assets.service';
 import type { CategoriesService } from '../../categories/categories.service';

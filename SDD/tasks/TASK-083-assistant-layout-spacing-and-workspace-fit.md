@@ -9,6 +9,7 @@
 - **Sources:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [PRD-053](../prds/PRD-053-ai-assistant-per-user-chats-page.md), [PRD-054](../prds/PRD-054-ai-assistant-shared-memory.md), [TDR-003](../tdrs/TDR-003-tailwind-v4.md), [TDR-004](../tdrs/TDR-004-shadcn-ui.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [DS-025](../design-system/README.md#ds-025), [DS-030](../design-system/README.md#ds-030), [DS-040](../design-system/README.md#ds-040), [DS-047](../design-system/README.md#ds-047), [DS-055](../design-system/README.md#ds-055), [tokens.md](../design-system/tokens.md), [components.md](../design-system/components.md), [spacing-and-layout.md](../design-system/spacing-and-layout.md), [framework-mapping.md](../design-system/framework-mapping.md), [answer](../open-questions/ANSWERS-2026-12-25-assistant-layout.md)
 - **Touches:** frontend/src/shared/components/page-header.tsx, frontend/src/shared/components/page-header.test.tsx, frontend/src/features/assistant/pages/AssistantChatsPage.tsx, frontend/src/features/assistant/pages/AssistantChatsPage.test.tsx, frontend/src/app/layouts/AppShell.tsx, frontend/src/app/layouts/AppShell.test.tsx, frontend/src/styles/theme.css, frontend/src/styles/theme.test.ts
 - **Thread:** None
+- **Issue:** [#191](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/191)
 
 ## What
 

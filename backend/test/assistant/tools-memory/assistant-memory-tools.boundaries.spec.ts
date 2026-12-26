@@ -25,7 +25,7 @@ describe('assistant memory tools boundaries', () => {
       [
         '../../../common/validation/rules',
         '../agent/assistant-agent.allowlist',
-        '../opencode/assistant-host.adapter',
+        '../groq/assistant-host.adapter',
         '../services/assistant-memory.service',
       ].sort(),
     );
