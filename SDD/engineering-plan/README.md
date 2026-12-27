@@ -80,3 +80,8 @@ Task-level planning: the 27 original tasks' Q1 execution decisions were answered
 ## [FEAT-006](../features/FEAT-006-account-category-search.md) addition
 
 [Technical proposal, impact, tests, delivery and estimates](TECH-SPEC-FEAT-006.md) approved on 2026-12-27 ([owner approval](../open-questions/ANSWERS-2026-12-27-account-category-search.md#design-and-engineering-approval)).
+
+
+## 2026-12-27 - UI/UX planning
+
+[EPIC-002 engineering review](EPIC-002.md) is a separate pending package. The earlier approval above remains scoped to v2.

@@ -1,0 +1,17 @@
+# EPIC-002 engineering TDR decisions
+
+- Answered by: technical owner (delivered by the project owner in the OpenCode session) in the project chat question panel on 2026-12-27.
+- Written answers: the exact option labels selected in the question panel, recorded below.
+- Scope: the five technical decisions TQ-021 to TQ-025 for [FEAT-007](../features/FEAT-007-app-shell-and-account-menu.md) to [FEAT-010](../features/FEAT-010-assistant-workspace-and-structured-replies.md) and [PRD-062](../prds/PRD-062-collapsible-sidebar-and-compact-drawer.md) to [PRD-071](../prds/PRD-071-first-release-scope-after-ui-ux-enhancement.md). These decisions approve the individual TDRs [TDR-046](../tdrs/TDR-046-reuse-existing-list-query-contracts-for-compact-filter-panels.md) to [TDR-050](../tdrs/TDR-050-render-assistant-replies-with-react-markdown.md); they do not approve the Engineering Planning & Technical Specifications stage as a whole, any task, or any implementation.
+
+| Question | Written answer (as selected) | English translation | Status |
+| --- | --- | --- | --- |
+| TQ-021 ([TDR-046](../tdrs/TDR-046-reuse-existing-list-query-contracts-for-compact-filter-panels.md)): How should the list API contracts and filters for assets, accounts, and categories work after adding the compact toolbar? | "إعادة استخدام الـ endpoints الحالية (موصى به)" | Reuse the existing endpoints (recommended) | Answered |
+| TQ-022 ([TDR-047](../tdrs/TDR-047-render-dashboard-charts-with-existing-recharts.md)): How should the dashboard status donut and category bars be drawn? | "Recharts الموجود بالفعل (موصى به)" | The Recharts dependency already present (recommended) | Answered |
+| TQ-023 ([TDR-048](../tdrs/TDR-048-extend-dashboard-summary-for-filters.md)): How should dashboard aggregation work after adding category, status, and registration-date filters? | "توسيع /dashboard/summary الحالي (موصى به)" | Extend the existing `/dashboard/summary` (recommended) | Answered |
+| TQ-024 ([TDR-049](../tdrs/TDR-049-store-collapse-preferences-in-browser-localstorage.md)): Where should the desktop sidebar and assistant conversation-list collapse preferences be stored? | "localStorage بمفاتيح namespaced (موصى به)" | localStorage with namespaced keys (recommended) | Answered |
+| TQ-025 ([TDR-050](../tdrs/TDR-050-render-assistant-replies-with-react-markdown.md)): How should assistant replies render as safe Markdown without executing HTML or scripts? | "react-markdown + remark-gfm بدون HTML خام (موصى به)" | react-markdown + remark-gfm without raw HTML (recommended) | Answered |
+
+All five questions were answered with option A, the recommended option. No `Not decided yet` option was selected. The options offered, recommendation marks, and chosen options are recorded in each TDR file. The technical owner also confirmed the summary of assumed defaults before the files were written: dashboard URL parameters use `categoryId`, `status`, `from`, and `to`; `theme.css` remains the single runtime token file for [DS-056](../design-system/README.md#ds-056) to [DS-067](../design-system/README.md#ds-067); the read-only My account page reuses `GET /api/v1/auth/me`; map and panel interactions reuse Leaflet and Radix/shadcn primitives; Copy copies the stored reply text; streaming uses the same safe renderer; and no automated tests are created under [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md).
+
+The earlier business-owner answers for the same epic are separate and remain recorded in [ANSWERS-2026-12-27-ui-ux-enhancement.md](ANSWERS-2026-12-27-ui-ux-enhancement.md).

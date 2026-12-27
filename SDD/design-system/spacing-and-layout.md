@@ -1,6 +1,6 @@
 # Spacing and Layout
 
-Values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement decisions [DS-056](README.md#ds-056) to [DS-067](README.md#ds-067) (drafted 2026-12-27, `Not approved` pending the Product Design visual review in [EPIC-002-visual-review.md](../product-design/EPIC-002-visual-review.md)) revise the shell, list toolbar, map page, dashboard order, and assistant workspace as described in [EPIC-002 spacing and layout](#epic-002-spacing-and-layout-ds-056-to-ds-067-pending-approval) below; the existing scale, padding, and breakpoint tokens are reused.
+Values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement decisions [DS-056](README.md#ds-056) to [DS-067](README.md#ds-067) (approved in writing by the business owner during the Product Design visual review on 2026-12-27 in [APPROVALS-2026-12-27-ui-ux-enhancement.md](../open-questions/APPROVALS-2026-12-27-ui-ux-enhancement.md) and [EPIC-002-visual-review.md](../product-design/EPIC-002-visual-review.md)) revise the shell, list toolbar, map page, dashboard order, and assistant workspace as described in [EPIC-002 spacing and layout](#epic-002-spacing-and-layout-ds-056-to-ds-067-approved) below; the existing scale, padding, and breakpoint tokens are reused.
 
 ## Spacing scale ([DS-012](README.md#ds-012))
 
@@ -45,7 +45,7 @@ The app root (`.app`) is a 100%-height flex column with `overflow: hidden`; the 
 - **Sign-in page:** `.login-wrap` two equal columns `1fr 1fr` on `color.surface.subtle`; brand panel hidden at ≤980px; form panel centered, `.login-card` max-width 400px, padding 28px, radius 8px, border 1px, `shadow.md`. Language switch available before sign-in (`.topline` above the card heading).
 - **Not-authorized view:** centered in a min-height 420px area with 32px padding; code `403`, title, explanation, and a back-to-dashboard button.
 
-## EPIC-002 spacing and layout (DS-056 to DS-067, pending approval)
+## EPIC-002 spacing and layout (DS-056 to DS-067, approved)
 
 - **Shell ([DS-056](README.md#ds-056), [DS-057](README.md#ds-057)):** sidebar 228px ↔ 64px on desktop >980px with a 30px toggle in its header; topbar height 56px unchanged; compact/mobile ≤980px shows a 34px topbar menu button and a temporary 280px (max `min(280px, 84vw)`) nav drawer with backdrop; one 34px topbar user trigger (avatar + chevron at ≤640px) opens a 260px dropdown aligned to the inline-end; main padding unchanged except the map route.
 - **List toolbar and panel ([DS-058](README.md#ds-058), [DS-059](README.md#ds-059)):** toolbar padding 10px 14px, gap 8px; search flex 1 1 220px (min-width 200px, full row at ≤640px); Filters button 36px high with 20px count pill; chips row padding 8px 14px, gap 6px; panel width 360px on desktop >640px (max-height `min(70vh, 560px)`), full-width bottom sheet at ≤640px (max-height 85vh); header 12px 14px, body 12px 14px with 12px field gap, footer 10px 14px.

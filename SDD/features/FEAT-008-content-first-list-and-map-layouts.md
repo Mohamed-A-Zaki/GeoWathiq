@@ -1,6 +1,6 @@
 # FEAT-008: Content-first list and map layouts
 
-- **Status:** Designing
+- **Status:** Planning
 - **Date:** 2026-12-27
 - **Epic:** [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md), [FEAT-003](FEAT-003-geo-map.md), [FEAT-006](FEAT-006-account-category-search.md)

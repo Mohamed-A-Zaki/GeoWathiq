@@ -1,6 +1,6 @@
 # FEAT-007: Application shell and account menu
 
-- **Status:** Designing
+- **Status:** Planning
 - **Date:** 2026-12-27
 - **Epic:** [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)

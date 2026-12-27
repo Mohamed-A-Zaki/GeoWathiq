@@ -1,6 +1,6 @@
 # FEAT-009: Dashboard charts and filters
 
-- **Status:** Designing
+- **Status:** Planning
 - **Date:** 2026-12-27
 - **Epic:** [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md)
 - **Depends on:** [FEAT-002](FEAT-002-asset-registry.md), [FEAT-004](FEAT-004-dashboard.md)

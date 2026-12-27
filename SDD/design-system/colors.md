@@ -1,6 +1,6 @@
 # Colors
 
-All values are defined in [tokens.md](tokens.md); this file explains roles and usage. Reference colors by **semantic** token (`color.text.muted`), never by a primitive. Palette values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement ([DS-056](README.md#ds-056) to [DS-067](README.md#ds-067), pending visual review) introduces **no new palette values or semantic color tokens**: every new surface, chart, chip, overlay, drawer, sheet, Markdown block, and feedback state reuses the roles and tokens below.
+All values are defined in [tokens.md](tokens.md); this file explains roles and usage. Reference colors by **semantic** token (`color.text.muted`), never by a primitive. Palette values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement ([DS-056](README.md#ds-056) to [DS-067](README.md#ds-067), approved in writing by the business owner on 2026-12-27) introduces **no new palette values or semantic color tokens**: every new surface, chart, chip, overlay, drawer, sheet, Markdown block, and feedback state reuses the roles and tokens below.
 
 ## Palette roles
 
@@ -34,7 +34,7 @@ Role badges use `color.secondary.50` background, `color.secondary.700` foregroun
 
 **Never rely on color alone.** Badges include the status text; map markers include a white glyph and the map legend labels all three. Dashboard status rows include the colored dot/glyph plus the localized status label and exact count; donut arcs are paired with the always-visible exact table.
 
-## Chart color roles ([DS-063](README.md#ds-063), pending visual review)
+## Chart color roles ([DS-063](README.md#ds-063), approved 2026-12-27)
 
 The existing chart tokens in [tokens.md](tokens.md#charts) are assigned as follows; no new chart color is added and no status is introduced:
 

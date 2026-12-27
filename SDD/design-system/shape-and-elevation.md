@@ -1,6 +1,6 @@
 # Shape and Elevation
 
-Values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement ([DS-056](README.md#ds-056) to [DS-067](README.md#ds-067), drafted 2026-12-27, pending visual review) adds no new radius, border, shadow, or z-index values; it applies the existing `radius.lg`, `shadow.lg`, `color.surface.overlay`, and new z-index token names to the shell, list, map, dashboard, and assistant surfaces described below.
+Values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement ([DS-056](README.md#ds-056) to [DS-067](README.md#ds-067), approved in writing by the business owner on 2026-12-27) adds no new radius, border, shadow, or z-index values; it applies the existing `radius.lg`, `shadow.lg`, `color.surface.overlay`, and new z-index token names to the shell, list, map, dashboard, and assistant surfaces described below.
 
 ## Radius scale ([DS-009](README.md#ds-009))
 

@@ -1,6 +1,6 @@
 # FEAT-010: AI assistant workspace and structured replies
 
-- **Status:** Designing
+- **Status:** Planning
 - **Date:** 2026-12-27
 - **Epic:** [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-005](FEAT-005-ai-assistant.md)
