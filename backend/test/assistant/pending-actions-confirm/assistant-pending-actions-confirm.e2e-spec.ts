@@ -90,6 +90,21 @@ interface LogEntry {
   [key: string]: unknown;
 }
 
+type Settled<T> =
+  { status: 'fulfilled'; value: T } | { status: 'rejected'; reason: unknown };
+
+function describeFailure(reason: unknown): string {
+  if (reason instanceof Error) {
+    const driverError = (
+      reason as { driverError?: { code?: unknown; message?: unknown } }
+    ).driverError;
+    const code =
+      typeof driverError?.code === 'string' ? ` (${driverError.code})` : '';
+    return `${reason.name}: ${reason.message}${code}`;
+  }
+  return String(reason);
+}
+
 function stubHostAdapter(): AssistantHostAdapter {
   return {
     isConfigured: () => false,
@@ -355,6 +370,94 @@ describe('Assistant pending-action confirm/cancel (real PostgreSQL + HTTP)', () 
     }
     expect(caught).toBeDefined();
     return caught;
+  }
+
+  const MESSAGE_INSERT_WAIT = '%INSERT INTO "assistant_messages"%';
+  const ASSET_UPDATE_WAIT = '%UPDATE "assets"%';
+  const PROPOSAL_LOCK_WAITS = [
+    '%"assistant_conversations"%',
+    '%"assistant_pending_actions"%',
+  ];
+
+  function settle<T>(promise: Promise<T>): Promise<Settled<T>> {
+    return promise.then(
+      (value) => ({ status: 'fulfilled', value }),
+      (reason: unknown) => ({ status: 'rejected', reason }),
+    );
+  }
+
+  async function waitForLockWait(
+    patterns: string[],
+    timeoutMs = 10000,
+  ): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const rows = await dataSource.query<Array<{ count: number }>>(
+        `SELECT count(*)::int AS count
+         FROM pg_stat_activity
+         WHERE datname = current_database()
+           AND pid <> pg_backend_pid()
+           AND state = 'active'
+           AND wait_event_type = 'Lock'
+           AND (${patterns.map((_, index) => `query ILIKE $${index + 1}`).join(' OR ')})`,
+        patterns,
+      );
+      if ((rows[0]?.count ?? 0) > 0) {
+        return;
+      }
+      if (Date.now() >= deadline) {
+        throw new Error(
+          `Timed out waiting for lock wait matching ${patterns.join(' or ')}`,
+        );
+      }
+      await new Promise<void>((resolve) => setTimeout(resolve, 25));
+    }
+  }
+
+  async function holdTableLock(
+    tableName: 'assistant_messages' | 'assets',
+  ): Promise<{
+    release: () => Promise<void>;
+    abort: () => Promise<void>;
+  }> {
+    const runner = dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+    try {
+      await runner.query(`LOCK TABLE "${tableName}" IN SHARE MODE`);
+    } catch (error) {
+      await runner.rollbackTransaction();
+      await runner.release();
+      throw error;
+    }
+    let finished = false;
+    const finish = async (commit: boolean): Promise<void> => {
+      if (finished) {
+        return;
+      }
+      finished = true;
+      if (runner.isTransactionActive) {
+        if (commit) {
+          await runner.commitTransaction();
+        } else {
+          await runner.rollbackTransaction();
+        }
+      }
+      await runner.release();
+    };
+    return {
+      release: () => finish(true),
+      abort: () => finish(false),
+    };
+  }
+
+  function assertFulfilled<T>(
+    label: string,
+    settled: Settled<T>,
+  ): asserts settled is { status: 'fulfilled'; value: T } {
+    if (settled.status === 'rejected') {
+      throw new Error(`${label} rejected: ${describeFailure(settled.reason)}`);
+    }
   }
 
   function expectExecutedLog(
@@ -728,6 +831,300 @@ describe('Assistant pending-action confirm/cancel (real PostgreSQL + HTTP)', () 
       )[0]?.count,
     ).toBe(1);
     expect(actionLogEntries(concurrentProposal.id)).toHaveLength(1);
+  });
+
+  it('serializes cancellation against a replacement proposal without deadlock', async () => {
+    const beforeBusiness = await businessSnapshot();
+    const original = await service.createProposal(
+      proposal({
+        payload: { name: 'Cancelled during replacement' },
+        summary: 'Update asset before cancellation race',
+      }),
+    );
+    const blocker = await holdTableLock('assistant_messages');
+    let released = false;
+    try {
+      const cancel = settle(
+        service.cancel({
+          userId: ADMIN_ID,
+          conversationId: CONV_A_ID,
+          pendingActionId: original.id,
+        }),
+      );
+      await waitForLockWait([MESSAGE_INSERT_WAIT]);
+      const replacement = settle(
+        service.createProposal(
+          proposal({
+            payload: { name: 'Replacement after cancellation' },
+            summary: 'Replacement proposal after cancellation',
+          }),
+        ),
+      );
+      await waitForLockWait(PROPOSAL_LOCK_WAITS);
+      await blocker.release();
+      released = true;
+      const [cancelResult, replacementResult] = await Promise.all([
+        cancel,
+        replacement,
+      ]);
+      assertFulfilled('Cancellation', cancelResult);
+      assertFulfilled('Replacement proposal', replacementResult);
+      expect(cancelResult.value.status).toBe(
+        AssistantPendingActionStatus.Cancelled,
+      );
+      expect(replacementResult.value.status).toBe(
+        AssistantPendingActionStatus.Pending,
+      );
+      expect(replacementResult.value.id).not.toBe(original.id);
+      expect(await businessSnapshot()).toEqual(beforeBusiness);
+      expect((await findPendingRow(original.id))?.status).toBe(
+        AssistantPendingActionStatus.Cancelled,
+      );
+      expect(
+        (await messagesForPending(original.id)).map((message) => message.kind),
+      ).toEqual([AssistantMessageKind.Cancellation]);
+      const statuses = await dataSource.query<
+        Array<{ id: string; status: AssistantPendingActionStatus }>
+      >(
+        `SELECT id, status::text AS status
+         FROM assistant_pending_actions
+         WHERE conversation_id = $1
+         ORDER BY created_at ASC, id ASC`,
+        [CONV_A_ID],
+      );
+      expect(
+        statuses
+          .filter((row) => row.status === AssistantPendingActionStatus.Pending)
+          .map((row) => row.id),
+      ).toEqual([replacementResult.value.id]);
+      expect(statuses.find((row) => row.id === original.id)?.status).toBe(
+        AssistantPendingActionStatus.Cancelled,
+      );
+      expect(actionLogEntries(original.id)).toHaveLength(0);
+    } finally {
+      if (!released) {
+        await blocker.abort();
+      }
+    }
+  });
+
+  it('serializes confirmation against a replacement proposal without deadlock', async () => {
+    const original = await service.createProposal(
+      proposal({
+        payload: { name: 'Confirmed during replacement' },
+        summary: 'Update asset before confirmation race',
+      }),
+    );
+    const blocker = await holdTableLock('assets');
+    let released = false;
+    try {
+      const confirm = settle(
+        service.confirm({
+          userId: ADMIN_ID,
+          conversationId: CONV_A_ID,
+          pendingActionId: original.id,
+        }),
+      );
+      await waitForLockWait([ASSET_UPDATE_WAIT]);
+      const replacement = settle(
+        service.createProposal(
+          proposal({
+            payload: { name: 'Replacement after confirmation' },
+            summary: 'Replacement proposal after confirmation',
+          }),
+        ),
+      );
+      await waitForLockWait(PROPOSAL_LOCK_WAITS);
+      await blocker.release();
+      released = true;
+      const [confirmResult, replacementResult] = await Promise.all([
+        confirm,
+        replacement,
+      ]);
+      assertFulfilled('Confirmation', confirmResult);
+      assertFulfilled('Replacement proposal', replacementResult);
+      expect(confirmResult.value.status).toBe(
+        AssistantPendingActionStatus.Executed,
+      );
+      expect(confirmResult.value.result).toMatchObject({
+        entityType: 'asset',
+        entityId: ASSET_ID,
+        outcome: 'updated',
+        name: 'Confirmed during replacement',
+      });
+      expect(replacementResult.value.status).toBe(
+        AssistantPendingActionStatus.Pending,
+      );
+      expect(replacementResult.value.id).not.toBe(original.id);
+      expect(
+        (
+          await dataSource.query<Array<{ name: string }>>(
+            `SELECT name FROM assets WHERE id = $1`,
+            [ASSET_ID],
+          )
+        )[0]?.name,
+      ).toBe('Confirmed during replacement');
+      expect(
+        (await messagesForPending(original.id)).map((message) => message.kind),
+      ).toEqual([
+        AssistantMessageKind.Confirmation,
+        AssistantMessageKind.Result,
+      ]);
+      expect(await messagesForPending(replacementResult.value.id)).toEqual([]);
+      expect(actionLogEntries(original.id)).toHaveLength(1);
+      expect(actionLogEntries(replacementResult.value.id)).toHaveLength(0);
+    } finally {
+      if (!released) {
+        await blocker.abort();
+      }
+    }
+  });
+
+  it('serializes failure recording against a replacement proposal without deadlock', async () => {
+    const beforeBusiness = await businessSnapshot();
+    const failing = await service.createProposal(
+      proposal({
+        operation: AssistantActionType.CategoryDelete,
+        targetId: CATEGORY_ID,
+        payload: {},
+        summary: 'Delete lighting category',
+      }),
+    );
+    const blocker = await holdTableLock('assistant_messages');
+    let released = false;
+    try {
+      const confirm = settle(
+        service.confirm({
+          userId: ADMIN_ID,
+          conversationId: CONV_A_ID,
+          pendingActionId: failing.id,
+        }),
+      );
+      await waitForLockWait([MESSAGE_INSERT_WAIT]);
+      const replacement = settle(
+        service.createProposal(
+          proposal({
+            payload: { name: 'Replacement after failed confirm' },
+            summary: 'Replacement proposal after failed confirm',
+          }),
+        ),
+      );
+      await waitForLockWait(PROPOSAL_LOCK_WAITS);
+      await blocker.release();
+      released = true;
+      const [confirmResult, replacementResult] = await Promise.all([
+        confirm,
+        replacement,
+      ]);
+      assertFulfilled('Failed confirmation', confirmResult);
+      assertFulfilled('Replacement proposal', replacementResult);
+      expect(confirmResult.value.status).toBe(
+        AssistantPendingActionStatus.Failed,
+      );
+      expect(confirmResult.value.failureReason).toContain('in use');
+      expect(replacementResult.value.status).toBe(
+        AssistantPendingActionStatus.Pending,
+      );
+      expect(replacementResult.value.id).not.toBe(failing.id);
+      expect(await businessSnapshot()).toEqual(beforeBusiness);
+      expect((await findPendingRow(failing.id))?.status).toBe(
+        AssistantPendingActionStatus.Failed,
+      );
+      expect((await findPendingRow(replacementResult.value.id))?.status).toBe(
+        AssistantPendingActionStatus.Pending,
+      );
+      expect(
+        (await messagesForPending(failing.id)).map((message) => message.kind),
+      ).toEqual([AssistantMessageKind.Result]);
+      expect(await messagesForPending(replacementResult.value.id)).toEqual([]);
+      const entries = actionLogEntries(failing.id);
+      expect(entries).toHaveLength(1);
+      expect(entries[0]?.outcome).toBe('failed');
+      expect(actionLogEntries(replacementResult.value.id)).toHaveLength(0);
+    } finally {
+      if (!released) {
+        await blocker.abort();
+      }
+    }
+  });
+
+  it('rejects superseded actions after a real replacement and keeps missing conversation errors', async () => {
+    const beforeBusiness = await businessSnapshot();
+    const superseded = await service.createProposal(
+      proposal({
+        payload: { name: 'Superseded proposal name' },
+        summary: 'First proposal',
+      }),
+    );
+    const replacement = await service.createProposal(
+      proposal({
+        payload: { name: 'Active replacement name' },
+        summary: 'Replacement proposal',
+      }),
+    );
+    expect(replacement.status).toBe(AssistantPendingActionStatus.Pending);
+    const supersededRow = await findPendingRow(superseded.id);
+    expect(supersededRow?.status).toBe(AssistantPendingActionStatus.Superseded);
+    expect(supersededRow?.resolved_at).not.toBeNull();
+
+    const confirmSuperseded = await expectRejection(() =>
+      service.confirm({
+        userId: ADMIN_ID,
+        conversationId: CONV_A_ID,
+        pendingActionId: superseded.id,
+      }),
+    );
+    expect(confirmSuperseded).toBeInstanceOf(ConflictException);
+    expect((confirmSuperseded as ConflictException).getResponse()).toEqual({
+      code: 'PENDING_ACTION_NOT_PENDING',
+      message: 'Pending action is no longer pending',
+    });
+    const cancelSuperseded = await expectRejection(() =>
+      service.cancel({
+        userId: ADMIN_ID,
+        conversationId: CONV_A_ID,
+        pendingActionId: superseded.id,
+      }),
+    );
+    expect(cancelSuperseded).toBeInstanceOf(ConflictException);
+    expect((cancelSuperseded as ConflictException).getResponse()).toEqual({
+      code: 'PENDING_ACTION_NOT_PENDING',
+      message: 'Pending action is no longer pending',
+    });
+    expect(await findPendingRow(superseded.id)).toEqual(supersededRow);
+    expect(await businessSnapshot()).toEqual(beforeBusiness);
+    expect(await messagesForPending(superseded.id)).toHaveLength(0);
+    expect(actionLogEntries(superseded.id)).toHaveLength(0);
+
+    const missingConversationId = '0192f0c4-0000-7000-8000-000000000aff';
+    const missingConfirm = await expectRejection(() =>
+      service.confirm({
+        userId: ADMIN_ID,
+        conversationId: missingConversationId,
+        pendingActionId: replacement.id,
+      }),
+    );
+    expect(missingConfirm).toBeInstanceOf(NotFoundException);
+    expect((missingConfirm as NotFoundException).getResponse()).toEqual({
+      code: 'CONVERSATION_NOT_FOUND',
+      message: 'Conversation not found',
+    });
+    const missingCancel = await expectRejection(() =>
+      service.cancel({
+        userId: ADMIN_ID,
+        conversationId: missingConversationId,
+        pendingActionId: replacement.id,
+      }),
+    );
+    expect(missingCancel).toBeInstanceOf(NotFoundException);
+    expect((missingCancel as NotFoundException).getResponse()).toEqual({
+      code: 'CONVERSATION_NOT_FOUND',
+      message: 'Conversation not found',
+    });
+    expect((await findPendingRow(replacement.id))?.status).toBe(
+      AssistantPendingActionStatus.Pending,
+    );
+    expect(await businessSnapshot()).toEqual(beforeBusiness);
   });
 
   it('rejects confirm for cancelled, superseded, expired, failed, and executed actions without changing data', async () => {

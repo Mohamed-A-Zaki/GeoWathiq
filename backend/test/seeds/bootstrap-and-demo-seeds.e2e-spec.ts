@@ -22,6 +22,11 @@ import {
 } from '../database/helpers/test-database';
 import { prepareFreshMigratedDatabase } from './helpers/seed-test-database';
 
+// The shared E2E runner also executes the real seed CLI and demo import.
+jest.setTimeout(
+  jest.requireActual<{ testTimeout: number }>('./jest-e2e.json').testTimeout,
+);
+
 const backendRoot = resolve(__dirname, '../..');
 const seedUploadsRoot = path.join(
   tmpdir(),
@@ -259,7 +264,10 @@ function extractSummary<T>(output: string, prefix: string): T {
 }
 
 async function resetDatabase(): Promise<void> {
-  await dataSource.query(`TRUNCATE TABLE assets, asset_categories, users`);
+  await dataSource.query(
+    `TRUNCATE TABLE assistant_messages, assistant_pending_actions,
+       assistant_memories, assistant_conversations, assets, asset_categories, users`,
+  );
   await dataSource.query(`ALTER SEQUENCE asset_number_seq RESTART WITH 1`);
   await rm(uploadsDir, { recursive: true, force: true });
 }

@@ -7,6 +7,7 @@ import {
 } from '../../../src/modules/assistant/agent/assistant-agent.allowlist';
 import type { AssistantToolContext } from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import {
+  AssistantMemoryReadError,
   AssistantMemoryService,
   ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH,
 } from '../../../src/modules/assistant/services/assistant-memory.service';
@@ -83,14 +84,28 @@ class InMemoryAssistantMemoryStore {
     },
   );
 
+  readonly lock = jest.fn((): Promise<unknown[]> => Promise.resolve([]));
+
   createService(): AssistantMemoryService {
     const repository = {
       findOne: this.findOne,
       delete: this.delete,
       query: this.query,
     };
+    const manager = {
+      query: (sql: string, params: unknown[]): Promise<unknown[]> => {
+        if (sql.includes('pg_advisory_xact_lock')) {
+          return this.lock();
+        }
+        return this.query(sql, params as [string, string]);
+      },
+      getRepository: () => repository,
+    };
     const dataSource = {
       getRepository: () => repository,
+      transaction: <T>(
+        work: (entityManager: typeof manager) => Promise<T>,
+      ): Promise<T> => work(manager),
     } as unknown as DataSource;
     return new AssistantMemoryService(dataSource);
   }
@@ -369,6 +384,7 @@ describe('assistant memory tools', () => {
     expect(store.findOne).not.toHaveBeenCalled();
     expect(store.query).not.toHaveBeenCalled();
     expect(store.delete).not.toHaveBeenCalled();
+    expect(store.lock).not.toHaveBeenCalled();
     expect(store.rows.size).toBe(0);
   });
 
@@ -386,13 +402,13 @@ describe('assistant memory tools', () => {
     expect(store.query.mock.calls.length).toBe(queriesBefore);
     expect(store.rows.get(USER_A)?.summary).toBe(initialSummary);
 
-    const failingRead: AssistantMemoryToolService = {
-      getSummary: jest
+    const failingRead = {
+      mutateSummary: jest
         .fn()
-        .mockRejectedValue(new Error('secret-connection-string')),
-      setSummary: jest.fn(),
-      clear: jest.fn(),
-    };
+        .mockRejectedValue(
+          new AssistantMemoryReadError('secret-connection-string'),
+        ),
+    } as unknown as AssistantMemoryToolService;
     const readFailure = await createAssistantMemoryToolHandlers(
       failingRead,
     ).remember({ fact: 'Likes maps' }, CONTEXT_A);
@@ -408,13 +424,11 @@ describe('assistant memory tools', () => {
       'secret-connection-string',
     );
 
-    const failingWrite: AssistantMemoryToolService = {
-      getSummary: jest.fn().mockResolvedValue(''),
-      setSummary: jest
+    const failingWrite = {
+      mutateSummary: jest
         .fn()
         .mockRejectedValue(new Error('secret-connection-string')),
-      clear: jest.fn().mockRejectedValue(new Error('secret-connection-string')),
-    };
+    } as unknown as AssistantMemoryToolService;
     const writeFailure = await createAssistantMemoryToolHandlers(
       failingWrite,
     ).remember({ fact: 'Likes maps' }, CONTEXT_A);
@@ -431,13 +445,11 @@ describe('assistant memory tools', () => {
       'secret-connection-string',
     );
 
-    const failingForgetWrite: AssistantMemoryToolService = {
-      getSummary: jest.fn().mockResolvedValue('Likes maps'),
-      setSummary: jest
+    const failingForgetWrite = {
+      mutateSummary: jest
         .fn()
         .mockRejectedValue(new Error('secret-connection-string')),
-      clear: jest.fn().mockRejectedValue(new Error('secret-connection-string')),
-    };
+    } as unknown as AssistantMemoryToolService;
     const forgetFailure = await createAssistantMemoryToolHandlers(
       failingForgetWrite,
     ).forget({ item: 'Likes maps' }, CONTEXT_A);

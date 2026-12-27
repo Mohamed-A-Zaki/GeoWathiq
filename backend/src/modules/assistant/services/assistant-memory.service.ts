@@ -1,10 +1,24 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { DataSource, type Repository } from 'typeorm';
+import { DataSource, type EntityManager, type Repository } from 'typeorm';
 import { countCodePoints } from '../../../common/validation/rules';
 import { AssistantMemory } from '../entities/assistant-memory.entity';
 
 /** Maximum size of the compact per-user memory summary in Unicode code points. */
 export const ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH = 2_000;
+
+/** Raised when the locked memory read fails, before any update runs. */
+export class AssistantMemoryReadError extends Error {
+  constructor(cause?: unknown) {
+    super('Assistant memory could not be read.', { cause });
+    this.name = 'AssistantMemoryReadError';
+  }
+}
+
+/** Result of one pure memory transformation inside the per-user lock. */
+export interface AssistantMemoryMutation<T> {
+  readonly nextSummary: string | null;
+  readonly value: T;
+}
 
 const REDACTED = '[REDACTED]';
 const JWT_PATTERN = /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
@@ -200,6 +214,19 @@ export class AssistantMemoryService {
     return this.dataSource.getRepository(AssistantMemory);
   }
 
+  private async withUserMemoryLock<T>(
+    userId: string,
+    operation: (manager: EntityManager) => Promise<T>,
+  ): Promise<T> {
+    return this.dataSource.transaction(async (manager) => {
+      await manager.query(
+        `SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`,
+        [userId],
+      );
+      return operation(manager);
+    });
+  }
+
   /** Reads the sanitized summary for a user; a missing row means `''`. */
   async getSummary(userId: string): Promise<string> {
     const row = await this.repository().findOne({ where: { userId } });
@@ -227,20 +254,65 @@ export class AssistantMemoryService {
     summary: string,
   ): Promise<AssistantMemoryState> {
     const sanitized = validateAndSanitizeSummary(summary);
-    const rows = await this.repository().query<AssistantMemoryRow[]>(
-      `INSERT INTO "assistant_memories" ("user_id", "summary", "created_at", "updated_at")
-       VALUES ($1, $2, now(), now())
-       ON CONFLICT ("user_id") DO UPDATE
-       SET "summary" = EXCLUDED."summary", "updated_at" = now()
-       RETURNING "summary", "updated_at" AS "updatedAt"`,
-      [userId, sanitized],
-    );
-    const row = rows[0];
+    return this.withUserMemoryLock(userId, async (manager) => {
+      const rows = await manager
+        .getRepository(AssistantMemory)
+        .query<AssistantMemoryRow[]>(
+          `INSERT INTO "assistant_memories" ("user_id", "summary", "created_at", "updated_at")
+           VALUES ($1, $2, now(), now())
+           ON CONFLICT ("user_id") DO UPDATE
+           SET "summary" = EXCLUDED."summary", "updated_at" = now()
+           RETURNING "summary", "updated_at" AS "updatedAt"`,
+          [userId, sanitized],
+        );
+      const row = rows[0];
 
-    return {
-      summary: row ? sanitizeMemorySummary(row.summary) : sanitized,
-      updatedAt: row ? toIsoString(row.updatedAt) : new Date().toISOString(),
-    };
+      return {
+        summary: row ? sanitizeMemorySummary(row.summary) : sanitized,
+        updatedAt: row ? toIsoString(row.updatedAt) : new Date().toISOString(),
+      };
+    });
+  }
+
+  /**
+   * Applies a pure transform to a user's current sanitized summary inside a
+   * per-user transaction lock, then writes the result in the same transaction.
+   * `nextSummary: null` leaves memory untouched; an empty result deletes the
+   * row (the same stored state as `clear`).
+   */
+  async mutateSummary<T>(
+    userId: string,
+    transform: (currentSummary: string) => AssistantMemoryMutation<T>,
+  ): Promise<T> {
+    return this.withUserMemoryLock(userId, async (manager) => {
+      const repository = manager.getRepository(AssistantMemory);
+      let currentSummary: string;
+      try {
+        const row = await repository.findOne({ where: { userId } });
+        currentSummary = row ? sanitizeMemorySummary(row.summary) : '';
+      } catch (error) {
+        throw new AssistantMemoryReadError(error);
+      }
+
+      const mutation = transform(currentSummary);
+      if (mutation.nextSummary === null) {
+        return mutation.value;
+      }
+
+      const sanitized = validateAndSanitizeSummary(mutation.nextSummary);
+      if (sanitized === '') {
+        await repository.delete({ userId });
+      } else {
+        await repository.query(
+          `INSERT INTO "assistant_memories" ("user_id", "summary", "created_at", "updated_at")
+           VALUES ($1, $2, now(), now())
+           ON CONFLICT ("user_id") DO UPDATE
+           SET "summary" = EXCLUDED."summary", "updated_at" = now()`,
+          [userId, sanitized],
+        );
+      }
+      return mutation.value;
+    });
   }
 
   /**
@@ -248,7 +320,9 @@ export class AssistantMemoryService {
    * touched. Clearing when no row exists is a no-op.
    */
   async clear(userId: string): Promise<void> {
-    await this.repository().delete({ userId });
+    await this.withUserMemoryLock(userId, async (manager) => {
+      await manager.getRepository(AssistantMemory).delete({ userId });
+    });
   }
 
   /**

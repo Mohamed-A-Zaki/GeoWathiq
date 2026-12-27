@@ -2,7 +2,7 @@
 
 - **Status:** Done
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-20 (all 18 of 18 tasks Done; stage moved to Done on 2026-12-20 after [TASK-049](../tasks/TASK-049-account-status-confirm-dialog.md) (account enable/disable confirmation dialog, [DS-042](../design-system/README.md#ds-042)) was Done; previously reopened to Building on 2026-12-19 for that UI-adjustment task, and moved from Planning to Building on 2026-12-18 by the technical owner's written stage decision, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
+- **Updated:** 2026-12-27 (all 20 of 20 tasks Done, including [TASK-102](../tasks/TASK-102-restore-password-reset-notice.md) and [TASK-104](../tasks/TASK-104-platform-integration-fixtures.md); stage moved to Done on 2026-12-27. Earlier: reopened to Building on 2026-12-27 for those tasks; moved to Done on 2026-12-20 after [TASK-049](../tasks/TASK-049-account-status-confirm-dialog.md) (account enable/disable confirmation dialog, [DS-042](../design-system/README.md#ds-042)) was Done; reopened to Building on 2026-12-19 for that UI-adjustment task, and moved from Planning to Building on 2026-12-18 by the technical owner's written stage decision, [owner answer](../open-questions/ANSWERS-2026-12-18-parity-tasks-and-stage.md))
 - **Epic:** [EPIC-001](../epics/EPIC-001-geowathiq-v2-field-asset-registry.md)
 - **Depends on:** None
 - **Issue:** [#103](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/103)

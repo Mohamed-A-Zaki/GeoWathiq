@@ -22,6 +22,7 @@ import {
   type AssistantToolBridge,
   type AssistantToolHandler,
 } from '../../../src/modules/assistant/tools/assistant-tool-bridge';
+import type { AssistantMemoryToolService } from '../../../src/modules/assistant/tools/assistant-memory.tools';
 import {
   AssistantToolContextError,
   createAssistantTurnToolContext,
@@ -593,10 +594,23 @@ describe('assistant tool bridge', () => {
   });
 
   it('builds the bridge from the real tool handler maps of TASK-065, TASK-069, and TASK-070', async () => {
-    const memoryService = {
-      getSummary: jest.fn().mockResolvedValue(''),
-      setSummary: jest.fn().mockResolvedValue(undefined),
-      clear: jest.fn().mockResolvedValue(undefined),
+    const mutateSummary = jest.fn(
+      (
+        _userId: string,
+        transform: (currentSummary: string) => {
+          nextSummary: string | null;
+          value: unknown;
+        },
+      ) => Promise.resolve(transform('').value),
+    );
+    const memoryService: AssistantMemoryToolService = {
+      mutateSummary: async <T>(
+        userId: string,
+        transform: (currentSummary: string) => {
+          nextSummary: string | null;
+          value: T;
+        },
+      ): Promise<T> => (await mutateSummary(userId, transform)) as T,
     };
     const bridge = createAssistantToolBridgeForServices({
       memoryService,
@@ -641,10 +655,7 @@ describe('assistant tool bridge', () => {
       tool: 'remember',
       status: 'remembered',
     });
-    expect(memoryService.setSummary).toHaveBeenCalledWith(
-      USER_A,
-      'Prefers Arabic replies',
-    );
+    expect(mutateSummary).toHaveBeenCalledWith(USER_A, expect.any(Function));
 
     const fromHandlers = createAssistantToolBridgeFromHandlers({
       read: {

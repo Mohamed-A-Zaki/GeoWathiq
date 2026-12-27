@@ -1,8 +1,7 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import viteConfig from '../../../vite.config.ts'
 import viteConfigSource from '../../../vite.config.ts?raw'
-import { env } from './env'
 
 const APPROVED_ENV_NAMES = [
   'VITE_API_BASE_URL',
@@ -28,7 +27,16 @@ const runtimeSources = Object.entries(sourceFiles).filter(
 )
 
 describe('frontend environment configuration', () => {
-  it('exposes only the approved non-secret defaults', () => {
+  it('exposes only the approved non-secret defaults', async ({
+    onTestFinished,
+  }) => {
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    })
+    for (const name of APPROVED_ENV_NAMES) vi.stubEnv(name, undefined)
+    vi.resetModules()
+    const { env } = await import('./env')
     expect(env).toEqual({
       apiBaseUrl: '/api/v1',
       tileUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',

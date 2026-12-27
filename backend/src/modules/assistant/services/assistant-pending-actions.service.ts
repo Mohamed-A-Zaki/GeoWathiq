@@ -119,11 +119,14 @@ type PendingActionRow = {
   updatedAt: Date | string;
 };
 
-type CancelOutcome =
-  | { outcome: 'cancelled'; record: AssistantPendingActionRecord }
+type IneligibleAction =
   | { outcome: 'expired' }
   | { outcome: 'not_pending' }
   | { outcome: 'not_found' };
+
+type CancelOutcome =
+  | { outcome: 'cancelled'; record: AssistantPendingActionRecord }
+  | IneligibleAction;
 
 type EntityType = 'asset' | 'category';
 
@@ -155,9 +158,7 @@ type ConfirmOutcome =
       record: AssistantPendingActionRecord;
       logged: LoggedExecutionOutcome;
     }
-  | { outcome: 'expired' }
-  | { outcome: 'not_pending' }
-  | { outcome: 'not_found' };
+  | IneligibleAction;
 
 const PENDING_ACTION_COLUMNS = `
   "id",
@@ -517,16 +518,7 @@ export class AssistantPendingActionsService {
 
     try {
       return await this.dataSource.transaction(async (manager) => {
-        const conversationRepository = manager.getRepository(
-          AssistantConversation,
-        );
-        const owned = await conversationRepository.findOne({
-          where: { id: conversationId, userId },
-          lock: { mode: 'pessimistic_write' },
-        });
-        if (!owned) {
-          throw conversationNotFound();
-        }
+        await this.lockOwnedConversation(manager, userId, conversationId);
 
         const now = new Date();
         await manager.getRepository(AssistantPendingAction).update(
@@ -592,33 +584,16 @@ export class AssistantPendingActionsService {
 
     const outcome = await this.dataSource.transaction<CancelOutcome>(
       async (manager) => {
-        const row = await manager
-          .getRepository(AssistantPendingAction)
-          .findOne({
-            where: { id: pendingActionId, conversationId, userId },
-            lock: { mode: 'pessimistic_write' },
-          });
-        if (!row) {
-          return { outcome: 'not_found' };
+        await this.lockOwnedConversation(manager, userId, conversationId);
+        const eligibility = await this.lockEligibleAction(manager, {
+          userId,
+          conversationId,
+          id: pendingActionId,
+        });
+        if (eligibility.outcome !== 'eligible') {
+          return eligibility;
         }
-        if (row.status === AssistantPendingActionStatus.Expired) {
-          return { outcome: 'expired' };
-        }
-        if (row.status !== AssistantPendingActionStatus.Pending) {
-          return { outcome: 'not_pending' };
-        }
-
-        const now = new Date();
-        if (row.expiresAt.getTime() <= now.getTime()) {
-          await this.markExpiredWithManager(
-            manager,
-            row.id,
-            row.userId,
-            row.conversationId,
-            now,
-          );
-          return { outcome: 'expired' };
-        }
+        const { row, now } = eligibility;
 
         const updateResult = await manager.query<[PendingActionRow[], number]>(
           `UPDATE "assistant_pending_actions"
@@ -704,33 +679,16 @@ export class AssistantPendingActionsService {
     try {
       outcome = await this.dataSource.transaction<ConfirmOutcome>(
         async (manager) => {
-          const row = await manager
-            .getRepository(AssistantPendingAction)
-            .findOne({
-              where: { id: pendingActionId, conversationId, userId },
-              lock: { mode: 'pessimistic_write' },
-            });
-          if (!row) {
-            return { outcome: 'not_found' };
+          await this.lockOwnedConversation(manager, userId, conversationId);
+          const eligibility = await this.lockEligibleAction(manager, {
+            userId,
+            conversationId,
+            id: pendingActionId,
+          });
+          if (eligibility.outcome !== 'eligible') {
+            return eligibility;
           }
-          if (row.status === AssistantPendingActionStatus.Expired) {
-            return { outcome: 'expired' };
-          }
-          if (row.status !== AssistantPendingActionStatus.Pending) {
-            return { outcome: 'not_pending' };
-          }
-
-          const now = new Date();
-          if (row.expiresAt.getTime() <= now.getTime()) {
-            await this.markExpiredWithManager(
-              manager,
-              row.id,
-              row.userId,
-              row.conversationId,
-              now,
-            );
-            return { outcome: 'expired' };
-          }
+          const { row, now } = eligibility;
 
           const claimResult = await manager.query<[PendingActionRow[], number]>(
             `UPDATE "assistant_pending_actions"
@@ -910,6 +868,56 @@ export class AssistantPendingActionsService {
       return null;
     }
     return toRecordFromEntity(row);
+  }
+
+  private async lockOwnedConversation(
+    manager: EntityManager,
+    userId: string,
+    conversationId: string,
+  ): Promise<void> {
+    const owned = await manager.getRepository(AssistantConversation).findOne({
+      where: { id: conversationId, userId },
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!owned) {
+      throw conversationNotFound();
+    }
+  }
+
+  private async lockEligibleAction(
+    manager: EntityManager,
+    where: Pick<AssistantPendingAction, 'id' | 'conversationId' | 'userId'>,
+  ): Promise<
+    | { outcome: 'eligible'; row: AssistantPendingAction; now: Date }
+    | IneligibleAction
+  > {
+    const row = await manager.getRepository(AssistantPendingAction).findOne({
+      where,
+      lock: { mode: 'pessimistic_write' },
+    });
+    if (!row) {
+      return { outcome: 'not_found' };
+    }
+    if (row.status === AssistantPendingActionStatus.Expired) {
+      return { outcome: 'expired' };
+    }
+    if (row.status !== AssistantPendingActionStatus.Pending) {
+      return { outcome: 'not_pending' };
+    }
+
+    const now = new Date();
+    if (row.expiresAt.getTime() <= now.getTime()) {
+      await this.markExpiredWithManager(
+        manager,
+        row.id,
+        row.userId,
+        row.conversationId,
+        now,
+      );
+      return { outcome: 'expired' };
+    }
+
+    return { outcome: 'eligible', row, now };
   }
 
   private async markExpiredWithManager(
@@ -1183,6 +1191,7 @@ export class AssistantPendingActionsService {
 
     const failed = await this.dataSource.transaction(
       async (manager): Promise<AssistantPendingActionRecord | null> => {
+        await this.lockOwnedConversation(manager, userId, conversationId);
         const updateResult = await manager.query<[PendingActionRow[], number]>(
           `UPDATE "assistant_pending_actions"
            SET "status" = 'failed'::assistant_pending_action_status,

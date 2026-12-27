@@ -23,12 +23,14 @@ import {
 import {
   ASSISTANT_HOST_ADAPTER,
   type AssistantHostAdapter,
+  type AssistantToolContext,
 } from '../../../src/modules/assistant/groq/assistant-host.adapter';
 import { GroqHostAdapter } from '../../../src/modules/assistant/groq/groq-host.adapter';
 import {
   AssistantMemoryService,
   EMPTY_ASSISTANT_MEMORY,
 } from '../../../src/modules/assistant/services/assistant-memory.service';
+import { createAssistantMemoryToolHandlers } from '../../../src/modules/assistant/tools/assistant-memory.tools';
 import {
   assertTestDatabaseReady,
   requireTestDatabaseUrl,
@@ -558,6 +560,293 @@ describe('Assistant memory API (e2e)', () => {
       );
       expect(conversationsAfter[0]?.count).toBe(1);
       expect(messagesAfter[0]?.count).toBe(1);
+    });
+  });
+
+  describe('atomic per-user memory mutations', () => {
+    function toolContext(
+      userId: string,
+      role: 'system_admin' | 'viewer',
+      conversationId: string,
+    ): AssistantToolContext {
+      return { userId, role, conversationId };
+    }
+
+    function interceptConcurrentReads(service: AssistantMemoryService): {
+      releaseAfterReads: () => Promise<void>;
+      restore: () => void;
+    } {
+      const realGetSummary = service.getSummary.bind(service);
+      let releaseGate!: () => void;
+      const gate = new Promise<void>((resolve) => {
+        releaseGate = resolve;
+      });
+      let signalBothRead!: () => void;
+      const bothRead = new Promise<void>((resolve) => {
+        signalBothRead = resolve;
+      });
+      let reads = 0;
+      const spy = jest
+        .spyOn(service, 'getSummary')
+        .mockImplementation(async (userId) => {
+          const snapshot = await realGetSummary(userId);
+          reads += 1;
+          if (reads === 2) {
+            signalBothRead();
+          }
+          if (reads <= 2) {
+            await gate;
+          }
+          return snapshot;
+        });
+
+      return {
+        async releaseAfterReads() {
+          if (spy.mock.calls.length >= 2) {
+            await bothRead;
+          }
+          releaseGate();
+        },
+        restore() {
+          spy.mockRestore();
+        },
+      };
+    }
+
+    it('keeps both facts when two chats remember concurrently', async () => {
+      await seedAccount({
+        id: ADMIN_ONE_ID,
+        name: 'Admin One',
+        username: 'admin.one',
+        role: 'system_admin',
+      });
+      const initialFact = 'Prefers concise replies.';
+      await memoryService.setSummary(ADMIN_ONE_ID, initialFact);
+      const handlers = createAssistantMemoryToolHandlers(memoryService);
+      const reads = interceptConcurrentReads(memoryService);
+
+      try {
+        const first = handlers.remember(
+          { fact: 'Fact A' },
+          toolContext(
+            ADMIN_ONE_ID,
+            'system_admin',
+            '0192f0c4-0000-7000-8000-000000001101',
+          ),
+        );
+        const second = handlers.remember(
+          { fact: 'Fact B' },
+          toolContext(
+            ADMIN_ONE_ID,
+            'system_admin',
+            '0192f0c4-0000-7000-8000-000000001102',
+          ),
+        );
+        await reads.releaseAfterReads();
+        const [firstResult, secondResult] = await Promise.all([first, second]);
+
+        expect(firstResult).toEqual({
+          ok: true,
+          tool: 'remember',
+          status: 'remembered',
+          message: 'Saved to shared assistant memory.',
+        });
+        expect(secondResult).toEqual({
+          ok: true,
+          tool: 'remember',
+          status: 'remembered',
+          message: 'Saved to shared assistant memory.',
+        });
+
+        const stored = (await findMemoryRow(ADMIN_ONE_ID))?.summary.split('\n');
+        expect(stored).toHaveLength(3);
+        expect(stored).toEqual(
+          expect.arrayContaining([initialFact, 'Fact A', 'Fact B']),
+        );
+        expect((await memoryService.getMemory(ADMIN_ONE_ID)).summary).toBe(
+          stored?.join('\n'),
+        );
+      } finally {
+        reads.restore();
+      }
+    });
+
+    it('keeps a concurrent forget and remember without losing the new fact or resurrecting the removed one', async () => {
+      await seedAccount({
+        id: ADMIN_ONE_ID,
+        name: 'Admin One',
+        username: 'admin.one',
+        role: 'system_admin',
+      });
+      await memoryService.setSummary(
+        ADMIN_ONE_ID,
+        'Old coffee preference\nLikes maps',
+      );
+      const handlers = createAssistantMemoryToolHandlers(memoryService);
+      const reads = interceptConcurrentReads(memoryService);
+
+      try {
+        const forgotten = handlers.forget(
+          { item: 'Old coffee preference' },
+          toolContext(
+            ADMIN_ONE_ID,
+            'system_admin',
+            '0192f0c4-0000-7000-8000-000000001103',
+          ),
+        );
+        const remembered = handlers.remember(
+          { fact: 'Works in Riyadh' },
+          toolContext(
+            ADMIN_ONE_ID,
+            'system_admin',
+            '0192f0c4-0000-7000-8000-000000001104',
+          ),
+        );
+        await reads.releaseAfterReads();
+        const [forgetResult, rememberResult] = await Promise.all([
+          forgotten,
+          remembered,
+        ]);
+
+        expect(forgetResult).toEqual({
+          ok: true,
+          tool: 'forget',
+          removed: true,
+          message: 'Removed the matching item from shared assistant memory.',
+        });
+        expect(rememberResult).toEqual({
+          ok: true,
+          tool: 'remember',
+          status: 'remembered',
+          message: 'Saved to shared assistant memory.',
+        });
+
+        const summary = (await findMemoryRow(ADMIN_ONE_ID))?.summary ?? '';
+        expect(summary).not.toContain('Old coffee preference');
+        const stored = summary.split('\n');
+        expect(stored).toHaveLength(2);
+        expect(stored).toEqual(
+          expect.arrayContaining(['Likes maps', 'Works in Riyadh']),
+        );
+        expect((await memoryService.getMemory(ADMIN_ONE_ID)).summary).toBe(
+          summary,
+        );
+      } finally {
+        reads.restore();
+      }
+    });
+
+    it('leaves one serialized state when clear and remember run concurrently', async () => {
+      await seedAccount({
+        id: ADMIN_ONE_ID,
+        name: 'Admin One',
+        username: 'admin.one',
+        role: 'system_admin',
+      });
+      await memoryService.setSummary(ADMIN_ONE_ID, 'Existing fact');
+      const handlers = createAssistantMemoryToolHandlers(memoryService);
+      const context = toolContext(
+        ADMIN_ONE_ID,
+        'system_admin',
+        '0192f0c4-0000-7000-8000-000000001105',
+      );
+
+      const [rememberResult] = await Promise.all([
+        handlers.remember({ fact: 'New fact' }, context),
+        memoryService.clear(ADMIN_ONE_ID),
+      ]);
+
+      expect(rememberResult).toEqual({
+        ok: true,
+        tool: 'remember',
+        status: 'remembered',
+        message: 'Saved to shared assistant memory.',
+      });
+      const summary = (await findMemoryRow(ADMIN_ONE_ID))?.summary ?? '';
+      expect(['', 'New fact']).toContain(summary);
+      expect(summary).not.toContain('Existing fact');
+      expect((await memoryService.getMemory(ADMIN_ONE_ID)).summary).toBe(
+        summary,
+      );
+    });
+
+    it('isolates concurrent memory mutations between users', async () => {
+      await seedAccount({
+        id: ADMIN_ONE_ID,
+        name: 'Admin One',
+        username: 'admin.one',
+        role: 'system_admin',
+      });
+      await seedAccount({
+        id: VIEWER_ONE_ID,
+        name: 'Viewer One',
+        username: 'viewer.one',
+        role: 'viewer',
+      });
+      await memoryService.setSummary(ADMIN_ONE_ID, 'Admin old\nAdmin keep');
+      await memoryService.setSummary(VIEWER_ONE_ID, 'Viewer old\nViewer keep');
+      const handlers = createAssistantMemoryToolHandlers(memoryService);
+
+      const results = await Promise.all([
+        handlers.forget(
+          { item: 'Admin old' },
+          toolContext(
+            ADMIN_ONE_ID,
+            'system_admin',
+            '0192f0c4-0000-7000-8000-000000001106',
+          ),
+        ),
+        handlers.remember(
+          { fact: 'Admin new' },
+          toolContext(
+            ADMIN_ONE_ID,
+            'system_admin',
+            '0192f0c4-0000-7000-8000-000000001107',
+          ),
+        ),
+        handlers.forget(
+          { item: 'Viewer old' },
+          toolContext(
+            VIEWER_ONE_ID,
+            'viewer',
+            '0192f0c4-0000-7000-8000-000000001108',
+          ),
+        ),
+        handlers.remember(
+          { fact: 'Viewer new' },
+          toolContext(
+            VIEWER_ONE_ID,
+            'viewer',
+            '0192f0c4-0000-7000-8000-000000001109',
+          ),
+        ),
+      ]);
+
+      expect(results).toMatchObject([
+        { ok: true, tool: 'forget', removed: true },
+        { ok: true, tool: 'remember', status: 'remembered' },
+        { ok: true, tool: 'forget', removed: true },
+        { ok: true, tool: 'remember', status: 'remembered' },
+      ]);
+
+      const adminSummary = (await findMemoryRow(ADMIN_ONE_ID))?.summary ?? '';
+      const viewerSummary = (await findMemoryRow(VIEWER_ONE_ID))?.summary ?? '';
+      expect(adminSummary.split('\n')).toHaveLength(2);
+      expect(adminSummary.split('\n')).toEqual(
+        expect.arrayContaining(['Admin keep', 'Admin new']),
+      );
+      expect(adminSummary).not.toContain('Viewer');
+      expect(viewerSummary.split('\n')).toHaveLength(2);
+      expect(viewerSummary.split('\n')).toEqual(
+        expect.arrayContaining(['Viewer keep', 'Viewer new']),
+      );
+      expect(viewerSummary).not.toContain('Admin');
+      expect((await memoryService.getMemory(ADMIN_ONE_ID)).summary).toBe(
+        adminSummary,
+      );
+      expect((await memoryService.getMemory(VIEWER_ONE_ID)).summary).toBe(
+        viewerSummary,
+      );
     });
   });
 

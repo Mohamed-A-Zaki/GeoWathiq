@@ -6,6 +6,7 @@ import type {
 } from '../groq/assistant-host.adapter';
 import {
   ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH,
+  AssistantMemoryReadError,
   type AssistantMemoryService,
 } from '../services/assistant-memory.service';
 
@@ -99,7 +100,7 @@ export interface AssistantMemoryToolDefinition extends AssistantToolDefinition {
 /** Only the owner-scoped memory methods the tools need from the service. */
 export type AssistantMemoryToolService = Pick<
   AssistantMemoryService,
-  'getSummary' | 'setSummary' | 'clear'
+  'mutateSummary'
 >;
 
 function errorResult(
@@ -112,6 +113,24 @@ function errorResult(
     tool,
     error: { code, message },
   };
+}
+
+function mutationFailureResult(
+  tool: AssistantMemoryToolName,
+  error: unknown,
+): AssistantMemoryToolErrorResult {
+  if (error instanceof AssistantMemoryReadError) {
+    return errorResult(
+      tool,
+      'MEMORY_READ_FAILED',
+      'Assistant memory could not be read; no memory was changed.',
+    );
+  }
+  return errorResult(
+    tool,
+    'MEMORY_UPDATE_FAILED',
+    'Assistant memory could not be updated; no memory was changed.',
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -195,58 +214,57 @@ async function handleRemember(
     return tooLongResult(REMEMBER_TOOL_NAME, 'fact');
   }
 
-  let existing: string;
   try {
-    existing = await memoryService.getSummary(userId);
-  } catch {
-    return errorResult(
-      REMEMBER_TOOL_NAME,
-      'MEMORY_READ_FAILED',
-      'Assistant memory could not be read; no memory was changed.',
-    );
-  }
+    return await memoryService.mutateSummary<AssistantMemoryToolResult>(
+      userId,
+      (existing) => {
+        const factComparison = comparisonText(fact).toLowerCase();
+        const alreadyRemembered =
+          factComparison !== '' &&
+          summaryLines(existing).some(
+            (line) => comparisonText(line).toLowerCase() === factComparison,
+          );
+        if (alreadyRemembered) {
+          return {
+            nextSummary: null,
+            value: {
+              ok: true,
+              tool: REMEMBER_TOOL_NAME,
+              status: 'already_remembered',
+              message: 'This fact is already in shared assistant memory.',
+            },
+          };
+        }
 
-  const factComparison = comparisonText(fact).toLowerCase();
-  const alreadyRemembered =
-    factComparison !== '' &&
-    summaryLines(existing).some(
-      (line) => comparisonText(line).toLowerCase() === factComparison,
-    );
-  if (alreadyRemembered) {
-    return {
-      ok: true,
-      tool: REMEMBER_TOOL_NAME,
-      status: 'already_remembered',
-      message: 'This fact is already in shared assistant memory.',
-    };
-  }
+        const base = existing.trim();
+        const nextSummary = base === '' ? fact : `${base}\n${fact}`;
+        if (
+          countCodePoints(nextSummary) > ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH
+        ) {
+          return {
+            nextSummary: null,
+            value: errorResult(
+              REMEMBER_TOOL_NAME,
+              'MEMORY_FULL',
+              'Shared assistant memory is full; forget an item or clear memory first.',
+            ),
+          };
+        }
 
-  const base = existing.trim();
-  const nextSummary = base === '' ? fact : `${base}\n${fact}`;
-  if (countCodePoints(nextSummary) > ASSISTANT_MEMORY_SUMMARY_MAX_LENGTH) {
-    return errorResult(
-      REMEMBER_TOOL_NAME,
-      'MEMORY_FULL',
-      'Shared assistant memory is full; forget an item or clear memory first.',
+        return {
+          nextSummary,
+          value: {
+            ok: true,
+            tool: REMEMBER_TOOL_NAME,
+            status: 'remembered',
+            message: 'Saved to shared assistant memory.',
+          },
+        };
+      },
     );
+  } catch (error) {
+    return mutationFailureResult(REMEMBER_TOOL_NAME, error);
   }
-
-  try {
-    await memoryService.setSummary(userId, nextSummary);
-  } catch {
-    return errorResult(
-      REMEMBER_TOOL_NAME,
-      'MEMORY_UPDATE_FAILED',
-      'Assistant memory could not be updated; no memory was changed.',
-    );
-  }
-
-  return {
-    ok: true,
-    tool: REMEMBER_TOOL_NAME,
-    status: 'remembered',
-    message: 'Saved to shared assistant memory.',
-  };
 }
 
 async function handleForget(
@@ -275,87 +293,81 @@ async function handleForget(
     return tooLongResult(FORGET_TOOL_NAME, 'item');
   }
 
-  let existing: string;
   try {
-    existing = await memoryService.getSummary(userId);
-  } catch {
-    return errorResult(
-      FORGET_TOOL_NAME,
-      'MEMORY_READ_FAILED',
-      'Assistant memory could not be read; no memory was changed.',
-    );
-  }
+    return await memoryService.mutateSummary<AssistantMemoryToolResult>(
+      userId,
+      (existing) => {
+        const lines = summaryLines(existing);
+        const comparisons = lines.map((line) =>
+          comparisonText(line).toLowerCase(),
+        );
+        const query = comparisonText(item).toLowerCase();
 
-  const lines = summaryLines(existing);
-  const comparisons = lines.map((line) => comparisonText(line).toLowerCase());
-  const query = comparisonText(item).toLowerCase();
-
-  const matched = new Set<number>();
-  if (query !== '') {
-    comparisons.forEach((line, index) => {
-      if (line === query) {
-        matched.add(index);
-      }
-    });
-    if (matched.size === 0) {
-      comparisons.forEach((line, index) => {
-        if (line !== '' && line.includes(query)) {
-          matched.add(index);
+        const matched = new Set<number>();
+        if (query !== '') {
+          comparisons.forEach((line, index) => {
+            if (line === query) {
+              matched.add(index);
+            }
+          });
+          if (matched.size === 0) {
+            comparisons.forEach((line, index) => {
+              if (line !== '' && line.includes(query)) {
+                matched.add(index);
+              }
+            });
+          }
         }
-      });
-    }
-  }
 
-  // The user may omit "is" when naming a saved fact. Only match an
-  // entire, unique statement here. Do not drop words from the value.
-  if (query && matched.size === 0) {
-    const requested = query.replace(/^my /, '');
-    const candidates: number[] = [];
-    comparisons.forEach((line, index) => {
-      const fact = line.replace(/^my /, '');
-      const split = fact.indexOf(' is ');
-      if (split <= 0 || fact.indexOf(' is ', split + 1) !== -1) return;
-      const subject = fact.slice(0, split);
-      const value = fact.slice(split + 4);
-      if (value && requested === subject + ' ' + value) candidates.push(index);
-    });
-    if (candidates.length === 1) matched.add(candidates[0]);
-  }
+        // The user may omit "is" when naming a saved fact. Only match an
+        // entire, unique statement here. Do not drop words from the value.
+        if (query && matched.size === 0) {
+          const requested = query.replace(/^my /, '');
+          const candidates: number[] = [];
+          comparisons.forEach((line, index) => {
+            const fact = line.replace(/^my /, '');
+            const split = fact.indexOf(' is ');
+            if (split <= 0 || fact.indexOf(' is ', split + 1) !== -1) return;
+            const subject = fact.slice(0, split);
+            const value = fact.slice(split + 4);
+            if (value && requested === subject + ' ' + value) {
+              candidates.push(index);
+            }
+          });
+          if (candidates.length === 1) matched.add(candidates[0]);
+        }
 
-  if (matched.size === 0) {
-    return {
-      ok: true,
-      tool: FORGET_TOOL_NAME,
-      removed: false,
-      message: 'No matching remembered item was found.',
-    };
-  }
+        if (matched.size === 0) {
+          return {
+            nextSummary: null,
+            value: {
+              ok: true,
+              tool: FORGET_TOOL_NAME,
+              removed: false,
+              message: 'No matching remembered item was found.',
+            },
+          };
+        }
 
-  const remaining = lines
-    .filter((_line, index) => !matched.has(index))
-    .join('\n')
-    .trim();
+        const remaining = lines
+          .filter((_line, index) => !matched.has(index))
+          .join('\n')
+          .trim();
 
-  try {
-    if (remaining === '') {
-      await memoryService.clear(userId);
-    } else {
-      await memoryService.setSummary(userId, remaining);
-    }
-  } catch {
-    return errorResult(
-      FORGET_TOOL_NAME,
-      'MEMORY_UPDATE_FAILED',
-      'Assistant memory could not be updated; no memory was changed.',
+        return {
+          nextSummary: remaining,
+          value: {
+            ok: true,
+            tool: FORGET_TOOL_NAME,
+            removed: true,
+            message: 'Removed the matching item from shared assistant memory.',
+          },
+        };
+      },
     );
+  } catch (error) {
+    return mutationFailureResult(FORGET_TOOL_NAME, error);
   }
-
-  return {
-    ok: true,
-    tool: FORGET_TOOL_NAME,
-    removed: true,
-    message: 'Removed the matching item from shared assistant memory.',
-  };
 }
 
 /** Builds the `remember` and `forget` handler map bound to one memory service. */

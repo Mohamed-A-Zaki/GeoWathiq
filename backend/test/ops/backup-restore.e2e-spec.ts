@@ -18,18 +18,28 @@ import {
 import net from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { finished } from 'node:stream/promises';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { DataSource } from 'typeorm';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/main';
+import {
+  STORAGE_SERVICE,
+  type StorageService,
+} from '../../src/modules/storage/storage.service';
 import { resolveArchiveEntryPath } from '../../scripts/ops/archive';
 import { findPgTool } from '../../scripts/ops/common';
-import { prepareFreshMigratedDatabase } from '../assets/helpers/assets-test-database';
+import { prepareFreshMigratedDatabase } from '../seeds/helpers/seed-test-database';
 import {
   assertTestDatabaseReady,
   requireTestDatabaseUrl,
 } from '../database/helpers/test-database';
+
+// The shared runner must allow the same real CLI operations as the ops suite.
+jest.setTimeout(
+  jest.requireActual<{ testTimeout: number }>('./jest-e2e.json').testTimeout,
+);
 
 const BACKEND_ROOT = path.resolve(__dirname, '../..');
 const TS_NODE_BIN = path.join(
@@ -644,13 +654,16 @@ describe('backup and restore operations', () => {
 
   it('restores active and soft-deleted rows, hashed accounts, categories, and all photos after a destructive change', async () => {
     await dataSource.query(
-      'DROP TABLE IF EXISTS "assets", "asset_categories", "users", "migrations" CASCADE',
+      `DROP TABLE IF EXISTS "assistant_messages", "assistant_pending_actions",
+         "assistant_memories", "assistant_conversations", "assets",
+         "asset_categories", "users", "migrations" CASCADE`,
     );
     await dataSource.query(
       'DROP SEQUENCE IF EXISTS "asset_number_seq" CASCADE',
     );
     await dataSource.query(
-      'DROP TYPE IF EXISTS "asset_status", "account_status", "user_role" CASCADE',
+      `DROP TYPE IF EXISTS "assistant_pending_action_status", "assistant_action_type",
+         "assistant_message_kind", "asset_status", "account_status", "user_role" CASCADE`,
     );
     rmSync(uploadsDir, { recursive: true, force: true });
     mkdirSync(uploadsDir, { recursive: true });
@@ -661,7 +674,9 @@ describe('backup and restore operations', () => {
       `SELECT count(*)::text AS count
          FROM information_schema.tables
         WHERE table_schema = 'public'
-          AND table_name IN ('assets', 'asset_categories', 'users', 'migrations')`,
+          AND table_name IN ('assistant_messages', 'assistant_pending_actions',
+            'assistant_memories', 'assistant_conversations', 'assets',
+            'asset_categories', 'users', 'migrations')`,
     );
     expect(remainingTables[0]?.count).toBe('0');
 
@@ -729,10 +744,24 @@ describe('backup and restore operations', () => {
     expect(functions[0]?.postgis_version).toMatch(/^\d+\.\d+/);
     expect(Number(functions[0]?.similarity)).toBe(1);
 
-    const migrations = await dataSource.query<Array<{ count: string }>>(
-      'SELECT count(*)::text AS count FROM "migrations"',
+    const migrations = await dataSource.query<Array<{ name: string }>>(
+      'SELECT name FROM "migrations" ORDER BY id',
     );
-    expect(Number(migrations[0]?.count)).toBeGreaterThanOrEqual(1);
+    expect(migrations.map(({ name }) => name)).toEqual(
+      expect.arrayContaining([
+        'InitialSchema1797498845268',
+        'AssistantSchema1798135233217',
+      ]),
+    );
+    const assistantTables = await dataSource.query<
+      Array<{ table_name: string }>
+    >(
+      `SELECT table_name FROM information_schema.tables
+       WHERE table_schema = 'public' AND table_name IN (
+         'assistant_messages', 'assistant_pending_actions',
+         'assistant_memories', 'assistant_conversations')`,
+    );
+    expect(assistantTables).toHaveLength(4);
 
     await expect(
       dataSource.query('DELETE FROM "asset_categories" WHERE id = $1', [
@@ -746,10 +775,14 @@ describe('backup and restore operations', () => {
   });
 
   it('serves restored photos only to authenticated requests after restarting the API', async () => {
-    process.env.DATABASE_URL = testDatabaseUrl;
-    process.env.UPLOADS_DIR = uploadsDir;
-    process.env.LOG_DIR = logsDir;
-    process.env.LOG_LEVEL = 'error';
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      DATABASE_URL: testDatabaseUrl,
+      UPLOADS_DIR: uploadsDir,
+      LOG_DIR: logsDir,
+      LOG_LEVEL: 'error',
+      ALLOWED_ORIGINS: ORIGIN,
+    });
 
     let app: INestApplication | undefined;
     try {
@@ -761,6 +794,8 @@ describe('backup and restore operations', () => {
       await app.init();
 
       const server = app.getHttpServer() as App;
+      const storage = app.get<StorageService>(STORAGE_SERVICE);
+      const openPhoto = jest.spyOn(storage, 'openPhoto');
 
       await request(server)
         .get(`/api/v1/photos/${PHOTO_ACTIVE_KEY}`)
@@ -788,6 +823,15 @@ describe('backup and restore operations', () => {
       expect(deletedPhoto.headers['content-type']).toBe('image/png');
       expect((deletedPhoto.body as Buffer).equals(PNG_BYTES)).toBe(true);
 
+      // Receiving Content-Length bytes can precede the file descriptor closing.
+      expect(openPhoto).toHaveBeenCalledTimes(2);
+      for (const result of openPhoto.mock.results) {
+        if (result.type !== 'return') throw new Error('Photo open failed');
+        const { stream } = await result.value;
+        await finished(stream, { cleanup: true });
+        expect(stream.closed).toBe(true);
+      }
+
       const activeAsset = await request(server)
         .get(`/api/v1/assets/${ASSET_ACTIVE_1_ID}`)
         .set('Cookie', cookie ?? '')
@@ -803,9 +847,8 @@ describe('backup and restore operations', () => {
         .set('Cookie', cookie ?? '')
         .expect(404);
     } finally {
-      if (app) {
-        await app.close();
-      }
+      jest.restoreAllMocks();
+      await app?.close();
     }
   });
 });

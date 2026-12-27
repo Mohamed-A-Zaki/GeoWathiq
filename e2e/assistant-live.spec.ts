@@ -1064,7 +1064,7 @@ test("shared memory remembers, recalls in a new chat, shows in the dialog, and c
     .toBe("");
   await expect(dialog.getByText("Nothing remembered yet")).toBeVisible();
 
-  await dialog.getByRole("button", { name: "Close" }).click();
+  await dialog.getByRole("button", { name: "Close" }).first().click();
   await expect(dialog).toBeHidden();
 
   const conversations = await requestJson<{ items: LiveConversation[] }>(
