@@ -196,17 +196,24 @@ describe('AppShell', () => {
       'shrink-0',
     )
     expect(main).toHaveClass(
+      'flex',
+      'flex-col',
       'p-[var(--shell-main-padding)]',
       'max-mobile:p-[var(--shell-main-padding-mobile)]',
     )
     expect(main.firstElementChild).toHaveClass(
       'mx-auto',
+      'flex',
       'w-full',
+      'min-w-0',
       'max-w-[var(--shell-main-inner-max)]',
+      'flex-1',
+      'flex-col',
+      'gap-6',
     )
   })
 
-  it('shows all five navigation entries with localized labels for a System Admin and active styling', async () => {
+  it('shows all six navigation entries with localized labels for a System Admin and active styling', async () => {
     renderShell()
 
     const navigation = getNavigation()
@@ -220,6 +227,7 @@ describe('AppShell', () => {
 
     expect(linkSummary()).toEqual([
       { name: 'Dashboard', href: '/' },
+      { name: 'AI assistant', href: '/assistant' },
       { name: 'Assets', href: '/assets' },
       { name: 'Map', href: '/map' },
       { name: 'Categories', href: '/categories' },
@@ -256,10 +264,11 @@ describe('AppShell', () => {
         within(
           screen.getByRole('navigation', { name: 'التنقل الرئيسي' }),
         ).getAllByRole('link'),
-      ).toHaveLength(5)
+      ).toHaveLength(6)
     })
     expect(linkSummary()).toEqual([
       { name: 'لوحة المؤشرات', href: '/' },
+      { name: 'المساعد الذكي', href: '/assistant' },
       { name: 'الأصول', href: '/assets' },
       { name: 'الخريطة', href: '/map' },
       { name: 'التصنيفات', href: '/categories' },
@@ -269,7 +278,7 @@ describe('AppShell', () => {
     await i18n.changeLanguage('en')
   })
 
-  it('shows only Dashboard, Assets, and Map for an authenticated Viewer but keeps account controls', () => {
+  it('shows only Dashboard, AI assistant, Assets, and Map for an authenticated Viewer but keeps account controls', () => {
     setUser('viewer', 'Test Viewer')
     const { container } = renderShell()
 
@@ -283,6 +292,7 @@ describe('AppShell', () => {
       })),
     ).toEqual([
       { name: 'Dashboard', href: '/' },
+      { name: 'AI assistant', href: '/assistant' },
       { name: 'Assets', href: '/assets' },
       { name: 'Map', href: '/map' },
     ])
@@ -310,7 +320,7 @@ describe('AppShell', () => {
 
     const navigation = getNavigation()
 
-    expect(within(navigation).getAllByRole('link')).toHaveLength(3)
+    expect(within(navigation).getAllByRole('link')).toHaveLength(4)
     expect(
       within(navigation).getByRole('link', { name: 'Assets' }),
     ).toHaveAttribute('aria-current', 'page')
@@ -429,13 +439,26 @@ describe('AppShell', () => {
     expect(main).toHaveAttribute('id', 'main-content')
     expect(main).toHaveAttribute('tabindex', '0')
     expect(main).toHaveClass(
+      'flex',
+      'flex-col',
       'overflow-y-auto',
       'overscroll-contain',
       'custom-scrollbar',
       'relative',
       'flex-1',
       'min-w-0',
+      'p-[var(--shell-main-padding)]',
+      'max-mobile:p-[var(--shell-main-padding-mobile)]',
     )
+    expect(main.firstElementChild).toHaveClass(
+      'flex',
+      'flex-1',
+      'min-h-fit',
+      'has-[[data-slot=assistant-page]]:min-h-0',
+      'min-w-0',
+      'flex-col',
+    )
+    expect(main.firstElementChild).not.toHaveClass('min-h-0')
     expect(root).toHaveClass('flex', 'h-dvh', 'flex-col', 'overflow-hidden')
     expect(header).not.toHaveClass('sticky')
     expect(header).toHaveClass('shrink-0')
@@ -455,6 +478,33 @@ describe('AppShell', () => {
     )
     expect(root?.querySelectorAll('.custom-scrollbar')).toHaveLength(1)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps the assistant-scoped min-height override for the main inner wrapper', () => {
+    renderShell({
+      children: (
+        <div data-slot="assistant-page" style={{ minHeight: '2000px' }}>
+          Assistant content
+        </div>
+      ),
+    })
+
+    const main = screen.getByRole('main')
+
+    expect(main.firstElementChild).toHaveClass(
+      'min-h-fit',
+      'has-[[data-slot=assistant-page]]:min-h-0',
+    )
+    expect(main.firstElementChild).not.toHaveClass('min-h-0')
+    expect(main).toHaveClass(
+      'overflow-y-auto',
+      'custom-scrollbar',
+      'p-[var(--shell-main-padding)]',
+      'max-mobile:p-[var(--shell-main-padding-mobile)]',
+    )
+    expect(
+      document.querySelectorAll('[data-slot="assistant-page"]'),
+    ).toHaveLength(1)
   })
 
   it('renders the page header slots above page content', () => {

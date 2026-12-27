@@ -149,10 +149,9 @@ describe('design token mapping (DS-040)', () => {
     ]
     const declaredNames = new Set(declarations.map(([, name]) => name))
 
-    // Every DS-054 assistant token from tokens.md is present.
+    // Every assistant token from tokens.md is present, except the fixed
+    // viewport height tokens removed by DS-055.
     const requiredTokens = [
-      '--assistant-workspace-height',
-      '--assistant-workspace-height-mobile',
       '--assistant-workspace-min-height',
       '--assistant-list-width',
       '--assistant-list-sheet-width',
@@ -180,6 +179,9 @@ describe('design token mapping (DS-040)', () => {
     for (const token of requiredTokens) {
       expect(declaredNames.has(token)).toBe(true)
     }
+    expect(declaredNames.has('--assistant-workspace-height')).toBe(false)
+    expect(declaredNames.has('--assistant-workspace-height-mobile')).toBe(false)
+    expect(assistantBlock).toContain('--assistant-workspace-min-height: 480px;')
 
     // Color, radius, shadow, typography, and motion values stay token aliases.
     expect(assistantBlock).toContain(

@@ -163,7 +163,7 @@ describe('app router', () => {
         within(navigation)
           .getAllByRole('link')
           .map((link) => link.getAttribute('href')),
-      ).toEqual(['/', '/assets', '/map'])
+      ).toEqual(['/', '/assistant', '/assets', '/map'])
       expect(
         within(navigation).queryByRole('link', { name: 'Categories' }),
       ).not.toBeInTheDocument()

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { getCurrentLanguage } from '@/shared/i18n'
+import { cn } from '@/shared/lib/cn'
 import { Button } from '@/shared/ui/button'
 
 interface PageHeaderBackProps {
@@ -62,7 +63,7 @@ export function PageHeader({
       {hasBack && backTo && backLabel ? (
         <PageHeaderBack to={backTo} label={backLabel} />
       ) : null}
-      <div className={`flex min-w-0 flex-col${hasBack ? ' flex-1' : ''}`}>
+      <div className={cn('flex min-w-0 flex-col', hasBack && 'flex-1')}>
         <h1 className="text-[length:var(--page-title-size)] leading-[var(--page-title-line-height)] font-bold text-[var(--color-text-primary)]">
           {title}
         </h1>
@@ -74,9 +75,10 @@ export function PageHeader({
       </div>
       {action ? (
         <div
-          className={`flex items-center gap-[var(--page-actions-gap)]${
-            hasBack ? ' shrink-0' : ' min-w-0 flex-wrap'
-          }`}
+          className={cn(
+            'flex items-center gap-[var(--page-actions-gap)]',
+            hasBack ? 'shrink-0' : 'min-w-0 flex-wrap',
+          )}
         >
           {action}
         </div>

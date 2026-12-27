@@ -1,7 +1,7 @@
 # TASK-077: Build the assistant thread, message bubbles, composer, and streaming/error states
 
-- **Status:** Ready
-- **Date:** 2026-12-24
+- **Status:** Done
+- **Date:** 2026-12-25
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
 - **Depends on:** [TASK-074](TASK-074-assistant-design-tokens-and-i18n.md), [TASK-075](TASK-075-assistant-api-client-and-streaming-hooks.md)
@@ -56,3 +56,58 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-25
+- **Finished:** 2026-12-25
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| frontend/src/features/assistant/components/thread/thread.types.ts | Created | Public `Thread` props, `ThreadLiveTurn`, safe `ThreadProposal` slot view model, and event kind types (How steps 1-4) |
+| frontend/src/features/assistant/components/thread/thread.utils.ts | Created | Transcript `seq` sorting, metadata type guards for proposal/status/error code, and error-code to localized `assistant.errors.*` mapping (How steps 2, 4) |
+| frontend/src/features/assistant/components/thread/AssistantAvatar.tsx | Created | Decorative 26px `sparkles` assistant avatar on `assistant.avatar` tokens (How step 1) |
+| frontend/src/features/assistant/components/thread/MessageText.tsx | Created | Safe message text rendering: escaped React text nodes, preserved line breaks, only http/https URLs linked with `noopener noreferrer nofollow`, optional inline trailing node (How step 1) |
+| frontend/src/features/assistant/components/thread/MessageBubble.tsx | Created | Assistant inline-start / user inline-end bubbles, speaker labels, Riyadh-formatted `<time>` timestamps, 88%/92% max-width tokens, logical padding/radius/color tokens, typing/cursor states (How step 1) |
+| frontend/src/features/assistant/components/thread/AssistantTypingIndicator.tsx | Created | Decorative three-dot pulse on `assistant.typing.*` tokens with `motion-reduce:animate-none` (How step 2) |
+| frontend/src/features/assistant/components/thread/StreamingCursor.tsx | Created | Inline 2px x 1em streaming cursor on `assistant.cursor.*` tokens with reduced-motion support (How step 2) |
+| frontend/src/features/assistant/components/thread/ThreadSkeleton.tsx | Created | Loading skeleton bubbles with polite "Loading conversation..." status (How step 2) |
+| frontend/src/features/assistant/components/thread/ThreadEmptyState.tsx | Created | New-chat empty state with `sparkles`, localized title/scope description, and Viewer read-only note (How step 2) |
+| frontend/src/features/assistant/components/thread/AssistantErrorAlert.tsx | Created | Inline danger `Alert` with localized model/turn/network error message and optional manual Retry button (How step 4) |
+| frontend/src/features/assistant/components/thread/ThreadEvent.tsx | Created | Inline proposal/confirmation/cancellation/result events with localized labels and escaped content; error variant reuses the danger alert; raw metadata never rendered (How step 2) |
+| frontend/src/features/assistant/components/thread/Thread.tsx | Created | Labelled `role="log"` transcript with `seq` order, persisted and live turns, proposal render slot, load error, empty/loading states, and non-token polite live region (How steps 1, 2, 4-5) |
+| frontend/src/features/assistant/components/thread/index.ts | Created | Thread barrel exports (How step 1) |
+| frontend/src/features/assistant/components/thread/MessageBubble.test.tsx | Created | Bubble alignment/token, timestamp, escaping/link, typing/cursor tests (How step 6) |
+| frontend/src/features/assistant/components/thread/Thread.test.tsx | Created | Transcript order, events/secrets, slot fallback, empty/loading/streaming/error/retry/load-error, Arabic and overflow-guard tests (How step 6) |
+| frontend/src/features/assistant/components/composer/Composer.tsx | Created | Pinned auto-growing textarea (44px-160px), Enter/Shift+Enter/IME handling, blank validation, streaming disable and polite status, manual auto-grow, accessible label/hint, RTL-mirrored send icon, no UI max length (How step 3) |
+| frontend/src/features/assistant/components/composer/index.ts | Created | Composer barrel exports (How step 3) |
+| frontend/src/features/assistant/components/composer/Composer.test.tsx | Created | Enter/click send, Shift+Enter, blank disabled/validation, IME composition, streaming status, disabled, auto-focus, auto-grow clamp, Arabic/RTL tests (How step 6) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given a thread with user and assistant messages, When it renders, Then assistant bubbles are inline-start with avatar/style, user bubbles inline-end tinted, max-width matches desktop/mobile, transcript is ordered and safely escaped | `MessageBubble.test.tsx > aligns assistant bubbles inline-start...`, `renders the timestamp...`, `escapes HTML-like content...`; `Thread.test.tsx > renders the persisted transcript in ascending seq order`, `escapes HTML-like content in submitted and model messages...` | Pass |
+| 2 | Given the composer, When Enter is pressed with non-blank text, Then onSend is called once with trimmed text and input clears; Shift+Enter adds newline; blank/streaming disables send and shows localized status | `Composer.test.tsx > sends the trimmed message once on Enter...`, `inserts a newline on Shift+Enter...`, `disables send and shows localized validation...`, `disables the composer and announces the streaming status...`, `disables the textarea and send button...` | Pass |
+| 3 | Given an Arabic input method is composing, When Enter is pressed, Then no message is sent until composition ends | `Composer.test.tsx > does not send Enter during IME composition...` | Pass |
+| 4 | Given no active conversation or messages, Then the new-chat empty state appears; loading/awaiting first delta shows skeleton bubbles and three-dot typing; deltas show inline cursor | `Thread.test.tsx > shows the approved empty state and read-only note...`, `shows skeleton bubbles while loading...`, `shows typing dots before the first delta, an inline cursor during deltas, and no token announcements`; `MessageBubble.test.tsx > shows three typing dots...` | Pass |
+| 5 | Given a failed or unavailable turn, Then inline danger Alert with localized message appears, no fabricated reply, no auto retry, manual Retry resends once | `Thread.test.tsx > shows a localized danger alert on a failed turn...`, `hides or disables the Retry button when no failed user message exists`, `shows the load error alert with manual Retry only when a handler is provided` | Pass |
+| 6 | Given composer/thread at mobile widths in Arabic and English, Then no horizontal overflow and controls have accessible names/keyboard operation | `Composer.test.tsx > renders Arabic labels and mirrors the send icon in RTL`; `Thread.test.tsx > renders Arabic strings in RTL with no missing keys and mobile-safe overflow guards`; accessible-name queries throughout both suites | Pass |
+| 7 | Given colocated tests, frontend type check, lint, and format check, When they run, Then all pass | See commands below | Pass |
+
+Commands run (from `frontend/`):
+- `.\node_modules\.bin\vitest.cmd run src/features/assistant/components/thread src/features/assistant/components/composer` : 3 files / 24 tests passed.
+- `.\node_modules\.bin\tsc.cmd -b --noEmit` : passed (no output after the parallel [TASK-078](TASK-078-assistant-pending-action-card.md) files settled).
+- `.\node_modules\.bin\eslint.cmd src/features/assistant/components/thread src/features/assistant/components/composer` : passed.
+- `.\node_modules\.bin\prettier.cmd --check "src/features/assistant/components/thread/**/*.{ts,tsx}" "src/features/assistant/components/composer/**/*.{ts,tsx}"` : passed.
+
+### Deviations
+- The composer has no numeric character maximum (`maxLength`): the backend message DTO (`assistant-sse.dto.ts`, [TASK-073](TASK-073-assistant-sse-messages-endpoint.md)) accepts any non-empty trimmed string and defines no numeric maximum, so only non-blank validation is enforced (How step 3 "character limit consistent with the backend message limit").
+- `Thread` keeps `role="log"` with `aria-live="off"` and a separate visually hidden polite `role="status"` region containing only the latest completed persisted assistant reply, so streamed tokens are not announced one by one ([DS-048](../design-system/README.md#ds-048)/[DS-053](../design-system/README.md#ds-053)).
+- Proposal confirmation/cancellation events with a known backend status render localized `pendingAction.statuses.*`/`descriptions.*` text rather than the server's fixed English system content; results keep the server result text escaped, and error events render a localized message from the metadata error code instead of raw server text/metadata.
+- The composer's helper hint stays visible at all widths (it wraps) instead of being hidden at <=640px, while remaining the textarea's `aria-describedby` description.
+
+### Follow-ups
+- [TASK-080](TASK-080-assistant-chats-page-and-route.md) must wire `Thread` and `Composer` props to `useAssistantTurn` state (`userMessage`, `streamingText`, `isStreaming`, `proposals`, `error`, manual retry), reset `liveTurn` after persisted transcript refresh, and supply the [TASK-078](TASK-078-assistant-pending-action-card.md) card through the `renderPendingActionCard` slot.
+- Retry is intentionally hidden when `liveTurn.userMessage` is blank or `onRetry` is not supplied; [TASK-080](TASK-080-assistant-chats-page-and-route.md) should pass `onRetry` only when the failed user message is known so manual resend stays explicit.

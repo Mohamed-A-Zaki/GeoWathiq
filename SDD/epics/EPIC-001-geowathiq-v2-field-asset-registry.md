@@ -1,7 +1,8 @@
 # EPIC-001: GeoWathiq v2 field asset registry
 
 - **Status:** Done
-- **Updated:** 2026-12-20 (all four features [FEAT-001](../features/FEAT-001-foundation-access.md), [FEAT-002](../features/FEAT-002-asset-registry.md), [FEAT-003](../features/FEAT-003-geo-map.md), and [FEAT-004](../features/FEAT-004-dashboard.md) are Done; [TASK-056](../tasks/TASK-056-map-locate-selected-asset.md) was the final task)
+- **Updated:** 2026-12-27 (Done again after [TASK-102](../tasks/TASK-102-restore-password-reset-notice.md) and [TASK-104](../tasks/TASK-104-platform-integration-fixtures.md) completed; all four features [FEAT-001](../features/FEAT-001-foundation-access.md), [FEAT-002](../features/FEAT-002-asset-registry.md), [FEAT-003](../features/FEAT-003-geo-map.md), and [FEAT-004](../features/FEAT-004-dashboard.md) are Done)
+- **Previous completion:** 2026-12-20 (all four features [FEAT-001](../features/FEAT-001-foundation-access.md), [FEAT-002](../features/FEAT-002-asset-registry.md), [FEAT-003](../features/FEAT-003-geo-map.md), and [FEAT-004](../features/FEAT-004-dashboard.md) are Done; [TASK-056](../tasks/TASK-056-map-locate-selected-asset.md) was the final task)
 - **Date:** 2026-12-17
 - **Issue:** [#102](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/102)
 

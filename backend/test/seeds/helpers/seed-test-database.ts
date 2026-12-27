@@ -31,13 +31,16 @@ export async function prepareFreshMigratedDatabase(
   await dataSource.initialize();
   try {
     await dataSource.query(
-      `DROP TABLE IF EXISTS "assets", "asset_categories", "users", "migrations", "revert_sentinel" CASCADE`,
+      `DROP TABLE IF EXISTS "assistant_messages", "assistant_pending_actions",
+         "assistant_memories", "assistant_conversations", "assets",
+         "asset_categories", "users", "migrations", "revert_sentinel" CASCADE`,
     );
     await dataSource.query(
       `DROP SEQUENCE IF EXISTS "asset_number_seq" CASCADE`,
     );
     await dataSource.query(
-      `DROP TYPE IF EXISTS "asset_status", "account_status", "user_role" CASCADE`,
+      `DROP TYPE IF EXISTS "assistant_pending_action_status", "assistant_action_type",
+         "assistant_message_kind", "asset_status", "account_status", "user_role" CASCADE`,
     );
   } finally {
     await dataSource.destroy();

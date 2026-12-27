@@ -1,6 +1,6 @@
 # TASK-063: Define the locked-down assistant agent instructions and tool allowlist
 
-- **Status:** Ready
+- **Status:** Done
 - **Date:** 2026-12-24
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Build
@@ -52,3 +52,38 @@ Fully determined by the Approved specs listed in Sources; no options were offere
 ## Spec changes
 
 None
+
+## Implementation record
+
+- **Started:** 2026-12-24
+- **Finished:** 2026-12-24
+- **Result:** Done
+
+### Files
+| Path | Change | Purpose |
+|---|---|---|
+| backend/src/modules/assistant/agent/assistant-agent.allowlist.ts | Created | Single source of the exact read, write-proposal, and memory tool names plus `isAssistantToolName`, `validateAssistantToolCall`, and `assertAssistantToolAllowed` for pre-host rejection with a safe error (How steps 1 and 3) |
+| backend/src/modules/assistant/agent/assistant-agent.instructions.ts | Created | Static English system instructions covering GeoWathiq-only scope, polite refusal, message-language replies, write proposals/UI confirmation, server role context and Viewer refusal, memory/no-secrets, and untrusted content (How step 2) |
+| backend/src/modules/assistant/agent/assistant-agent.definition.ts | Created | Frozen code-owned `assistant` agent definition with identity, description, configuration model-selection hook, disabled built-in/host tool set, group references to the allowlist, and `runtimeEditable: false` (How step 1) |
+| backend/test/assistant/agent/jest.config.json | Created | Jest configuration for the deterministic assistant agent suite (How step 4) |
+| backend/test/assistant/agent/env.setup.ts | Created | Test environment setup for the assistant agent suite (How step 4) |
+| backend/test/assistant/agent/assistant-agent.definition.spec.ts | Created | Tests for agent identity, code-owned/frozen definition, disabled built-ins, exact allowlist and forbidden names, model hook from configuration, and instruction rules (How step 4) |
+| backend/test/assistant/agent/assistant-agent.allowlist.spec.ts | Created | Tests for the exact single-source allowlist, allowlisted acceptance, out-of-allowlist rejection, forbidden operation names, and safe error shape (How steps 3 and 4) |
+| backend/test/assistant/agent/assistant-agent.code-owned.spec.ts | Created | Static tests verifying the agent has no runtime editing path in source, config/env, controllers, or entities (How step 4) |
+
+### Verification
+| # | Acceptance criterion | Check | Result |
+|---|---|---|---|
+| 1 | Given the agent definition, When it is loaded, Then it identifies the `assistant` agent, disables every built-in tool, and enables only the approved GeoWathiq tool names | `assistant-agent.definition.spec.ts > identifies the dedicated assistant agent and is code-owned and frozen`; `disables every built-in and host tool explicitly`; `enables exactly the approved GeoWathiq read, write-proposal, and memory tools` | Pass |
+| 2 | Given an attempted tool name outside the allowlist (for example `bash`, `read`, `confirm_pending_action`, or `cancel_pending_action`), When it is validated, Then it is rejected | `assistant-agent.allowlist.spec.ts > rejects any attempted tool name outside the allowlist`; `raises a safe fixed error without echoing the rejected name` | Pass |
+| 3 | Given the system instructions, When read, Then they require answering only from GeoWathiq tools, polite refusal of out-of-scope questions, replying in the user's message language, presenting writes only as proposals for explicit UI confirmation, refusing Viewer writes, and excluding secrets from memory and responses | `assistant-agent.definition.spec.ts > includes the scope, refusal, language, write-confirmation, Viewer-refusal, memory, and untrusted-content rules` | Pass |
+| 4 | Given the agent code, When searched for runtime editing, Then there is no admin API, DTO, database field, or environment flag that lets a user edit agent instructions or the tool allowlist at runtime | `assistant-agent.code-owned.spec.ts > loads the instructions and allowlist only from static source code`; `exposes no environment flag or configuration key for editing instructions or the allowlist`; `exposes no admin controller or entity field for runtime agent instructions or allowlist editing` | Pass |
+| 5 | Given the new deterministic tests, backend type check, lint on changed files, and format check, When they run, Then all pass | Assistant agent Jest suite: 3 suites / 12 tests passed; existing assistant OpenCode suite: 3 suites / 17 tests passed; `yarn typecheck`: passed; ESLint on changed TypeScript files: passed; Prettier check on changed files: passed | Pass |
+
+Commands run: `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config test/assistant/agent/jest.config.json --runInBand` : 3 suites / 12 tests passed; `node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config test/assistant/opencode/jest.config.json --runInBand` : 3 suites / 17 tests passed; `yarn typecheck` : passed; `.\node_modules\.bin\prettier.cmd --write "src/modules/assistant/agent/*.ts" "test/assistant/agent/*.ts"` then `--check` : passed; `.\node_modules\.bin\eslint.cmd "src/modules/assistant/agent/*.ts" "test/assistant/agent/*.ts"` : passed.
+
+### Deviations
+- None. The tool-name contract created by this task is: read `list_assets`, `get_asset`, `list_categories`, `get_dashboard_indicators`, `list_map_assets`; write-proposal `propose_asset_create`, `propose_asset_update`, `propose_asset_status_change`, `propose_asset_soft_delete`, `propose_category_create`, `propose_category_update`, `propose_category_delete`; memory `remember`, `forget`. Later tool tasks consume these names through the allowlist module.
+
+### Follow-ups
+- The new `backend/test/assistant/agent/` suite runs through its dedicated Jest config like the existing `backend/test/assistant/opencode/` suite; the default `yarn test` config only covers `src/`. A package script can be added later if desired.

@@ -13,19 +13,12 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { Public } from './../src/common/decorators/public.decorator';
+import type { ApiErrorBody } from './../src/common/errors/api-error';
 import { configureApp } from './../src/main';
 
 class EchoDto {
   @IsString()
   name: string;
-}
-
-interface ErrorEnvelope {
-  error: {
-    code: string;
-    message: string;
-    details?: string[];
-  };
 }
 
 interface OpenApiDocument {
@@ -48,6 +41,10 @@ describe('Platform surface (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      ALLOWED_ORIGINS: 'http://localhost:5173',
+    });
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule, ValidationProbeModule],
     }).compile();
@@ -58,14 +55,18 @@ describe('Platform surface (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
+    try {
+      await app?.close();
+    } finally {
+      jest.restoreAllMocks();
+    }
   });
 
-  it('GET /api/v1/health returns { status: "ok" }', async () => {
+  it('reports a healthy API and reachable database', async () => {
     await request(app.getHttpServer())
       .get('/api/v1/health')
       .expect(200)
-      .expect({ status: 'ok' });
+      .expect({ status: 'ok', database: 'up' });
   });
 
   it('serves the OpenAPI document with versioned endpoints', async () => {
@@ -85,7 +86,7 @@ describe('Platform surface (e2e)', () => {
       .get('/api/v1/unknown-route')
       .expect(404);
 
-    const body = response.body as ErrorEnvelope;
+    const body = response.body as ApiErrorBody;
 
     expect(body.error.code).toBe('NOT_FOUND');
     expect(typeof body.error.message).toBe('string');
@@ -98,12 +99,14 @@ describe('Platform surface (e2e)', () => {
       .send({ name: 123 })
       .expect(400);
 
-    const body = response.body as ErrorEnvelope;
+    const body = response.body as ApiErrorBody;
 
-    expect(body.error.code).toBe('VALIDATION_ERROR');
+    expect(body.error.code).toBe('VALIDATION_FAILED');
     expect(body.error.message).toBe('Validation failed');
-    expect(Array.isArray(body.error.details)).toBe(true);
-    expect(body.error.details?.length).toBeGreaterThan(0);
+    expect(body.error.details).toMatchObject([
+      { field: 'name', code: 'NAME_INVALID' },
+    ]);
+    expect(body.error.details?.[0].message).toMatch(/\S/);
   });
 
   it('rejects unknown properties on a DTO', async () => {
@@ -113,9 +116,12 @@ describe('Platform surface (e2e)', () => {
       .send({ name: 'ok', extra: true })
       .expect(400);
 
-    const body = response.body as ErrorEnvelope;
+    const body = response.body as ApiErrorBody;
 
-    expect(body.error.code).toBe('VALIDATION_ERROR');
-    expect(body.error.details?.join(' ')).toContain('extra');
+    expect(body.error.code).toBe('VALIDATION_FAILED');
+    expect(body.error.details).toMatchObject([
+      { field: 'extra', code: 'UNKNOWN_FIELD' },
+    ]);
+    expect(body.error.details?.[0].message).toMatch(/\S/);
   });
 });

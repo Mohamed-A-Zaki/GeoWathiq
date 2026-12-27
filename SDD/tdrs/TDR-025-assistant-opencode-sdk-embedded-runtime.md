@@ -1,6 +1,6 @@
 # TDR-025: AI assistant runtime uses the embedded OpenCode SDK in-process
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-034](TDR-034-assistant-local-opencode-serve-runtime.md)
 - **Date:** 2026-12-24
 - **Related:** [PRD-050](../prds/PRD-050-ai-assistant-access-and-permissions.md), [PRD-051](../prds/PRD-051-ai-assistant-task-and-question-scope.md), [PRD-056](../prds/PRD-056-ai-assistant-error-and-unavailable-model.md), [TDR-007](TDR-007-nestjs-v12.md), [TDR-010](TDR-010-repo-layout-separate-folders.md), [TDR-017](TDR-017-local-only-deferred-hosting.md), [TDR-032](TDR-032-assistant-locked-down-agent-configuration.md)
 - **Sources:** Written choice answer recorded in [ANSWERS-2026-12-24-ai-assistant-tdrs.md](../open-questions/ANSWERS-2026-12-24-ai-assistant-tdrs.md) (Q1 option A)

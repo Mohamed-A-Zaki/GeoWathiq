@@ -49,6 +49,11 @@ export interface CategoryMutationContext {
   route: string;
   clientIp: string;
   method: string;
+  /**
+   * When false the service skips its own success and failure log entries so a
+   * caller (assistant confirm) can emit one marked entry for the outcome.
+   */
+  logEvents?: boolean;
 }
 
 const PAGE_SIZE = 10;
@@ -198,8 +203,8 @@ export class CategoriesService {
     });
   }
 
-  private repository(): Repository<AssetCategory> {
-    return this.dataSource.getRepository(AssetCategory);
+  private repository(manager?: EntityManager): Repository<AssetCategory> {
+    return (manager ?? this.dataSource).getRepository(AssetCategory);
   }
 
   /**
@@ -252,8 +257,11 @@ export class CategoriesService {
     );
   }
 
-  private async assetCountForCategory(categoryId: string): Promise<number> {
-    const rows = await this.dataSource.query<
+  private async assetCountForCategory(
+    categoryId: string,
+    manager?: EntityManager,
+  ): Promise<number> {
+    const rows = await (manager ?? this.dataSource).query<
       Array<{ assetCount: number | string }>
     >(
       `SELECT COUNT(*)::int AS "assetCount" FROM "assets" WHERE "category_id" = $1`,
@@ -315,8 +323,9 @@ export class CategoriesService {
   async createCategory(
     dto: CreateCategoryDto,
     context: CategoryMutationContext,
+    manager?: EntityManager,
   ): Promise<CategoryResponse> {
-    const repository = this.repository();
+    const repository = this.repository(manager);
     const category = repository.create({
       nameAr: dto.nameAr.trim(),
       nameEn: dto.nameEn.trim(),
@@ -328,24 +337,28 @@ export class CategoriesService {
 
     try {
       const saved = await repository.save(category);
-      this.logger.securityEvent('category_created', {
-        requestId: context.requestId,
-        method: context.method,
-        route: context.route,
-        statusCode: 201,
-        actorId: context.actorId,
-        actorRole: context.actorRole ?? 'system_admin',
-        targetCategoryId: saved.id,
-        action: 'create_category',
-        clientIp: context.clientIp,
-      });
+      if (context.logEvents !== false) {
+        this.logger.securityEvent('category_created', {
+          requestId: context.requestId,
+          method: context.method,
+          route: context.route,
+          statusCode: 201,
+          actorId: context.actorId,
+          actorRole: context.actorRole ?? 'system_admin',
+          targetCategoryId: saved.id,
+          action: 'create_category',
+          clientIp: context.clientIp,
+        });
+      }
       return toCategoryResponse(saved);
     } catch (error) {
       const conflict = categoryNameConflict(error);
       if (conflict) {
         throw conflict;
       }
-      this.logWriteFailure('category_create_failed', context, error);
+      if (context.logEvents !== false) {
+        this.logWriteFailure('category_create_failed', context, error);
+      }
       throw error;
     }
   }
@@ -354,6 +367,7 @@ export class CategoriesService {
     id: string,
     dto: UpdateCategoryDto,
     context: CategoryMutationContext,
+    manager?: EntityManager,
   ): Promise<CategoryResponse> {
     if (
       dto.nameAr === undefined &&
@@ -376,7 +390,7 @@ export class CategoriesService {
     fields.updatedAt = new Date();
 
     try {
-      const repository = this.repository();
+      const repository = this.repository(manager);
       const existing = await repository.findOne({ where: { id } });
       if (!existing) {
         throw categoryNotFound();
@@ -396,27 +410,29 @@ export class CategoriesService {
         ['nameAr', 'nameEn', 'description'] as const
       ).filter((field) => dto[field] !== undefined);
 
-      this.logger.securityEvent('category_updated', {
-        requestId: context.requestId,
-        method: context.method,
-        route: context.route,
-        statusCode: 200,
-        actorId: context.actorId,
-        actorRole: context.actorRole ?? 'system_admin',
-        targetCategoryId: updated.id,
-        action: 'update_category',
-        changedFields,
-        clientIp: context.clientIp,
-      });
+      if (context.logEvents !== false) {
+        this.logger.securityEvent('category_updated', {
+          requestId: context.requestId,
+          method: context.method,
+          route: context.route,
+          statusCode: 200,
+          actorId: context.actorId,
+          actorRole: context.actorRole ?? 'system_admin',
+          targetCategoryId: updated.id,
+          action: 'update_category',
+          changedFields,
+          clientIp: context.clientIp,
+        });
+      }
 
-      const assetCount = await this.assetCountForCategory(updated.id);
+      const assetCount = await this.assetCountForCategory(updated.id, manager);
       return toCategoryResponse(updated, assetCount);
     } catch (error) {
       const conflict = categoryNameConflict(error);
       if (conflict) {
         throw conflict;
       }
-      if (!(error instanceof HttpException)) {
+      if (!(error instanceof HttpException) && context.logEvents !== false) {
         this.logWriteFailure('category_update_failed', context, error, id);
       }
       throw error;
@@ -426,18 +442,20 @@ export class CategoriesService {
   async deleteCategory(
     id: string,
     context: CategoryMutationContext,
+    manager?: EntityManager,
   ): Promise<void> {
     try {
-      const repository = this.repository();
+      const repository = this.repository(manager);
       const existing = await repository.findOne({ where: { id } });
       if (!existing) {
         throw categoryNotFound();
       }
 
-      const usage = await this.dataSource.query<Array<Record<string, unknown>>>(
-        `SELECT 1 AS "inUse" FROM "assets" WHERE "category_id" = $1 LIMIT 1`,
-        [id],
-      );
+      const usage = await (manager ?? this.dataSource).query<
+        Array<Record<string, unknown>>
+      >(`SELECT 1 AS "inUse" FROM "assets" WHERE "category_id" = $1 LIMIT 1`, [
+        id,
+      ]);
       if (usage.length > 0) {
         throw categoryInUse();
       }
@@ -447,22 +465,24 @@ export class CategoriesService {
         throw categoryNotFound();
       }
 
-      this.logger.securityEvent('category_deleted', {
-        requestId: context.requestId,
-        method: context.method,
-        route: context.route,
-        statusCode: 204,
-        actorId: context.actorId,
-        actorRole: context.actorRole ?? 'system_admin',
-        targetCategoryId: id,
-        action: 'delete_category',
-        clientIp: context.clientIp,
-      });
+      if (context.logEvents !== false) {
+        this.logger.securityEvent('category_deleted', {
+          requestId: context.requestId,
+          method: context.method,
+          route: context.route,
+          statusCode: 204,
+          actorId: context.actorId,
+          actorRole: context.actorRole ?? 'system_admin',
+          targetCategoryId: id,
+          action: 'delete_category',
+          clientIp: context.clientIp,
+        });
+      }
     } catch (error) {
       if (isCategoryInUseError(error)) {
         throw categoryInUse();
       }
-      if (!(error instanceof HttpException)) {
+      if (!(error instanceof HttpException) && context.logEvents !== false) {
         this.logWriteFailure('category_delete_failed', context, error, id);
       }
       throw error;

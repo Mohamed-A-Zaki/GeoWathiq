@@ -9,8 +9,12 @@ import {
   STATUS_MARKER_DEFINITIONS,
 } from './markers'
 
-const mapCss = readFileSync('src/features/map/styles/map.css', 'utf8')
-const themeCss = readFileSync('src/styles/theme.css', 'utf8')
+function readCss(path: string) {
+  return readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
+}
+
+const mapCss = readCss('src/features/map/styles/map.css')
+const themeCss = readCss('src/styles/theme.css')
 
 const EXPECTED_GLYPHS = {
   good: '✓',

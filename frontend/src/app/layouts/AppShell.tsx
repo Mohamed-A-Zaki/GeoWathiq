@@ -31,8 +31,10 @@ function SidebarNav({ items }: SidebarNavProps) {
       <div className="p-[var(--shell-nav-label-padding)] text-[length:var(--shell-nav-label-size)] text-[var(--shell-nav-label-fg)] tracking-[var(--shell-nav-label-tracking)] max-compact:hidden">
         {t('nav.label')}
       </div>
-      {items.map(({ key, to, icon: Icon }) => {
-        const label = t(`nav.${key}`)
+      {items.map(({ key, to, icon: Icon, labelKey, labelNamespace }) => {
+        const label = labelKey
+          ? t(labelKey, { ns: labelNamespace })
+          : t(`nav.${key}`)
 
         return (
           <NavLink
@@ -179,10 +181,10 @@ export function AppShell({
 
         <main
           id="main-content"
-          className="custom-scrollbar relative min-w-0 flex-1 overflow-y-auto overscroll-contain p-[var(--shell-main-padding)] max-mobile:p-[var(--shell-main-padding-mobile)]"
+          className="custom-scrollbar relative flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-[var(--shell-main-padding)] max-mobile:p-[var(--shell-main-padding-mobile)]"
           tabIndex={0}
         >
-          <div className="mx-auto flex w-full min-w-0 max-w-[var(--shell-main-inner-max)] flex-col gap-6">
+          <div className="mx-auto flex min-h-fit has-[[data-slot=assistant-page]]:min-h-0 w-full min-w-0 max-w-[var(--shell-main-inner-max)] flex-1 flex-col gap-6">
             {pageHeader ? (
               <PageHeader
                 {...pageHeader}

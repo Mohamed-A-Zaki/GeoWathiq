@@ -62,6 +62,11 @@ export interface AssetMutationContext {
   route: string;
   clientIp: string;
   method: string;
+  /**
+   * When false the service skips its own success and failure log entries so a
+   * caller (assistant confirm) can emit one marked entry for the outcome.
+   */
+  logEvents?: boolean;
 }
 
 export interface AssetAggregateByCategory {
@@ -275,9 +280,10 @@ export class AssetsService {
     dto: CreateAssetDto,
     photo: PhotoUpload,
     context: AssetMutationContext,
+    manager?: EntityManager,
   ): Promise<AssetResponse> {
     const name = dto.name.trim();
-    const category = await this.categoryOrThrow(dto.categoryId);
+    const category = await this.categoryOrThrow(dto.categoryId, manager);
     const id = uuidv7();
     const status = dto.status ?? AssetStatus.Good;
     const notes = dto.notes ?? null;
@@ -286,7 +292,8 @@ export class AssetsService {
 
     try {
       photoKey = await this.storage.savePhoto(photo, { required: false });
-      const rows = await this.dataSource.query<AssetRow[]>(
+      const executor = manager ?? this.dataSource;
+      const rows = await executor.query<AssetRow[]>(
         `INSERT INTO "assets" (
            "id", "name", "name_search", "category_id", "status", "location",
            "photo_path", "notes", "created_by_user_id"
@@ -315,17 +322,19 @@ export class AssetsService {
         throw new Error('Asset insert returned no row');
       }
 
-      this.logger.securityEvent('asset_created', {
-        requestId: context.requestId,
-        method: context.method,
-        route: context.route,
-        statusCode: 201,
-        actorId: context.actorId,
-        actorRole: context.actorRole ?? 'system_admin',
-        targetAssetId: row.id,
-        action: 'create_asset',
-        clientIp: context.clientIp,
-      });
+      if (context.logEvents !== false) {
+        this.logger.securityEvent('asset_created', {
+          requestId: context.requestId,
+          method: context.method,
+          route: context.route,
+          statusCode: 201,
+          actorId: context.actorId,
+          actorRole: context.actorRole ?? 'system_admin',
+          targetAssetId: row.id,
+          action: 'create_asset',
+          clientIp: context.clientIp,
+        });
+      }
 
       return toAssetResponse(row, category);
     } catch (error) {
@@ -339,7 +348,7 @@ export class AssetsService {
       if (isCategoryForeignKeyViolation(error)) {
         throw categoryNotFound();
       }
-      if (!(error instanceof HttpException)) {
+      if (!(error instanceof HttpException) && context.logEvents !== false) {
         this.logWriteFailure('asset_create_failed', context, error, id);
       }
       throw error;
@@ -356,6 +365,7 @@ export class AssetsService {
     id: string,
     dto: UpdateAssetDto,
     context: AssetMutationContext,
+    manager?: EntityManager,
   ): Promise<AssetResponse> {
     if (
       dto.name === undefined &&
@@ -367,9 +377,11 @@ export class AssetsService {
       throw emptyUpdate();
     }
 
-    const existing = await this.findAssetRow(id);
+    const executor = manager ?? this.dataSource;
+    const existing = await this.findAssetRow(id, manager);
     const category = await this.categoryOrThrow(
       dto.categoryId ?? existing.categoryId,
+      manager,
     );
 
     const assignments: string[] = [];
@@ -417,7 +429,7 @@ export class AssetsService {
 
     try {
       const rows = returnedRows<AssetRow>(
-        await this.dataSource.query<unknown>(
+        await executor.query<unknown>(
           `UPDATE "assets"
            SET ${assignments.join(', ')}
            WHERE "id" = $1 AND "deleted_at" IS NULL
@@ -430,35 +442,41 @@ export class AssetsService {
         throw assetNotFound();
       }
 
-      this.logger.securityEvent('asset_updated', {
-        requestId: context.requestId,
-        method: context.method,
-        route: context.route,
-        statusCode: 200,
-        actorId: context.actorId,
-        actorRole: context.actorRole ?? 'system_admin',
-        targetAssetId: row.id,
-        action: 'update_asset',
-        changedFields,
-        clientIp: context.clientIp,
-      });
+      if (context.logEvents !== false) {
+        this.logger.securityEvent('asset_updated', {
+          requestId: context.requestId,
+          method: context.method,
+          route: context.route,
+          statusCode: 200,
+          actorId: context.actorId,
+          actorRole: context.actorRole ?? 'system_admin',
+          targetAssetId: row.id,
+          action: 'update_asset',
+          changedFields,
+          clientIp: context.clientIp,
+        });
+      }
 
       return toAssetResponse(row, category);
     } catch (error) {
       if (isCategoryForeignKeyViolation(error)) {
         throw categoryNotFound();
       }
-      if (!(error instanceof HttpException)) {
+      if (!(error instanceof HttpException) && context.logEvents !== false) {
         this.logWriteFailure('asset_update_failed', context, error, id);
       }
       throw error;
     }
   }
 
-  async deleteAsset(id: string, context: AssetMutationContext): Promise<void> {
+  async deleteAsset(
+    id: string,
+    context: AssetMutationContext,
+    manager?: EntityManager,
+  ): Promise<void> {
     try {
       const rows = returnedRows<{ id: string }>(
-        await this.dataSource.query<unknown>(
+        await (manager ?? this.dataSource).query<unknown>(
           `UPDATE "assets"
            SET "deleted_at" = now()
            WHERE "id" = $1 AND "deleted_at" IS NULL
@@ -470,19 +488,21 @@ export class AssetsService {
         throw assetNotFound();
       }
 
-      this.logger.securityEvent('asset_deleted', {
-        requestId: context.requestId,
-        method: context.method,
-        route: context.route,
-        statusCode: 204,
-        actorId: context.actorId,
-        actorRole: context.actorRole ?? 'system_admin',
-        targetAssetId: id,
-        action: 'delete_asset',
-        clientIp: context.clientIp,
-      });
+      if (context.logEvents !== false) {
+        this.logger.securityEvent('asset_deleted', {
+          requestId: context.requestId,
+          method: context.method,
+          route: context.route,
+          statusCode: 204,
+          actorId: context.actorId,
+          actorRole: context.actorRole ?? 'system_admin',
+          targetAssetId: id,
+          action: 'delete_asset',
+          clientIp: context.clientIp,
+        });
+      }
     } catch (error) {
-      if (!(error instanceof HttpException)) {
+      if (!(error instanceof HttpException) && context.logEvents !== false) {
         this.logWriteFailure('asset_delete_failed', context, error, id);
       }
       throw error;
@@ -671,8 +691,11 @@ export class AssetsService {
     };
   }
 
-  private async findAssetRow(id: string): Promise<AssetRow> {
-    const rows = await this.dataSource.query<AssetRow[]>(
+  private async findAssetRow(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<AssetRow> {
+    const rows = await (manager ?? this.dataSource).query<AssetRow[]>(
       `SELECT ${ASSET_SELECT}
        FROM "assets"
        WHERE "id" = $1 AND "deleted_at" IS NULL`,
@@ -685,8 +708,11 @@ export class AssetsService {
     return row;
   }
 
-  private async categoryOrThrow(categoryId: string): Promise<CategoryResponse> {
-    const categories = await this.categoriesService.listAllCategories();
+  private async categoryOrThrow(
+    categoryId: string,
+    manager?: EntityManager,
+  ): Promise<CategoryResponse> {
+    const categories = await this.categoriesService.listAllCategories(manager);
     const category = categories.find((entry) => entry.id === categoryId);
     if (!category) {
       throw categoryNotFound();

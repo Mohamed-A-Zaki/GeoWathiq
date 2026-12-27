@@ -142,7 +142,11 @@ describe('Backend foundation API (e2e)', () => {
 
   beforeAll(async () => {
     logDir = mkdtempSync(join(tmpdir(), 'geowathiq-foundation-logs-'));
-    process.env.LOG_DIR = logDir;
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      LOG_DIR: logDir,
+      ALLOWED_ORIGINS: 'http://localhost:5173,https://app.example.test',
+    });
 
     const moduleFixture = await Test.createTestingModule({
       imports: [AppModule],
@@ -164,8 +168,12 @@ describe('Backend foundation API (e2e)', () => {
   });
 
   afterAll(async () => {
-    await app.close();
-    rmSync(logDir, { recursive: true, force: true });
+    try {
+      await app?.close();
+    } finally {
+      jest.restoreAllMocks();
+      rmSync(logDir, { recursive: true, force: true });
+    }
   });
 
   describe('health and baseline security headers', () => {
