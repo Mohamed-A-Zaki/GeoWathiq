@@ -11,23 +11,11 @@ interface CategoryOptionsResponse {
   items: Category[]
 }
 
-/**
- * Builds the backend query for one page of categories. The API fixes the page
- * size at 10 and rejects unknown query fields, so only page, sort, order, and
- * the active language are sent (TASK-011 list contract).
- */
-function toListQuery(params: CategoryListParams): {
-  page?: number
-  sort?: CategoryListParams['sort']
-  order?: CategoryListParams['order']
-  lang?: CategoryListParams['lang']
-} {
-  return {
-    ...(params.page !== undefined ? { page: params.page } : {}),
-    ...(params.sort !== undefined ? { sort: params.sort } : {}),
-    ...(params.order !== undefined ? { order: params.order } : {}),
-    ...(params.lang !== undefined ? { lang: params.lang } : {}),
-  }
+// The service fixes the page size and rejects it as a query parameter.
+function toListQuery(params: CategoryListParams) {
+  const query = { ...params }
+  delete query.pageSize
+  return query
 }
 
 /** One page of categories for the admin categories screen (PRD-036). */

@@ -1,7 +1,8 @@
 # TDR-020: Testing with Vitest, Jest/Supertest, Playwright, and documented performance conditions
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-045](TDR-045-no-automated-testing-policy.md)
 - **Date:** 2026-12-16
+- **Updated:** 2026-12-27 (superseded by [TDR-045](TDR-045-no-automated-testing-policy.md) per the owner's written directive to remove all testing; kept for traceability)
 - **Related:** [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md), [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md)
 
 ## Context

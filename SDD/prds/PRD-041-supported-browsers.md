@@ -1,9 +1,9 @@
 # PRD-041: Supported browsers
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-073](PRD-073-supported-browsers.md)
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (owner direction D-03 recorded)
-- **Baseline:** v2 (current decision; the archived v1 record is historical)
+- **Updated:** 2026-12-16 (owner direction D-03 recorded); 2026-12-27 superseded by [PRD-073](PRD-073-supported-browsers.md) (supported browsers kept, automated browser-test requirement removed)
+- **Baseline:** v2 (superseded by [PRD-073](PRD-073-supported-browsers.md); kept for traceability)
 - **Feature:** None (project-wide)
 - **Related:** [PRD-005](PRD-005-responsive-web-access.md), [PRD-040](PRD-040-performance-and-capacity-targets.md)
 

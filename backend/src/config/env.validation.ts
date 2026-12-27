@@ -11,7 +11,6 @@ export const REQUIRED_ENV_VARS = ['DATABASE_URL', 'JWT_SECRET'] as const;
 
 const NODE_ENVIRONMENTS: readonly NodeEnvironment[] = [
   'development',
-  'test',
   'production',
 ];
 const LOG_LEVELS: readonly LogLevel[] = ['error', 'warn', 'info', 'debug'];

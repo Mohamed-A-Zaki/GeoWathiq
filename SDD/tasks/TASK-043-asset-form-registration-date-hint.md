@@ -6,7 +6,7 @@
 - **Kind:** Fix
 - **Depends on:** [TASK-016](TASK-016-asset-form-frontend.md), [TASK-035](TASK-035-global-visual-check.md)
 - **Blocked by:** None
-- **Sources:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [DS-036](../design-system/README.md#ds-036), [DS-040](../design-system/README.md#ds-040), [components.md](../design-system/components.md), [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md), [ANSWERS-2026-12-19-visual-parity-follow-ups.md](../open-questions/ANSWERS-2026-12-19-visual-parity-follow-ups.md), [visual parity evidence](../../docs/testing/evidence/visual-parity/README.md)
+- **Sources:** [PRD-005](../prds/PRD-005-responsive-web-access.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [DS-036](../design-system/README.md#ds-036), [DS-040](../design-system/README.md#ds-040), [components.md](../design-system/components.md), [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md), [ANSWERS-2026-12-19-visual-parity-follow-ups.md](../open-questions/ANSWERS-2026-12-19-visual-parity-follow-ups.md), visual parity evidence (removed 2026-12-27 under [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md))
 - **Touches:** frontend/src/features/assets/components/form/AssetForm.tsx, frontend/src/features/assets/components/form/AssetForm.test.tsx
 - **Thread:** None
 - **Issue:** [#149](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/149)

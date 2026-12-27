@@ -1,6 +1,6 @@
 ---
 name: "sdd-github-tracker"
-description: "Mirror the SDD hierarchy to GitHub with the GitHub CLI (gh): epics, features, and tasks as issues linked as sub-issues, kept in sync with the SDD files through the whole development cycle, with the issue numbers recorded in the project's files and README indexes. Also imports bugs, test failures, and review findings that appear as GitHub issues and tracks them against Fix and Refactor tasks. Use when the user says tracker, github, sync issues, create issues, or when SDD/tracker.md is enabled and the project state changed."
+description: "Mirror the SDD hierarchy to GitHub with the GitHub CLI (gh): epics, features, and tasks as issues linked as sub-issues, kept in sync with the SDD files through the whole development cycle, with the issue numbers recorded in the project's files and README indexes. Also imports bugs, runtime failures, and review findings that appear as GitHub issues and tracks them against Fix and Refactor tasks. Use when the user says tracker, github, sync issues, create issues, or when SDD/tracker.md is enabled and the project state changed."
 ---
 
 # SDD GitHub Tracker
@@ -29,7 +29,7 @@ Talk to the user in the language they write in. Issue titles and bodies are in E
 | `TASK-001` (Build, Fix, Refactor) | Sub-issue of its feature: `[TASK-001] <name>`, `type:task`, `kind:<kind>`, `status:<status>` |
 | Done | Closed as completed |
 | Cancelled, Superseded | Closed as not planned (comment which record replaced it) |
-| Bug, test failure, review finding | A Fix task (label `origin:bug`, `origin:test`, `origin:review`), or an imported issue linked to one |
+| Bug, runtime failure, review finding | A Fix task (label `origin:bug`, `origin:review`, or `origin:refactor`), or an imported issue linked to one |
 
 The body of each issue is generated from the record: summary and scope (epics, features) or feature, kind, touches, sources, what, why, and the acceptance criteria as a checklist (checked when Done), plus a link to the record file in the repository. Labels and their colors: `references/labels.md`. Exact `gh` commands: `references/gh-commands.md`.
 
@@ -65,13 +65,13 @@ The body of each issue is generated from the record: summary and scope (epics, f
 
 ## Intake: issues that come from outside
 
-Bugs, test failures, and review findings often arrive as GitHub issues, not as SDD records. For each `IMPORT` issue (read its title, body, and labels; keep it short):
+Bugs, runtime failures, and review findings often arrive as GitHub issues, not as SDD records. For each `IMPORT` issue (read its title, body, and labels; keep it short):
 
 1. Hand it to the **triage** of the `spec-driven-development` skill (Phase 3: defect, spec gap, works as specified, new requirement, structure problem). The user confirms the route as usual.
 2. The route creates a record: a **Fix task** (defect), a spec change or new feature (change or addition flow), or a **Refactor task**. The planner puts the report in the task's **Why**, citing the issue (`#31`).
 3. **Adopt the existing issue; do not create a duplicate.** Run `set-issue <TASK-ID> <n>`; the next sync rewrites its title, labels, and body from the record (the report text is kept through the task's Why) and places it under the right feature. Comment once on the issue: "Triaged as TASK-NNN (kind)".
 4. Issues the user wants ignored get the label `sdd:ignore`; intake skips them.
-5. Problems the user reports in chat, or failing tests and CI runs found during development, follow the same triage; their Fix tasks get a new issue labeled `origin:bug`, `origin:test`, or `origin:review`, with a link to the task they relate to.
+5. Problems the user reports in chat, or failed builds, type checks, or CI runs found during development, follow the same triage; their Fix tasks get a new issue labeled `origin:bug` or `origin:review`, with a link to the task they relate to. Under a no-testing policy there are no test failures to import; legacy `origin:test` labels on historical issues stay as history.
 
 ## When the tracker runs in the lifecycle
 

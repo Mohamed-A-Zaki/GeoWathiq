@@ -14,7 +14,7 @@ Take one planned task and turn it into working, verified code. The task is the c
 
 ## Scope
 
-- Code, tests, and configuration go in the **project root**, in the places `SDD/ARCHITECTURE.md` defines. The `SDD/` folder holds specs and the plan only: never put application code there, and the only `SDD/` files this skill edits are the task file and `SDD/tasks/README.md`.
+- Code and configuration go in the **project root**, in the places `SDD/ARCHITECTURE.md` defines; test files exist only when an approved TDR keeps automated testing (never create, restore, or require tests under a no-testing policy). The `SDD/` folder holds specs and the plan only: never put application code there, and the only `SDD/` files this skill edits are the task file and `SDD/tasks/README.md`.
 - **Kinds:** this skill implements `Build` and `Fix` tasks. A `Refactor` task is executed by `sdd-refactor` (hand it over, do not implement it here).
 - **One task per run.** If the user asks for several, do them one after another, each with its own gate, implementation, verification, and record. Never merge tasks or implement a neighbor's work "while you are there".
 - The task's **Out of scope** line is binding.
@@ -26,7 +26,7 @@ Take one planned task and turn it into working, verified code. The task is the c
 Read completely before touching anything:
 
 1. `SDD/tasks/README.md` and the chosen `SDD/tasks/TASK-NNN-*.md`.
-2. Every spec listed in the task's **Sources** (PRDs, TDRs, SDD/ARCHITECTURE.md rules, SDD/DATABASE.md tables, design-system files), plus the TDR/ARCHITECTURE rules that govern the code being written (language, framework, naming, dependency direction, testing, i18n/RTL) even if the task does not list them.
+2. Every spec listed in the task's **Sources** (PRDs, TDRs, SDD/ARCHITECTURE.md rules, SDD/DATABASE.md tables, design-system files), plus the TDR/ARCHITECTURE rules that govern the code being written (language, framework, naming, dependency direction, testing/verification policy, i18n/RTL) even if the task does not list them.
 3. The tasks listed in **Depends on** (their Implementation record, to know what exists).
 4. The existing code in the areas the task touches.
 
@@ -64,7 +64,7 @@ Compare the plan with the real project before writing code. Use `references/impl
 - Existing code that already does part of the task, or conflicts with it.
 - A How step that breaks an SDD/ARCHITECTURE.md dependency rule, a TDR, or the design system.
 - Anything the How leaves open that you would have to guess (names, values, behavior, library versions, error messages, edge cases).
-- A missing tool or access (cannot run the project, tests, or install what the TDRs require).
+- A missing tool or access (cannot run the project, build, type check, lint, or install what the TDRs require).
 
 Anything that is not settled by the task, an Approved spec, the existing code, or a recorded user choice is a **question, never an assumption**. See the next section.
 
@@ -93,16 +93,16 @@ How each answer is handled:
 2. Follow the How steps **in order**, using the exact paths, names, tables, tokens, and conventions from the specs. Respect SDD/ARCHITECTURE.md placement, naming, and dependency rules; the TDR-chosen libraries and versions; the SDD/DATABASE.md schema; and the design-system tokens and components. Do not substitute a library, pattern, or structure because you prefer it.
 3. Install or add only what the TDRs and the How call for.
 4. Keep the diff minimal and local to the task: no drive-by refactors, renames, formatting sweeps, or "while I am here" fixes. If you find something else that needs doing (a bug, a missing prerequisite, an improvement), write it down as a **follow-up** for the record. Do not do it, do not create tasks here; the user can send follow-ups to `task-planner`.
-5. Write the tests the TDRs call for and the acceptance criteria need. Every acceptance criterion must have a check that proves it (automated test where the TDRs set up testing, otherwise a concrete manual check with exact steps).
+5. Verify under the approved testing/verification TDR. If that TDR keeps automated testing, write the tests it calls for and the acceptance criteria need. If an approved TDR removes automated testing, **never create, restore, or require any test files, test folders, fixtures, harnesses, test-only scripts, test-only dependencies, test configs, or test evidence**; give every acceptance criterion a concrete check using build, type-check, lint, formatter where configured, or manual/runtime steps in the running app with exact steps and expected observations. If a task plan still asks for tests under a no-testing TDR, stop: the plan is stale and needs `task-planner`.
 6. Match the project's existing code style and tooling configuration; run the formatter, linter, and type check that the TDRs define.
 
 If the code environment is unavailable (no file access or no way to run anything), say so plainly. Produce the code as files the user can place and mark verification as not performed (see Phase 4).
 
-**Fix tasks.** Reproduce first: write the regression test from the task's first acceptance criterion and run it to confirm it fails for the reported reason. If it passes, stop: the defect is not reproduced, and the task is Blocked with that finding. Then make the smallest change that fixes it, confirm the regression test passes, and confirm the original task's criteria still pass. If the root cause turns out to be in a spec (the code does what the spec says), stop and go to "When the plan does not match reality": a spec change comes first.
+**Fix tasks.** Reproduce first using the task's first acceptance criterion: when automated testing is allowed, write and run the regression test to confirm it fails for the reported reason; when an approved TDR removes automated testing, reproduce the defect with a recorded manual/runtime check or build/type-check/lint result and never add a regression test file. If it does not reproduce, stop: the task is Blocked with that finding. Then make the smallest change that fixes it, confirm the reproduction now passes, and confirm the original task's criteria still pass. If the root cause turns out to be in a spec (the code does what the spec says), stop and go to "When the plan does not match reality": a spec change comes first.
 
 ### Phase 4: Verify
 
-Run what exists: the build, type check, lint, the tests you wrote, and the existing test suite relevant to touched code. Then go through **every acceptance criterion** one by one and record evidence (test name and result, command output, or manual check steps and observed result). Include the boundary and failure criteria, not only the happy path.
+Run the checks the approved TDRs require: production builds, type check, lint, and formatter check where configured; run tests only when an approved TDR keeps automated testing and those tests exist. When an approved TDR removes automated testing, run no test command, create no test or harness, and verify the change in the running app with concise manual/runtime checks (for performance/browser targets, documented manual observation only). Then go through **every acceptance criterion** one by one and record evidence (command output, runtime response, or manual steps and observed result). Include the boundary and failure criteria, not only the happy path.
 
 Rules:
 

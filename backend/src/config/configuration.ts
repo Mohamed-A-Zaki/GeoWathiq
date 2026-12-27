@@ -1,7 +1,7 @@
 import { registerAs } from '@nestjs/config';
 import { parseEnv } from './env.validation';
 
-export type NodeEnvironment = 'development' | 'test' | 'production';
+export type NodeEnvironment = 'development' | 'production';
 export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
 
 export const DEFAULT_ASSISTANT_MODEL = 'openai/gpt-oss-120b';

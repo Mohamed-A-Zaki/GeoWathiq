@@ -112,9 +112,6 @@ export default defineConfig([
         { type: 'shared-core', pattern: 'src/shared' },
         { type: 'styles', pattern: 'src/styles' },
       ],
-      'boundaries/files': [
-        { pattern: '**/*.test.{ts,tsx}', category: 'test' },
-      ],
     },
     rules: {
       'boundaries/dependencies': [

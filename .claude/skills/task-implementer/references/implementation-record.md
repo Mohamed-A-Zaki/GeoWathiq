@@ -17,9 +17,11 @@ Appended once, at the end of the task file, below "Spec changes". The task's ori
 ### Verification
 | # | Acceptance criterion | Check | Result |
 |---|---|---|---|
-| 1 | Given ..., When ..., Then ... | `LoginForm.test.tsx > blocks empty email` / manual: steps | Pass / Fail / Not run (why) |
+| 1 | Given ..., When ..., Then ... | `yarn build` / `yarn lint` / manual or runtime check: steps and observed result (automated test name only when an approved TDR keeps tests) | Pass / Fail / Not run (why) |
 
-Commands run: `<build / typecheck / lint / test commands>` : <observed outcome>
+Commands run: `<build / typecheck / lint / format commands; test commands only if an approved TDR keeps automated testing>` : <observed outcome>
+
+Manual/runtime observations: <concise check steps and observed results; required under a no-testing TDR; no test suite, harness, or evidence folder>
 
 ### Deviations
 - <what differed from the plan, why, and the user's choice (options table if asked)>

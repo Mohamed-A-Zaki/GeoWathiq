@@ -8,6 +8,7 @@ For every task file:
 - [ ] Why links to real Sources that exist and are Approved (or the task is Blocked / Not approved).
 - [ ] How uses exact paths, names, tables, and tokens from the specs; no step relies on a guess. Every detail traces to a spec, code, or a recorded user choice.
 - [ ] Acceptance criteria are Given/When/Then and cover normal, boundary, and failure cases, with units (Ready tasks).
+- [ ] When an approved TDR removes automated testing: no How step, Touches path, acceptance criterion, or task record asks for test files, test folders, fixtures, harnesses, test-only scripts/dependencies/configs, or test evidence; verification uses production builds, type checks, ESLint, Prettier where configured, the checker/Markdown review for specs, and concise manual/runtime checks recorded in the Implementation record.
 - [ ] Blockers is filled: exact item and what clears it, or "None".
 - [ ] Open questions is filled or "None"; a task with an open question is never Ready.
 - [ ] Planning decisions match the source: "Fully determined by..." for Derived; a table with the exact options offered, in order, recommended and chosen rows marked, "Not decided yet" row present, for Open.

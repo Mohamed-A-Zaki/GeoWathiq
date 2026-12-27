@@ -1,7 +1,8 @@
 # TDR-023: Quality matrix for risk-based test execution and checkpoints
 
-- **Status:** Approved
+- **Status:** Superseded by [TDR-045](TDR-045-no-automated-testing-policy.md)
 - **Date:** 2026-12-16
+- **Updated:** 2026-12-27 (superseded by [TDR-045](TDR-045-no-automated-testing-policy.md) per the owner's written directive to remove all testing; kept for traceability)
 - **Related:** [TDR-020](TDR-020-testing-strategy.md), [TDR-021](TDR-021-lint-format-eslint-prettier.md), [TDR-017](TDR-017-local-only-deferred-hosting.md), [PRD-039](../prds/PRD-039-first-release-scope-and-exclusions.md), [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md)
 
 ## Context

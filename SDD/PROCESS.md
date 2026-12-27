@@ -2,7 +2,7 @@
 
 - **Status:** Approved
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (owner direction D-05: stage approvals, Product Design independence, parallel engineering, traceability/reuse, measurement)
+- **Updated:** 2026-12-16 (owner direction D-05: stage approvals, Product Design independence, parallel engineering, traceability/reuse, measurement); 2026-12-27 (owner written directive: all automated testing removed; no-testing policy in [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md))
 - **ID:** PROC-001 (process record, outside the product ID series)
 - **Owner:** Project owner
 - **Branch:** `baseline/v2`
@@ -11,7 +11,7 @@
 
 ## Context
 
-The v1 baseline was produced as a complete specification and implementation: 37 PRDs, 21 TDRs, 14 database decisions, 32 design-system decisions, 39 architecture decisions, and 92 tasks, all recorded as approved or done, with a working prototype in `backend/`, `frontend/`, and `e2e/`.
+The v1 baseline was produced as a complete specification and implementation: 37 PRDs, 21 TDRs, 14 database decisions, 32 design-system decisions, 39 architecture decisions, and 92 tasks, all recorded as approved or done, with a working prototype in `backend/`, `frontend/`, and the v1 `e2e/` folder (the test tooling and evidence were later removed on 2026-12-27 under the no-testing policy below).
 
 The project owner reviewed the process and found a **process defect, not a code-quality defect**: business decisions were proposed, recorded as approved, and implemented without a written confirmation from the client or the business owner. Several decisions went beyond the business brief (for example, the sign-in identifier, the forced initial password change, account deletion rules, the 50 m nearby-asset warning, 10-row pagination, and the role-based landing page). The records also stated that "all assumptions were confirmed", while no confirmation record existed. A recommendation made by the implementer was treated as a decision.
 
@@ -48,6 +48,16 @@ On 2026-12-16 the business owner recorded five process directions in the same me
 
 These directions adjust how the process is run; they do not change any approved product rule. The working method below is read with this section.
 
+## No-testing policy — 2026-12-27 (owner written directive)
+
+On 2026-12-27 the project owner directed in writing that all testing be removed from GeoWathiq end to end while the runtime application and product requirements stay intact ([answers record](open-questions/ANSWERS-2026-12-27-remove-all-testing.md), [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md), [PRD-072](prds/PRD-072-performance-and-capacity-targets.md), [PRD-073](prds/PRD-073-supported-browsers.md), [ARCH-077](ARCHITECTURE.md#arch-077) to [ARCH-081](ARCHITECTURE.md#arch-081)).
+
+- No automated tests of any kind are created, kept, or required: no E2E, unit, integration, component, API, backend, database, accessibility, performance-harness, or live-model suites; no test folders, test files, fixtures, harnesses, test scripts, test-only dependencies, test configs, CI test jobs, or test evidence.
+- Verification in every phase and task uses production builds, type checks, ESLint, Prettier where configured, the SDD checker (`linkify`, `index`, `check`) and Markdown review for specs/docs, and concise manual/runtime checks in the running application where feasible. Results and manual observations are recorded in the task Implementation record; a failed or not-run required check blocks `Done`.
+- The page-load (≤3 s) and search/filter (≤2 s) performance targets and the current stable Chrome, Edge, Firefox, and Safari support remain product requirements, verified by documented manual observation rather than automated tools.
+- Completed tasks, superseded decisions, and old answer records remain as history and are not rewritten; active guidance, tooling, and templates must not require tests.
+- [TDR-020](tdrs/TDR-020-testing-strategy.md), [TDR-023](tdrs/TDR-023-quality-matrix-test-execution.md), [TDR-043](tdrs/TDR-043-assistant-live-model-testing-groq-direct.md), [PRD-040](prds/PRD-040-performance-and-capacity-targets.md), and [PRD-041](prds/PRD-041-supported-browsers.md) are `Superseded`; `SDD/engineering-plan/TEST-SPEC.md` and `TEST-CONDITIONS.md` are removed. [TASK-114](tasks/TASK-114-remove-all-testing-tooling-and-evidence.md) removed the test tooling and evidence; [TASK-115](tasks/TASK-115-apply-no-testing-policy-to-sdd-docs-and-skills.md) applied this policy to SDD guidance and skills.
+
 ## Working method
 
 | Phase | Work | Gate to the next phase |
@@ -58,7 +68,7 @@ These directions adjust how the process is run; they do not change any approved 
 | 3. Business analysis | Feature map, one PRD per decision, and the coverage/completeness analysis; each PRD cites its answer | The business owner approves the Business Analysis stage (stage approval, not per-question approval) |
 | 4. Product Design and engineering | Product Design is an independent stage after Business Analysis approval. Engineering studies (TDRs, database, design system, architecture) may run in parallel with visual review; technical questions go to the technical owner | Visual design approved at its review; every technical decision `Approved` or explicitly deferred; the required engineering approval is passed before implementation |
 | 5. Task reconciliation | Compare the prototype with the new specs; use impact analysis; classify each area Reuse, Adjust, Remove, or New; preserve traceability to earlier work and corrective tasks | The plan is complete and reviewed |
-| 6. Implementation | Implement only the deltas on the existing code, reusing healthy components | Every task is done and verified |
+| 6. Implementation | Implement only the deltas on the existing code, reusing healthy components; verify with builds, type checks, lint, format, and concise manual/runtime checks (no automated tests) | Every task is done and verified |
 | 7. Merge | Merge `baseline/v2` into `main`, update the README, re-enable the tracker | The project owner accepts the result |
 
 Time, tokens, cost, and rework are recorded through these phases and used to evaluate the framework and skills during the correction cycle.
@@ -74,7 +84,7 @@ Time, tokens, cost, and rework are recorded through these phases and used to eva
 ## What is kept
 
 - The v1 specification set and task plan are archived at tag `v1-baseline`; they remain readable and are used as evidence in the gap analysis.
-- The v1 prototype (`backend/`, `frontend/`, `e2e/`) is kept on `main` and on `baseline/v2`. It is a **frozen reference**, not a specification. No new feature work is built on it until the new tasks are approved.
+- The v1 prototype (`backend/`, `frontend/`) is kept on `main` and on `baseline/v2`. It is a **frozen reference**, not a specification. No new feature work is built on it until the new tasks are approved. (The v1 `e2e/` folder and test tooling were removed on 2026-12-27 under the no-testing policy.)
 - Git history, pull requests, and the v1 GitHub issues are not deleted. The issues are archived (see [tracker.md](tracker.md)). Earlier work and corrective tasks stay traceable; history is not discarded when old tasks are archived.
 
 ## What is not allowed anymore

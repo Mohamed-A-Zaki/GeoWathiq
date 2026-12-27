@@ -1,3 +1,4 @@
+import { applyManagementFilters } from '../../common/search/management-list-query';
 import {
   BadRequestException,
   ConflictException,
@@ -239,7 +240,12 @@ export class UsersService {
     const sort = query.sort ?? 'created_at';
     const order = query.order ?? 'desc';
     const repository = this.repository();
-    const total = await repository.count();
+    const list = repository.createQueryBuilder('user');
+    applyManagementFilters(list, query, ['name', 'username']);
+    if (query.role) list.andWhere('user.role = :role', { role: query.role });
+    if (query.status)
+      list.andWhere('user.status = :status', { status: query.status });
+    const total = await list.getCount();
     const totalPages = total === 0 ? 0 : Math.ceil(total / PAGE_SIZE);
 
     if (total === 0) {
@@ -252,8 +258,7 @@ export class UsersService {
     const page = Math.min(requestedPage, totalPages);
     const direction: 'ASC' | 'DESC' = order === 'asc' ? 'ASC' : 'DESC';
     const sortColumn = sort === 'name' ? 'user.name' : 'user.createdAt';
-    const users = await repository
-      .createQueryBuilder('user')
+    const users = await list
       .orderBy(sortColumn, direction)
       .addOrderBy('user.id', direction)
       .skip((page - 1) * PAGE_SIZE)

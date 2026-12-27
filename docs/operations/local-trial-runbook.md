@@ -18,7 +18,7 @@ and excluded features; nothing in this document claims production readiness.
 
 | Item | Local trial value |
 |---|---|
-| Frontend | `http://localhost:5173` (Vite dev server or the built bundle served by `e2e/serve-dist.mjs`) |
+| Frontend | `http://localhost:5173` (Vite dev server, or the built bundle served by `yarn --cwd frontend preview`) |
 | API | `http://localhost:3000/api/v1` (OpenAPI docs at `/api/docs` in non-production) |
 | Database | Local PostgreSQL with PostGIS and `pg_trgm`, reached only through `DATABASE_URL` |
 | Uploads | Private local directory outside any static web root (`UPLOADS_DIR`, default `./uploads`) |
@@ -33,8 +33,8 @@ trail, or soft-delete restore/purge. Deleted assets stay in the database
 
 ## 2. Prerequisites
 
-- **Node.js 22 or newer** and **Yarn 1.x** (classic). The repository, `backend/`,
-  and `frontend/` each commit a Yarn v1 `yarn.lock`; install with the committed
+- **Node.js 22 or newer** and **Yarn 1.x** (classic). `backend/` and
+  `frontend/` each commit a Yarn v1 `yarn.lock`; install with the committed
   lockfiles and do not upgrade packages for the trial.
 - **PostgreSQL server** with the PostGIS and `pg_trgm` extensions available for
   the application database. The migrations create the extensions
@@ -45,14 +45,10 @@ trail, or soft-delete restore/purge. Deleted assets stay in the database
   server, needed by the migrations, seeds, and backup/restore operations. On
   Windows add `C:\Program Files\PostgreSQL\<major>\bin` to `PATH` or set
   `PG_BIN` for the operations scripts.
-- A modern browser: current Chrome, Edge, Firefox, or Safari for the UI. The
-  committed Playwright setup is the reference matrix (Chromium, Chrome, Edge,
-  Firefox, WebKit, plus a 375 px mobile project).
+- A modern browser: current Chrome, Edge, Firefox, or Safari on desktop and
+  mobile for manual UI verification.
 - Write access to the uploads and log directories you choose, outside any
   directory served as static files.
-- Optional: Playwright browser binaries for the automated suites
-  (`yarn playwright install chromium firefox webkit`; Chrome and Edge projects
-  use the branded channels installed on the machine).
 
 Record your versions before starting; the verification record expects them:
 
@@ -64,16 +60,14 @@ psql --version
 
 ## 3. Install dependencies
 
-From the repository root, install each workspace with its own lockfile:
+From the repository root, install each package with its own lockfile:
 
 ```sh
-yarn install
 yarn --cwd backend install
 yarn --cwd frontend install
 ```
 
-The root `node_modules` only holds the Playwright test runner; the API and web
-app have their own dependency trees.
+The API and web app each have their own dependency tree.
 
 ## 4. Configure the environment
 
@@ -104,7 +98,7 @@ Backend variables (see [backend/.env.example](../../backend/.env.example)):
 | `GROQ_API_KEY` | Assistant only | SECRET. Set only in the untracked backend environment. |
 | `ASSISTANT_PENDING_ACTION_TTL_MINUTES` | No (default `30`) | Positive integer; lifetime in minutes of a pending assistant write-action confirmation |
 | `BOOTSTRAP_ADMIN_USERNAME` / `BOOTSTRAP_ADMIN_FULL_NAME` / `BOOTSTRAP_ADMIN_PASSWORD` | Seed only | Fill for the one-time `seed:setup`, then remove `BOOTSTRAP_ADMIN_PASSWORD` from the runtime environment |
-| `DEMO_PASSWORD` | Demo seed only | SECRET. Local/test-only password for the 50 demo accounts |
+| `DEMO_PASSWORD` | Demo seed only | SECRET. Local demo password for the 50 demo accounts |
 | `BACKUP_ROOT` / `PG_BIN` | Operations only | See [backup-restore-and-logs.md](backup-restore-and-logs.md) |
 
 Generate the signing key locally, for example:
@@ -124,30 +118,23 @@ Missing credentials, invalid configuration, network failures or exhausted quota
 make the assistant unavailable without switching models. Other routes stay up.
 Do not log credentials or copy them into frontend variables.
 
-Use an isolated non-production stack with seeded accounts and a dedicated
-`TEST_DATABASE_URL` pointing at the same test database. Run
-`yarn --cwd backend test:assistant:live` and `yarn test:e2e:assistant:live`
-separately. Both require live Groq access and fail on unavailable prerequisites.
-See [live verification](../../SDD/tdrs/TDR-043-assistant-live-model-testing-groq-direct.md).
-
-The [live test guide](../../backend/test/assistant-live/README.md) covers the dedicated
-database, demo seed, cleanup and both opt-in commands. They are excluded from
-default tests. Run them sequentially and set `ASSISTANT_LIVE_INTERVAL_MS=42000`
-in the test shell to space out turns on a constrained account. Record failures
-without secrets. Missing or blank credentials make the assistant unavailable.
+Verify the assistant manually in the running app with an isolated non-production
+stack and seeded accounts: sign in, open the assistant, send a short request,
+and confirm replies or unavailable behavior without recording secrets. Missing
+or blank credentials make the assistant unavailable without switching models.
 Groq uses `https://api.groq.com/openai/v1` directly, with no fallback. Old
 OpenCode variables are ignored and no executable or bridge is needed.
-See [TDR-040](../../SDD/tdrs/TDR-040-assistant-groq-direct-openai-compatible-runtime.md),
-[TDR-043](../../SDD/tdrs/TDR-043-assistant-live-model-testing-groq-direct.md) and
-[ARCH-075](../../SDD/ARCHITECTURE.md#arch-075).
+See [TDR-040](../../SDD/tdrs/TDR-040-assistant-groq-direct-openai-compatible-runtime.md)
+and [ARCH-079](../../SDD/ARCHITECTURE.md#arch-079).
 
 Frontend variables (see [frontend/.env.example](../../frontend/.env.example)):
 `VITE_API_BASE_URL` (default `/api/v1`), `VITE_TILE_URL`, and
 `VITE_TILE_ATTRIBUTION`. All `VITE_*` values are public and embedded in the
 browser bundle at build time - never put a secret in that file.
 
-If you serve the built bundle with `e2e/serve-dist.mjs` (section 8), keep the
-same `/api/v1` base so the script's `/api` proxy handles API calls.
+If you serve the built bundle with `yarn --cwd frontend preview` (section 9),
+keep the same `/api/v1` base so the preview server's `/api` proxy handles API
+calls.
 
 ## 5. Create the database and directories
 
@@ -218,18 +205,18 @@ the app. Keep the password only in your own credential store.
 
 ## 8. Optional local-only demo dataset
 
-The demo seed is opt-in and **local/test-only**. It refuses to run when
-`NODE_ENV=production`, and it requires a **freshly migrated, empty database
-dedicated to demo data** - it refuses any database that already has users,
-categories, or assets, including one seeded with `seed:setup`. Never combine
-both seeds in one database.
+The demo seed is opt-in and **for local demo data only**. It refuses to run
+when `NODE_ENV=production`, and it requires a **freshly migrated, empty
+database dedicated to demo data** - it refuses any database that already has
+users, categories, or assets, including one seeded with `seed:setup`. Never
+combine both seeds in one database.
 
 Use a second database (for example `geowathiq_demo`) with `DATABASE_URL`
 pointed at it:
 
 ```sh
 yarn --cwd backend migration:run
-DEMO_PASSWORD="<local test-only password>" yarn --cwd backend seed:demo
+DEMO_PASSWORD="<local demo password>" yarn --cwd backend seed:demo
 ```
 
 The deterministic revision-1 dataset is 50 accounts (10 System Admins and 40
@@ -237,8 +224,8 @@ Viewers, 40 active / 10 inactive), 10 bilingual categories, 10,000 non-deleted
 assets (6,000 `good`, 2,500 `needs_maintenance`, 1,500 `out_of_service`; 1,000
 per category; 1,000 in a dense Riyadh cluster), 500 assets with photos (250 PNG,
 250 JPG) under `UPLOADS_DIR/assets/<asset-id>/<uuid>.<ext>`, and 100 soft-deleted
-rows. Demo credentials and data are for local demos and tests only; the demo
-password must never appear in docs, evidence, or git. See the seed notes in
+rows. Demo credentials and data are for local demos only; the demo password
+must never appear in docs, logs, or git. See the seed notes in
 [backend/src/database/seeds/README.md](../../backend/src/database/seeds/README.md).
 Known issue: demo-seeded photo URLs currently return `404` because the seed
 writes nested keys the photo route does not serve; photos uploaded through the
@@ -258,24 +245,24 @@ yarn --cwd backend start:dev        # API on :3000
 yarn --cwd frontend dev            # UI on :5173
 ```
 
-Trial mode (production build, closer to the checkpoint used for tests and
-performance):
+Trial mode (production build):
 
 ```sh
 yarn --cwd backend build
 yarn --cwd backend start:prod
 
 cd frontend
+VITE_API_BASE_URL=/api/v1 \
 VITE_TILE_URL="https://tile.openstreetmap.org/{z}/{x}/{y}.png" \
 VITE_TILE_ATTRIBUTION="&copy; OpenStreetMap contributors" \
 yarn build
 cd ..
 
-node e2e/serve-dist.mjs            # serves frontend/dist on :5173 with /api proxy to :3000
+yarn --cwd frontend preview      # serves frontend/dist on :5173 with /api proxy to :3000
 ```
 
-`e2e/serve-dist.mjs` honours `E2E_DIST_DIR`, `E2E_APP_PORT`, and
-`E2E_API_TARGET` if the defaults do not fit. On Windows PowerShell set the
+`yarn --cwd frontend preview` serves the built bundle on port `5173` and
+proxies `/api` to `http://localhost:3000`. On Windows PowerShell set the
 `VITE_*` values with `$env:VITE_TILE_URL = '...'` before `yarn build`, and keep
 the literal `{z}/{x}/{y}` placeholders.
 
@@ -309,19 +296,16 @@ confirm no password, cookie, token, JWT secret, or `DATABASE_URL` value appears.
 - Log files are rotated daily with a 10 MB cap and 30 files kept; retention is
   controlled by `LOG_RETENTION_DAYS`.
 
-## 12. Tests, performance, backup, restore, and logs
+## 12. Performance, browser checks, backup, restore, and logs
 
-- Automated end-to-end, accessibility, and browser matrix commands
-  (`yarn test:e2e`, `E2E_PROJECTS=all ...`, production-stack instructions) are
-  documented in [e2e/README.md](../../e2e/README.md). The latest measured
-  evidence (86/86 cross-browser tests, 80 axe scans with zero violations,
-  21/21 performance scenarios, manual accessibility checklist) is recorded in
-  [docs/testing/evidence/2026-12-19/README.md](../testing/evidence/2026-12-19/README.md)
-  with the performance summary in
-  [performance/summary.md](../testing/evidence/2026-12-19/performance/summary.md).
-- The performance harness runs from the repository root with
-  `yarn test:perf` (production stack running; see the evidence README for the
-  exact command sequence).
+- Check the performance targets manually in the running trial stack: pages
+  should load within 3 seconds and search/filter results should update within
+  2 seconds under documented local conditions ([PRD-072](../../SDD/prds/PRD-072-performance-and-capacity-targets.md)).
+  Record the environment and observed results in the verification notes
+  without adding automated tests or test harnesses ([TDR-045](../../SDD/tdrs/TDR-045-no-automated-testing-policy.md)).
+- Check the UI manually in current Chrome, Edge, Firefox, and Safari, desktop
+  and mobile viewports, including RTL/LTR, keyboard focus, and the core list,
+  map, dashboard, and assistant flows ([PRD-073](../../SDD/prds/PRD-073-supported-browsers.md)).
 - Backup, restore, and log rotation/retention commands, prerequisites, and the
   recorded restore drill are in
   [backup-restore-and-logs.md](backup-restore-and-logs.md). Backup and restore
@@ -334,7 +318,7 @@ confirm no password, cookie, token, JWT secret, or `DATABASE_URL` value appears.
 | API exits at startup with a configuration error | A required variable is missing or malformed (`DATABASE_URL`, `JWT_SECRET`, `ALLOWED_ORIGINS`, `UPLOADS_DIR`). Compare `backend/.env` with the template; the error names the variable, never its value. |
 | Health returns `database: down` or the API fails to connect | PostgreSQL is not running, the database does not exist, the role lacks connect rights, or `DATABASE_URL` uses the wrong port/name. Test with `psql "$DATABASE_URL" -c "select 1"`. |
 | Migration fails with "permission denied to create extension" | The role cannot enable extensions. Enable `postgis` and `pg_trgm` once as an administrator, then re-run `migration:run`. |
-| `seed:demo` exits `1` with a refusal | `NODE_ENV=production`, a missing/invalid `DEMO_PASSWORD`, or a non-empty database. Use a dedicated fresh demo database and a valid test-only password. |
+| `seed:demo` exits `1` with a refusal | `NODE_ENV=production`, a missing/invalid `DEMO_PASSWORD`, or a non-empty database. Use a dedicated fresh demo database and a valid local demo password. |
 | Sign-in fails with 429 | Sign-in throttling after repeated failed attempts; wait for the window to pass or restart the API, then use the right credentials. |
 | Signed-in requests fail with 403 `CSRF_ORIGIN_REJECTED` | The browser origin is not listed in `ALLOWED_ORIGINS`; add it without a trailing slash. |
 | Map is blank | `VITE_TILE_URL` was empty at build time or the tile server is unreachable; rebuild with a valid template. |
@@ -350,7 +334,7 @@ commitment is made ([PRD-039](../../SDD/prds/PRD-039-first-release-scope-and-exc
 
 **Production gaps to close before any real hosting:** HTTPS/TLS termination and
 certificate management, `COOKIE_SECURE=true`, a secret manager instead of a
-local `.env`, scheduled and off-site backups with tested restores, centralized
+local `.env`, scheduled and off-site backups with verified restores, centralized
 logging/monitoring with alerting, database hardening and least-privilege roles,
 edge rate limiting (per-instance throttling is not shared across instances),
 dependency and image vulnerability scanning, malware scanning or photo content

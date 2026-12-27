@@ -22,7 +22,7 @@ Review what the user names:
 - **Files, a PR, or a commit range**: as named. For a GitHub PR, `gh pr diff <n>` and `gh pr view <n>` give the diff and the stated intent.
 - **Nothing named**: the uncommitted and staged changes (`git diff HEAD`); if empty, the current branch against its base (`git diff $(git merge-base HEAD origin/HEAD)...HEAD`).
 
-Read the diff in context: the surrounding functions, the callers of anything whose contract changed, and the tests that cover it. Most real bugs live where changed code meets unchanged code.
+Read the diff in context: the surrounding functions, the callers of anything whose contract changed, and the checks or records that cover it (automated tests only where the approved verification policy keeps them). Most real bugs live where changed code meets unchanged code.
 
 ## Read the contract first (cheaply)
 
@@ -37,7 +37,7 @@ Skip generated files, lockfiles, and snapshots. If there is no `SDD/` folder, sk
 ## What to look for, in priority order
 
 0. **Spec conformance** (this framework's first check):
-   - Every acceptance criterion has code that implements it and a test that would fail without it.
+   - Every acceptance criterion has code that implements it and a recorded check that would fail without it: build/type-check/lint/format output or concrete manual/runtime steps under a no-testing TDR, or an automated test only where the approved TDR keeps testing.
    - Nothing outside the task's What and Touches was changed (scope creep) and the Out-of-scope list is respected.
    - Architecture: files are where the placement rules say, names follow the conventions, imports respect the dependency matrix and public entry points.
    - TDRs: the chosen libraries, versions, and patterns are used; none were swapped.
@@ -47,14 +47,14 @@ Skip generated files, lockfiles, and snapshots. If there is no `SDD/` folder, sk
 1. **Correctness.** Wrong results, unhandled paths, broken contracts with callers, missing `await`, race conditions, off-by-one, empty/null inputs, error handling that swallows failures, migrations that break existing data.
 2. **Security.** Untrusted input reaching SQL, shell, HTML, file paths or URLs; missing authorization on a new route or action; secrets in code or logs; data exposed to the wrong user.
 3. **Reliability and performance.** N+1 queries, unbounded queries or loops, work in hot paths, resource leaks, retries without backoff, missing timeouts on network calls.
-4. **Tests.** New behavior without a test, tests that cannot fail, tests that assert implementation instead of behavior.
+4. **Verification.** New behavior with no recorded check (build/type-check/lint/format or manual/runtime observation), or, only when the approved TDR keeps automated testing, new behavior without a test, tests that cannot fail, tests that assert implementation instead of behavior. Under a no-testing policy (e.g. [TDR-045](../../../SDD/tdrs/TDR-045-no-automated-testing-policy.md)), a newly added or restored test file, fixture, harness, test-only dependency/config, or evidence folder is itself a finding: never recommend adding tests, recommend a check the policy allows.
 5. **Design.** Only when it will cause real cost: logic in the wrong layer, duplication of an existing helper, a new dependency that is not needed.
 
 Skip style and naming nits unless the user asks for them or the project has no formatter and the issue misleads readers.
 
 ## Verify before you report
 
-For every candidate finding, write the concrete failure: the input or state, and the wrong output, crash, leak, or spec violation it produces. If you cannot construct one, drop the finding or label it a question. When a quick check settles it (running a test, grepping callers, reading the called function), do the check. One confirmed bug is worth more than ten plausible ones.
+For every candidate finding, write the concrete failure: the input or state, and the wrong output, crash, leak, or spec violation it produces. If you cannot construct one, drop the finding or label it a question. When a quick check settles it (running an approved build/type-check/lint command or a manual runtime check, grepping callers, reading the called function), do the check. One confirmed bug is worth more than ten plausible ones.
 
 Separate issues the change introduces from issues that were already there. Pre-existing problems get a short mention, never a blocker.
 
@@ -73,7 +73,7 @@ Decide where each finding must go, and say it:
 Code review: <what was reviewed> (<TASK-NNN / FEAT-NNN if any>)
 
 Spec conformance
-- AC1 <short> : covered (<test>) | not implemented | not tested
+- AC1 <short> : covered (<command or manual/runtime check>) | not implemented | not verified
 - Scope: <within Touches | outside: path>
 - Architecture / TDR / data / design system: <ok | finding #n>
 
@@ -84,7 +84,7 @@ Blocking
    Route: Fix task | Spec change
 
 Should fix
-2. [perf|test|sec|design] ... Route: ...
+2. [perf|verify|sec|design] ... Route: ...
 
 Pre-existing (not introduced here)
 - ...

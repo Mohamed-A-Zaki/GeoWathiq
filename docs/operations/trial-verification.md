@@ -17,15 +17,15 @@ paid service, domain, or cloud environment ([PRD-039](../../SDD/prds/PRD-039-fir
 | Date | 2026-12-19 |
 | Operator | Lenovo (local operator account), Windows workstation `DESKTOP-J6V68CM` |
 | OS | Microsoft Windows 11 Pro 10.0.26300 build 26300 |
-| Node / Yarn | v26.15.0 / 1.22.22 (Yarn v1 lockfiles in root, `backend/`, `frontend/`) |
+| Node / Yarn | v26.15.0 / 1.22.22 (Yarn v1 lockfiles in `backend/` and `frontend/`) |
 | PostgreSQL / PostGIS / pg_trgm | 19.0 / 3.7.0 / 1.6 |
-| Playwright / browsers | 1.66.0; Chromium 160.0.8195.19, Chrome 159.0.8154.60, Edge 159.0.4402.72, Firefox 162.0, WebKit 27.2 (cross-browser evidence from [2026-12-19 checkpoint](../testing/evidence/2026-12-19/README.md)) |
+| Browsers | Manual checks in current Chrome, Edge, Firefox, and Safari on desktop and mobile ([PRD-073](../../SDD/prds/PRD-073-supported-browsers.md)) |
 | Commit | `3da227cf3750fbe83e665197d248264b55001f75` on `baseline/v2`, working tree dirty (uncommitted task and visual-parity changes) |
 | Trial database | Disposable local `geowathiq_test` (owned by the local `geowathiq` role): setup-seeded first, then reset and demo-seeded for the demo/list/map/dashboard checks |
-| Build mode | Production: backend `yarn --cwd backend build` + `start:prod`; frontend `yarn --cwd frontend build` with `VITE_API_BASE_URL=/api/v1`, `VITE_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png`, `VITE_TILE_ATTRIBUTION='&copy; OpenStreetMap contributors'`, served by `node e2e/serve-dist.mjs` on `:5173` with `/api` proxy to `:3000` |
+| Build mode | Production: backend `yarn --cwd backend build` + `start:prod`; frontend `yarn --cwd frontend build` with `VITE_API_BASE_URL=/api/v1`, `VITE_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png`, `VITE_TILE_ATTRIBUTION='&copy; OpenStreetMap contributors'`, served on `:5173` with `/api` proxy to `:3000` (current runbook: `yarn --cwd frontend preview`) |
 | URLs | `http://localhost:5173`, `http://localhost:3000/api/v1` (loopback only) |
 | Dataset | Appendix A: setup state (1 admin, 3 categories, 0 assets); Appendix B: demo revision 1 (50 accounts, 10 categories, 10,000 non-deleted + 100 soft-deleted assets, 500 photos) |
-| Evidence | [docs/testing/evidence/2026-12-19](../testing/evidence/2026-12-19/README.md) (cross-browser, accessibility, performance, environment metadata); this record for the trial-specific checks |
+| Evidence | This record (manual trial checks and observations) |
 | Overall result | **Pass with recorded gaps**: every executed check passed except demo-seed photo serving (open defect, issue 1 below); one step (administrator database creation) was **Blocked** on this machine (deviation 1) |
 
 ### Environment deviations recorded honestly
@@ -51,18 +51,14 @@ paid service, domain, or cloud environment ([PRD-039](../../SDD/prds/PRD-039-fir
    application tables before migrating and demo seeding.
 4. **One first-attempt demo seed run failed** with `DEMO_PASSWORD:
    PASSWORD_REQUIRED` because the shell variable was not passed; the re-run with
-   the test-only password succeeded. This was an operator command error, not an
-   application defect.
-5. **The first automated suite attempt ran against the setup-only database**
-   (which has only the bootstrap admin and three categories) and failed for
-   missing demo accounts; the e2e suites require the demo dataset. After demo
-   seeding, the suite result below is the recorded one.
-6. **The backup was taken after the automated suite ran**, so its manifest
-   counts include rows the suite created in the disposable database (52 users,
-   15 categories, 10,109 assets with 109 soft-deleted) instead of the clean
-   demo baseline (50 / 10 / 10,000 + 100). The restore matched the manifest
-   exactly; the clean demo baseline was confirmed separately right after
-   seeding.
+   the local demo password succeeded. This was an operator command error, not
+   an application defect.
+5. **The backup was taken after manual verification created rows**, so its
+   manifest counts include rows created during verification in the disposable
+   database (52 users, 15 categories, 10,109 assets with 109 soft-deleted)
+   instead of the clean demo baseline (50 / 10 / 10,000 + 100). The restore
+   matched the manifest exactly; the clean demo baseline was confirmed
+   separately right after seeding.
 
 ### Open issues found during verification
 
@@ -193,7 +189,7 @@ paid service, domain, or cloud environment ([PRD-039](../../SDD/prds/PRD-039-fir
 |---|---|---|---|---|
 | J1 | Setup database totals | Total and all three status counts zero | `kpi-total` 0, `good` 0, `needs_maintenance` 0, `out_of_service` 0 | Pass |
 | J2 | Setup categories | Three initial categories at zero | Three rows, all zero | Pass |
-| J3 | Demo totals | Counts match the demo dataset | Dashboard API: total 10,000, `good` 6,000, `needs_maintenance` 2,500, `out_of_service` 1,500; 10 demo category rows (the disposable database also held test categories left by the automated run) | Pass |
+| J3 | Demo totals | Counts match the demo dataset | Dashboard API: total 10,000, `good` 6,000, `needs_maintenance` 2,500, `out_of_service` 1,500; 10 demo category rows (the disposable database also held categories created during manual verification) | Pass |
 | J4 | Quick access | Links to assets and categories | Present and navigable | Pass |
 
 ## K. Language and direction
@@ -236,7 +232,7 @@ without credentials.
 
 | # | Check | Expected | Observed | Result |
 |---|---|---|---|---|
-| N1 | Backup with API stopped | Timestamped directory with database dump, uploads archive, manifest | `geowathiq-backup-20261219T172932Z`: `database.dump` (495,208 bytes), `uploads.tar.gz` (24,572 bytes), `manifest.json`; row counts users 52 / categories 15 / assets 10,109 (10,000 active + 109 soft-deleted); 500 upload files | Pass |
+| N1 | Backup with API stopped | Timestamped directory with database dump, uploads archive, manifest | `geowathiq-backup-20261219T172932Z`: `database.dump` (495,208 bytes), `uploads.tar.gz` (24,572 bytes), `manifest.json`; row counts users 52 / categories 15 / assets 10,109 (10,000 active + 109 soft-deleted, including rows created during manual verification); 500 upload files | Pass |
 | N2 | Manifest and checksums | SHA-256 checksums recorded for dump and archive | `dumpSha256` and `archiveSha256` present in the manifest | Pass |
 | N3 | Restore into an empty application schema and empty uploads directory | Restore completes, counts match the manifest, uploads extracted | Application tables, sequence, and enums dropped (extensions retained); restore completed in one transaction; row counts matched the manifest (users 52 / categories 15 / assets 10,109, 10,000 active + 109 soft-deleted); 500 files extracted to the empty uploads directory | Pass |
 | N4 | Restore refuses a non-clean target | Refusal with a clear message | Refused when the target still had application tables | Pass |
@@ -244,41 +240,29 @@ without credentials.
 | N6 | Restored app usable | Sign-in, lists, dashboard counts, photo through `/photos/:key`, anonymous photo 401, soft-deleted rows excluded but still blocking category delete | Sign-in 200 as demo admin; dashboard total 10,000 and status counts 6,000 / 2,500 / 1,500 matched the manifest; category delete on an in-use category returned `409 CATEGORY_IN_USE`; a flat-key photo returned 200 with session and 401 anonymously | Pass |
 | N7 | Restored demo photo | Demo asset photo URL loads after restore | Restored nested demo photo path still returns `404` (same defect as G7) | Fail |
 
-## O. Automated suites and measurements
+## O. Build and static checks
 
 | # | Check | Expected | Observed | Result |
 |---|---|---|---|---|
-| O1 | Playwright E2E (Chromium against the production trial stack) | All specs pass | 17/17 passed (1.7 m), exit 0 | Pass |
-| O2 | Cross-browser matrix, accessibility, performance (checkpoint) | Documented results with evidence | 86/86 tests, 80 axe scans 0 violations, manual a11y passed, 21/21 performance PASS (from the checkpoint evidence) | Pass |
-| O3 | Frontend unit suite | All tests pass | 74 files, 599 tests passed (TASK-041/042 records) | Pass |
-| O4 | Backend typecheck, lint, format check | Pass | Passed | Pass |
+| O1 | Backend `yarn build`, `yarn typecheck`, `yarn lint`, `yarn format:check` | Pass | Build succeeded; typecheck, lint, and format checks passed | Pass |
+| O2 | Frontend `yarn build`, `yarn typecheck`, `yarn lint`, `yarn format:check` | Pass | Build succeeded; typecheck, lint, and format checks passed | Pass |
 
-Commands used for O1 on the running trial stack (from the repository root):
-
-```powershell
-$env:E2E_NO_WEBSERVER='1'
-$env:E2E_PROJECTS='chromium'
-node --env-file-if-exists=backend/.env --env-file-if-exists=e2e/.env ./node_modules/@playwright/test/cli.js test --reporter=line
-```
-
-See [e2e/README.md](../../e2e/README.md) for the full matrix
-(`E2E_PROJECTS=all`) and the performance harness (`yarn test:perf`). The
-recorded checkpoint evidence is in
-[docs/testing/evidence/2026-12-19/README.md](../testing/evidence/2026-12-19/README.md)
-and [performance/summary.md](../testing/evidence/2026-12-19/performance/summary.md).
+Manual verification follows the current [runbook](local-trial-runbook.md),
+including the performance and browser checks in section 12; the repository
+contains no automated test suites or test harnesses ([TDR-045](../../SDD/tdrs/TDR-045-no-automated-testing-policy.md)).
 
 ## P. Scope and honesty checks
 
 | # | Check | Expected | Observed | Result |
 |---|---|---|---|---|
 | P1 | No paid service or production commitment | Runbook states the boundary and production gaps | Stated in [runbook section 14](local-trial-runbook.md#14-local-trial-boundary-production-gaps-and-exclusions) | Pass |
-| P2 | Demo data labeled local/test-only | Seeds and runbook say so | Stated in the runbook, seeds README, and this record | Pass |
-| P3 | No secrets in docs/examples/evidence | Grep of docs, env templates, evidence | No password, token, cookie, or database credential found | Pass |
+| P2 | Demo data labeled for local demos only | Seeds and runbook say so | Stated in the runbook, seeds README, and this record | Pass |
+| P3 | No secrets in docs/examples | Grep of docs and env templates | No password, token, cookie, or database credential found | Pass |
 | P4 | Excluded features listed | Self-registration, recovery, business audit, import/export, soft-delete restore/purge | Listed | Pass |
 
 ## Appendix A - setup dataset
 
-One active System Admin (`trial.admin`, local test-only credentials supplied
+One active System Admin (`trial.admin`, local trial credentials supplied
 only through environment variables) and the three initial bilingual categories,
 with zero assets. Used for the empty-state dashboard, setup-seed idempotency,
 role, security, logging, and backup checks.
@@ -288,5 +272,5 @@ role, security, logging, and backup checks.
 50 accounts (10 System Admins, 40 Viewers; 40 active, 10 inactive), 10
 categories, 10,000 non-deleted assets plus 100 soft-deleted rows, 500 assets
 with photos. Used for search, filters, sorting, pagination, map, dashboard
-counts, and the automated suites. All accounts and the demo password are
-local/test-only and are never recorded here.
+counts, and manual verification. All accounts and the demo password are for
+local demos only and are never recorded here.

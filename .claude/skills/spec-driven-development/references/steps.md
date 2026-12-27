@@ -52,6 +52,7 @@ project-root/
 - Language: the skills talk to you in your language; every file is written in English unless you ask otherwise.
 - A big project is split into **epics** (`EPIC-NNN`, optional), **features** (`FEAT-NNN`), and **tasks** (`TASK-NNN`). Optionally it is mirrored to GitHub as issues and sub-issues (see "GitHub tracking"). Features Each feature has its own lifecycle (`Planned later -> Specifying -> Designing -> Planning -> Building -> Done`), and only the current feature's work is specified, designed, planned, and built in a session. Every PRD and task names its feature.
 - **No ad hoc changes.** Every code change is a task (Build, Fix, or Refactor); every spec change is a new decision. Bugs and issues are triaged first, then routed.
+- **No automated testing when the project's approved TDR says so.** No test folders, files, fixtures, harnesses, test-only scripts, test-only dependencies, test configs, or test evidence may be created or required; verification uses production builds, type checks, ESLint, Prettier where configured, the checker and Markdown review for specs/docs, and concise manual/runtime checks in the running app recorded in the task Implementation record. A failed or not-run required check blocks `Done`; performance and browser targets are checked by documented manual observation only. Historical test records stay as history and never gate active work.
 - Parallel work uses separate threads in separate git worktrees on tasks with disjoint `Touches`; spec work is serialized.
 - Everything the process produces lives in `SDD/` (including `SDD/product-design/` and `SDD/engineering-plan/`). Application code never goes there; it goes at the project root.
 - **Product Design is independent** after Business Analysis approval: it keeps visual identity, design system, and healthy components, updates affected parts only, and delivers an interactive HTML prototype for visual review with its own recorded approval.
@@ -197,6 +198,7 @@ project-root/
 - One task = one problem. A large task is split into smaller tasks, each with its own What/Why/How and acceptance criteria.
 - No assumptions in a task. Anything unclear is asked as a choice and decided together before it is written.
 - Every approved spec item is covered by at least one task, or is listed as out of scope with a reason.
+- Acceptance criteria and `How` steps must be verifiable without automated tests when the project's approved TDR says so: plans require build/type-check/lint/format checks and concrete manual/runtime checks, never test files, fixtures, test suites, test evidence folders, or test-only scripts. A Refactor task requires unchanged behavior verified by the same build/type-check/lint/format and manual checks; never "same test count".
 
 **Gate:** Every task is `Ready`, or is `Not approved` / `Blocked` with the exact item that must be resolved. A task is `Ready` only when every decision it relies on is `Approved`, its blockers are `None`, it has no open questions, and its acceptance criteria are complete.
 
@@ -211,7 +213,7 @@ project-root/
 **Inputs:** One task from `SDD/tasks/` and the specs listed in its Sources, plus the existing code.
 
 **Outputs:**
-- The code, tests, and changes the task requires, at the project root in the places `SDD/ARCHITECTURE.md` defines (never inside `SDD/`), and nothing else.
+- The code and changes the task requires, at the project root in the places `SDD/ARCHITECTURE.md` defines (never inside `SDD/`), and nothing else. When the approved TDR sets a no-testing policy, no test files, fixtures, harnesses, test configs, or test evidence are created.
 - An `Implementation record` appended to the task file (files changed, a pass/fail result for every acceptance criterion, deviations, follow-ups).
 - The task status and `SDD/tasks/README.md` updated.
 
@@ -222,7 +224,7 @@ project-root/
 - If the plan does not match reality, stop and ask as a choice. If a spec must change, the task becomes `Blocked` and goes back to step 6; the spec is never edited during implementation.
 - No commit, push, or deployment unless you ask for it.
 
-**Gate (per task):** The task is `Done` only when every acceptance criterion has a recorded, passing check. Otherwise it stays `In progress` or `Blocked` with the reason. When a task is `Done`, its dependents are re-checked and become `Ready` if nothing else blocks them.
+**Gate (per task):** The task is `Done` only when every acceptance criterion has a recorded, passing check - command output for builds, type checks, lint/format, or concrete manual/runtime observations in the running app (or documented manual verification for specs/docs); when a no-testing policy applies, no test suite is run or created and test evidence is not required. A failed or not-run required check blocks `Done`. Otherwise it stays `In progress` or `Blocked` with the reason. When a task is `Done`, its dependents are re-checked and become `Ready` if nothing else blocks them.
 
 **Tool:** `task-implementer`.
 
@@ -241,7 +243,7 @@ project-root/
 
 **Inputs:** approved PRDs, accepted Business Analysis, existing v1 specs and prototype.
 
-**Outputs:** `SDD/tdrs/`, `SDD/DATABASE.md`, `SDD/design-system/`, `SDD/ARCHITECTURE.md`, `SDD/engineering-plan/` (README, `PROJECT-TECHNICAL-SPEC.md`, four feature technical specs, `IMPACT-ANALYSIS.md`, `TEST-CONDITIONS.md`, `DELIVERY-AND-OPERATIONS.md`, `ESTIMATES.md`, `MEASUREMENT.md`), and `SDD/tasks/`.
+**Outputs:** `SDD/tdrs/`, `SDD/DATABASE.md`, `SDD/design-system/`, `SDD/ARCHITECTURE.md`, `SDD/engineering-plan/` (README, `PROJECT-TECHNICAL-SPEC.md`, four feature technical specs, `IMPACT-ANALYSIS.md`, `DELIVERY-AND-OPERATIONS.md`, `ESTIMATES.md`, `MEASUREMENT.md`), and `SDD/tasks/`.
 
 **Gate:** one written technical-owner approval for the Engineering Planning package; every technical decision is `Approved` or explicitly deferred/blocked; tasks are `Not approved` until their sources are approved and their own gate is met.
 
@@ -258,7 +260,7 @@ Nothing is fixed ad hoc. A reported problem is **triaged** first and then routed
 
 | It is... | Route |
 |---|---|
-| A defect (the spec says X, the code does Y) | Fix task: a regression scenario first, then the fix, then verification |
+| A defect (the spec says X, the code does Y) | Fix task: reproduce and record the failure scenario first (manual/runtime check or build/type/lint check), then the fix, then verification; no automated regression test when a no-testing policy applies |
 | A spec gap, an unclear or conflicting spec | Change flow: a new decision that supersedes the old, then everything that depends on it |
 | Behavior that matches the spec but the user wants it different | Change flow |
 | A new requirement | Addition flow (new feature or new PRDs) |
@@ -272,4 +274,4 @@ Several agent sessions (threads) can work at the same time if they cannot step o
 
 ## GitHub tracking (optional)
 
-With the GitHub CLI (`gh`), the hierarchy is mirrored to GitHub: **epic -> feature -> task** as issues and sub-issues. The files in `SDD/` stay the source of truth; GitHub mirrors them and stays in sync through the whole cycle (stage and status labels, closing on Done). Every record shows its issue in its header (`Issue:`) and in the README index (`Issue` column). Bugs, test failures, and review findings that show up as GitHub issues are imported through triage and tracked against Fix and Refactor tasks. Settings live in `SDD/tracker.md`. Tool: `sdd-github-tracker`.
+With the GitHub CLI (`gh`), the hierarchy is mirrored to GitHub: **epic -> feature -> task** as issues and sub-issues. The files in `SDD/` stay the source of truth; GitHub mirrors them and stays in sync through the whole cycle (stage and status labels, closing on Done). Every record shows its issue in its header (`Issue:`) and in the README index (`Issue` column). Bugs, runtime failures, and review findings that show up as GitHub issues are imported through triage and tracked against Fix and Refactor tasks. Settings live in `SDD/tracker.md`. Tool: `sdd-github-tracker`.

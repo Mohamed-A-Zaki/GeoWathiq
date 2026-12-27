@@ -16,7 +16,7 @@ Check every item against the specs. Anything not answered by an Approved spec, b
 - [ ] Auth foundations (sessions/tokens, password handling, role guards) as required by TDRs/PRDs.
 - [ ] Shared layers from SDD/ARCHITECTURE.md (API client, error handling, logging, i18n/RTL, routing, layout shell).
 - [ ] Design system implementation: tokens, base components, theme, RTL, accessibility rules.
-- [ ] Testing setup and CI, as far as the TDRs decide them.
+- [ ] Verification setup and CI, as far as the TDRs decide them (build, type check, lint, format; when an approved TDR removes automated testing, no test setup, test dependencies, test configs, fixtures, or test evidence appear in any task).
 
 ## Per-feature tasks
 - [ ] Data layer (tables/collections, constraints) separated from business rules, separated from UI.
@@ -26,7 +26,7 @@ Check every item against the specs. Anything not answered by an Approved spec, b
 - [ ] Money, dates, and numbers: units, rounding, time zone, boundaries (exactly at the limit, at zero, on the last day of a period).
 - [ ] Failure behavior: duplicate submissions, concurrent actions, expired sessions.
 
-## Splitting test (apply to every task)
+## Splitting check (apply to every task)
 - [ ] The What has one outcome and no joining "and".
 - [ ] One concern: one module, layer, table group, or component family.
 - [ ] Verifiable by its own acceptance criteria, independent of unfinished tasks.
@@ -51,4 +51,4 @@ Each trigger becomes a choice question and, if approved, a spec change recorded 
 - [ ] Every task has a Feature (or `None (project-wide)` with a reason) and a Kind.
 - [ ] Touches is derived from ARCHITECTURE.md for every task. Tasks planned to run in parallel have disjoint Touches and no dependency between them.
 - [ ] Cross-feature dependencies appear as `Depends on` task IDs and as the feature's `Depends on`.
-- [ ] Fix tasks have a regression scenario; Refactor tasks state "same behavior, same test count".
+- [ ] Fix tasks have a reproduction scenario (manual/runtime or build/type/lint when no-testing applies); Refactor tasks state "same behavior" with the verification plan (same test count only if an approved TDR keeps tests; otherwise build/type-check/lint/format plus manual/runtime checks and no tests created).

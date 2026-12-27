@@ -1,6 +1,18 @@
+import {
+  ManagementListQuery,
+  NotBefore,
+} from '../../../common/search/management-list-query';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, ValidateIf } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  ValidateIf,
+  IsOptional,
+  IsBoolean,
+  Min,
+  Max,
+} from 'class-validator';
 
 export const CATEGORY_LIST_SORTS = ['name', 'created_at'] as const;
 export type CategoryListSort = (typeof CATEGORY_LIST_SORTS)[number];
@@ -10,6 +22,12 @@ export type CategoryListOrder = (typeof CATEGORY_LIST_ORDERS)[number];
 
 export const CATEGORY_LIST_LANGS = ['ar', 'en'] as const;
 export type CategoryListLang = (typeof CATEGORY_LIST_LANGS)[number];
+
+function parseCount(value: unknown): unknown {
+  return typeof value === 'string' && /^\d+$/.test(value)
+    ? Number(value)
+    : value;
+}
 
 function parsePage(value: unknown): unknown {
   if (value === undefined) {
@@ -39,7 +57,32 @@ function parsePage(value: unknown): unknown {
  * selects which bilingual name column is used when `sort=name` and defaults
  * to Arabic.
  */
-export class ListCategoriesQueryDto {
+export class ListCategoriesQueryDto extends ManagementListQuery {
+  @ApiPropertyOptional({ type: Number, minimum: 0 })
+  @Transform(({ value }): unknown => parseCount(value))
+  @IsOptional()
+  @IsInt({ message: 'COUNT_INVALID' })
+  @Min(0, { message: 'COUNT_INVALID' })
+  @Max(Number.MAX_SAFE_INTEGER, { message: 'COUNT_INVALID' })
+  minAssetCount?: number;
+
+  @ApiPropertyOptional({ type: Number, minimum: 0 })
+  @Transform(({ value }): unknown => parseCount(value))
+  @IsOptional()
+  @IsInt({ message: 'COUNT_INVALID' })
+  @Min(0, { message: 'COUNT_INVALID' })
+  @Max(Number.MAX_SAFE_INTEGER, { message: 'COUNT_INVALID' })
+  @NotBefore('minAssetCount', 'COUNT_RANGE_INVALID')
+  maxAssetCount?: number;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @Transform(({ value }): unknown =>
+    value === 'true' ? true : value === 'false' ? false : value,
+  )
+  @IsOptional()
+  @IsBoolean({ message: 'DESCRIPTION_FILTER_INVALID' })
+  hasDescription?: boolean;
+
   @ApiPropertyOptional({
     description: '1-based page number (default 1)',
     minimum: 1,

@@ -1,6 +1,6 @@
 # Demo Login Accounts
 
-Local demo accounts for the GeoWathiq v2 demo database (local/test only — never use in production).
+Local demo accounts for the GeoWathiq v2 demo database (local demo only — never use in production).
 
 ## Sign in
 

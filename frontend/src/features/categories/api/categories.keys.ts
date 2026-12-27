@@ -1,20 +1,11 @@
-import {
-  categoriesKeys as sharedCategoriesKeys,
-  type CategoryListKeysParams,
-} from '@/shared/lib/query/keys'
-import type { CategoryListLang } from '../types'
+import { categoriesKeys as sharedCategoriesKeys } from '@/shared/lib/query/keys'
+import type { CategoryListParams } from '../types'
 
-interface CategoryListKeyParams extends CategoryListKeysParams {
-  lang?: CategoryListLang
-}
-
-/**
- * Categories query keys. The list key extends the shared factory with the
- * active language because `sort=name` returns a different order per language
- * (TASK-011 list contract, PRD-036).
- */
+/** Keep the common list prefix and locale while including every management filter. */
 export const categoriesKeys = {
   ...sharedCategoriesKeys,
-  list: (params: CategoryListKeyParams = {}) =>
-    [...sharedCategoriesKeys.list(params), params.lang ?? 'ar'] as const,
+  list: ({ lang = 'ar', ...params }: CategoryListParams = {}) => {
+    const [root, list, defaults] = sharedCategoriesKeys.list(params)
+    return [root, list, { ...params, ...defaults }, lang] as const
+  },
 }

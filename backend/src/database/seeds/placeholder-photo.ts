@@ -1,9 +1,9 @@
 import { deflateSync } from 'node:zlib';
 
 /**
- * Generates small valid placeholder photos for the opt-in demo seed (DB-014,
- * TEST-CONDITIONS). The demo seed never ships real photos; it writes PNG and
- * JPEG files in the same private uploads layout `StorageService` uses
+ * Generates small valid placeholder photos for the opt-in demo seed (DB-014).
+ * The demo seed never ships real photos; it writes PNG and JPEG files in the
+ * same private uploads layout `StorageService` uses
  * (`assets/<asset-id>/<uuid>.<ext>`).
  */
 const PNG_SIGNATURE = Buffer.from([

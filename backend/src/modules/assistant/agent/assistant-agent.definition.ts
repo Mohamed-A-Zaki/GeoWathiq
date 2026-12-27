@@ -21,7 +21,7 @@ export const ASSISTANT_AGENT_DESCRIPTION =
 /**
  * Built-in and host tools disabled for the assistant agent.
  * `*` disables every built-in tool by default; the explicit names keep the
- * locked-down intent readable for tests and configuration auditing.
+ * locked-down intent readable for operations and configuration auditing.
  */
 export const ASSISTANT_DISABLED_BUILTIN_TOOL_NAMES = Object.freeze([
   '*',

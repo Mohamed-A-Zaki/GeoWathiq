@@ -8,21 +8,11 @@ import type {
   UserListResult,
 } from '../types'
 
-/**
- * Builds the backend query for one page of accounts. The API fixes the page
- * size at 10 and rejects unknown query fields, so only page, sort, and order
- * are sent (TASK-009 list contract).
- */
-function toListQuery(params: UserListParams): {
-  page?: number
-  sort?: UserListParams['sort']
-  order?: UserListParams['order']
-} {
-  return {
-    ...(params.page !== undefined ? { page: params.page } : {}),
-    ...(params.sort !== undefined ? { sort: params.sort } : {}),
-    ...(params.order !== undefined ? { order: params.order } : {}),
-  }
+// The service fixes the page size and rejects it as a query parameter.
+function toListQuery(params: UserListParams) {
+  const query = { ...params }
+  delete query.pageSize
+  return query
 }
 
 /** One page of accounts for the admin accounts screen (PRD-002, PRD-036). */

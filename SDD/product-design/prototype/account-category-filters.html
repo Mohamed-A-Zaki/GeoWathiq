@@ -1,0 +1,43 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GeoWathiq | Management filters</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f9fb;color:#0f1b2a;font:15px "IBM Plex Sans Arabic","Segoe UI",sans-serif}main{max-width:1110px;margin:auto;padding:4vw}header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}strong{color:#176b52;font-size:21px}button,select,input{background:white;border:1px solid #d5dbe3;border-radius:6px;color:inherit;font:inherit;padding:9px;min-height:42px}button{color:#135a45;cursor:pointer;font-weight:600;padding-inline:16px}button:disabled{opacity:.45}button[aria-pressed=true]{background:#176b52;color:white}section,form{background:white;border:1px solid #e4e9ef;border-radius:8px;padding:20px;margin-block:18px;box-shadow:0 2px 8px #0f1b2a09}form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;align-items:end}label{display:grid;gap:6px;color:#36566f;font-weight:500;min-width:0}input,select{width:100%;min-width:0;color:#0f1b2a}label:first-child{grid-column:span 2}form footer{grid-column:1/-1}output{color:#b45309}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:start;padding:12px;border-bottom:1px solid #e4e9ef}th{background:#f1f4f7;color:#36566f}section div{overflow:auto;margin-block:14px}small{color:#55606e}h1{font-size:26px;margin:26px 0 12px}b{color:#176b52}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #176b52} @media(max-width:760px){form{grid-template-columns:repeat(2,minmax(0,1fr))}section,form{padding:12px}}@media(max-width:450px){form{grid-template-columns:1fr}label:first-child{grid-column:auto}}
+</style><main><header><strong>GeoWathiq</strong><button id="langBtn"></button></header><h1></h1><nav></nav><form novalidate></form><section><b aria-live="polite"></b><div></div><footer></footer></section><small></small></main>
+<script>
+const $=s=>document.querySelector(s),form=$('form')
+let ar=true,cat=false,page=1,rows=[],timer
+const t=(a,b)=>ar?a:b,accounts=()=>t('الحسابات','Accounts'),categories=()=>t('التصنيفات','Categories'),all=()=>t('الكل','All'),clear=()=>t('مسح الفلاتر','Clear filters')
+const names=['سارة علي','عمر حسن','ليلى عادل','نور أحمد'],titles=['أعمدة الإنارة','المقاعد','الأشجار','اللوحات'],en=['Light poles','Benches','Trees','Signs']
+const data=Array.from({length:23},(_,i)=>({i,name:names[i%4]+' '+(i+1),user:['sara','omar','laila','nour'][i%4]+'.'+(i+1),a:titles[i%4]+' '+(i+1),e:en[i%4]+' '+(i+1),desc:i%3?'District '+(i+1):'',count:i%7,created:'2026-03-'+String(23-i).padStart(2,'0'),updated:'2026-05-'+String(i+1).padStart(2,'0')}))
+function setup(old={}){
+clearTimeout(timer);document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':'en'
+$('#langBtn').textContent=ar?'English':'العربية';$('h1').textContent=cat?categories():accounts()
+$('nav').innerHTML=[accounts(),categories()].map((v,i)=>'<button aria-pressed="'+(i===+cat)+'">'+v+'</button>').join('')
+$('nav').onclick=e=>{if(e.target.tagName==='BUTTON'){cat=e.target===$('nav').lastChild;setup()}}
+const field=(id,label,type='search')=>'<label>'+label+'<input name="'+id+'" type="'+type+'" '+(type==='number'?'min="0" step="1"':'')+'></label>'
+const select=(id,label,values)=>'<label>'+label+'<select name="'+id+'">'+[all(),...values].map((v,i)=>'<option value="'+(i||'')+'">'+v+'</option>').join('')+'</select></label>'
+form.innerHTML=field('q',cat?t('الاسم العربي أو الإنجليزي أو الوصف','Arabic or English name or description'):t('الاسم أو اسم المستخدم','Name or username'))+(cat?select('desc',t('الوصف','Description'),[t('له وصف','Present'),t('بدون وصف','Missing')])+field('min',t('أقل عدد أصول','Minimum assets'),'number')+field('max',t('أقصى عدد أصول','Maximum assets'),'number'):select('role',t('الدور','Role'),[t('مدير النظام','Administrator'),t('مشاهد','Viewer')])+select('status',t('الحالة','Status'),[t('نشط','Active'),t('غير نشط','Inactive')]))+['created','updated'].map((k,i)=>['From','To'].map((s,j)=>field(k+s,(i?t('آخر تعديل','Updated'):t('الإنشاء','Created'))+' '+(j?t('إلى','to'):t('من','from')),'date')).join('')).join('')+'<footer><output role="alert"></output><button type="reset">'+clear()+'</button></footer>'
+for(const [k,v] of Object.entries(old))form.elements[k].value=v
+$('small').textContent=t('نموذج للمراجعة ببيانات تجريبية • توقيت الرياض','Review prototype with sample records · Riyadh time')
+rows=data;page=1;draw();apply()
+}
+function apply(){
+const v=Object.fromEntries(new FormData(form)),q=v.q.trim().toLowerCase()
+const bad=['created','updated'].find(k=>v[k+'To']&&v[k+'From']>v[k+'To'])
+const countBad=cat&&(!form.checkValidity()||v.min!==''&&v.max!==''&&+v.min>+v.max)
+$('output').textContent=bad?t('راجع نطاق التاريخ','Check date range'):countBad?t('راجع نطاق عدد الأصول','Check asset count range'):''
+if(bad||countBad)return
+rows=data.filter(r=>(cat?[r.a,r.e,r.desc]:[r.name,r.user]).some(x=>x.toLowerCase().includes(q))&&['created','updated'].every(k=>r[k]>=v[k+'From']&&(!v[k+'To']||r[k]<=v[k+'To']))&&(cat?(!v.desc||+v.desc===(r.desc?1:2))&&r.count>=+v.min&&(v.max===''||r.count<=+v.max):(!v.role||+v.role===(r.i%3?2:1))&&(!v.status||+v.status===(r.i%4===1?2:1))))
+page=1;draw()
+}
+function draw(){
+const cells=(a,k)=>'<tr>'+a.map(x=>'<'+k+'>'+x+'</'+k+'>').join('')+'</tr>',date=x=>x.split('-').reverse().join('/')
+$('b').textContent=t('عدد النتائج','Results')+' · '+rows.length
+$('section div').innerHTML=rows.length?'<table>'+cells([...(cat?[t('العربي','Arabic'),t('الإنجليزي','English'),t('الوصف','Description'),t('الأصول','Assets')]:[t('الاسم','Name'),t('اسم المستخدم','Username'),t('الدور','Role'),t('الحالة','Status')]),t('الإنشاء','Created'),t('آخر تعديل','Updated')],'th')+rows.slice((page-1)*10,page*10).map(r=>cells([...(cat?[r.a,r.e,r.desc||'—',r.count]:[r.name,r.user,r.i%3?t('مشاهد','Viewer'):t('مدير النظام','Administrator'),r.i%4===1?t('غير نشط','Inactive'):t('نشط','Active')]),date(r.created),date(r.updated)],'td')).join('')+'</table>':t('لا توجد نتائج مطابقة','No matching results')+' <button onclick="form.reset()">'+clear()+'</button>'
+$('section footer').innerHTML=rows.length?'<button onclick="page--;draw()" '+(page===1?'disabled':'')+'>'+t('السابق','Previous')+'</button>'+page+' / '+Math.ceil(rows.length/10)+'<button onclick="page++;draw()" '+(page*10>=rows.length?'disabled':'')+'>'+t('التالي','Next')+'</button>':''
+}
+form.oninput=e=>{clearTimeout(timer);timer=setTimeout(apply,e.target.name==='q'?150:0)}
+form.onreset=()=>{clearTimeout(timer);setTimeout(apply,0)}
+form.onsubmit=e=>{e.preventDefault();apply()}
+$('#langBtn').onclick=()=>{ar=!ar;setup(Object.fromEntries(new FormData(form)))}
+setup()
+</script></html>
