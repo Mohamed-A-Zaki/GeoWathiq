@@ -241,3 +241,7 @@ The engineering plan README lists the same defaults and the stage approval recor
 - [Engineering plan package index](README.md), [Feature specifications](README.md#package-index), [Impact analysis](IMPACT-ANALYSIS.md), [No-testing policy](../tdrs/TDR-045-no-automated-testing-policy.md), [Delivery and operations](DELIVERY-AND-OPERATIONS.md), [Estimates](ESTIMATES.md), [Measurement](MEASUREMENT.md)
 - [TDRs](../tdrs/README.md), [DATABASE.md](../DATABASE.md), [Design system](../design-system/README.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [Tasks](../tasks/README.md)
 - [PRDs](../prds/README.md), [Business Analysis](../BUSINESS-ANALYSIS.md), [Approval record](../open-questions/APPROVALS-2026-12-16.md)
+
+## Dashboard contract extension (2026-12-27)
+
+[TDR-048](../tdrs/TDR-048-extend-dashboard-summary-for-filters.md) extends the original summary with optional categoryId, status, from and to. See [FEAT-009](TECH-SPEC-FEAT-009.md). Calls without parameters retain the original behavior.

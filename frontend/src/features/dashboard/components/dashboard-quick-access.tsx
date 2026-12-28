@@ -41,10 +41,10 @@ export function DashboardQuickAccess({ isAdmin }: DashboardQuickAccessProps) {
   return (
     <section
       aria-labelledby="dashboard-quick-title"
-      className="mb-4"
+      className="mt-5 mb-4"
       data-testid="quick-access"
     >
-      <h2 id="dashboard-quick-title" className="sr-only">
+      <h2 id="dashboard-quick-title" className="mb-3 text-base font-semibold">
         {t('quickLinksTitle')}
       </h2>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-[10px] max-[980px]:grid-cols-1">

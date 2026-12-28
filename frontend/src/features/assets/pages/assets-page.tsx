@@ -223,6 +223,7 @@ export function AssetsPage() {
 
       <section className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)]">
         <AssetFilterBar
+          compact
           values={filterValues}
           categories={categories}
           onChange={handleFiltersChange}

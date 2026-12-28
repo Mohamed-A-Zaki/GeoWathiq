@@ -1,7 +1,7 @@
 # FEAT-005: AI assistant
 
-- **Status:** Building
-- **Date:** 2026-12-24
+- **Status:** Done
+- **Date:** 2026-12-28
 - **Epic:** None
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md), [FEAT-002](FEAT-002-asset-registry.md)
 - **Issue:** [#167](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/167)
@@ -23,3 +23,6 @@ Give each signed-in user an AI assistant that answers questions from GeoWathiq's
 - General-purpose assistant answers outside GeoWathiq data and actions.
 - Viewing another user's chats or memory, including by the System Admin.
 - Implementation technology choices (OpenCode SDK, model selection, memory storage, API shape, streaming); these are decided in TDRs.
+
+## Closure
+2026-12-28 - The technical owner accepted the existing review under [TQ-034](../open-questions/TQ-034-assistant-closure.md). All 42 linked issues are closed. The [TASK-107](../tasks/TASK-107-assistant-pending-action-card-current-state.md) owner-isolation check passed. Remaining manual outcome and conflict scenarios were accepted without verification.

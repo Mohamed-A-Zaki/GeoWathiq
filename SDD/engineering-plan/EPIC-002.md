@@ -1,6 +1,6 @@
 # EPIC-002 engineering review - baseline/v3
 
-2026-12-27 - Proposed - Awaiting written technical owner approval of Engineering Planning & Technical Specifications including the [task plan](../tasks/README.md). The [visual review](../product-design/README.md) is approved. The [technology answers](../open-questions/ANSWERS-2026-12-27-epic-002-engineering-tdrs.md) and [architecture answers](../open-questions/ANSWERS-2026-12-27-epic-002-architecture.md) cover individual decisions only. Earlier baseline approvals do not release this package.
+2026-12-27 - Approved - The technical owner answered **"confirm"** in the [FEAT-007](../features/FEAT-007-app-shell-and-account-menu.md) T3 Code chat on 2026-12-27 in direct response to the outstanding approval for [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) Engineering Planning & Technical Specifications including the [task plan](../tasks/README.md). The [visual review](../product-design/README.md) is approved. The [technology answers](../open-questions/ANSWERS-2026-12-27-epic-002-engineering-tdrs.md) and [architecture answers](../open-questions/ANSWERS-2026-12-27-epic-002-architecture.md) cover individual decisions only. Earlier baseline approvals do not release this package.
 
 ## Scope and proposed order
 
@@ -26,3 +26,7 @@ Use one task at a time. Shared theme and localization edits can overlap. Recheck
 For each applicable slice follow [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md) and [ARCH-077](../ARCHITECTURE.md#arch-077) through [ARCH-081](../ARCHITECTURE.md#arch-081). Record production build, type checks, ESLint, configured Prettier and manual outcomes in the task Implementation record. Inspect Arabic RTL and English LTR, keyboard focus, accessible names, both roles and adjacent widths around the specified breakpoints. Observe current stable Chrome, Edge, Firefox and Safari under [PRD-073](../prds/PRD-073-supported-browsers.md). Under [PRD-072](../prds/PRD-072-performance-and-capacity-targets.md) record page load within 3 seconds and search/filter response within 2 seconds where affected, including filtered and unfiltered dashboard observations on 10,000 seeded assets. Missing required checks block Done.
 
 Track actuals in [measurement](MEASUREMENT.md). No implementation, release or external issue changes form part of this planning pass.
+
+## Browser verification gate
+
+[TQ-026](../open-questions/TQ-026-browser-review-timing.md) permits documented T3 functional checks per task for [FEAT-007](../features/FEAT-007-app-shell-and-account-menu.md). [TQ-027](../open-questions/TQ-027-feature-closure.md) accepts closure on the existing observations. Four-browser verification was waived for this feature only.

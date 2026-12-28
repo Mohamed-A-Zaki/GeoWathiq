@@ -84,4 +84,4 @@ Task-level planning: the 27 original tasks' Q1 execution decisions were answered
 
 ## 2026-12-27 - UI/UX planning
 
-[EPIC-002 engineering review](EPIC-002.md) is a separate pending package. The earlier approval above remains scoped to v2.
+[EPIC-002 engineering review](EPIC-002.md) is a separate package approved on 2026-12-27. The earlier approval above remains scoped to v2.

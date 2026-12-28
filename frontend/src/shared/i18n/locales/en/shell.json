@@ -4,6 +4,8 @@
     "sublabel": "Field Asset Registry"
   },
   "menu": {
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
     "open": "Open navigation menu",
     "close": "Close navigation menu",
     "title": "Navigation"
@@ -17,6 +19,7 @@
     "accounts": "Accounts"
   },
   "account": {
+    "myAccount": "My account",
     "label": "Account menu",
     "signOut": "Sign out"
   },

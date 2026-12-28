@@ -233,9 +233,9 @@ export function Thread({
         aria-live="off"
         tabIndex={0}
         data-slot="thread-scroll"
-        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-[var(--assistant-thread-padding)] focus-visible:shadow-[inset_0_0_0_2px_var(--color-primary-600)] focus-visible:outline-none"
+        className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-6 py-4 max-mobile:px-3 focus-visible:shadow-[inset_0_0_0_2px_var(--color-primary-600)] focus-visible:outline-none"
       >
-        <div className="mx-auto flex min-h-full w-full min-w-0 max-w-[var(--assistant-thread-max-width)] flex-col gap-[var(--assistant-thread-gap)]">
+        <div className="mx-auto flex min-h-full w-full min-w-0 flex-col gap-[var(--assistant-thread-gap)]">
           {body}
         </div>
       </div>

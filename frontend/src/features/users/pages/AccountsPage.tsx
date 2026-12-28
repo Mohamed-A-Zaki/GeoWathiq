@@ -1,5 +1,5 @@
 import {
-  ManagementFilterBar,
+  CompactManagementFilterBar,
   ManagementSelect,
 } from '@/shared/components/filters/management-filter-bar'
 import { useManagementFilters } from '@/shared/components/filters/use-management-filters'
@@ -186,32 +186,48 @@ export function AccountsPage() {
         </AlertDescription>
       </Alert>
 
-      <ManagementFilterBar
+      <CompactManagementFilterBar
         namespace="users"
         controls={controls}
         total={data?.meta.total}
+        criteria={{
+          role: {
+            label: t('fields.role'),
+            value: role ?? '',
+            display: role ? tCommon(roleLabelKey(role)) : '',
+          },
+          status: {
+            label: t('fields.status'),
+            value: status ?? '',
+            display: status ? t('filters.' + status) : '',
+          },
+        }}
       >
-        <ManagementSelect
-          label={t('fields.role')}
-          all={t('filters.all')}
-          value={role}
-          options={USER_ROLES.map((value) => ({
-            value,
-            label: tCommon(roleLabelKey(value)),
-          }))}
-          onChange={(value) => controls.update({ role: value })}
-        />
-        <ManagementSelect
-          label={t('fields.status')}
-          all={t('filters.all')}
-          value={status}
-          options={USER_STATUSES.map((value) => ({
-            value,
-            label: t('filters.' + value),
-          }))}
-          onChange={(value) => controls.update({ status: value })}
-        />
-      </ManagementFilterBar>
+        {(draft, change) => (
+          <>
+            <ManagementSelect
+              label={t('fields.role')}
+              all={t('filters.all')}
+              value={draft.role}
+              options={USER_ROLES.map((value) => ({
+                value,
+                label: tCommon(roleLabelKey(value)),
+              }))}
+              onChange={(value) => change({ role: value })}
+            />
+            <ManagementSelect
+              label={t('fields.status')}
+              all={t('filters.all')}
+              value={draft.status}
+              options={USER_STATUSES.map((value) => ({
+                value,
+                label: t('filters.' + value),
+              }))}
+              onChange={(value) => change({ status: value })}
+            />
+          </>
+        )}
+      </CompactManagementFilterBar>
       {isError && isNotAuthorized ? (
         <Alert variant="error">
           <ShieldAlert aria-hidden="true" />

@@ -18,6 +18,8 @@ export interface ThreadProposal {
   operation: AssistantActionType | null
   targetId: string | null
   expiresAt: string | null
+  result?: Record<string, unknown> | null
+  failureReason?: string | null
   status: AssistantPendingActionStatus | null
   messageId?: string
   createdAt?: string

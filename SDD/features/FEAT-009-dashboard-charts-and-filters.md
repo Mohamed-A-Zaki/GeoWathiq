@@ -1,6 +1,6 @@
 # FEAT-009: Dashboard charts and filters
 
-- **Status:** Planning
+- **Status:** Done
 - **Date:** 2026-12-27
 - **Epic:** [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md)
 - **Depends on:** [FEAT-002](FEAT-002-asset-registry.md), [FEAT-004](FEAT-004-dashboard.md)
@@ -19,3 +19,8 @@ Turn the dashboard's exact counts into clearer visual analytics while keeping ev
 - Status-change history, trend-over-time charts, or new analytics dimensions beyond category, status, and registration date.
 - Export, scheduled reports, or editable dashboard content.
 - Changing dashboard visibility or permissions; both roles keep the same read-only view.
+
+## Integrated review
+[TQ-030](../open-questions/TQ-030-dashboard-review.md) requires consolidated review before closure.
+
+2026-12-27 - Implementation complete. Manual API review with both demo roles passed the observed scenarios in [TASK-125](../tasks/TASK-125-filtered-summary.md). Arabic and English administrator observations in T3 preview are recorded in [TASK-127](../tasks/TASK-127-dashboard-filter-bar.md). The responsive preview showed the 390px layout. Browser resizing back to desktop failed and Windows native automation reported an unavailable pipe. Still pending: stable Chrome, Edge, Firefox and Safari coverage, viewer UI, keyboard and screen reader review, visual zero-state and invalid range checks, and measured page-load and filtering latency. [TQ-031](../open-questions/TQ-031-dashboard-closure.md) accepts closure with these gaps.

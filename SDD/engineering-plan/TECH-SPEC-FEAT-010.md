@@ -1,6 +1,6 @@
 # FEAT-010 - Assistant
 
-[Engineering review](EPIC-002.md) - 2026-12-27 - Blocked pending stage approval.
+[Engineering review](EPIC-002.md) - 2026-12-27 - Approved with the engineering package.
 
 ## Baseline impact and boundaries
 

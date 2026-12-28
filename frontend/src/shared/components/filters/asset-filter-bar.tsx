@@ -1,3 +1,4 @@
+import { ListToolbar } from './list-toolbar'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -39,6 +40,7 @@ export interface AssetFilterBarProps {
   onChange: (values: AssetFilterValues) => void
   /** Clears search, category, status, and date range in one action. */
   onClear: () => void
+  compact?: boolean
   className?: string
 }
 
@@ -54,6 +56,7 @@ export function AssetFilterBar({
   categories,
   onChange,
   onClear,
+  compact = false,
   className,
 }: AssetFilterBarProps) {
   const { t } = useTranslation('assets')
@@ -111,9 +114,15 @@ export function AssetFilterBar({
     onChangeRef.current(next)
   }, [debouncedSearch, searchInput])
 
-  const dateError = getAssetDateError(values)
+  const [draft, setDraft] = useState(values)
+  const fields = compact ? draft : values
+  const dateError = getAssetDateError(fields)
 
   function emit(partial: Partial<AssetFilterValues>) {
+    if (compact) {
+      setDraft((old) => ({ ...old, ...partial }))
+      return
+    }
     const next = { ...valuesRef.current, ...partial }
     valuesRef.current = next
     onChangeRef.current(next)
@@ -145,38 +154,40 @@ export function AssetFilterBar({
     onClear()
   }
 
-  return (
-    <section
-      role="search"
-      aria-label={t('filters.label')}
-      className={cn(
-        'flex flex-wrap items-end gap-2.5 border-b border-[var(--color-border-default)] bg-[var(--color-surface-default)] px-3.5 py-3',
-        className,
-      )}
+  const search = (
+    <div
+      className={
+        compact
+          ? 'w-full'
+          : 'flex min-w-[210px] max-w-full flex-[2] flex-col gap-1.5'
+      }
     >
-      <div className="flex min-w-[210px] max-w-full flex-[2] flex-col gap-1.5">
-        <label
-          htmlFor={searchId}
-          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
-        >
-          {t('filters.searchLabel')}
-        </label>
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute start-2.5 top-1/2 size-[var(--icon-size-md)] -translate-y-1/2 text-[var(--color-text-muted)]"
-          />
-          <Input
-            id={searchId}
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder={t('filters.searchPlaceholder')}
-            className="h-[var(--input-height-md)] ps-8 text-[length:var(--input-font)]"
-          />
-        </div>
+      <label
+        hidden={compact}
+        htmlFor={searchId}
+        className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
+      >
+        {t('filters.searchLabel')}
+      </label>
+      <div className="relative">
+        <Search
+          aria-hidden="true"
+          className="pointer-events-none absolute start-2.5 top-1/2 size-[var(--icon-size-md)] -translate-y-1/2 text-[var(--color-text-muted)]"
+        />
+        <Input
+          id={searchId}
+          aria-label={t('filters.searchLabel')}
+          type="search"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder={t('filters.searchPlaceholder')}
+          className="h-[var(--input-height-md)] ps-8 text-[length:var(--input-font)]"
+        />
       </div>
-
+    </div>
+  )
+  const controls = (
+    <>
       <div className="flex min-w-[140px] max-w-full flex-1 flex-col gap-1.5">
         <label
           htmlFor={categoryId}
@@ -185,7 +196,7 @@ export function AssetFilterBar({
           {t('filters.category')}
         </label>
         <Select
-          value={values.categoryId || ALL_FILTER_VALUE}
+          value={fields.categoryId || ALL_FILTER_VALUE}
           onValueChange={handleCategoryChange}
         >
           <SelectTrigger
@@ -195,7 +206,7 @@ export function AssetFilterBar({
           >
             <SelectValue placeholder={t('filters.all')} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={compact ? 'z-[100]' : undefined}>
             <SelectItem value={ALL_FILTER_VALUE}>{t('filters.all')}</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.id}>
@@ -205,7 +216,6 @@ export function AssetFilterBar({
           </SelectContent>
         </Select>
       </div>
-
       <div className="flex min-w-[140px] max-w-full flex-1 flex-col gap-1.5">
         <label
           htmlFor={statusId}
@@ -214,7 +224,7 @@ export function AssetFilterBar({
           {t('filters.status')}
         </label>
         <Select
-          value={values.status || ALL_FILTER_VALUE}
+          value={fields.status || ALL_FILTER_VALUE}
           onValueChange={handleStatusChange}
         >
           <SelectTrigger
@@ -224,7 +234,7 @@ export function AssetFilterBar({
           >
             <SelectValue placeholder={t('filters.all')} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className={compact ? 'z-[100]' : undefined}>
             <SelectItem value={ALL_FILTER_VALUE}>{t('filters.all')}</SelectItem>
             {ASSET_STATUS_OPTIONS.map((option) => (
               <SelectItem key={option.value} value={option.value}>
@@ -234,51 +244,47 @@ export function AssetFilterBar({
           </SelectContent>
         </Select>
       </div>
-
-      <div className="flex min-w-[132px] max-w-full flex-[0_1_150px] flex-col gap-1.5">
-        <label
-          htmlFor={fromId}
-          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
-        >
-          {t('filters.from')}
-        </label>
-        <DatePicker
-          id={fromId}
-          value={values.from}
-          onChange={(next) => emit({ from: next })}
-          aria-invalid={dateError ? true : undefined}
-          aria-describedby={dateError ? dateErrorId : undefined}
-          className="px-2.5"
-        />
-      </div>
-
-      <div className="flex min-w-[132px] max-w-full flex-[0_1_150px] flex-col gap-1.5">
-        <label
-          htmlFor={toId}
-          className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
-        >
-          {t('filters.to')}
-        </label>
-        <DatePicker
-          id={toId}
-          value={values.to}
-          onChange={(next) => emit({ to: next })}
-          aria-invalid={dateError ? true : undefined}
-          aria-describedby={dateError ? dateErrorId : undefined}
-          className="px-2.5"
-        />
-      </div>
-
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={handleClearAll}
-        className="h-[var(--button-height-md)] px-[14px] text-[length:var(--button-font-md)] font-medium text-[var(--color-text-secondary)]"
+      <div
+        className={
+          compact
+            ? 'grid grid-cols-2 gap-2 max-[360px]:grid-cols-1 [&>div]:min-w-0'
+            : 'contents'
+        }
       >
-        <X className="size-4" aria-hidden="true" />
-        <span>{t('filters.clear')}</span>
-      </Button>
+        <div className="flex min-w-[132px] max-w-full flex-[0_1_150px] flex-col gap-1.5">
+          <label
+            htmlFor={fromId}
+            className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
+          >
+            {t('filters.from')}
+          </label>
+          <DatePicker
+            id={fromId}
+            value={fields.from}
+            onChange={(next) => emit({ from: next })}
+            aria-invalid={dateError ? true : undefined}
+            aria-describedby={dateError ? dateErrorId : undefined}
+            className="px-2.5"
+          />
+        </div>
 
+        <div className="flex min-w-[132px] max-w-full flex-[0_1_150px] flex-col gap-1.5">
+          <label
+            htmlFor={toId}
+            className="text-[length:var(--field-label-size)] leading-[1.4] font-semibold text-[var(--field-label-fg)]"
+          >
+            {t('filters.to')}
+          </label>
+          <DatePicker
+            id={toId}
+            value={fields.to}
+            onChange={(next) => emit({ to: next })}
+            aria-invalid={dateError ? true : undefined}
+            aria-describedby={dateError ? dateErrorId : undefined}
+            className="px-2.5"
+          />
+        </div>
+      </div>{' '}
       {dateError ? (
         <p
           id={dateErrorId}
@@ -288,6 +294,63 @@ export function AssetFilterBar({
           {t(`filters.dateErrors.${dateError}`)}
         </p>
       ) : null}
+    </>
+  )
+  if (compact) {
+    const status = ASSET_STATUS_OPTIONS.find((o) => o.value === values.status)
+    const chips = (
+      [
+        [
+          'categoryId',
+          t('filters.category'),
+          categories.find((c) => c.id === values.categoryId)?.name ??
+            values.categoryId,
+        ],
+        ['status', t('filters.status'), status ? commonT(status.labelKey) : ''],
+        ['from', t('filters.from'), values.from],
+        ['to', t('filters.to'), values.to],
+      ] as const
+    )
+      .filter(([key]) => values[key])
+      .map(([key, label, value]) => ({
+        label,
+        value,
+        remove: () => onChange({ ...values, [key]: '' }),
+      }))
+    return (
+      <ListToolbar
+        search={search}
+        searched={!!values.search.trim()}
+        chips={chips}
+        invalid={!!dateError}
+        begin={() => setDraft(values)}
+        apply={() => onChange({ ...draft, search: values.search })}
+        reset={handleClearAll}
+      >
+        <div className="flex flex-col gap-3">{controls}</div>
+      </ListToolbar>
+    )
+  }
+  return (
+    <section
+      role="search"
+      aria-label={t('filters.label')}
+      className={cn(
+        'flex flex-wrap items-end gap-2.5 border-b border-[var(--color-border-default)] bg-[var(--color-surface-default)] px-3.5 py-3',
+        className,
+      )}
+    >
+      {search}
+      {controls}{' '}
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={handleClearAll}
+        className="h-[var(--button-height-md)] px-[14px] text-[length:var(--button-font-md)] font-medium text-[var(--color-text-secondary)]"
+      >
+        <X className="size-4" aria-hidden="true" />
+        <span>{t('filters.clear')}</span>
+      </Button>
     </section>
   )
 }

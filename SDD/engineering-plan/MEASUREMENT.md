@@ -118,3 +118,26 @@ Human: recorded written answers Q1–Q16 and D1–D6, Business Analysis approval
 ## 2026-12-27 - UI/UX planning
 
 [EPIC-002 planning](EPIC-002.md) produced four feature specifications and 15 blocked tasks. Human, AI, tool and total time, tokens, cost and rework were not separately metered. No implementation effort is included.
+
+2026-12-27 - [TASK-116](../tasks/TASK-116-collapse-preferences.md). Frontend tool durations reported by Yarn total 87.54 seconds. Corrected feature index alignment. Human, AI and overall time, rework duration, tokens and cost unavailable.
+
+2026-12-27 - [TASK-117](../tasks/TASK-117-adaptive-navigation.md) and [TASK-118](../tasks/TASK-118-readonly-account.md) final successful Yarn commands took 16.91 and 16.54 seconds respectively. Rework included separating the media hook and fixing locale encoding. Browser access failed twice. Other tool, human, AI, total time, rework duration, token and cost figures unavailable.
+
+2026-12-27 - [TASK-117](../tasks/TASK-117-adaptive-navigation.md) active cue rework and [TASK-119](../tasks/TASK-119-topbar-account-menu.md) implementation. Final Yarn verification durations were 96.01 and 17.46 seconds respectively. Manual preview covered both roles. Human, AI, total time, tokens, costs and separate rework duration unavailable.
+
+### 2026-12-27 - [TASK-120](../tasks/TASK-120-asset-filter-panel.md)
+AI implementation and local checks in progress. One lint correction. Production build took 6.72 seconds including type compilation. Human time, total time, tokens and cost unavailable.
+
+### 2026-12-27 - [TASK-123](../tasks/TASK-123-map-filter-overlay.md)
+AI implementation and checks. Frontend build took 6.62 seconds. Manual review pending. Total time, tokens and cost unavailable.
+
+### 2026-12-27 - [FEAT-008](../features/FEAT-008-content-first-list-and-map-layouts.md) integrated review
+Account, category and details builds took 6.80, 6.80 and 6.73 seconds. Shared portal correction rebuilt in 6.78 seconds. Rework included JSX whitespace and the desktop portal. Partial Arabic manual review recorded in the feature. Human and AI totals, tokens and cost unavailable.
+
+### 2026-12-27 - [FEAT-009](../features/FEAT-009-dashboard-charts-and-filters.md)
+Backend production build 2.34 seconds. Frontend final build Vite phase 3.19 seconds. Lazy chart chunk 116.55 kB gzip, main chunk 525.53 kB gzip. Build time does not measure page load. Rework: DTO boundary, assistant compatibility, stale development watcher and missing React peer dependency. Manual review partial. Total human/AI time, tokens and cost unavailable.
+
+### 2026-12-28 - [FEAT-010](../features/FEAT-010-assistant-workspace-and-structured-replies.md) and prerequisite fix
+Frontend builds for the rail, rendering and final copy control took 11.97, 12.07 and 16.46 seconds. Markdown backend build took 4.71 seconds. Rework: explicit accessible button name after manual inspection. Combined manual review partial. Total time, tokens and cost unavailable.
+
+2026-12-28 - Additional manual review of [FEAT-010](../features/FEAT-010-assistant-workspace-and-structured-replies.md) covered keyboard copy feedback, RTL layout, persistence and account isolation. No code rework. Time, token and cost totals unavailable.

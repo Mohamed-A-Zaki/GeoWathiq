@@ -1,3 +1,7 @@
+import { buildWhereClause } from './data-access/search/asset-search.query';
+import { resolveFilters } from './assets-search.service';
+import type { AssetFilterQueryDto } from './dto/asset-query.dto';
+export { AssetFilterQueryDto } from './dto/asset-query.dto';
 import {
   BadRequestException,
   HttpException,
@@ -643,30 +647,37 @@ export class AssetsService {
    * transaction `manager` is provided, every read uses that transaction's
    * snapshot.
    */
-  async getAssetAggregates(manager?: EntityManager): Promise<AssetAggregates> {
+  async getAssetAggregates(
+    manager: EntityManager,
+    query: Omit<AssetFilterQueryDto, 'search'>,
+  ): Promise<AssetAggregates> {
     const categories = await this.categoriesService.listAllCategories(manager);
-    const executor = manager ?? this.dataSource;
+    const params: unknown[] = [];
+    const where = buildWhereClause(resolveFilters(query), params);
     // Sequential reads keep a transaction-bound manager on its single client.
-    const totalRows = await executor.query<Array<{ total: number | string }>>(
+    const totalRows = await manager.query<Array<{ total: number | string }>>(
       `SELECT count(*)::int AS "total"
-       FROM "assets"
-       WHERE "deleted_at" IS NULL`,
+       FROM "assets" a
+       WHERE ${where}`,
+      params,
     );
-    const categoryRows = await executor.query<
+    const categoryRows = await manager.query<
       Array<{ categoryId: string; count: number | string }>
     >(
       `SELECT "category_id" AS "categoryId", count(*)::int AS "count"
-       FROM "assets"
-       WHERE "deleted_at" IS NULL
+       FROM "assets" a
+       WHERE ${where}
        GROUP BY "category_id"`,
+      params,
     );
-    const statusRows = await executor.query<
+    const statusRows = await manager.query<
       Array<{ status: AssetStatus; count: number | string }>
     >(
       `SELECT "status", count(*)::int AS "count"
-       FROM "assets"
-       WHERE "deleted_at" IS NULL
+       FROM "assets" a
+       WHERE ${where}
        GROUP BY "status"`,
+      params,
     );
 
     const categoryCounts = new Map(

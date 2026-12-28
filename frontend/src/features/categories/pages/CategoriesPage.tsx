@@ -1,5 +1,5 @@
 import {
-  ManagementFilterBar,
+  CompactManagementFilterBar,
   ManagementSelect,
 } from '@/shared/components/filters/management-filter-bar'
 import { useManagementFilters } from '@/shared/components/filters/use-management-filters'
@@ -195,27 +195,55 @@ export function CategoriesPage() {
         }
       />
 
-      <ManagementFilterBar
+      <CompactManagementFilterBar
         namespace="categories"
         controls={controls}
         total={data?.meta.total}
+        criteria={{
+          hasDescription: {
+            label: t('filters.description'),
+            value: selected ?? '',
+            display:
+              selected === 'true' ? t('filters.present') : t('filters.missing'),
+          },
+          minAssetCount: {
+            label: t('filters.min'),
+            value: counts.minAssetCount,
+          },
+          maxAssetCount: {
+            label: t('filters.max'),
+            value: counts.maxAssetCount,
+          },
+        }}
+        validate={(draft) =>
+          validCounts({
+            minAssetCount: draft.minAssetCount ?? '',
+            maxAssetCount: draft.maxAssetCount ?? '',
+          })
+        }
       >
-        <ManagementSelect
-          label={t('filters.description')}
-          all={t('filters.all')}
-          value={selected}
-          options={[
-            { value: 'true', label: t('filters.present') },
-            { value: 'false', label: t('filters.missing') },
-          ]}
-          onChange={(value) => controls.update({ hasDescription: value })}
-        />
-        <CategoryCountRange
-          key={controls.reset}
-          value={counts}
-          onChange={controls.update}
-        />
-      </ManagementFilterBar>
+        {(draft, change) => (
+          <>
+            <ManagementSelect
+              label={t('filters.description')}
+              all={t('filters.all')}
+              value={draft.hasDescription}
+              options={[
+                { value: 'true', label: t('filters.present') },
+                { value: 'false', label: t('filters.missing') },
+              ]}
+              onChange={(value) => change({ hasDescription: value })}
+            />
+            <CategoryCountRange
+              value={{
+                minAssetCount: draft.minAssetCount ?? '',
+                maxAssetCount: draft.maxAssetCount ?? '',
+              }}
+              onChange={change}
+            />
+          </>
+        )}
+      </CompactManagementFilterBar>
       <div className="flex flex-col gap-[18px]">
         {authErrorKey ? (
           <Alert variant="error">

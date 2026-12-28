@@ -1,6 +1,6 @@
 # FEAT-007: Application shell and account menu
 
-- **Status:** Planning
+- **Status:** Done
 - **Date:** 2026-12-27
 - **Epic:** [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md)
 - **Depends on:** [FEAT-001](FEAT-001-foundation-access.md)
@@ -18,3 +18,7 @@ Make the authenticated shell adapt to the user's working space and give every si
 - Changing navigation entries, role visibility, or permission rules ([FEAT-001](FEAT-001-foundation-access.md)).
 - Self-service editing of name, username, password, or role; account management stays on the admin Accounts page.
 - A visual redesign of the topbar, sidebar, or brand assets.
+
+## Browser verification gate
+
+[TQ-026](../open-questions/TQ-026-browser-review-timing.md) permits documented T3 functional checks per task for FEAT-007. [TQ-027](../open-questions/TQ-027-feature-closure.md) accepts closure on the existing observations. Four-browser verification was waived for this feature only.

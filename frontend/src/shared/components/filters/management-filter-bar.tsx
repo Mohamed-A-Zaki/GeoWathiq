@@ -1,8 +1,8 @@
+import { ListToolbar } from './list-toolbar'
 import { useId, useState, type ReactNode } from 'react'
-import { Search, X } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getAssetDateError } from '@/shared/lib/asset-filter-params'
-import { Button } from '@/shared/ui/button'
 import { DatePicker } from '@/shared/ui/date-picker'
 import { Input } from '@/shared/ui/input'
 import {
@@ -45,7 +45,7 @@ export function ManagementSelect({
         <SelectTrigger id={id} className="w-full">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent className="z-[100]">
           <SelectItem value="all">{all}</SelectItem>
           {options.map((item) => (
             <SelectItem key={item.value} value={item.value}>
@@ -58,123 +58,136 @@ export function ManagementSelect({
   )
 }
 
-function DateRange({
-  namespace,
-  controls,
-  range,
-}: {
-  namespace: Namespace
-  controls: Controls
-  range: 'created' | 'updated'
-}) {
-  const { t } = useTranslation(namespace)
-  const id = useId()
-  const start = range === 'created' ? 'createdFrom' : 'updatedFrom'
-  const end = range === 'created' ? 'createdTo' : 'updatedTo'
-  const [invalid, setInvalid] = useState<{ from: string; to: string } | null>(
-    null,
-  )
-  const values = invalid ?? {
-    from: controls.dates[start] ?? '',
-    to: controls.dates[end] ?? '',
-  }
-  function change(next: typeof values) {
-    if (getAssetDateError(next)) {
-      setInvalid(next)
-      return
-    }
-    setInvalid(null)
-    controls.update({ [start]: next.from, [end]: next.to })
-  }
-  return (
-    <div className="grid min-w-0 grid-cols-1 gap-2.5 sm:col-span-2 sm:grid-cols-2">
-      {(['from', 'to'] as const).map((side) => (
-        <div key={side} className="flex min-w-0 flex-col gap-1.5">
-          <label className={labelStyle} htmlFor={id + side}>
-            {t('filters.' + (side === 'from' ? start : end))}
-          </label>
-          <DatePicker
-            id={id + side}
-            value={values[side]}
-            onChange={(v) => change({ ...values, [side]: v })}
-            aria-invalid={invalid ? true : undefined}
-            aria-describedby={invalid ? id : undefined}
-          />
-        </div>
-      ))}
-      {invalid ? (
-        <p
-          className="col-span-full text-sm text-[var(--color-status-out-fg)]"
-          role="alert"
-          id={id}
-        >
-          {t('filters.invalidDate')}
-        </p>
-      ) : null}
-    </div>
-  )
+type Fields = Record<string, string>
+interface Criterion {
+  label: string
+  value: string
+  display?: string
 }
-
-export function ManagementFilterBar({
+function invalidRange(values: Fields, range: string) {
+  return !!getAssetDateError({
+    from: values[range + 'From'] ?? '',
+    to: values[range + 'To'] ?? '',
+  })
+}
+export function CompactManagementFilterBar({
   namespace,
   controls,
-  children,
   total,
+  criteria,
+  children,
+  validate,
 }: {
   namespace: Namespace
   controls: Controls
-  children: ReactNode
   total?: number
+  criteria: Record<string, Criterion>
+  children: (draft: Fields, change: (values: Fields) => void) => ReactNode
+  validate?: (values: Fields) => boolean
 }) {
   const { t } = useTranslation(namespace)
   const id = useId()
+  const [draft, setDraft] = useState<Fields>({})
+  const fields = { ...criteria }
+  for (const [key, value] of Object.entries(controls.dates)) {
+    fields[key] = { label: t('filters.' + key), value }
+  }
+  const chips = Object.entries(fields)
+    .filter(([, field]) => field.value)
+    .map(([key, field]) => ({
+      label: field.label,
+      value: field.display ?? field.value,
+      remove: () => controls.update({ [key]: '' }),
+    }))
+  function change(values: Fields) {
+    setDraft((old) => ({ ...old, ...values }))
+  }
   return (
     <section
       role="search"
       aria-label={t('filters.search')}
-      className="mb-3 grid grid-cols-1 items-end gap-3 rounded-[var(--card-radius)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-3.5 sm:grid-cols-2 xl:grid-cols-4"
+      className="mb-3 rounded-[var(--card-radius)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)]"
     >
-      <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
-        <label className={labelStyle} htmlFor={id}>
-          {t('filters.search')}
-        </label>
-        <div className="relative">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-muted)]"
-          />
-          <Input
-            id={id}
-            className="ps-8"
-            type="search"
-            autoComplete="off"
-            value={controls.input}
-            onChange={(event) => controls.setInput(event.target.value)}
-            placeholder={t('filters.placeholder')}
-          />
+      <ListToolbar
+        search={
+          <div className="relative">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-[var(--color-text-muted)]"
+            />
+            <Input
+              id={id}
+              aria-label={t('filters.search')}
+              className="ps-8"
+              type="search"
+              autoComplete="off"
+              value={controls.input}
+              onChange={(event) => controls.setInput(event.target.value)}
+              placeholder={t('filters.placeholder')}
+            />
+          </div>
+        }
+        searched={!!controls.query.search}
+        chips={chips}
+        begin={() =>
+          setDraft(
+            Object.fromEntries(
+              Object.entries(fields).map(([k, v]) => [k, v.value]),
+            ),
+          )
+        }
+        reset={controls.clear}
+        apply={() => controls.update(draft)}
+        invalid={
+          invalidRange(draft, 'created') ||
+          invalidRange(draft, 'updated') ||
+          validate?.(draft) === false
+        }
+      >
+        <div className="grid gap-3">
+          {children(draft, change)}
+          {(['created', 'updated'] as const).map((range) => {
+            const invalid = invalidRange(draft, range)
+            const errorId = id + range
+            return (
+              <div key={range} className="grid min-[360px]:grid-cols-2 gap-2">
+                {['From', 'To'].map((side) => {
+                  const key = range + side
+                  return (
+                    <div key={key} className="flex min-w-0 flex-col gap-1.5">
+                      <label className={labelStyle} htmlFor={id + key}>
+                        {t('filters.' + key)}
+                      </label>
+                      <DatePicker
+                        id={id + key}
+                        value={draft[key] ?? ''}
+                        onChange={(value) => change({ [key]: value })}
+                        aria-invalid={invalid || undefined}
+                        aria-describedby={invalid ? errorId : undefined}
+                      />
+                    </div>
+                  )
+                })}
+                {invalid && (
+                  <p
+                    id={errorId}
+                    role="alert"
+                    className="col-span-full text-sm text-[var(--color-status-out-fg)]"
+                  >
+                    {t('filters.invalidDate')}
+                  </p>
+                )}
+              </div>
+            )
+          })}
         </div>
-      </div>
-      {children}
-      {(['created', 'updated'] as const).map((range) => (
-        <DateRange
-          key={range + controls.reset}
-          namespace={namespace}
-          controls={controls}
-          range={range}
-        />
-      ))}
-      <div className="col-span-full flex items-center justify-between gap-2">
-        <span
-          className="text-sm text-[var(--color-text-secondary)]"
-          aria-live="polite"
-        >
-          {total === undefined ? '' : t('filters.results', { count: total })}
-        </span>
-        <Button type="button" variant="ghost" onClick={controls.clear}>
-          <X aria-hidden="true" className="size-4" />
-          {t('filters.clear')}
-        </Button>
-      </div>
+      </ListToolbar>
+      <span
+        aria-live="polite"
+        className="block px-3.5 py-1 text-sm text-[var(--color-text-secondary)]"
+      >
+        {total === undefined ? '' : t('filters.results', { count: total })}
+      </span>
     </section>
   )
 }

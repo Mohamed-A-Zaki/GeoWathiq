@@ -835,6 +835,34 @@ export class AssistantPendingActionsService {
     );
   }
 
+  async listCurrentForConversation(userId: string, conversationId: string) {
+    const where = { userId, conversationId };
+    const rows = await this.repository().find({ where });
+    const now = new Date();
+    let refresh = false;
+    for (const row of rows) {
+      if (
+        row.status === AssistantPendingActionStatus.Pending &&
+        row.expiresAt <= now
+      ) {
+        await this.markExpiredIfNeeded(toRecordFromEntity(row), now);
+        refresh = true;
+      }
+    }
+    const current = refresh ? await this.repository().find({ where }) : rows;
+    return new Map(
+      current.map((row) => [
+        row.id,
+        {
+          status: row.status,
+          result: row.result,
+          failureReason: row.failureReason,
+          expiresAt: row.expiresAt.toISOString(),
+        },
+      ]),
+    );
+  }
+
   /**
    * Returns the owned conversation's current non-expired pending proposal, or
    * null when none exists. An expired pending row is transitioned to

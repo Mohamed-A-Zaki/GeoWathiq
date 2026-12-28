@@ -1,7 +1,7 @@
 # TASK-107: Show current pending-action state on persisted proposal cards
 
-- **Status:** Ready
-- **Date:** 2026-12-27
+- **Status:** Done
+- **Date:** 2026-12-28
 - **Feature:** [FEAT-005](../features/FEAT-005-ai-assistant.md)
 - **Kind:** Fix
 - **Depends on:** None
@@ -55,3 +55,8 @@ Fully determined by the Approved specs, the [FEAT-005](../features/FEAT-005-ai-a
 ## Spec changes
 
 - 2026-12-27 plan correction (no spec decision changed): the owner's written directive recorded in [ANSWERS-2026-12-27-remove-all-testing.md](../open-questions/ANSWERS-2026-12-27-remove-all-testing.md) and approved [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md) removed all test files and tooling ([TASK-114](TASK-114-remove-all-testing-tooling-and-evidence.md)). The Touches list, How steps 5-7, and acceptance criteria 5-6 now use build/typecheck/lint/format/manual verification and no tests, as required by [ARCH-078](../ARCHITECTURE.md#arch-078).
+
+## Implementation record
+2026-12-28 - Owner-scoped reads refresh expired proposals and overlay current outcomes without rewriting history. Reconciliation awaits the server. Both workspaces passed yarn typecheck, yarn lint, yarn build and Prettier --check for changed files. Manual verification deferred to the integrated review per [TQ-032](../open-questions/TQ-032-assistant-review.md).
+
+2026-12-28 - The demo administrator opened an owned transcript. With a separate viewer session the same messages endpoint returned HTTP 404 CONVERSATION_NOT_FOUND, without message data. No pending action was executed.
