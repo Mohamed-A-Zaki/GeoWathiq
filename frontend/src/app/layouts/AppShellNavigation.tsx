@@ -18,11 +18,17 @@ import type { NavigationItem } from './navigation'
 interface SidebarNavProps {
   items: NavigationItem[]
   collapsed?: boolean
+  toggleButton?: React.ReactNode
   onSelect?: () => void
 }
 
 /** Role-filtered links in the desktop sidebar and compact drawer. */
-function SidebarNav({ items, collapsed, onSelect }: SidebarNavProps) {
+function SidebarNav({
+  items,
+  collapsed,
+  onSelect,
+  toggleButton,
+}: SidebarNavProps) {
   const { t } = useTranslation('shell')
 
   return (
@@ -30,11 +36,19 @@ function SidebarNav({ items, collapsed, onSelect }: SidebarNavProps) {
       aria-label={t('nav.label')}
       className="flex flex-col gap-[var(--shell-sidebar-gap)]"
     >
-      {!collapsed && (
-        <div className="p-[var(--shell-nav-label-padding)] text-[length:var(--shell-nav-label-size)] text-[var(--shell-nav-label-fg)] tracking-[var(--shell-nav-label-tracking)]">
-          {t('nav.label')}
-        </div>
-      )}
+      <div
+        className={cn(
+          'flex items-center',
+          collapsed ? 'justify-center' : 'justify-between',
+        )}
+      >
+        {!collapsed && (
+          <div className="p-[var(--shell-nav-label-padding)] text-[length:var(--shell-nav-label-size)] text-[var(--shell-nav-label-fg)] tracking-[var(--shell-nav-label-tracking)]">
+            {t('nav.label')}
+          </div>
+        )}
+        {toggleButton}
+      </div>
       {items.map(({ key, to, icon: Icon, labelKey, labelNamespace }) => {
         const label = labelKey
           ? t(labelKey, { ns: labelNamespace })
@@ -89,19 +103,23 @@ export function AppShellNavigation({ items }: SidebarNavProps) {
           : 'w-[var(--shell-sidebar-width)] p-[var(--shell-sidebar-padding)]',
       )}
     >
-      <RowActionTooltip label={label}>
-        <Button
-          className={collapsed ? 'self-center' : 'self-end'}
-          variant="ghost"
-          size="icon-sm"
-          aria-label={label}
-          aria-expanded={!collapsed}
-          onClick={() => toggle('sidebarCollapsed')}
-        >
-          <Icon aria-hidden className="rtl:rotate-180" />
-        </Button>
-      </RowActionTooltip>
-      <SidebarNav items={items} collapsed={collapsed} />
+      <SidebarNav
+        items={items}
+        collapsed={collapsed}
+        toggleButton={
+          <RowActionTooltip label={label}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={label}
+              aria-expanded={!collapsed}
+              onClick={() => toggle('sidebarCollapsed')}
+            >
+              <Icon aria-hidden className="rtl:rotate-180" />
+            </Button>
+          </RowActionTooltip>
+        }
+      />
     </aside>
   )
 }

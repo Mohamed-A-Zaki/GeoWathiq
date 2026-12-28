@@ -81,12 +81,12 @@ export function AssistantChatsPage() {
   const { t, i18n } = useTranslation('assistant')
   const collapsed = useUiPreferencesStore((s) => s.assistantListCollapsed)
   const toggle = useUiPreferencesStore((s) => s.toggleDesktop)
-  const railButton = useRef<HTMLButtonElement>(null)
+  const reopenButton = useRef<HTMLButtonElement>(null)
   const listButton = useRef<HTMLButtonElement>(null)
   function toggleList() {
     toggle('assistantListCollapsed')
     requestAnimationFrame(() =>
-      (collapsed ? listButton : railButton).current?.focus(),
+      (collapsed ? listButton : reopenButton).current?.focus(),
     )
   }
   const label =
@@ -100,7 +100,7 @@ export function AssistantChatsPage() {
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
   const control = (
     <Button
-      ref={collapsed ? railButton : listButton}
+      ref={collapsed ? reopenButton : listButton}
       type="button"
       variant="ghost"
       className="size-[30px] p-0"
@@ -417,11 +417,6 @@ export function AssistantChatsPage() {
         data-slot="assistant-workspace"
         className="flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-[var(--assistant-workspace-radius)] border border-[var(--assistant-workspace-border)] bg-[var(--assistant-workspace-bg)]"
       >
-        {collapsed && (
-          <div className="flex w-[44px] shrink-0 justify-center border-e border-[var(--assistant-list-border)] bg-[var(--assistant-list-bg)] pt-2 max-compact:hidden">
-            {control}
-          </div>
-        )}
         <div
           id="desktop-conversations"
           hidden={collapsed}
@@ -441,6 +436,9 @@ export function AssistantChatsPage() {
             data-slot="assistant-thread-header"
             className="flex min-h-[var(--assistant-thread-header-min-height)] shrink-0 items-center gap-2 border-b border-[var(--assistant-thread-header-border)] bg-[var(--assistant-thread-header-bg)] p-[var(--assistant-thread-header-padding)]"
           >
+            {collapsed && (
+              <div className="shrink-0 max-compact:hidden">{control}</div>
+            )}
             <ConversationListSheetTrigger
               onClick={() => setSheetOpen(true)}
               className="hidden max-compact:inline-flex"

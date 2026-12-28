@@ -78,6 +78,7 @@ export function DashboardPage() {
       ) : null}
 
       {summaryQuery.isLoading ? <DashboardSkeleton /> : null}
+      {summaryQuery.isError && <DashboardQuickAccess isAdmin={isAdmin} />}
 
       {!summaryQuery.isLoading && !summaryQuery.isError && summary ? (
         <>
@@ -92,6 +93,7 @@ export function DashboardPage() {
           ) : null}
 
           <DashboardKpiCards summary={summary} />
+          <DashboardQuickAccess isAdmin={isAdmin} />
 
           <div
             data-testid="dash-grid"
@@ -105,7 +107,6 @@ export function DashboardPage() {
           </div>
         </>
       ) : null}
-      <DashboardQuickAccess isAdmin={isAdmin} />
     </div>
   )
 }

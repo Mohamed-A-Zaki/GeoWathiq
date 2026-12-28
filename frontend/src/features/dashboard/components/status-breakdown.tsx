@@ -43,7 +43,7 @@ export function StatusBreakdown({ byStatus }: StatusBreakdownProps) {
       <Suspense fallback={<div style={{ height: 212 }} />}>
         <StatusDonutChart rows={statuses} />
       </Suspense>
-      <div className="min-w-0">
+      <div className="mt-4 min-w-0 border-t border-[var(--color-border-default)]">
         <CountTable
           testId="status-table"
           caption={t('byStatus.tableCaption')}

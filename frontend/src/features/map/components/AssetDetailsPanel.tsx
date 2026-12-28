@@ -73,7 +73,7 @@ export function AssetDetailsPanel({
   if (!assetId) {
     return (
       <aside
-        className="map-details flex flex-col gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-4"
+        className="map-details flex flex-col gap-2.5 px-4 pb-4"
         aria-label={t('details.title')}
       >
         <div className="empty grid place-items-center px-2.5 py-7 text-center">
@@ -93,10 +93,10 @@ export function AssetDetailsPanel({
 
   return (
     <aside
-      className="map-details flex flex-col gap-2.5 rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)] p-4"
+      className="map-details flex flex-col gap-2.5 px-4 pb-4"
       aria-label={t('details.title')}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="-mx-4 flex items-center justify-between gap-2 border-b border-[var(--color-border-default)] px-4 py-3">
         <h2 className="text-sm font-bold">{t('details.title')}</h2>
         <Button
           type="button"

@@ -386,7 +386,8 @@
 [data-slot='map-page'] .map-overlay-count {
   display: none;
 }
-.map-filter-panel [role='search'] > div {
+.map-filter-panel [role='search'] > div,
+.map-filter-panel [role='search'] > .contents > div {
   flex: none;
   width: 100%;
 }

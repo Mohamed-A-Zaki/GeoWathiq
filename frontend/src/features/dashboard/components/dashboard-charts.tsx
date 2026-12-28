@@ -26,7 +26,7 @@ export function StatusDonutChart({
     }))
     .filter((row) => row.count > 0)
   return (
-    <div aria-hidden="true" className="relative mx-auto my-4 size-[180px]">
+    <div aria-hidden="true" className="relative mx-auto mt-4 size-[180px]">
       <div className="absolute inset-0 rounded-full border-[22px] border-[var(--color-neutral-200)]" />
       <PieChart
         margin={{ top: 0, right: 0, bottom: 0, left: 0 }}

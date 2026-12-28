@@ -79,6 +79,7 @@ This folder holds the v2 product decisions. Each PRD records one decision, the o
 | [PRD-071](PRD-071-first-release-scope-after-ui-ux-enhancement.md) | First-release scope and exclusions after UI/UX enhancement | Approved | None (project-wide) | 2026-12-27 |
 | [PRD-072](PRD-072-performance-and-capacity-targets.md) | Performance and capacity targets | Approved | None (project-wide) | 2026-12-27 |
 | [PRD-073](PRD-073-supported-browsers.md) | Supported browsers | Approved | None (project-wide) | 2026-12-27 |
+| [PRD-074](PRD-074-ui-consistency.md) | Interface consistency | Approved | [FEAT-011](../features/FEAT-011-ui-consistency.md) | 2026-12-28 |
 
 ## Out of scope / for later ADRs
 

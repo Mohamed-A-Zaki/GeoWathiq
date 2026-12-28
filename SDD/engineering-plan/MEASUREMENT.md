@@ -141,3 +141,6 @@ Backend production build 2.34 seconds. Frontend final build Vite phase 3.19 seco
 Frontend builds for the rail, rendering and final copy control took 11.97, 12.07 and 16.46 seconds. Markdown backend build took 4.71 seconds. Rework: explicit accessible button name after manual inspection. Combined manual review partial. Total time, tokens and cost unavailable.
 
 2026-12-28 - Additional manual review of [FEAT-010](../features/FEAT-010-assistant-workspace-and-structured-replies.md) covered keyboard copy feedback, RTL layout, persistence and account isolation. No code rework. Time, token and cost totals unavailable.
+
+### 2026-12-28 - [TASK-131](../tasks/TASK-131-ui-consistency.md)
+Type checking 6.07s, lint 7.88s, production build 11.12s. Corrected design record indexing before implementation. Manual review pending. Total human and AI time, tokens and cost unavailable.

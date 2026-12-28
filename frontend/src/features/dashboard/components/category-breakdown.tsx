@@ -56,7 +56,7 @@ export function CategoryBreakdown({
       <Suspense fallback={<div style={{ height: 280 }} />}>
         <CategoryBarChart rows={tableRows} />
       </Suspense>
-      <div className="min-w-0">
+      <div className="mt-4 min-w-0 border-t border-[var(--color-border-default)]">
         <CountTable
           testId="category-table"
           caption={t('byCategory.tableCaption')}

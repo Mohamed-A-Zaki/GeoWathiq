@@ -25,7 +25,7 @@ export function TopbarUserMenu() {
     <DropdownMenu dir={i18n.dir()}>
       <DropdownMenuTrigger
         aria-label={t('account.label')}
-        className="touch-hit-area relative flex items-center gap-[var(--shell-user-chip-gap)] rounded-[var(--radius-full)] border border-[var(--shell-user-chip-border)] bg-[var(--shell-user-chip-bg)] p-1 hover:bg-[var(--shell-nav-item-hover-bg)]"
+        className="touch-hit-area relative flex items-center gap-[var(--shell-user-chip-gap)] h-[var(--shell-lang-btn-height)] rounded-[var(--button-radius)] border border-[var(--shell-lang-btn-border)] bg-[var(--shell-lang-btn-bg)] ps-1 pe-2 hover:bg-[var(--shell-nav-item-hover-bg)]"
       >
         <span
           aria-hidden
@@ -37,11 +37,8 @@ export function TopbarUserMenu() {
           <BidiText className="max-w-40 truncate text-[length:var(--shell-user-name-size)] font-semibold">
             {user.name}
           </BidiText>
-          <span className="text-[length:var(--shell-user-role-size)] text-[var(--shell-user-role-fg)]">
-            {role}
-          </span>
         </span>
-        <ChevronDown aria-hidden className="me-1 size-4" />
+        <ChevronDown aria-hidden className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
