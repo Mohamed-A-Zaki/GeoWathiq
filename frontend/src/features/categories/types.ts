@@ -31,6 +31,14 @@ export type CategoryListLang = 'ar' | 'en'
 
 /** Query parameters for one page of categories (PRD-036). */
 export interface CategoryListParams {
+  search?: string
+  createdFrom?: string
+  createdTo?: string
+  updatedFrom?: string
+  updatedTo?: string
+  minAssetCount?: number
+  maxAssetCount?: number
+  hasDescription?: boolean
   page?: number
   pageSize?: number
   sort?: CategorySortField

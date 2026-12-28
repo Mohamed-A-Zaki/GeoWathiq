@@ -60,7 +60,7 @@ function toIsoTimestamp(value: Date | string): string {
  * only; stored and displayed names are never altered. Empty or
  * whitespace-only search text becomes no search.
  */
-function resolveFilters(query: AssetFilterQueryDto): AssetSearchFilters {
+export function resolveFilters(query: AssetFilterQueryDto): AssetSearchFilters {
   const filters: AssetSearchFilters = {};
 
   if (query.search !== undefined) {

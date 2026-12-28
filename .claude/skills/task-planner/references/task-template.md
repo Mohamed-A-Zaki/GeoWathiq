@@ -33,7 +33,7 @@ Ordered, concrete steps using the exact paths, names, tables, tokens, and conven
 
 ## Acceptance criteria
 - **Given** <state>, **When** <action>, **Then** <observable result>.
-(Cover the normal case, the boundary, and the failure/edge case. Numbers carry units.)
+(Cover the normal case, the boundary, and the failure/edge case. Numbers carry units. When an approved TDR removes automated testing, criteria are checked by build/type-check/lint/format commands and concrete manual/runtime steps recorded in the Implementation record; never ask for tests, test files, fixtures, test evidence, or a test suite.)
 
 ## Blockers
 - <exact spec / task / external item> : <what is needed to clear it>
@@ -116,3 +116,4 @@ A task is Ready only if every decision it relies on is Approved, its Blocked by 
 - **Kind:** `Build` (from specs), `Fix` (a bug or a review finding), `Refactor` (behavior-preserving structure change).
 - **Touches:** derived from `SDD/ARCHITECTURE.md` (placement rules, domain map). Never guessed: if the architecture does not say where the work goes, that is an open question. Two tasks may run at the same time only if their Touches do not overlap and neither depends on the other.
 - **Thread:** `None` while planned. A thread that starts the task sets its name (checker `claim`), and it is cleared when the task is Done or paused.
+- **Verification policy:** when an approved TDR removes automated testing, `How`, `Touches`, and `Acceptance criteria` never mention test files, test folders, fixtures, harnesses, test-only scripts/configs, or evidence folders; the plan uses production builds, type checks, ESLint, Prettier where configured, and manual/runtime checks in the running app recorded in the Implementation record. Failed or not-run required checks block `Done`.

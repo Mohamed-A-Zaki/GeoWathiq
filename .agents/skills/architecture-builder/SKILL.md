@@ -14,7 +14,7 @@ Turn approved technical decisions into a concrete, enforceable project architect
 
 ## Scope
 
-This skill decides **structure and rules**: folder layout, organization principle, layers, allowed dependencies, public APIs of modules, naming conventions, placement of cross-cutting concerns, test layout, and how the rules are enforced. It does not choose technologies (that is `tdr-writer`), product behavior (that is `prd-writer`), the schema (that is `database-designer`), or the visual language (that is `design-system-builder`): it only decides where their code lives and who may use it. The output is a single file, `SDD/ARCHITECTURE.md` (inside the `SDD/` folder at the project root; create `SDD/` if it does not exist). When a rule needs a technology or product decision that does not exist yet, record it as **Blocked by TDR-0XX / PRD-0XX / DB-0XX / DS-0XX** instead of assuming it.
+This skill decides **structure and rules**: folder layout, organization principle, layers, allowed dependencies, public APIs of modules, naming conventions, placement of cross-cutting concerns, verification layout (when the approved TDR allows automated tests; when it removes automated testing, no test folders, files, fixtures, harnesses, or test-only configs are placed), and how the rules are enforced. It does not choose technologies (that is `tdr-writer`), product behavior (that is `prd-writer`), the schema (that is `database-designer`), or the visual language (that is `design-system-builder`): it only decides where their code lives and who may use it. The output is a single file, `SDD/ARCHITECTURE.md` (inside the `SDD/` folder at the project root; create `SDD/` if it does not exist). When a rule needs a technology or product decision that does not exist yet, record it as **Blocked by TDR-0XX / PRD-0XX / DB-0XX / DS-0XX** instead of assuming it.
 
 ## Inputs
 
@@ -33,7 +33,7 @@ Follow these phases in order. Never write the file before the user confirms the 
 
 ### Phase 1: Read and propose the rule list
 
-Extract from the TDRs: the stack and framework (and their built-in conventions), architecture style, language, API style, data access, auth, testing, i18n/RTL, repo style. Extract from the PRDs the business domains and roles. Extract from `SDD/DATABASE.md` the table/collection groups per domain, where each business rule is enforced, and the migration and seed needs. Extract from `SDD/design-system/` the component layers, the token and theme placement required by the framework mapping, and the RTL/i18n resource needs. Use `references/architecture-checklist.md` to find structure topics nobody decided yet.
+Extract from the TDRs: the stack and framework (and their built-in conventions), architecture style, language, API style, data access, auth, testing/verification policy, i18n/RTL, repo style. Extract from the PRDs the business domains and roles. Extract from `SDD/DATABASE.md` the table/collection groups per domain, where each business rule is enforced, and the migration and seed needs. Extract from `SDD/design-system/` the component layers, the token and theme placement required by the framework mapping, and the RTL/i18n resource needs. Use `references/architecture-checklist.md` to find structure topics nobody decided yet.
 
 Show a proposed list of architecture rules: number (ARCH-001...), slug, one-line summary, and the **source** of each:
 - **Derived** (follows directly from an Approved TDR, DB, or DS decision, e.g. "follows the framework's routing folder convention in TDR-002"),
@@ -41,7 +41,7 @@ Show a proposed list of architecture rules: number (ARCH-001...), slug, one-line
 - **Default** (safe convention you can assume),
 - **Blocked** (waiting for a TDR/PRD/DB/DS decision, name it).
 
-Group by theme (layout, layers and dependencies, naming, public APIs, cross-cutting, testing, enforcement). One rule per item; an item containing "and" is probably two rules. Flag any conflict you find between TDRs, PRDs, `SDD/DATABASE.md`, the design system, or existing code as a question.
+Group by theme (layout, layers and dependencies, naming, public APIs, cross-cutting, verification, enforcement). One rule per item; an item containing "and" is probably two rules. Flag any conflict you find between TDRs, PRDs, `SDD/DATABASE.md`, the design system, or existing code as a question.
 
 Then run the **cross-spec consistency check** and turn every mismatch into a question (never silently pick one side): domains in the PRDs vs table groups in `SDD/DATABASE.md` vs the proposed modules (a table `loans` vs a module `borrowings`); where `SDD/DATABASE.md` says a rule is enforced vs the layer proposed for it; the design system's framework mapping vs the TDR-chosen UI/styling stack vs the proposed placement of tokens and theme; naming that differs between specs. Every Derived rule lists the spec IDs it follows.
 
@@ -69,7 +69,7 @@ Delivery depends on available tools:
 
 Remember every question, its exact options (in order), which one was recommended, and which one the user picked: this goes into the decision log.
 
-Typical questions: organization principle (by feature, by layer, or hybrid), how strict the dependency rules are, whether features may import each other or only through public APIs, barrel/index file policy, where shared code lives and when code may be promoted to shared, naming style per file kind, test location, and how the rules are enforced; and, when the specs exist, how domains map to table groups and modules, where entities, repositories, migrations, and seeds live, where tokens, theme config, and base UI components live, and how RTL/i18n resources are organized. Safe trivial defaults go in a short "Assumed unless you object" list.
+Typical questions: organization principle (by feature, by layer, or hybrid), how strict the dependency rules are, whether features may import each other or only through public APIs, barrel/index file policy, where shared code lives and when code may be promoted to shared, naming style per file kind, verification approach and test location (or the no-testing verification rule when an approved TDR removes automated testing), and how the rules are enforced; and, when the specs exist, how domains map to table groups and modules, where entities, repositories, migrations, and seeds live, where tokens, theme config, and base UI components live, and how RTL/i18n resources are organized. Safe trivial defaults go in a short "Assumed unless you object" list.
 
 ### Phase 3: Confirm and wait
 
@@ -152,7 +152,7 @@ When the user comes back to an `SDD/ARCHITECTURE.md` with Not approved rules, or
 - **Derive, don't invent:** every rule traces to an Approved TDR, PRD, DB or DS decision, a user choice, or a confirmed default. Never introduce a technology, product behavior, table, or component that is not in them.
 - **Specs agree:** module, table, and component names used in the architecture match `SDD/DATABASE.md` and the design system exactly; a difference is a question, not a silent rename.
 - **One rule, stated once:** each rule lives in exactly one place in the file; other sections reference its ID.
-- **Testable:** a rule must be checkable by reading a path or an import, using MUST / MUST NOT and concrete patterns. Replace "keep it clean" with a measurable condition.
+- **Checkable:** a rule must be checkable by reading a path or an import, using MUST / MUST NOT and concrete patterns. Replace "keep it clean" with a measurable condition. Under a no-testing TDR, never add test folders, test files, or test tooling as the way a rule is verified.
 - **Directional dependencies:** define dependency direction explicitly, keep the graph free of cycles, and state who may call whom as a matrix, not as prose.
 - **Public API per module:** other modules import only through a module's declared public entry point.
 - **Honest trade-offs:** note what each rule costs.

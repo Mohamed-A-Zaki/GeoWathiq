@@ -4,7 +4,7 @@
 - **Date:** 2026-12-19
 - **Answered by:** Technical owner (project owner in the OpenCode session)
 - **Channel:** Written choice answers in the OpenCode session (structured choice prompts)
-- **Related:** [Tasks](../tasks/README.md), [TASK-035](../tasks/TASK-035-global-visual-check.md), [TASK-043](../tasks/TASK-043-asset-form-registration-date-hint.md), [TASK-044](../tasks/TASK-044-mobile-page-header-action-wrap.md), [TASK-045](../tasks/TASK-045-mobile-topbar-user-chip.md), [TASK-035 evidence](../../docs/testing/evidence/visual-parity/README.md), [components.md](../design-system/components.md), [DS-040](../design-system/README.md#ds-040)
+- **Related:** [Tasks](../tasks/README.md), [TASK-035](../tasks/TASK-035-global-visual-check.md), [TASK-043](../tasks/TASK-043-asset-form-registration-date-hint.md), [TASK-044](../tasks/TASK-044-mobile-page-header-action-wrap.md), [TASK-045](../tasks/TASK-045-mobile-topbar-user-chip.md), [TASK-035](../tasks/TASK-035-global-visual-check.md) visual-parity evidence (removed 2026-12-27 under [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md)), [components.md](../design-system/components.md), [DS-040](../design-system/README.md#ds-040)
 - **Baseline:** v2
 
 ## Questions

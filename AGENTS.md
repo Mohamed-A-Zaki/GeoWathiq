@@ -22,6 +22,13 @@ Everything the process produces lives in `SDD/` (specs and plan only). Applicati
 - Skills: `prd-writer`, `tdr-writer`, `database-designer`, `design-system-builder`, `architecture-builder`, `task-planner`, `task-implementer`, `sdd-code-review`, `sdd-refactor`, `sdd-github-tracker`.
 - Checker (run from the project root): `python3 .agents/skills/spec-driven-development/scripts/sdd_check.py status | check | linkify | index | impact <ID> | facts | feature FEAT-NNN [--set Stage] | parallel | claim TASK-NNN --thread NAME | release TASK-NNN | tracker | tracker-diff FILE | set-issue ID N | labels`. `check` must report 0 errors before moving to the next step.
 
+## No automated testing (approved 2026-12-27: TDR-045)
+
+- Do not create, restore, or require automated tests of any kind: no E2E, unit, integration, component, API, backend, database, accessibility, performance-harness, or live-model test suites; no test folders, test files, fixtures, test harnesses, test-only scripts, test-only dependencies, test configs, or test evidence; no placeholder or "optional" test setup under another name. See `SDD/tdrs/TDR-045-no-automated-testing-policy.md` and `SDD/ARCHITECTURE.md` ([ARCH-077] to [ARCH-081]).
+- Verify every task with what applies: production builds (`yarn build`), type checks, ESLint, Prettier where configured, SDD checker (`linkify`/`index`/`check`) for specs and docs, and concise manual/runtime checks in the running application when feasible. Record the commands run, results, and manual observations in the task's Implementation record. A failed or not-run required check blocks `Done`.
+- Product performance targets (page load ≤3 s, search/filter ≤2 s) and supported browsers (current stable Chrome, Edge, Firefox, Safari) remain requirements, checked by documented manual observation where a change affects them; no automated harness is created (`SDD/prds/PRD-072-performance-and-capacity-targets.md`, `SDD/prds/PRD-073-supported-browsers.md`).
+- Historical records (Done tasks, superseded decisions, old answer records) may still mention tests; they are history and do not gate current work. Active guidance, tooling, and templates must not require tests.
+
 ## Rules (always)
 
 - Write code only for a task whose status is `Ready` in `SDD/tasks/`, using `task-implementer`. One task at a time. Code goes at the project root, never inside `SDD/`.

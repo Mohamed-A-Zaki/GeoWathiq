@@ -1,3 +1,4 @@
+import type { DashboardQueryDto } from './dto/dashboard-query.dto';
 import { Inject, Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { AssetsService, type AssetAggregates } from '../assets/assets.service';
@@ -14,10 +15,10 @@ export class DashboardService {
     private readonly assetsService: AssetsService,
   ) {}
 
-  getSummary(): Promise<AssetAggregates> {
+  getSummary(query: DashboardQueryDto = {}): Promise<AssetAggregates> {
     return this.dataSource.transaction('REPEATABLE READ', async (manager) => {
       await manager.query('SET TRANSACTION READ ONLY');
-      return this.assetsService.getAssetAggregates(manager);
+      return this.assetsService.getAssetAggregates(manager, query);
     });
   }
 }

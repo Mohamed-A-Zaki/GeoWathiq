@@ -110,6 +110,16 @@ export function extractProposal(
     targetId: typeof metadata.targetId === 'string' ? metadata.targetId : null,
     expiresAt:
       typeof metadata.expiresAt === 'string' ? metadata.expiresAt : null,
+    result:
+      metadata.result &&
+      typeof metadata.result === 'object' &&
+      !Array.isArray(metadata.result)
+        ? (metadata.result as Record<string, unknown>)
+        : null,
+    failureReason:
+      typeof metadata.failureReason === 'string'
+        ? metadata.failureReason
+        : null,
     status: isPendingActionStatus(metadata.status) ? metadata.status : null,
     messageId: message.id,
     createdAt: message.createdAt,

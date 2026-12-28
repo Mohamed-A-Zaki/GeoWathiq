@@ -1,6 +1,6 @@
 ---
 name: "sdd-refactor"
-description: "Behavior-preserving refactoring for projects built with the spec-driven development framework: executes a planned Refactor task (SDD/tasks) in small test-verified steps, following SDD/ARCHITECTURE.md, without touching public APIs, schema, tokens or specs, and without mixing in fixes. Use when the user says refactor, or when a review finds a structure problem and a Refactor task is Ready."
+description: "Behavior-preserving refactoring for projects built with the spec-driven development framework: executes a planned Refactor task (SDD/tasks) in small verified steps, following SDD/ARCHITECTURE.md, without touching public APIs, schema, tokens or specs, and without mixing in fixes. Use when the user says refactor, or when a review finds a structure problem and a Refactor task is Ready."
 ---
 
 # SDD Refactor
@@ -28,7 +28,7 @@ Start only if the task is **Ready** (or In progress, to resume), its Blocked by 
 
 ## Before changing anything
 
-- Run the full tests, the type checker, and the linter to get a green baseline, and record the test count. If there are no tests covering the code you will touch, write **characterization tests** first (they pin today's behavior); a refactor you cannot verify is a rewrite. Characterization tests are part of the task and go in the record.
+- Get a green verification baseline using the checks the approved TDRs require: production builds, type check, lint, and formatter check where configured, plus concise manual/runtime checks in the running app. If the approved TDR keeps automated testing, run the full relevant test suite and record the test count, and write characterization tests only if the TDR keeps tests and none cover the code; if an approved TDR removes automated testing (e.g. GeoWathiq [TDR-045](../../../SDD/tdrs/TDR-045-no-automated-testing-policy.md)), never write tests, fixtures, harnesses, or test evidence - record manual/runtime and build-check observations of current behavior instead and use them as the baseline.
 - Confirm the target structure satisfies `SDD/ARCHITECTURE.md`. If the refactor would need a rule changed, stop: that is a spec change, handled first through the change flow.
 - Follow the project's existing patterns and conventions; do not import new ones.
 
@@ -37,12 +37,12 @@ Start only if the task is **Ready** (or In progress, to resume), its Blocked by 
 - Behavior is fixed: same inputs, same outputs, same side effects. Public APIs (exported signatures, routes, CLI flags), the database schema, and design-system tokens stay unchanged. Specs are never edited here.
 - No bug fixes or features mixed in. If you find a bug, note it as a follow-up (it becomes a Fix task) and leave it.
 - Touch only the paths in the task's Touches. If the refactor needs more, stop and ask: the task is updated through `task-planner` first.
-- Work in small steps and re-run the tests after each. If a step breaks a test, it changed behavior: revert it rather than editing the test.
+- Work in small steps and re-run the required checks after each (build/type-check/lint/format and manual/runtime checks; tests only if the approved TDR keeps them). If a step breaks a check or changes observed behavior, revert it rather than editing the check.
 - Prefer fewer, meaningful changes over a large diff. Stop when the remaining changes are taste.
 
 ## Verify
 
-Full test suite, type checker, and linter all pass, with the same test count as the baseline (plus any characterization tests you added). Check each acceptance criterion of the task and record the evidence. Done only if every criterion passes.
+Production builds, type checker, lint/format, and (only if the approved TDR keeps automated testing) the full test suite pass with the same test count as the baseline; when an approved TDR removes automated testing, the recorded manual/runtime checks and build checks pass with unchanged behavior and no tests were created. Check each acceptance criterion of the task and record the evidence. Done only if every criterion passes.
 
 ## Record and report
 
@@ -55,6 +55,6 @@ Full test suite, type checker, and linter all pass, with the same test count as 
 Refactor: <target> (TASK-NNN)
 - <change> (path:line) - why it helps
 Before/after: <files, lines, longest function or max nesting>
-Tests: <n> passing, unchanged (+<m> characterization)
+Checks: build/typecheck/lint/format <results>; manual/runtime checks <results>; tests only if the approved TDR keeps them (<n> passing, unchanged, +<m> characterization)
 Noticed, not changed: <bugs or risky areas found> (candidates for Fix tasks)
 ```

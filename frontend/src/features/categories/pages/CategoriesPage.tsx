@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import {
+  CompactManagementFilterBar,
+  ManagementSelect,
+} from '@/shared/components/filters/management-filter-bar'
+import { useManagementFilters } from '@/shared/components/filters/use-management-filters'
+import { CategoryCountRange } from '../components/CategoryCountRange'
+import { validCounts } from '../countRange'
+import { useEffect, useState } from 'react'
 import { Plus, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -76,16 +83,40 @@ export function CategoriesPage() {
   const sort = parseSort(searchParams.get('sort'))
   const order = parseOrder(searchParams.get('order'))
   const lang = normalizeLanguage(i18n.language)
-  const params = useMemo<CategoryListParams>(
-    () => ({
-      page,
-      pageSize: DEFAULT_PAGE_SIZE,
-      sort,
-      order,
-      lang,
-    }),
-    [lang, order, page, sort],
-  )
+  const controls = useManagementFilters([
+    'minAssetCount',
+    'maxAssetCount',
+    'hasDescription',
+  ])
+  const rawCounts = {
+    minAssetCount: searchParams.get('minAssetCount') ?? '',
+    maxAssetCount: searchParams.get('maxAssetCount') ?? '',
+  }
+  const counts = validCounts(rawCounts)
+    ? rawCounts
+    : { minAssetCount: '', maxAssetCount: '' }
+  const description = searchParams.get('hasDescription')
+  const selected =
+    description === 'true' || description === 'false' ? description : ''
+  const filters = {
+    ...controls.query,
+    ...(counts.minAssetCount
+      ? { minAssetCount: Number(counts.minAssetCount) }
+      : {}),
+    ...(counts.maxAssetCount
+      ? { maxAssetCount: Number(counts.maxAssetCount) }
+      : {}),
+    ...(selected ? { hasDescription: selected === 'true' } : {}),
+  }
+  const filtered = Object.keys(filters).length > 0
+  const params: CategoryListParams = {
+    page,
+    pageSize: DEFAULT_PAGE_SIZE,
+    sort,
+    order,
+    lang,
+    ...filters,
+  }
   const { data, isLoading, isError, error, refetch } = useCategoriesPage(params)
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -164,6 +195,55 @@ export function CategoriesPage() {
         }
       />
 
+      <CompactManagementFilterBar
+        namespace="categories"
+        controls={controls}
+        total={data?.meta.total}
+        criteria={{
+          hasDescription: {
+            label: t('filters.description'),
+            value: selected ?? '',
+            display:
+              selected === 'true' ? t('filters.present') : t('filters.missing'),
+          },
+          minAssetCount: {
+            label: t('filters.min'),
+            value: counts.minAssetCount,
+          },
+          maxAssetCount: {
+            label: t('filters.max'),
+            value: counts.maxAssetCount,
+          },
+        }}
+        validate={(draft) =>
+          validCounts({
+            minAssetCount: draft.minAssetCount ?? '',
+            maxAssetCount: draft.maxAssetCount ?? '',
+          })
+        }
+      >
+        {(draft, change) => (
+          <>
+            <ManagementSelect
+              label={t('filters.description')}
+              all={t('filters.all')}
+              value={draft.hasDescription}
+              options={[
+                { value: 'true', label: t('filters.present') },
+                { value: 'false', label: t('filters.missing') },
+              ]}
+              onChange={(value) => change({ hasDescription: value })}
+            />
+            <CategoryCountRange
+              value={{
+                minAssetCount: draft.minAssetCount ?? '',
+                maxAssetCount: draft.maxAssetCount ?? '',
+              }}
+              onChange={change}
+            />
+          </>
+        )}
+      </CompactManagementFilterBar>
       <div className="flex flex-col gap-[18px]">
         {authErrorKey ? (
           <Alert variant="error">
@@ -186,7 +266,16 @@ export function CategoriesPage() {
         ) : null}
 
         {!isLoading && !isError && data && data.items.length === 0 ? (
-          <EmptyState message={t('empty')} />
+          <EmptyState
+            message={filtered ? t('filters.empty') : t('empty')}
+            action={
+              filtered ? (
+                <Button variant="outline" onClick={controls.clear}>
+                  {t('filters.clear')}
+                </Button>
+              ) : undefined
+            }
+          />
         ) : null}
 
         {!isLoading && !isError && data && data.items.length > 0 ? (

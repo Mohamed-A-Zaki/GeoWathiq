@@ -151,7 +151,7 @@ When the user reports a problem, pastes an error, or asks for a modification, **
    Ask one choice question to confirm the route: A) route as classified (Recommended); B) it is actually <other route>; C) Not decided yet.
 4. **Several issues at once.** List them, classify each, group into tasks (one problem per task), and confirm the list once.
 5. **Route.** Fix and Refactor tasks are planned by `task-planner` (light planning, in the original task's feature, Sources citing the original task and the spec; a Fix task's first acceptance criterion is the regression scenario). Then the normal gate, `task-implementer` (or `sdd-refactor`), checker, and checkpoint apply. If fixing reveals a spec defect, stop and use the change flow first.
-6. **Close.** `check`, `index`, and the tracker sync when enabled (a new Fix task gets an issue labeled `origin:bug`, `origin:test`, or `origin:review`; an adopted issue is relinked). If a bug slipped through because the spec's acceptance criteria were incomplete, propose the missing criterion as a spec change so it cannot recur.
+6. **Close.** `check`, `index`, and the tracker sync when enabled (a new Fix task gets an issue labeled `origin:bug` or `origin:review`; an adopted issue is relinked). If a bug slipped through because the spec's acceptance criteria were incomplete, propose the missing criterion as a spec change so it cannot recur. When the project's approved TDR sets a no-testing policy, a Fix task reproduces the failure with a recorded manual/runtime or build/type/lint check and never adds a regression test.
 
 ## Phase 4: Change or addition flow
 
@@ -197,6 +197,7 @@ A **thread** is a separate agent session working on the project at the same time
 - **One feature at a time:** read, plan, and build a feature's slice; do not load the whole project.
 - **Route, do not decide:** a step skill asks every question, as a choice with a recommended option and "Not decided yet".
 - **No ad hoc changes:** every code change is a task; every spec change is a new decision.
+- **Respect the project policy:** when an approved TDR removes automated testing (e.g. GeoWathiq [TDR-045](../../../SDD/tdrs/TDR-045-no-automated-testing-policy.md)), never create, restore, or require tests, test files, fixtures, harnesses, test-only dependencies/configs, or test evidence; verify with builds, type checks, lint/format, the checker, and concise manual/runtime checks recorded in the task record.
 - **Strict gates, verified:** never run a step on top of an unapproved decision or checker errors; the checker, not the agent's say-so, proves rules and links are right.
 - **Stop, then go:** confirm at major stage gates and between implemented tasks; do not interrupt for routine actions.
 - **Honest reporting:** the dashboard shows real counts, including pending, blocked, paused, and stale items.

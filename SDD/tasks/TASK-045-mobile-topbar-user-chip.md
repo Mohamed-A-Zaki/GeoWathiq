@@ -6,7 +6,7 @@
 - **Kind:** Fix
 - **Depends on:** [TASK-030](TASK-030-app-shell-visual-parity.md), [TASK-035](TASK-035-global-visual-check.md)
 - **Blocked by:** None
-- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [DS-040](../design-system/README.md#ds-040), [components.md](../design-system/components.md), [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md), [ANSWERS-2026-12-19-visual-parity-follow-ups.md](../open-questions/ANSWERS-2026-12-19-visual-parity-follow-ups.md), [visual parity evidence](../../docs/testing/evidence/visual-parity/README.md)
+- **Sources:** [PRD-004](../prds/PRD-004-arabic-first-language-and-switching.md), [PRD-005](../prds/PRD-005-responsive-web-access.md), [TDR-020](../tdrs/TDR-020-testing-strategy.md), [DS-040](../design-system/README.md#ds-040), [components.md](../design-system/components.md), [ANSWERS-2026-12-18-visual-parity.md](../open-questions/ANSWERS-2026-12-18-visual-parity.md), [ANSWERS-2026-12-19-visual-parity-follow-ups.md](../open-questions/ANSWERS-2026-12-19-visual-parity-follow-ups.md), visual parity evidence (removed 2026-12-27 under [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md))
 - **Touches:** frontend/src/app/layouts/AppShell.tsx, frontend/src/app/layouts/AppShell.test.tsx
 - **Thread:** None
 - **Issue:** [#151](https://github.com/Mohamed-A-Zaki/GeoWathiq/issues/151)

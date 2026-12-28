@@ -1,6 +1,8 @@
+import { ManagementListQuery } from '../../../common/search/management-list-query';
+import { UserRole, AccountStatus } from '../entities/user.entity';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsIn, IsInt, ValidateIf } from 'class-validator';
+import { IsIn, IsInt, ValidateIf, IsOptional, IsEnum } from 'class-validator';
 
 export const USER_LIST_SORTS = ['name', 'created_at'] as const;
 export type UserListSort = (typeof USER_LIST_SORTS)[number];
@@ -38,7 +40,17 @@ function parsePage(value: unknown): unknown {
  * TECH-SPEC-FEAT-001). Page size is fixed at 10 in the service; `lang` is
  * accepted for the shared list contract and does not change account sorting.
  */
-export class ListUsersQueryDto {
+export class ListUsersQueryDto extends ManagementListQuery {
+  @ApiPropertyOptional({ enum: UserRole })
+  @IsOptional()
+  @IsEnum(UserRole, { message: 'ROLE_INVALID' })
+  role?: UserRole;
+
+  @ApiPropertyOptional({ enum: AccountStatus })
+  @IsOptional()
+  @IsEnum(AccountStatus, { message: 'STATUS_INVALID' })
+  status?: AccountStatus;
+
   @ApiPropertyOptional({
     description: '1-based page number (default 1)',
     minimum: 1,

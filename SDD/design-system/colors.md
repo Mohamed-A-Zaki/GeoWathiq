@@ -1,6 +1,6 @@
 # Colors
 
-All values are defined in [tokens.md](tokens.md); this file explains roles and usage. Reference colors by **semantic** token (`color.text.muted`), never by a primitive. Palette values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040).
+All values are defined in [tokens.md](tokens.md); this file explains roles and usage. Reference colors by **semantic** token (`color.text.muted`), never by a primitive. Palette values are aligned to the approved HTML prototype under [DS-040](README.md#ds-040). The [EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) UI/UX enhancement ([DS-056](README.md#ds-056) to [DS-067](README.md#ds-067), approved in writing by the business owner on 2026-12-27) introduces **no new palette values or semantic color tokens**: every new surface, chart, chip, overlay, drawer, sheet, Markdown block, and feedback state reuses the roles and tokens below.
 
 ## Palette roles
 
@@ -17,6 +17,8 @@ Brand green (`color.primary.600`) and success green (`color.success.700`) are di
 
 AI assistant surfaces reuse the existing roles without a new palette: user bubbles and the active chat item use `color.primary.50` with `color.primary.100` borders; assistant replies use `color.surface.default` with `color.border.default`; the write-confirmation card uses the warning/maintenance status pair (`color.status.maintenance.bg/fg/border`); the memory and thread surfaces use `color.surface.subtle`/`color.surface.default`. Assistant reply text is `color.text.primary` on `color.surface.default` (17.35:1), and the thread background behind assistant cards is `color.surface.subtle` (card text remains on white).
 
+[EPIC-002](../epics/EPIC-002-ui-ux-enhancement.md) reuse (no new colors): shell drawers/menus/panels/drawers/bottom sheets use `color.surface.default` with `color.border.default` and `color.surface.overlay` backdrops; list toolbar chips use `color.neutral.50`/`color.border.default`/`color.text.secondary` with the Filter count pill in `color.primary.600` on white text; map overlay chips sit on `rgba(255,255,255,.94)` with `shadow.md` reusing the legend surface; dashboard charts use the existing chart roles below; Markdown inline code uses `color.neutral.100` on `color.text.primary` with `color.neutral.200` border, fenced code blocks use `color.neutral.50` on `color.text.primary` with `color.border.default`, links use `color.text.link`; Copy success uses the existing `Good` green (`check` + label) and Copy failure uses `color.danger.700` text; the active chart/filter state uses `color.primary.50`/`color.primary.100`/`color.primary.700` as existing active states. No custom tooltip, toast, drawer, or chart palette is added.
+
 ## Status colors
 
 Used by badges, table status cells, map markers, and dashboard status indicators. Status is always shown with text; map markers add a distinct glyph shape ([DS-007](README.md#ds-007), [DS-032](README.md#ds-032)).
@@ -30,7 +32,23 @@ Used by badges, table status cells, map markers, and dashboard status indicators
 
 Role badges use `color.secondary.50` background, `color.secondary.700` foreground, `#D3DEE8` border. Account status active reuses the Good badge; inactive uses `color.neutral.100` background, `color.text.muted` foreground, `color.neutral.200` border.
 
-**Never rely on color alone.** Badges include the status text; map markers include a white glyph and the map legend labels all three.
+**Never rely on color alone.** Badges include the status text; map markers include a white glyph and the map legend labels all three. Dashboard status rows include the colored dot/glyph plus the localized status label and exact count; donut arcs are paired with the always-visible exact table.
+
+## Chart color roles ([DS-063](README.md#ds-063), approved 2026-12-27)
+
+The existing chart tokens in [tokens.md](tokens.md#charts) are assigned as follows; no new chart color is added and no status is introduced:
+
+| Chart element | Token | Value | Rules |
+|---|---|---|---|
+| Status donut — Good | `color.chart.4` | `color.success.700` | Fixed order row 1; zero count renders no arc but keeps the exact-table row |
+| Status donut — Needs maintenance | `color.chart.5` | `color.warning.500` | Fixed order row 2; zero count renders no arc but keeps the row |
+| Status donut — Out of service | `color.chart.6` | `color.danger.500` | Fixed order row 3; zero count renders no arc but keeps the row |
+| Donut remaining track | `color.neutral.200` | `#E4E9EF` | Decorative track only; never encodes a status |
+| Category horizontal bars | `color.chart.1` | `color.primary.600` | Same single fill for every category bar; length is proportional to count / largest count; zero count renders no fill |
+| Bar track | `color.neutral.100` | `#F1F4F8` | Full-width track behind each bar |
+| Chart tables | existing Table tokens | `color.neutral.50` header; `color.text.primary` cells; `color.neutral.200` row borders | All labels and counts are text; no value relies on hover, arc size, bar length, or color |
+
+Existing graphical pairs meet the ≥3:1 non-text contrast requirement (white marker glyph pairs in the contrast table below; `color.primary.600` on white meets the primary/inverse pair), and every chart is accompanied by text in its exact table, so meaning is never carried by color alone. Chart labels/counts use `color.text.primary`/`color.text.muted` on white (existing calculated pairs ≥6.39:1).
 
 ## Text, actions, and surfaces
 

@@ -1,4 +1,19 @@
 {
+  "filters": {
+    "search": "Search",
+    "all": "All",
+    "clear": "Clear filters",
+    "createdFrom": "Created from",
+    "createdTo": "Created to",
+    "updatedFrom": "Updated from",
+    "updatedTo": "Updated to",
+    "invalidDate": "Start date must be on or before the end date.",
+    "results": "Results: {{count}}",
+    "empty": "No matching results.",
+    "placeholder": "Full name or username",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
   "title": "Accounts",
   "subtitle": "Create and manage system accounts and access.",
   "add": "Add account",

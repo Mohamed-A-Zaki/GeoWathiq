@@ -4,7 +4,7 @@ Use this to find structure rules nobody decided yet. Skip topics that clearly do
 
 ## 1. Repository and top-level layout
 - Single repo or monorepo; where apps, packages, docs, scripts, config, and infrastructure live.
-- Source root name; separation of source, tests, assets, and generated files.
+- Source root name; separation of source, assets, and generated files; under a no-testing TDR, no test folders or test files exist.
 - Where the spec files live (`SDD/prds/`, `SDD/tdrs/`, `SDD/DATABASE.md`, `SDD/design-system/`, `SDD/ARCHITECTURE.md`, `SDD/tasks/`) and how they link to code.
 
 ## 2. Organization principle
@@ -19,15 +19,15 @@ Use this to find structure rules nobody decided yet. Skip topics that clearly do
 - Where business rules live and where they must not (e.g. never in UI components).
 
 ## 4. Module / feature anatomy
-- The standard internal structure of one feature or module (e.g. components, hooks, services, schemas, types, tests).
+- The standard internal structure of one feature or module (e.g. components, hooks, services, schemas, types; tests only when an approved TDR allows automated tests).
 - What is public (exported entry point) and what is private to the module.
 - Barrel / index file policy and its limits.
 
 ## 5. Naming conventions
-- Folders (case style, singular/plural), files per kind (component, hook, service, controller, schema, DTO, type, constant, test), and suffix patterns.
+- Folders (case style, singular/plural), files per kind (component, hook, service, controller, schema, DTO, type, constant), and suffix patterns.
 - Identifiers: components, functions, constants, types/interfaces, enums, environment variables.
 - Data and API naming: database tables/columns, API routes, query keys, event names.
-- Test file naming and location; story/fixture/mock naming.
+- Story/fixture/mock naming where used; test file naming and location only when an approved TDR allows automated tests, otherwise state that no test files are placed.
 - Path aliases and import style/order.
 
 ## 6. Cross-cutting concerns
@@ -61,14 +61,15 @@ Use this to find structure rules nobody decided yet. Skip topics that clearly do
 - Design-system framework mapping vs TDR UI/styling choices vs proposed placement.
 - Anything one spec calls X and another calls Y.
 
-## 8. Testing layout
-- Colocated vs separate test folders; what each layer's tests cover; naming; shared test utilities and fixtures.
+## 8. Verification layout
+- If an approved TDR allows automated tests: colocated vs separate test folders; what each layer's tests cover; naming; shared test utilities and fixtures.
+- If an approved TDR removes automated testing: state that no test folders, test files, fixtures, harnesses, test-only scripts, test-only dependencies, or test configs exist; verification uses production builds, type checks, ESLint, Prettier where configured, the SDD checker for specs/docs, and concise manual/runtime checks recorded in the task Implementation record.
 
 ## 9. Tooling and configuration files
 - Where tool configs live (lint, format, build, CI); scripts folder; generated code location and whether it is committed.
 
 ## 10. Enforcement
-- How dependency and naming rules are checked: lint/boundary rules, structure checks, tests, CI steps, CODEOWNERS, PR checklist. Only name tools that an Approved TDR chose.
+- How dependency and naming rules are checked: lint/boundary rules, structure checks, builds/type checks, manual verification checklists (not tests when a no-testing TDR applies), CI steps, CODEOWNERS, PR checklist. Only name tools that an Approved TDR chose.
 
 ## 11. Growth and change
 - When to split a module, when to extract a package, when to promote code to shared, and how structure changes are recorded (new ARCH rule, superseding the old one).

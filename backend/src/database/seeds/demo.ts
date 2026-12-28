@@ -40,7 +40,7 @@ import {
   DEMO_STATUS_NEEDS_MAINTENANCE_COUNT,
   DEMO_STATUS_OUT_OF_SERVICE_COUNT,
   DEMO_SYSTEM_ADMIN_COUNT,
-  DEMO_TEST_CATEGORY_COUNT,
+  DEMO_ADDITIONAL_CATEGORY_COUNT,
   DEMO_TOTAL_ASSET_COUNT,
   DEMO_USERS,
   DEMO_VIEWER_COUNT,
@@ -66,7 +66,7 @@ import {
 
 const DEMO_ASSET_INSERT_CHUNK_SIZE = 500;
 const PRODUCTION_REFUSAL_MESSAGE =
-  'seed:demo refuses to run when NODE_ENV=production; demo data is local/test-only and is never inserted in production.';
+  'seed:demo refuses to run when NODE_ENV=production; demo data is for local demos only and is never inserted in production.';
 const MIGRATION_REQUIRED_MESSAGE =
   'Database schema is not migrated. Run `yarn migration:run` before `seed:demo`.';
 
@@ -89,7 +89,7 @@ export interface DemoSeedSummary {
   categories: {
     total: number;
     initial: number;
-    test: number;
+    additional: number;
   };
   assets: {
     nonDeleted: number;
@@ -192,7 +192,7 @@ function resetProcedureMessage(counts: DomainTableCounts): string {
     'Reset procedure:',
     '  1. Drop and recreate the dedicated demo database (for example: DROP DATABASE geowathiq_demo; CREATE DATABASE geowathiq_demo;).',
     '  2. Point DATABASE_URL at that database and run `yarn migration:run`.',
-    '  3. Set DEMO_PASSWORD (test-only) and run `yarn seed:demo`.',
+    '  3. Set DEMO_PASSWORD (local demo password) and run `yarn seed:demo`.',
     'See backend/src/database/seeds/README.md.',
   ].join('\n');
 }
@@ -445,7 +445,7 @@ function buildSummary(config: AppConfig): DemoSeedSummary {
     categories: {
       total: DEMO_CATEGORY_COUNT,
       initial: DEMO_INITIAL_CATEGORY_COUNT,
-      test: DEMO_TEST_CATEGORY_COUNT,
+      additional: DEMO_ADDITIONAL_CATEGORY_COUNT,
     },
     assets: {
       nonDeleted: DEMO_NON_DELETED_ASSET_COUNT,

@@ -76,7 +76,6 @@ export function redactSecrets(
 export function collectSecrets(env: NodeJS.ProcessEnv): string[] {
   const secrets: Array<string | undefined> = [
     env.DATABASE_URL,
-    env.TEST_DATABASE_URL,
     env.JWT_SECRET,
     env.PGPASSWORD,
     env.SEED_ADMIN_PASSWORD,
@@ -84,7 +83,7 @@ export function collectSecrets(env: NodeJS.ProcessEnv): string[] {
     env.DEMO_PASSWORD,
   ];
 
-  for (const urlValue of [env.DATABASE_URL, env.TEST_DATABASE_URL]) {
+  for (const urlValue of [env.DATABASE_URL]) {
     const trimmed = urlValue?.trim();
     if (!trimmed) {
       continue;

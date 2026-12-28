@@ -336,9 +336,9 @@ drill notes.
 
 ### Recorded drill result (2026-12-18)
 
-The drill was run on the disposable local `geowathiq_test` database (not the
-`geowathiq` database) using the demo seed, with PostgreSQL 19.0 tools and
-Node.js v26.15.0. One demo photo was re-keyed to a storage-valid flat key before
+The drill was run on a disposable local database (not the `geowathiq`
+database) using the demo seed, with PostgreSQL 19.0 tools and Node.js v26.15.0.
+One demo photo was re-keyed to a storage-valid flat key before
 backup so the authenticated photo endpoint could be exercised; all 500 photo
 files remained in the dataset.
 
@@ -391,7 +391,7 @@ Schedule guidance:
 - Copy completed timestamped backup directories to a separate protected disk or
   offline location; a local backup on the same disk is not disaster protection.
 - Periodically prune old backup directories according to your retention policy
-  and periodically test restore using the drill in section 6. Backups are never
+  and periodically run the restore drill in section 6. Backups are never
   deleted by the backup or restore scripts.
 - Run log rotation on a schedule (for example daily shortly after 00:00 UTC so
   completed days can be compressed):

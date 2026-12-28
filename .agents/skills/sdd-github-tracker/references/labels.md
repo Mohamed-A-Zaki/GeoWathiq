@@ -10,6 +10,6 @@ Created once by `tracker setup` from `sdd_check.py labels` (name, color, descrip
 | `kind:build`, `kind:fix`, `kind:refactor` | tasks | Task kind |
 | `status:ready`, `status:in-progress`, `status:blocked`, `status:not-approved`, `status:done`, `status:superseded`, `status:cancelled` | tasks | Task status (exactly one) |
 | `stage:planned-later`, `stage:specifying`, `stage:designing`, `stage:planning`, `stage:building`, `stage:done`, `stage:cancelled`, `stage:superseded`, `stage:active` | features and epics | Lifecycle stage (exactly one; `active` is for epics) |
-| `origin:bug`, `origin:review`, `origin:test`, `origin:refactor` | Fix and Refactor tasks | Where the work came from (added by the skill at creation) |
+| `origin:bug`, `origin:review`, `origin:refactor` | Fix and Refactor tasks | Where the work came from (added by the skill at creation); legacy `origin:test` may remain on historical test-era issues but is not used for new work under a no-testing policy |
 
 Issue types (GitHub organization feature) are optional and not used by default; the labels carry the type so the scheme works on personal repositories too.

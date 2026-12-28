@@ -39,9 +39,8 @@ denial (see [PRD-007](SDD/prds/PRD-007-unauthorized-access-handling.md)).
   hashing, stateless JWT in an HTTP-only cookie.
 - **API:** REST under `/api/v1`, OpenAPI/Swagger at `/api/docs`, error envelope
   `{ "error": { "code", "message", "details?" } }`.
-- **Testing:** Vitest (frontend unit), Jest/Supertest (backend unit + e2e),
-  Playwright (black-box browser e2e).
-- **Tooling:** ESLint, Prettier, TypeScript project checks.
+- **Tooling:** ESLint, Prettier, TypeScript project checks, production builds,
+  and manual verification of the running app.
 
 All technical decisions are recorded as TDRs in [`SDD/tdrs/`](SDD/tdrs/README.md).
 
@@ -51,7 +50,7 @@ All technical decisions are recorded as TDRs in [`SDD/tdrs/`](SDD/tdrs/README.md
 GeoWathiq/
 ├── frontend/     React SPA (Vite + TypeScript)
 ├── backend/      NestJS API
-├── e2e/          Playwright black-box tests
+├── docs/         Operations and trial runbooks
 ├── SDD/          Approved specs and the task plan (no code)
 └── README.md
 ```
@@ -64,16 +63,15 @@ The full folder map, domain map, and dependency rules live in
 - **Node.js** 22+ and **Yarn** (classic or berry; lockfiles are `yarn.lock`).
 - **PostgreSQL 19** with the **PostGIS** extension installed natively (not Docker).
   See [TDR-008](SDD/tdrs/TDR-008-postgres-postgis.md).
-- A Chromium browser for Playwright (installed on demand).
+- A current desktop or mobile browser (Chrome, Edge, Firefox, or Safari).
 
 ## Getting started
 
 ### 1. Install dependencies
 
-Dependencies are installed per package (the root only holds Playwright):
+Dependencies are installed per package:
 
 ```bash
-yarn install
 yarn --cwd backend install
 yarn --cwd frontend install
 ```
@@ -155,8 +153,6 @@ then set a new password when prompted. For the demo dataset, sign in with any
 | `yarn migration:run` / `migration:revert` | Apply / revert migrations |
 | `yarn migration:generate src/database/migrations/<Name>` | Generate a migration from entity changes |
 | `yarn seed` | Seed the initial admin, example categories, and the demo dataset |
-| `yarn test` / `yarn test:cov` | Unit tests / coverage |
-| `yarn test:e2e` | Supertest e2e suite |
 | `yarn lint` / `yarn typecheck` / `yarn format` | Lint, type-check, format |
 
 ### Frontend (`frontend/`)
@@ -165,20 +161,7 @@ then set a new password when prompted. For the demo dataset, sign in with any
 |---|---|
 | `yarn dev` | Start the Vite dev server |
 | `yarn build` / `yarn preview` | Build / preview the production bundle |
-| `yarn test` / `yarn test:watch` | Unit tests |
 | `yarn lint` / `yarn typecheck` / `yarn format` | Lint, type-check, format |
-
-### End-to-end (repository root)
-
-```bash
-yarn playwright install chromium   # once per machine
-yarn test:e2e                       # or: yarn test:e2e:ui
-```
-
-Playwright starts the backend and frontend automatically (or reuses running
-instances) and signs in against the real apps. Credentials come from
-`backend/.env` and an optional `e2e/.env` (see [`e2e/.env.example`](e2e/.env.example)).
-See [`e2e/README.md`](e2e/README.md) for details.
 
 ## API documentation
 

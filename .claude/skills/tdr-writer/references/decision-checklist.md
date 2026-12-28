@@ -35,7 +35,7 @@ Use this to find decisions the user did not mention. Skip categories that clearl
 - Email/notification delivery provider and failure handling.
 
 ## Quality
-- Testing strategy: unit, integration, end-to-end; what must be covered; coverage expectations.
+- Verification/testing strategy: automated tests (unit, integration, end-to-end, coverage) or a no-automated-testing policy with production builds, type checks, lint/format, and documented manual/runtime checks; what must be covered and how evidence is recorded.
 - Linting, formatting, type checking; commit conventions; code review rules.
 
 ## Delivery and operations

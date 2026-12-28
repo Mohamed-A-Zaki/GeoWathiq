@@ -1,3 +1,4 @@
+import { AssistantPendingActionsService } from './assistant-pending-actions.service';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { DataSource, type EntityManager, type Repository } from 'typeorm';
 import { uuidv7 } from 'uuidv7';
@@ -154,6 +155,7 @@ function toMessageRecord(row: {
 export class AssistantMessagesService {
   constructor(
     @Inject(DataSource) private readonly dataSource: DataSource,
+    private readonly pending: AssistantPendingActionsService,
     private readonly conversationsService: AssistantConversationsService,
   ) {}
 
@@ -174,7 +176,25 @@ export class AssistantMessagesService {
       where: { conversationId },
       order: { seq: 'ASC' },
     });
-    return { items: rows.map(toMessageRecord) };
+    const items = rows.map(toMessageRecord);
+    if (items.some((item) => item.kind === AssistantMessageKind.Proposal)) {
+      const actions = await this.pending.listCurrentForConversation(
+        userId,
+        conversationId,
+      );
+      for (const item of items) {
+        if (item.kind !== AssistantMessageKind.Proposal) continue;
+        const id = item.pendingActionId ?? item.metadata?.pendingActionId;
+        const current = typeof id === 'string' ? actions.get(id) : undefined;
+        item.metadata = {
+          ...item.metadata,
+          ...(current
+            ? sanitizeMetadata(current)
+            : { status: null, result: null, failureReason: null }),
+        };
+      }
+    }
+    return { items };
   }
 
   /**

@@ -50,8 +50,8 @@ Plan tasks **one feature at a time**, not the whole project at once.
 | Kind | Comes from | Planning notes |
 |---|---|---|
 | **Build** | Approved specs | Full What / Why / How, as described below. |
-| **Fix** | A bug report or a review finding | What: the observable defect that is fixed. Why: the trigger, citing the original task and the spec rule. Sources: the original TASK and the spec IDs. The first acceptance criterion is the **regression scenario** in Given/When/Then (it fails before the fix and passes after); another criterion says the original task's criteria still pass. If the root cause is a spec defect, the task is Blocked until the spec change is recorded. One bug per task. When the problem was reported as a GitHub issue, cite it in Why (`Reported in #31`) so the tracker adopts that issue instead of creating a duplicate. |
-| **Refactor** | A review finding or a structure problem | Behavior-preserving: no change to public APIs, schema, or tokens. Acceptance criteria: the full test suite passes with the same test count as before, type check and lint pass, and the named structural problem (duplication, nesting, naming) is gone. Executed by `sdd-refactor`, not `task-implementer`. If the target structure conflicts with `SDD/ARCHITECTURE.md`, the spec change comes first. |
+| **Fix** | A bug report or a review finding | What: the observable defect that is fixed. Why: the trigger, citing the original task and the spec rule. Sources: the original TASK and the spec IDs. The first acceptance criterion is the **reproduction scenario** in Given/When/Then (it fails or is observable before the fix and passes after); another criterion says the original task's criteria still pass. When an approved TDR removes automated testing, reproduce and verify with a concrete manual/runtime check or build/type-check/lint check; never plan a test file or automated regression test. If the root cause is a spec defect, the task is Blocked until the spec change is recorded. One bug per task. When the problem was reported as a GitHub issue, cite it in Why (`Reported in #31`) so the tracker adopts that issue instead of creating a duplicate. |
+| **Refactor** | A review finding or a structure problem | Behavior-preserving: no change to public APIs, schema, or tokens. Acceptance criteria: build, type check, and lint/format pass, the existing verification passes with unchanged behavior (full automated suite with the same test count only if an approved TDR keeps tests; otherwise build/type-check/lint/format plus recorded manual/runtime checks, and no tests are created), and the named structural problem (duplication, nesting, naming) is gone. Executed by `sdd-refactor`, not `task-implementer`. If the target structure conflicts with `SDD/ARCHITECTURE.md`, the spec change comes first. |
 
 Fix and Refactor tasks use **light planning** when the cause or target is already clear: one confirmation instead of a full interview. They still have What / Why / How / Acceptance criteria, still follow the no-assumptions rule (anything unclear becomes a choice question), and still carry Feature, Touches, and Sources.
 
@@ -113,7 +113,7 @@ Delivery depends on available tools:
 
 Remember every question, its exact options (in order), which was recommended, and which the user picked: this goes into the task files.
 
-Typical questions: task granularity (vertical slice per feature vs. per-layer tasks), ordering when two orders are valid, what to do about a spec gap or contradiction, how a vague acceptance criterion should be measured, what test depth a task needs when the TDRs do not say, whether a missing prerequisite (environment, credentials, seed data) is in scope, and whether a spec must change.
+Typical questions: task granularity (vertical slice per feature vs. per-layer tasks), ordering when two orders are valid, what to do about a spec gap or contradiction, how a vague acceptance criterion should be measured, what verification approach a task needs when the TDRs do not say (build/type-check/lint/format and manual/runtime checks; no test files, fixtures, or evidence under a no-testing TDR), whether a missing prerequisite (environment, credentials, seed data) is in scope, and whether a spec must change.
 
 Ask in this order: (1) planning constraints that shape everything, (2) conflicts and spec changes, (3) per-task decisions. Do not ask about anything an Approved spec already answers.
 
@@ -174,7 +174,7 @@ A task may be started only when its Status is **Ready**. A task is Ready only if
 - its Blockers section says "None";
 - every task it depends on is Done, or its work is explicitly allowed in parallel by the README order;
 - its `Touches` is filled (paths or modules, or "None"), so parallel work can be checked;
-- its acceptance criteria are complete and checkable.
+- its acceptance criteria are complete and checkable within the approved verification policy: production builds, type checks, lint/format, and manual/runtime checks when an approved TDR removes automated testing (never hidden tests, fixtures, or test evidence).
 
 If any item is false, the status is Not approved or Blocked, and nothing in the task is started, not even the parts that look clear. Say this plainly to anyone asking to start such a task and offer to resolve what is missing.
 
@@ -206,7 +206,7 @@ When the user returns to a `SDD/tasks/` folder, or a spec changed since the plan
 - **No assumptions:** every line of How traces to an Approved spec, existing code, or a recorded user choice. If it cannot, it is a question.
 - **What, Why, How:** What is the outcome (not the activity); Why names the PRD/TDR/ARCH/DB/design item that demands it; How is the ordered concrete work, using the exact paths, names, tables, tokens, and conventions of the specs.
 - **Traceable:** every task lists its Sources; every Approved spec item is covered by at least one task or is explicitly out of scope in the README.
-- **Testable:** acceptance criteria are Given/When/Then, checkable by someone with no extra context, with numbers and units, and cover the normal case, the boundary, and the failure case.
+- **Verifiable:** acceptance criteria are Given/When/Then, checkable by someone with no extra context through a build/type-check/lint/format command or concrete manual/runtime steps (never automated tests when an approved TDR removes testing), with numbers and units, and cover the normal case, the boundary, and the failure case.
 - **Explicit blockers:** every task states its blockers or "None". A blocker names the exact item and what is needed to clear it.
 - **Stated once:** a rule or number lives in its spec; tasks link to it and never restate it in a way that could drift.
 - **Specs stay the source of truth:** if a task reveals a spec problem, fix the spec through its owner's rules, then plan the task.

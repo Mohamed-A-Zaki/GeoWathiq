@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useUiPreferencesStore } from '@/shared/stores/ui-preferences.store'
+import { PanelLeftClose, PanelLeftOpen, Plus } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -62,8 +63,8 @@ function toCardViewModel(
     targetId: proposal.targetId,
     summary: proposal.summary,
     status: proposal.status,
-    result: null,
-    failureReason: null,
+    result: proposal.result ?? null,
+    failureReason: proposal.failureReason ?? null,
     expiresAt: proposal.expiresAt,
     createdAt: proposal.createdAt,
     messageId: proposal.messageId,
@@ -77,7 +78,42 @@ function toCardViewModel(
  * and treats invalid/foreign ids as a non-disclosing unavailable state.
  */
 export function AssistantChatsPage() {
-  const { t } = useTranslation('assistant')
+  const { t, i18n } = useTranslation('assistant')
+  const collapsed = useUiPreferencesStore((s) => s.assistantListCollapsed)
+  const toggle = useUiPreferencesStore((s) => s.toggleDesktop)
+  const reopenButton = useRef<HTMLButtonElement>(null)
+  const listButton = useRef<HTMLButtonElement>(null)
+  function toggleList() {
+    toggle('assistantListCollapsed')
+    requestAnimationFrame(() =>
+      (collapsed ? listButton : reopenButton).current?.focus(),
+    )
+  }
+  const label =
+    i18n.dir() === 'rtl'
+      ? collapsed
+        ? 'توسيع المحادثات'
+        : 'طي المحادثات'
+      : collapsed
+        ? 'Expand conversations'
+        : 'Collapse conversations'
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose
+  const control = (
+    <Button
+      ref={collapsed ? reopenButton : listButton}
+      type="button"
+      variant="ghost"
+      className="size-[30px] p-0"
+      aria-label={label}
+      title={label}
+      aria-expanded={!collapsed}
+      aria-controls="desktop-conversations"
+      onClick={toggleList}
+    >
+      <ToggleIcon className="size-4 rtl:-scale-x-100" />
+    </Button>
+  )
+
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
@@ -308,9 +344,13 @@ export function AssistantChatsPage() {
         onReconcile={
           conversationIdForCard
             ? async () => {
-                await queryClient.invalidateQueries({
-                  queryKey: assistantKeys.messages(conversationIdForCard),
-                })
+                await queryClient.refetchQueries(
+                  {
+                    queryKey: assistantKeys.messages(conversationIdForCard),
+                    exact: true,
+                  },
+                  { throwOnError: true },
+                )
               }
             : undefined
         }
@@ -375,21 +415,30 @@ export function AssistantChatsPage() {
 
       <div
         data-slot="assistant-workspace"
-        className="flex min-h-[var(--assistant-workspace-min-height)] min-w-0 flex-1 overflow-hidden rounded-[var(--assistant-workspace-radius)] border border-[var(--assistant-workspace-border)] bg-[var(--assistant-workspace-bg)]"
+        className="flex min-h-0 min-w-0 flex-1 overflow-hidden rounded-[var(--assistant-workspace-radius)] border border-[var(--assistant-workspace-border)] bg-[var(--assistant-workspace-bg)]"
       >
-        <ConversationList
-          activeConversationId={chatId}
-          onSelect={handleSelect}
-          onDeleted={handleDeleted}
-          onNewChat={handleNewChat}
-          className="max-compact:hidden"
-        />
+        <div
+          id="desktop-conversations"
+          hidden={collapsed}
+          className="min-h-0 shrink-0 max-compact:hidden"
+        >
+          <ConversationList
+            headerActions={collapsed ? null : control}
+            activeConversationId={chatId}
+            onSelect={handleSelect}
+            onDeleted={handleDeleted}
+            onNewChat={handleNewChat}
+          />
+        </div>
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             data-slot="assistant-thread-header"
             className="flex min-h-[var(--assistant-thread-header-min-height)] shrink-0 items-center gap-2 border-b border-[var(--assistant-thread-header-border)] bg-[var(--assistant-thread-header-bg)] p-[var(--assistant-thread-header-padding)]"
           >
+            {collapsed && (
+              <div className="shrink-0 max-compact:hidden">{control}</div>
+            )}
             <ConversationListSheetTrigger
               onClick={() => setSheetOpen(true)}
               className="hidden max-compact:inline-flex"

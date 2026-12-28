@@ -15,7 +15,7 @@ Provide an interactive map for reviewing assets geographically: display every no
 - Show asset details when a marker is selected.
 - Search and filter assets on the map using the same rules as the asset list: text search by name or number, filters by category, status, and inclusive registration-date range (one-sided allowed), with Arabic/English normalization without changing stored data.
 - Empty state when no asset matches the search or filters; clearing restores all non-deleted assets.
-- Search/filter performance target: results within 2 seconds under documented test conditions.
+- Search/filter performance target: results within 2 seconds when observed manually under documented conditions ([PRD-072](../prds/PRD-072-performance-and-capacity-targets.md)); no automated harness.
 
 ## Out of scope
 - Location capture and the nearby-asset warning at registration (lives in [FEAT-002](FEAT-002-asset-registry.md)).

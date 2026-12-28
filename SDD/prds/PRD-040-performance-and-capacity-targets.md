@@ -1,9 +1,9 @@
 # PRD-040: Performance and capacity targets
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-072](PRD-072-performance-and-capacity-targets.md)
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (owner directions D-01 and D-02 recorded)
-- **Baseline:** v2 (current decision; the archived v1 record is historical)
+- **Updated:** 2026-12-16 (owner directions D-01 and D-02 recorded); 2026-12-27 superseded by [PRD-072](PRD-072-performance-and-capacity-targets.md) (performance targets kept, automated performance harness removed)
+- **Baseline:** v2 (superseded by [PRD-072](PRD-072-performance-and-capacity-targets.md); kept for traceability)
 - **Feature:** None (project-wide)
 - **Related:** [PRD-005](PRD-005-responsive-web-access.md), [PRD-022](PRD-022-asset-search-and-filtering.md), [PRD-036](PRD-036-registry-list-pagination-and-sorting.md), [PRD-041](PRD-041-supported-browsers.md)
 

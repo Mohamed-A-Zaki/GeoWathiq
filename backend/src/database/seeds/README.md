@@ -28,15 +28,15 @@ yarn seed:setup
 
 ## `seed:demo`
 
-`seed:demo` is opt-in and local/test-only. It refuses to run when
+`seed:demo` is opt-in and for local demo data only. It refuses to run when
 `NODE_ENV=production`, validates `DEMO_PASSWORD` with the TASK-008 password
 rules (never trimmed, never printed), and requires a freshly migrated, empty
 database dedicated to demo data. `DEMO_PASSWORD` is a seed-only variable for
-the 50 test-only demo accounts; provide it in the shell or an untracked local
+the 50 demo accounts; provide it in the shell or an untracked local
 environment file, never in git.
 
 ```sh
-DEMO_PASSWORD="<test-only password>" yarn seed:demo
+DEMO_PASSWORD="<local demo password>" yarn seed:demo
 ```
 
 The deterministic dataset (revision `1`) is:
@@ -44,7 +44,7 @@ The deterministic dataset (revision `1`) is:
 - 50 accounts: 10 System Admins (8 active, 2 inactive) and 40 Viewers (32
   active, 8 inactive), all with Argon2id-hashed `DEMO_PASSWORD`.
 - 10 bilingual categories with descriptions: the three initial categories
-  plus seven test categories.
+  plus seven additional demo categories.
 - 10,000 non-deleted assets across all 10 categories (1,000 each) and all
   three statuses (6,000 `good`, 2,500 `needs_maintenance`, 1,500
   `out_of_service`), with coordinates inside Saudi Arabia, including a
@@ -73,7 +73,7 @@ recreate the dedicated demo database, migrate it, and seed it again:
 
 # With DATABASE_URL pointing at the fresh dedicated database:
 yarn migration:run
-DEMO_PASSWORD="<test-only password>" yarn seed:demo
+DEMO_PASSWORD="<local demo password>" yarn seed:demo
 ```
 
 Run `yarn seed:setup` against a separate non-demo database, or reset the demo

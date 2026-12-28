@@ -9,60 +9,56 @@
  */
 @theme static {
   /* Primitive color - Primary (Deep Saudi Green) */
-  --color-primary-50: #EAF5F0;
-  --color-primary-100: #CFE9DE;
-  --color-primary-600: #176B52;
-  --color-primary-700: #135A45;
-  --color-primary-800: #0F4736;
+  --color-primary-50: #eaf5f0;
+  --color-primary-100: #cfe9de;
+  --color-primary-600: #176b52;
+  --color-primary-700: #135a45;
+  --color-primary-800: #0f4736;
 
   /* Primitive color - Secondary (Slate Blue) */
-  --color-secondary-50: #EDF1F5;
-  --color-secondary-200: #B0C0D0;
-  --color-secondary-600: #36566F;
-  --color-secondary-700: #2C475C;
+  --color-secondary-50: #edf1f5;
+  --color-secondary-200: #b0c0d0;
+  --color-secondary-600: #36566f;
+  --color-secondary-700: #2c475c;
 
   /* Primitive color - Neutral (cool slate) */
-  --color-neutral-0: #FFFFFF;
-  --color-neutral-50: #F7F9FB;
-  --color-neutral-100: #F1F4F7;
-  --color-neutral-200: #E4E9EF;
-  --color-neutral-300: #D5DBE3;
-  --color-neutral-400: #A8B0BB;
-  --color-neutral-500: #8A93A0;
-  --color-neutral-700: #55606E;
-  --color-neutral-800: #3C4757;
-  --color-neutral-900: #0F1B2A;
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f7f9fb;
+  --color-neutral-100: #f1f4f7;
+  --color-neutral-200: #e4e9ef;
+  --color-neutral-300: #d5dbe3;
+  --color-neutral-400: #a8b0bb;
+  --color-neutral-500: #8a93a0;
+  --color-neutral-700: #55606e;
+  --color-neutral-800: #3c4757;
+  --color-neutral-900: #0f1b2a;
 
   /* Primitive color - Supporting families */
-  --color-success-50: #EAF7EF;
-  --color-success-700: #15803D;
-  --color-warning-50: #FFF7E6;
-  --color-warning-500: #D97706;
-  --color-warning-700: #B45309;
-  --color-danger-50: #FDECEC;
-  --color-danger-500: #DC2626;
-  --color-danger-700: #B91C1C;
+  --color-success-50: #eaf7ef;
+  --color-success-700: #15803d;
+  --color-warning-50: #fff7e6;
+  --color-warning-500: #d97706;
+  --color-warning-700: #b45309;
+  --color-danger-50: #fdecec;
+  --color-danger-500: #dc2626;
+  --color-danger-700: #b91c1c;
 
   /* Prototype component literals (DS-040) */
-  --color-badge-good-border: #C7EBD3;
-  --color-badge-maintenance-border: #F7DDA6;
-  --color-badge-out-border: #F6C6C6;
-  --color-badge-role-border: #D3DEE8;
-  --color-action-danger-hover: #991B1B;
-  --color-toast-success: #115E3B;
-  --color-toast-error: #8E1B1B;
+  --color-badge-good-border: #c7ebd3;
+  --color-badge-maintenance-border: #f7dda6;
+  --color-badge-out-border: #f6c6c6;
+  --color-badge-role-border: #d3dee8;
+  --color-action-danger-hover: #991b1b;
+  --color-toast-success: #115e3b;
+  --color-toast-error: #8e1b1b;
   --color-login-brand-gradient: linear-gradient(
     150deg,
-    #0F4736,
-    #176B52 65%,
-    #1E8164
+    #0f4736,
+    #176b52 65%,
+    #1e8164
   );
-  --color-map-canvas: #EAF0F3;
-  --color-photo-placeholder-gradient: linear-gradient(
-    135deg,
-    #DCE7E1,
-    #B7D0C4
-  );
+  --color-map-canvas: #eaf0f3;
+  --color-photo-placeholder-gradient: linear-gradient(135deg, #dce7e1, #b7d0c4);
 
   /* Semantic color - text */
   --color-text-primary: var(--color-neutral-900);
@@ -670,7 +666,7 @@
   --shell-sidebar-gap: 2px;
   --shell-nav-label-size: 11px;
   --shell-nav-label-fg: var(--color-text-muted);
-  --shell-nav-label-padding: 8px 10px 4px;
+  --shell-nav-label-padding: 6px 10px;
   --shell-nav-label-tracking: 0.02em;
   --shell-nav-item-gap: 10px;
   --shell-nav-item-padding: 9px 10px;
@@ -816,7 +812,7 @@
   --assistant-composer-textarea-bg: var(--color-surface-default);
   --assistant-composer-textarea-font: var(--text-md-plus);
   --assistant-composer-textarea-disabled-bg: var(--color-neutral-100);
-  --assistant-composer-send-size: var(--button-height-md);
+  --assistant-composer-send-size: var(--assistant-composer-textarea-min-height);
   --assistant-composer-hint-size: var(--text-xs);
   --assistant-composer-hint-fg: var(--color-text-muted);
   --assistant-memory-dialog-max-width: 520px;

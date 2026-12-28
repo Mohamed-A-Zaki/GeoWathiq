@@ -26,6 +26,13 @@ export type UserSortOrder = 'asc' | 'desc'
 
 /** Query parameters for one page of accounts (PRD-036). */
 export interface UserListParams {
+  search?: string
+  createdFrom?: string
+  createdTo?: string
+  updatedFrom?: string
+  updatedTo?: string
+  role?: UserRole
+  status?: UserStatus
   page?: number
   pageSize?: number
   sort?: UserSortField

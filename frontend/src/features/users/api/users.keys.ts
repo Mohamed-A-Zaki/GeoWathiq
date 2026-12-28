@@ -17,6 +17,7 @@ export const usersKeys = {
     [
       ...usersKeys.lists(),
       {
+        ...params,
         page: params.page ?? DEFAULT_PAGE,
         pageSize: params.pageSize ?? DEFAULT_PAGE_SIZE,
         sort: params.sort ?? DEFAULT_SORT,

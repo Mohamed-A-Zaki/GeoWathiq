@@ -1,9 +1,9 @@
 # PRD-039: First-release scope and exclusions
 
-- **Status:** Approved
+- **Status:** Superseded by [PRD-071](PRD-071-first-release-scope-after-ui-ux-enhancement.md)
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (BQ-001, BQ-002, BQ-006, BQ-021, BQ-037 answers recorded)
-- **Baseline:** v2 (current decision; the archived v1 record is historical)
+- **Updated:** 2026-12-27 (superseded by [PRD-071](PRD-071-first-release-scope-after-ui-ux-enhancement.md); the dashboard-filters exclusion was replaced by the approved dashboard filters in [PRD-068](PRD-068-dashboard-category-status-date-filters.md))
+- **Baseline:** v2 (superseded by [PRD-071](PRD-071-first-release-scope-after-ui-ux-enhancement.md); kept for traceability)
 - **Feature:** None (project-wide)
 - **Related:** [PRD-001](PRD-001-user-roles-and-permissions.md), [PRD-047](PRD-047-account-core-fields-and-edit-reset-separation.md), [PRD-018](PRD-018-asset-soft-deletion.md), [PRD-029](PRD-029-dashboard-indicators.md), [PRD-044](PRD-044-business-audit-and-technical-logging.md)
 

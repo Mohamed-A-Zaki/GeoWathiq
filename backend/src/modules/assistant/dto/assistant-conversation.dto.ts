@@ -123,7 +123,7 @@ export class AssistantMessageResponseDto {
     type: Object,
     nullable: true,
     description:
-      'Optional structured event data with secret-like values removed; null when absent',
+      'Optional structured event data with secret-like values removed; null when absent. Proposals include current status, result, failureReason and expiresAt on read',
   })
   metadata: Record<string, unknown> | null;
 

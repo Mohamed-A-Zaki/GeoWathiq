@@ -20,7 +20,7 @@ Establish the foundation for GeoWathiq (جيو واثق): the two roles, account
 - Session expiry and next-request enforcement after an account is disabled or its role changes.
 - Arabic-first interface with Arabic/English switching, RTL/LTR, and a saved language preference.
 - Responsive web access on desktop and mobile browsers; current stable Chrome, Edge, Firefox, and Safari.
-- Security baseline and page-load performance target (see [PRD-040](../prds/PRD-040-performance-and-capacity-targets.md), [PRD-041](../prds/PRD-041-supported-browsers.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md)).
+- Security baseline and page-load performance target (see [PRD-072](../prds/PRD-072-performance-and-capacity-targets.md), [PRD-073](../prds/PRD-073-supported-browsers.md), [PRD-046](../prds/PRD-046-security-requirements-baseline.md)).
 
 ## Out of scope
 - Asset and category data management (lives in [FEAT-002](FEAT-002-asset-registry.md)).

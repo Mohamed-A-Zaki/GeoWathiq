@@ -84,8 +84,7 @@
   height: 100%;
   align-items: center;
   justify-content: center;
-  border: var(--map-marker-border-width) solid
-    var(--color-map-marker-border);
+  border: var(--map-marker-border-width) solid var(--color-map-marker-border);
   border-radius: var(--radius-full);
   background-color: var(--geo-marker-color);
   color: var(--color-map-marker-glyph);
@@ -256,9 +255,7 @@
   bottom: var(--map-attrib-bottom);
 }
 
-.geo-map-canvas
-  .leaflet-bottom.leaflet-right
-  .leaflet-control-attribution {
+.geo-map-canvas .leaflet-bottom.leaflet-right .leaflet-control-attribution {
   float: none;
   margin: 0;
   padding: var(--map-attrib-padding);
@@ -360,4 +357,40 @@
   .geo-map-cluster:hover .geo-map-cluster__inner {
     transform: none;
   }
+}
+
+#main-content:has([data-slot='map-page']) {
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+#main-content:has([data-slot='map-page']) > div {
+  max-width: none;
+  min-height: 0;
+}
+[data-slot='map-page'] .map-card {
+  position: absolute;
+  inset: 0;
+  border: none;
+  border-radius: 0;
+  isolation: isolate;
+}
+[data-slot='map-page'] :is(.map-card, .geo-map-canvas-shell, .geo-map-canvas) {
+  min-height: 0;
+}
+[data-slot='map-page'] .geo-map-legend--overlay {
+  inset-inline: auto 10px;
+  max-width: 46%;
+  pointer-events: none;
+}
+[data-slot='map-page'] .map-overlay-count {
+  display: none;
+}
+.map-filter-panel [role='search'] > div,
+.map-filter-panel [role='search'] > .contents > div {
+  flex: none;
+  width: 100%;
+}
+body:has(.map-filter-panel) [role='listbox'] {
+  z-index: 100;
 }

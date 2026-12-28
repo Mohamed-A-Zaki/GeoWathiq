@@ -68,7 +68,7 @@ export function escapeLikePattern(value: string): string {
  * partial-match predicate on `name_search` or `asset_number` is used by both
  * feeds so the matching sets cannot diverge.
  */
-function buildWhereClause(
+export function buildWhereClause(
   filters: AssetSearchFilters,
   params: unknown[],
 ): string {

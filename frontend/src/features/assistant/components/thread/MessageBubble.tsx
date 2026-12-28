@@ -1,3 +1,5 @@
+import { CopyReply } from './CopyReply'
+import { MarkdownReply } from './MarkdownReply'
 import { useTranslation } from 'react-i18next'
 import { BidiText } from '@/shared/components/layout/BidiText'
 import { formatDateTime } from '@/shared/i18n/formatters'
@@ -81,18 +83,20 @@ export function MessageBubble({
           )}
         >
           {showTyping ? <AssistantTypingIndicator /> : null}
-          {hasContent ? (
-            <MessageText
-              content={content}
-              trailing={showCursor ? <StreamingCursor /> : null}
-              className={
-                isAssistant
-                  ? 'text-[var(--assistant-bubble-assistant-fg)]'
-                  : 'text-[var(--assistant-bubble-user-fg)]'
-              }
-            />
-          ) : null}
+          {hasContent &&
+            (isAssistant ? (
+              <MarkdownReply content={content} />
+            ) : (
+              <MessageText
+                content={content}
+                className="text-[var(--assistant-bubble-user-fg)]"
+              />
+            ))}
+          {showCursor && <StreamingCursor />}
         </div>
+        {isAssistant && createdAt && !streaming && hasContent && (
+          <CopyReply content={content} />
+        )}
       </div>
     </div>
   )

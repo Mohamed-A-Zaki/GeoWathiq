@@ -1,4 +1,11 @@
 {
+  "filters": {
+    "title": "Filter dashboard indicators",
+    "apply": "Apply",
+    "reset": "Reset",
+    "results": "Matching assets: {{count}}",
+    "empty": "No assets match the selected filters."
+  },
   "welcome": "Welcome, {{name}}",
   "welcomeSub": "A quick view of your registered assets today",
   "homeScope": "Shared by System Admin and Viewer",

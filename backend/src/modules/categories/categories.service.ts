@@ -1,3 +1,4 @@
+import { applyManagementFilters } from '../../common/search/management-list-query';
 import {
   BadRequestException,
   ConflictException,
@@ -283,7 +284,35 @@ export class CategoriesService {
     const order = query.order ?? 'desc';
     const lang = query.lang ?? 'ar';
     const repository = this.repository();
-    const total = await repository.count();
+    const list = repository.createQueryBuilder('category');
+    applyManagementFilters(list, query, ['nameAr', 'nameEn', 'description']);
+    if (query.hasDescription !== undefined) {
+      list.andWhere(
+        "COALESCE(category.description, '') ~ '[^[:space:]]' = :present",
+        { present: query.hasDescription },
+      );
+    }
+    const byCount =
+      query.minAssetCount !== undefined || query.maxAssetCount !== undefined;
+    if (byCount) {
+      // One row per category, including soft-deleted assets just like the deletion guard.
+      list
+        .leftJoin(
+          '(SELECT category_id, COUNT(*) AS total FROM assets GROUP BY category_id)',
+          'counts',
+          'counts.category_id = category.id',
+        )
+        .addSelect('COALESCE(counts.total, 0)', 'assetCount');
+      if (query.minAssetCount !== undefined)
+        list.andWhere('COALESCE(counts.total, 0) >= :minimum', {
+          minimum: query.minAssetCount,
+        });
+      if (query.maxAssetCount !== undefined)
+        list.andWhere('COALESCE(counts.total, 0) <= :maximum', {
+          maximum: query.maxAssetCount,
+        });
+    }
+    const total = await list.getCount();
     const totalPages = total === 0 ? 0 : Math.ceil(total / PAGE_SIZE);
 
     if (total === 0) {
@@ -301,14 +330,23 @@ export class CategoriesService {
           ? 'category.nameEn'
           : 'category.nameAr'
         : 'category.createdAt';
-    const categories = await repository
-      .createQueryBuilder('category')
+    list
       .orderBy(sortColumn, direction)
       .addOrderBy('category.id', direction)
-      .skip((page - 1) * PAGE_SIZE)
-      .take(PAGE_SIZE)
-      .getMany();
-
+      .offset((page - 1) * PAGE_SIZE)
+      .limit(PAGE_SIZE);
+    if (byCount) {
+      const { entities, raw } = await list.getRawAndEntities<{
+        assetCount: string;
+      }>();
+      return {
+        items: entities.map((category, index) =>
+          toCategoryResponse(category, Number(raw[index].assetCount)),
+        ),
+        meta: { page, pageSize: PAGE_SIZE, total, totalPages },
+      };
+    }
+    const categories = await list.getMany();
     const counts = await this.assetCountsByCategory(
       categories.map((category) => category.id),
     );

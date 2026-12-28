@@ -125,7 +125,7 @@ export function Composer({
     <div
       data-slot="assistant-composer"
       className={cn(
-        'flex min-w-0 shrink-0 flex-col gap-[var(--assistant-composer-gap)] border-t border-t-[var(--assistant-composer-border)] bg-[var(--assistant-composer-bg)] p-[var(--assistant-composer-padding)]',
+        'flex min-w-0 shrink-0 flex-col gap-[var(--assistant-composer-gap)] border-t border-t-[var(--assistant-composer-border)] bg-[var(--assistant-composer-bg)] px-6 py-2.5 max-mobile:px-3',
         className,
       )}
     >
@@ -149,7 +149,7 @@ export function Composer({
         ) : null}
       </p>
       <form
-        className="flex min-w-0 items-end gap-[var(--assistant-composer-gap)]"
+        className="flex min-w-0 items-center gap-[var(--assistant-composer-gap)]"
         onSubmit={(event) => {
           event.preventDefault()
           submit()

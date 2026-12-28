@@ -2,7 +2,7 @@
 
 - **Status:** Approved by the business owner on 2026-12-16 (stage approval recorded in [APPROVALS-2026-12-16.md](open-questions/APPROVALS-2026-12-16.md))
 - **Date:** 2026-12-15
-- **Updated:** 2026-12-16 (second answer batch, owner directions D-01 to D-05, non-functional coverage, stage approval and three owner implementation notes)
+- **Updated:** 2026-12-16 (second answer batch, owner directions D-01 to D-05, non-functional coverage, stage approval and three owner implementation notes); 2026-12-27 (owner written directive removing all automated testing; active references now point to [PRD-072](prds/PRD-072-performance-and-capacity-targets.md), [PRD-073](prds/PRD-073-supported-browsers.md), and [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md))
 - **Baseline:** v2 (the v1 approvals at tag `v1-baseline` are history, not current approvals)
 - **Sources:** [BUSINESS-BRIEF.md](BUSINESS-BRIEF.md), the answer logs [ANSWERS-2026-12-15.md](open-questions/ANSWERS-2026-12-15.md) and [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md), the [stage approval record](open-questions/APPROVALS-2026-12-16.md), and the [client confirmation register](open-questions/CLIENT-CONFIRMATION.md)
 - **Decision set:** [prds/README.md](prds/README.md) — 47 records: 42 Approved, 0 Not approved, 5 Superseded
@@ -82,16 +82,16 @@ This review checks that the v2 business analysis covers every requirement in the
 
 | Brief requirement | Where it is covered | Status |
 |---|---|---|
-| Web application | [PRD-005](prds/PRD-005-responsive-web-access.md), [PRD-041](prds/PRD-041-supported-browsers.md) | Approved |
+| Web application | [PRD-005](prds/PRD-005-responsive-web-access.md), [PRD-073](prds/PRD-073-supported-browsers.md) | Approved |
 | Arabic and English | [PRD-004](prds/PRD-004-arabic-first-language-and-switching.md), [PRD-042](prds/PRD-042-date-display-and-timezone.md) | Approved; Arabic default, saved switch, RTL/LTR; Gregorian dates DD/MM/YYYY in Riyadh timezone |
 | Desktop and mobile through the browser | [PRD-005](prds/PRD-005-responsive-web-access.md) | Approved |
-| Supported browsers | [PRD-041](prds/PRD-041-supported-browsers.md) | Approved; current stable Chrome, Edge, Firefox, and Safari |
+| Supported browsers | [PRD-073](prds/PRD-073-supported-browsers.md) | Approved; current stable Chrome, Edge, Firefox, and Safari; verified by manual checks in the running app (no automated browser suite) |
 | Use inside Saudi Arabia | [PRD-021](prds/PRD-021-asset-location-requirement.md) (asset geography); hosting constraint in [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md) | Geography approved; hosting deferred to Engineering Planning with future KSA government hosting kept possible (BQ-018) |
-| Initial scale of 50 users and 10,000 assets | [PRD-040](prds/PRD-040-performance-and-capacity-targets.md) | Clarified: initial usage volume, not maximum capacity and not a 50-concurrent-user requirement |
-| Performance: page load within 3 s; search/filter within 2 s | [PRD-040](prds/PRD-040-performance-and-capacity-targets.md) | Approved; test conditions documented in Engineering Planning and the test plan |
+| Initial scale of 50 users and 10,000 assets | [PRD-072](prds/PRD-072-performance-and-capacity-targets.md) | Clarified: initial usage volume, not maximum capacity and not a 50-concurrent-user requirement |
+| Performance: page load within 3 s; search/filter within 2 s | [PRD-072](prds/PRD-072-performance-and-capacity-targets.md) | Approved; verified by documented manual observation under the local trial conditions; no automated performance harness ([TDR-045](tdrs/TDR-045-no-automated-testing-policy.md)) |
 | Simple, easy user experience | [PRD-005](prds/PRD-005-responsive-web-access.md) | Approved in principle; detailed design later |
 | Scope limited to the brief and approved decisions | [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md) | Approved; no import, export, SSO/Nafath, email field, audit screen, restore screen, or extra reports |
-| Delivery and acceptance | [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md); this analysis §3.10 | Approved; runnable app, actual tests, evidence, demo, review, final approval; no staging environment or paper signatures required for the trial |
+| Delivery and acceptance | [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md); this analysis §3.10 | Approved; runnable app, demo, review, final approval; verification by builds, type checks, lint, format, and manual/runtime checks (no automated tests, [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md)); no staging environment or paper signatures required for the trial |
 | Documentation and training | This analysis §3.10 | Approved; clear operation/delivery documentation required, short user guide optional, no mandatory training (BQ-034) |
 | Audit and logging | [PRD-044](prds/PRD-044-business-audit-and-technical-logging.md) | Approved; no business audit trail; technical and security logs per engineering design (BQ-019) |
 | Retention and backup | [PRD-045](prds/PRD-045-soft-deleted-asset-retention.md), [PRD-018](prds/PRD-018-asset-soft-deletion.md) | Approved; soft-deleted assets retained, no automatic deletion, no restore; backup/restore studied in Engineering Planning (BQ-033) |
@@ -133,10 +133,10 @@ All rules are validated by the backend as well as shown in the interface (see [P
 
 - **Page load:** within 3 seconds.
 - **Search and filtering:** results within 2 seconds on the asset list and the map.
-- **Test conditions:** environment, data volume, network assumption, measurement points, and warm/cold state are documented in Engineering Planning and the test plan; an undocumented environment is not a valid basis for acceptance.
+- **Manual verification conditions:** environment (hardware, local database), data volume (50 accounts and 10,000 assets unless another dataset is stated), and warm/cold cache state are recorded with the observation; the targets are verified by documented manual observation in the running app, with no automated performance harness ([PRD-072](prds/PRD-072-performance-and-capacity-targets.md), [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md)).
 - **Capacity:** 50 accounts and 10,000 assets are the initial usage volume, not a maximum capacity and not a requirement for 50 simultaneous users. No product rule rejects data solely for exceeding those figures.
 
-Record: [PRD-040](prds/PRD-040-performance-and-capacity-targets.md).
+Record: [PRD-072](prds/PRD-072-performance-and-capacity-targets.md) (supersedes [PRD-040](prds/PRD-040-performance-and-capacity-targets.md)); browsers: [PRD-073](prds/PRD-073-supported-browsers.md) (supersedes [PRD-041](prds/PRD-041-supported-browsers.md)); verification policy: [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md).
 
 ### 3.3 Browsers and responsive access
 
@@ -192,7 +192,7 @@ Record: [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md).
 ### 3.9 Delivery, acceptance, documentation, and training
 
 - **Hosting constraint (BQ-018):** for the current trial, deliver a runnable, testable application without requiring a production environment. Future operation on government servers or suitable hosting inside Saudi Arabia must remain possible; architecture, security, and operations impact is studied in Engineering Planning. No paid services or external hosting commitments without prior approval.
-- **Acceptance (BQ-020):** deliver the runnable application, run the actual tests, provide results and evidence, then demonstrate, review, and obtain final approval. No external staging environment and no paper signatures are required for the trial.
+- **Acceptance (BQ-020):** [historical answer of 2026-12-16] deliver the runnable application, run the actual tests, provide results and evidence, then demonstrate, review, and obtain final approval. No external staging environment and no paper signatures are required for the trial. **Updated 2026-12-27:** the owner removed all automated testing; acceptance is demonstrated with builds, type checks, lint, format, and concise manual/runtime checks recorded in the task records ([TDR-045](tdrs/TDR-045-no-automated-testing-policy.md), [PRD-072](prds/PRD-072-performance-and-capacity-targets.md), [PRD-073](prds/PRD-073-supported-browsers.md)).
 - **Training and documentation (BQ-034):** no mandatory user training; clear documentation of how to operate and deliver the application is required; a short user guide may be added if appropriate.
 - **Process (D-05):** no separate approval per question or routine action; record the actual decisions and approve the major stages. Product Design is an independent stage after Business Analysis approval; engineering studies may run in parallel with visual review without bypassing the engineering approval required before implementation. Traceability to earlier work and corrective tasks is preserved; impact analysis and reuse of sound components are required instead of rebuilding specs or code; time, tokens, cost, and rework continue to be measured to evaluate the framework and skills. See [PROCESS.md](PROCESS.md).
 
@@ -220,7 +220,7 @@ Recorded in [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md).
 | BQ-013 | Seed the three example categories as initial data; admin manages them; not hard-coded immutable | [PRD-043](prds/PRD-043-initial-category-data.md), [PRD-015](prds/PRD-015-asset-category-management.md) |
 | BQ-018 | Runnable/testable app for the trial without a production environment; future KSA government hosting remains possible; studied in Engineering Planning; no paid services or external hosting without prior approval | [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md), §3.9 |
 | BQ-019 | No business audit screen or history; technical and security logs per engineering design | [PRD-044](prds/PRD-044-business-audit-and-technical-logging.md) |
-| BQ-020 | Runnable app, actual tests, results and evidence, demo, review, final approval; no external staging or paper signatures required | §3.9 |
+| BQ-020 | [Historical answer 2026-12-16] Runnable app, actual tests, results and evidence, demo, review, final approval; no external staging or paper signatures required. Updated 2026-12-27: automated tests removed; acceptance via builds/type checks/lint/format and manual/runtime checks ([TDR-045](tdrs/TDR-045-no-automated-testing-policy.md)) | §3.9 |
 | BQ-021 | No Excel/PDF export or additional reports | [PRD-039](prds/PRD-039-first-release-scope-and-exclusions.md) |
 | BQ-028 | Coordinates are sufficient; no written address or geocoding | [PRD-033](prds/PRD-033-map-location-capture.md) |
 | BQ-029 | Total, by category, by status; KPI cards, tables, or simple charts allowed; no mandatory drill-down, advanced analytics, or extra filters | [PRD-029](prds/PRD-029-dashboard-indicators.md) |
@@ -237,9 +237,9 @@ Recorded in [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md).
 
 | ID | Direction | Carried by |
 |---|---|---|
-| D-01 | Page load within 3 s and search/filter within 2 s under clear documented test conditions | [PRD-040](prds/PRD-040-performance-and-capacity-targets.md) |
-| D-02 | 50 accounts and 10,000 assets are initial usage volume, not maximum capacity, and not a mandatory 50 concurrent users | [PRD-040](prds/PRD-040-performance-and-capacity-targets.md) |
-| D-03 | Current stable Chrome, Edge, Firefox, and Safari | [PRD-041](prds/PRD-041-supported-browsers.md) |
+| D-01 | Page load within 3 s and search/filter within 2 s under clear documented conditions | [PRD-072](prds/PRD-072-performance-and-capacity-targets.md) (supersedes [PRD-040](prds/PRD-040-performance-and-capacity-targets.md); manual observation per [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md)) |
+| D-02 | 50 accounts and 10,000 assets are initial usage volume, not maximum capacity, and not a mandatory 50 concurrent users | [PRD-072](prds/PRD-072-performance-and-capacity-targets.md) |
+| D-03 | Current stable Chrome, Edge, Firefox, and Safari | [PRD-073](prds/PRD-073-supported-browsers.md) (supersedes [PRD-041](prds/PRD-041-supported-browsers.md)) |
 | D-04 | Non-functional coverage: validation rules, input limits, performance, and security | §3, [PRD-046](prds/PRD-046-security-requirements-baseline.md) |
 | D-05 | Stage approvals instead of per-question/per-action approval; Product Design independent after Business Analysis approval; engineering studies parallel with visual review without bypassing implementation approval; preserve traceability; impact analysis and reuse; continue measuring time/tokens/cost/rework and evaluate framework/skills | [PROCESS.md](PROCESS.md) |
 
@@ -279,7 +279,7 @@ Recorded in [ANSWERS-2026-12-16.md](open-questions/ANSWERS-2026-12-16.md).
 | Lists | 20 rows, sorting on assets only | 10 rows per page; newest first; sorting on accounts and categories; sortable columns name and created date |
 | Dates | Open | Gregorian, DD/MM/YYYY, Riyadh timezone (BQ-031) |
 | Hosting | Production hosting assumptions | Trial app without a production environment; future KSA government hosting remains possible; studied in Engineering Planning (BQ-018) |
-| Acceptance | External staging and paper sign-off | Runnable app, actual tests, evidence, demo, review, final approval (BQ-020) |
+| Acceptance | External staging and paper sign-off | Runnable app, demo, review, final approval; verification by builds, type checks, lint, format, and manual/runtime checks, no automated tests (BQ-020 as updated 2026-12-27; [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md)) |
 | Training and documentation | Training required | No mandatory training; clear operation/delivery docs required; optional short user guide (BQ-034) |
 | Branding | Client brand assets expected | Keep and evolve previous visual identity/design system; design shown for visual review (BQ-032) |
 | Performance and capacity | Undefined | Page load ≤ 3 s; search/filter ≤ 2 s; 50 accounts/10,000 assets initial volume, not a cap, not 50 concurrent users (D-01, D-02) |
@@ -301,11 +301,11 @@ These are technical questions (TQ), not business gaps. The business principle is
 - photo storage, compression, malware scanning, file naming — TQ-005;
 - backup, restore, and data-protection mechanisms for database and photos — TQ-006, BQ-033;
 - API shape (REST/OpenAPI or GraphQL) — TQ-007;
-- testing approach (unit, API, browser, CI) and documented performance test conditions — TQ-008, D-01;
+- testing/verification approach and documented performance observation conditions — TQ-008, D-01; resolved 2026-12-27: no automated testing, verification by builds/type checks/lint/format and manual/runtime checks ([TDR-045](tdrs/TDR-045-no-automated-testing-policy.md), [PRD-072](prds/PRD-072-performance-and-capacity-targets.md));
 - monitoring, logging implementation (content, levels, retention, access), and alerts — TQ-009, BQ-019;
 - map clustering and database indexes at 10,000 assets, and performance/capacity design — TQ-010, D-02;
 - import approach if later approved — TQ-011 (not in current scope);
-- accessibility target and exact browser versions at test time — TQ-012, D-03;
+- accessibility target and supported browser versions — TQ-012, D-03; resolved: WCAG 2.2 AA and current stable Chrome, Edge, Firefox, Safari, checked manually in the running app ([PRD-073](prds/PRD-073-supported-browsers.md), [TDR-045](tdrs/TDR-045-no-automated-testing-policy.md));
 - session lifetime and idle timeout — BQ-007;
 - first-administrator creation, credential protection, and admin-assisted recovery — BQ-022;
 - username format, password policy and hashing, transport protection — BQ-005;

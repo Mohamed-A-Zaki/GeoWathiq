@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useState } from 'react'
+import {
+  CompactManagementFilterBar,
+  ManagementSelect,
+} from '@/shared/components/filters/management-filter-bar'
+import { useManagementFilters } from '@/shared/components/filters/use-management-filters'
+import { roleLabelKey } from '@/shared/lib/roles'
+import { USER_ROLES, USER_STATUSES } from '../types'
+import { useEffect, useState } from 'react'
 import { Info, Plus, ShieldAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -78,15 +85,25 @@ export function AccountsPage() {
   const page = parsePositiveInteger(searchParams.get('page')) ?? DEFAULT_PAGE
   const sort = parseSort(searchParams.get('sort'))
   const order = parseOrder(searchParams.get('order'))
-  const params = useMemo<UserListParams>(
-    () => ({
-      page,
-      pageSize: DEFAULT_PAGE_SIZE,
-      sort,
-      order,
-    }),
-    [order, page, sort],
+  const controls = useManagementFilters(['role', 'status'])
+  const { t: tCommon } = useTranslation('common')
+  const role = USER_ROLES.find((value) => value === searchParams.get('role'))
+  const status = USER_STATUSES.find(
+    (value) => value === searchParams.get('status'),
   )
+  const filters = {
+    ...controls.query,
+    ...(role ? { role } : {}),
+    ...(status ? { status } : {}),
+  }
+  const filtered = Object.keys(filters).length > 0
+  const params: UserListParams = {
+    page,
+    pageSize: DEFAULT_PAGE_SIZE,
+    sort,
+    order,
+    ...filters,
+  }
   const { data, isLoading, isError, error, refetch } = useUsers(params)
 
   const [createOpen, setCreateOpen] = useState(false)
@@ -169,6 +186,48 @@ export function AccountsPage() {
         </AlertDescription>
       </Alert>
 
+      <CompactManagementFilterBar
+        namespace="users"
+        controls={controls}
+        total={data?.meta.total}
+        criteria={{
+          role: {
+            label: t('fields.role'),
+            value: role ?? '',
+            display: role ? tCommon(roleLabelKey(role)) : '',
+          },
+          status: {
+            label: t('fields.status'),
+            value: status ?? '',
+            display: status ? t('filters.' + status) : '',
+          },
+        }}
+      >
+        {(draft, change) => (
+          <>
+            <ManagementSelect
+              label={t('fields.role')}
+              all={t('filters.all')}
+              value={draft.role}
+              options={USER_ROLES.map((value) => ({
+                value,
+                label: tCommon(roleLabelKey(value)),
+              }))}
+              onChange={(value) => change({ role: value })}
+            />
+            <ManagementSelect
+              label={t('fields.status')}
+              all={t('filters.all')}
+              value={draft.status}
+              options={USER_STATUSES.map((value) => ({
+                value,
+                label: t('filters.' + value),
+              }))}
+              onChange={(value) => change({ status: value })}
+            />
+          </>
+        )}
+      </CompactManagementFilterBar>
       {isError && isNotAuthorized ? (
         <Alert variant="error">
           <ShieldAlert aria-hidden="true" />
@@ -190,7 +249,16 @@ export function AccountsPage() {
       ) : null}
 
       {!isLoading && !isError && data && data.items.length === 0 ? (
-        <EmptyState message={t('empty')} />
+        <EmptyState
+          message={filtered ? t('filters.empty') : t('empty')}
+          action={
+            filtered ? (
+              <Button variant="outline" onClick={controls.clear}>
+                {t('filters.clear')}
+              </Button>
+            ) : undefined
+          }
+        />
       ) : null}
 
       {!isLoading && !isError && data && data.items.length > 0 ? (

@@ -103,5 +103,5 @@ Commands run from `frontend/`: `yarn typecheck` : passed; `yarn lint` : passed; 
 - The Edit account role and status selects are placed in a responsive two-column grid on `sm+` to match the prototype modal layout while keeping the existing self-disable hints and mutation behavior unchanged.
 
 ### Follow-ups
-- [e2e/users.spec.ts](../../e2e/users.spec.ts) and [e2e/responsive.spec.ts](../../e2e/responsive.spec.ts) still click the removed `Actions` dropdown/menuitem controls for the Accounts screen; `e2e/` is owned by in-progress [TASK-023](TASK-023-test-harness-and-measurement.md) and outside this task's `Touches`.
+- `e2e/users.spec.ts` and `e2e/responsive.spec.ts` still click the removed `Actions` dropdown/menuitem controls for the Accounts screen; `e2e/` is owned by in-progress [TASK-023](TASK-023-test-harness-and-measurement.md) and outside this task's `Touches`. (Both test files and all test tooling were removed on 2026-12-27 under [TDR-045](../tdrs/TDR-045-no-automated-testing-policy.md).)
 - [TASK-033](TASK-033-categories-visual-parity.md) and [TASK-035](TASK-035-global-visual-check.md) remain in progress/blocked per their own records; this task is Done.

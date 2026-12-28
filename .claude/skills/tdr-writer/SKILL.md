@@ -1,6 +1,6 @@
 ---
 name: "tdr-writer"
-description: Turn technical decisions (stack, architecture, data, auth, hosting, testing) into a `SDD/tdrs/` folder of atomic TDRs (TDR-001, ...), one decision per file, each recording the options offered and the user's choice. Interviews the user first with choose-an-option questions (recommended answer plus "Not decided yet"), then waits for approval. Use for technical choices to document as TDRs/ADRs. Not for product requirements.
+description: Turn technical decisions (stack, architecture, data, auth, hosting, testing/verification) into a `SDD/tdrs/` folder of atomic TDRs (TDR-001, ...), one decision per file, each recording the options offered and the user's choice. Interviews the user first with choose-an-option questions (recommended answer plus "Not decided yet"), then waits for approval. Use for technical choices to document as TDRs/ADRs. Not for product requirements.
 ---
 
 # TDR Writer
@@ -14,7 +14,7 @@ Turn technical choices into a folder of small, independent, reviewable decision 
 
 ## Scope
 
-TDRs capture technical decisions: languages, frameworks, libraries, architecture, data storage, API style, auth mechanism, hosting, CI/CD, testing, observability, security. They do not restate product rules (limits, fees, roles). If a TDR depends on a product rule, link the PRD (`Related: PRD-004`) instead of copying the rule. If no PRDs exist and a decision needs a business rule, ask the user for it as a question and record it in Context.
+TDRs capture technical decisions: languages, frameworks, libraries, architecture, data storage, API style, auth mechanism, hosting, CI/CD, testing/verification policy, observability, security. A testing/verification TDR may choose automated testing or choose to remove/forbid it; record whichever the owner chooses, including a no-automated-testing policy with manual/build checks, and never require tests that the approved policy removed. They do not restate product rules (limits, fees, roles). If a TDR depends on a product rule, link the PRD (`Related: PRD-004`) instead of copying the rule. If no PRDs exist and a decision needs a business rule, ask the user for it as a question and record it in Context.
 
 ## Inputs
 
@@ -121,7 +121,7 @@ What we will use or do, in the present tense, with the exact name and version po
 - Follow-ups it creates (new TDRs, migration cost, learning curve): ...
 
 ## Verification
-How we will know the decision works: a concrete check, test, benchmark, or milestone.
+How we will know the decision works: a concrete check (build, type check, lint/format, manual/runtime check, or automated test only when the chosen policy allows it), benchmark, or milestone.
 
 ## Revisit when
 The specific triggers that should reopen this decision (scale threshold, cost, deprecation, team change).

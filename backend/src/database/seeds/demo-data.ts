@@ -8,7 +8,7 @@ import {
   UserRole,
 } from '../../modules/users/entities/user.entity';
 
-/** Demo dataset revision recorded in command output (TEST-CONDITIONS). */
+/** Demo dataset revision recorded in command output. */
 export const DEMO_SEED_REVISION = 1;
 
 export const DEMO_ACCOUNT_COUNT = 50;
@@ -23,7 +23,7 @@ export const DEMO_INACTIVE_VIEWER_COUNT = 8;
 
 export const DEMO_CATEGORY_COUNT = 10;
 export const DEMO_INITIAL_CATEGORY_COUNT = 3;
-export const DEMO_TEST_CATEGORY_COUNT = 7;
+export const DEMO_ADDITIONAL_CATEGORY_COUNT = 7;
 
 export const DEMO_NON_DELETED_ASSET_COUNT = 10_000;
 export const DEMO_SOFT_DELETED_ASSET_COUNT = 100;
@@ -94,8 +94,8 @@ function defineCategory(
 
 /**
  * Ten bilingual categories: the three initial categories from DB-012 plus
- * seven seeded test categories (TEST-CONDITIONS). `description` is the single
- * text column allowed by DB-017, filled with both languages.
+ * seven seeded demo categories. `description` is the single text column
+ * allowed by DB-017, filled with both languages.
  */
 export const DEMO_CATEGORIES: readonly DemoCategoryDefinition[] = [
   defineCategory(

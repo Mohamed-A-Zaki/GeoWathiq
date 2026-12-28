@@ -1,9 +1,11 @@
-import { useMemo } from 'react'
-import { Lock } from 'lucide-react'
+import { useMemo, useRef } from 'react'
+import { Dialog } from 'radix-ui'
+import { useCompactMap } from '../components/useCompactMap'
+
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { useCategories } from '@/features/categories'
-import { AssetFilterBar } from '@/shared/components/filters'
+import { MapFilterPanel } from '../components/MapFilterPanel'
 import {
   getAssetDateError,
   hasActiveAssetFilters,
@@ -42,6 +44,8 @@ function setOrDelete(
  */
 export function MapPage() {
   const { t } = useTranslation('map-page')
+  const mobile = useCompactMap()
+  const returnTarget = useRef<HTMLElement | null>(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const categoriesQuery = useCategories()
   const categories = categoriesQuery.data ?? []
@@ -100,56 +104,93 @@ export function MapPage() {
 
   function handleCloseDetails() {
     const next = new URLSearchParams(searchParams)
+    returnTarget.current = document.querySelector<HTMLElement>(
+      '.geo-map-marker--selected',
+    )
     next.delete('asset')
     setSearchParams(next, { replace: true })
   }
 
-  return (
-    <div className="flex flex-col gap-[18px]">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 max-w-[720px]">
-          <h1 className="text-[22px] leading-[1.35] font-bold text-[var(--color-text-primary)]">
-            {t('title')}
-          </h1>
-          <p className="mt-[3px] text-[13px] text-[var(--color-text-muted)]">
-            {t('subtitle')}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1 rounded-[var(--radius-sm)] border border-[var(--color-border-default)] bg-[var(--color-surface-muted)] px-2 py-0.5 text-[11.5px] font-medium text-[var(--color-text-secondary)]">
-            <Lock className="size-3.5" aria-hidden="true" />
-            <span>{t('scope')}</span>
-          </span>
-        </div>
-      </header>
-
-      <section className="card overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border-default)] bg-[var(--color-surface-default)]">
-        <AssetFilterBar
-          values={filterValues}
-          categories={categories}
-          onChange={handleFiltersChange}
-          onClear={handleClearFilters}
-          className="border-b-0 max-[640px]:flex-col max-[640px]:items-stretch"
-        />
-      </section>
-
-      <div className="map-layout grid min-h-[560px] grid-cols-[1fr_320px] gap-[14px] max-[980px]:grid-cols-1">
-        <MapView
-          assets={assets}
-          selectedAssetId={selectedAssetId}
-          onSelect={handleSelectAsset}
-          isLoading={mapQuery.isLoading}
-          isError={mapQuery.isError}
-          onRetry={() => void mapQuery.refetch()}
-          hasActiveFilters={hasActiveFilters}
-          onClearFilters={handleClearFilters}
-        />
+  const details = (
+    <Dialog.Content
+      aria-describedby={undefined}
+      aria-modal={mobile}
+      onInteractOutside={(event) => {
+        if (!mobile) event.preventDefault()
+      }}
+      onCloseAutoFocus={(event) => {
+        event.preventDefault()
+        if (document.querySelector('[data-map-details]')) return
+        const marker = returnTarget.current
+        const target = marker?.isConnected
+          ? marker
+          : (document.querySelector<HTMLElement>(
+              '[data-slot="map-page"] [role="application"]',
+            ) ??
+            document.querySelector<HTMLElement>(
+              '[data-slot="map-page"] button',
+            ))
+        target?.focus({ preventScroll: true })
+        returnTarget.current = null
+      }}
+      data-map-details=""
+      className={
+        'flex flex-col overflow-hidden bg-[var(--color-surface-default)] shadow-lg ' +
+        (mobile
+          ? 'fixed inset-x-0 bottom-0 z-[90] max-h-[85dvh] rounded-t-lg'
+          : 'absolute end-0 inset-y-0 z-[7] w-[360px] border-s motion-safe:animate-in motion-safe:slide-in-from-right rtl:motion-safe:slide-in-from-left')
+      }
+    >
+      <Dialog.Title className="sr-only">{t('details.title')}</Dialog.Title>
+      {mobile && (
+        <span className="mx-auto mt-2 h-1 w-10 shrink-0 rounded bg-[var(--color-border-default)]" />
+      )}
+      <div className="min-h-0 overflow-y-auto">
         <AssetDetailsPanel
           assetId={selectedAssetId}
           onClose={handleCloseDetails}
         />
       </div>
-
+    </Dialog.Content>
+  )
+  return (
+    <div
+      data-slot="map-page"
+      className="relative isolate min-h-0 flex-1 overflow-hidden"
+    >
+      <h1 className="sr-only">{t('title')}</h1>
+      <MapFilterPanel
+        values={filterValues}
+        categories={categories}
+        onChange={handleFiltersChange}
+        onClear={handleClearFilters}
+      />
+      <MapView
+        assets={assets}
+        selectedAssetId={selectedAssetId}
+        onSelect={handleSelectAsset}
+        isLoading={mapQuery.isLoading}
+        isError={mapQuery.isError}
+        onRetry={() => void mapQuery.refetch()}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={handleClearFilters}
+      />
+      <Dialog.Root
+        open={!!selectedAssetId}
+        modal={mobile}
+        onOpenChange={(open) => {
+          if (!open) handleCloseDetails()
+        }}
+      >
+        {mobile ? (
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-[90] bg-[var(--color-surface-overlay)]" />
+            {details}
+          </Dialog.Portal>
+        ) : (
+          details
+        )}
+      </Dialog.Root>
       <p role="status" aria-live="polite" className="sr-only">
         {selectedAsset
           ? t('selectedAnnouncement', {

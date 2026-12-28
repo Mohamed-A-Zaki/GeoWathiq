@@ -22,3 +22,7 @@ export interface DashboardSummary {
   byCategory: DashboardCategoryCount[]
   byStatus: DashboardStatusCount[]
 }
+
+export type DashboardFilters = Partial<
+  Record<'categoryId' | 'status' | 'from' | 'to', string>
+>
