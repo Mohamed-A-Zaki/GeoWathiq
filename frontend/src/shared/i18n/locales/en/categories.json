@@ -11,6 +11,7 @@
     "results": "Results: {{count}}",
     "empty": "No matching results.",
     "placeholder": "Arabic name, English name or description",
+    "countPlaceholder": "e.g. {{value}}",
     "min": "Minimum assets",
     "max": "Maximum assets",
     "description": "Description",

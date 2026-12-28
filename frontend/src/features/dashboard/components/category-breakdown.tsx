@@ -29,34 +29,37 @@ export function CategoryBreakdown({
   }))
 
   return (
-    <Card
-      role="region"
+    <section
       aria-labelledby="dashboard-category-title"
-      data-testid="category-card"
-      className="gap-0 overflow-hidden rounded-[var(--radius-lg)] py-0"
+      className="flex min-w-0 flex-col gap-4"
     >
-      <div className="flex items-center justify-between gap-[10px] border-b border-[var(--color-border-default)] px-4 py-[14px]">
-        <div className="min-w-0">
-          <h2 id="dashboard-category-title" className="text-sm font-semibold">
-            {t('byCategory.title')}
-          </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t('byCategory.meta')}
-          </p>
+      <Card
+        data-testid="category-card"
+        className="gap-0 overflow-hidden rounded-[var(--radius-lg)] py-0"
+      >
+        <div className="flex items-center justify-between gap-[10px] border-b border-[var(--color-border-default)] px-4 py-[14px]">
+          <div className="min-w-0">
+            <h2 id="dashboard-category-title" className="text-sm font-semibold">
+              {t('byCategory.title')}
+            </h2>
+            <p className="text-xs text-[var(--color-text-muted)]">
+              {t('byCategory.meta')}
+            </p>
+          </div>
+          {isAdmin ? (
+            <Button asChild variant="secondary" size="sm" className="shrink-0">
+              <Link to="/categories" data-testid="category-view-all">
+                {t('byCategory.viewAll')}
+              </Link>
+            </Button>
+          ) : null}
         </div>
-        {isAdmin ? (
-          <Button asChild variant="secondary" size="sm" className="shrink-0">
-            <Link to="/categories" data-testid="category-view-all">
-              {t('byCategory.viewAll')}
-            </Link>
-          </Button>
-        ) : null}
-      </div>
 
-      <Suspense fallback={<div style={{ height: 280 }} />}>
-        <CategoryBarChart rows={tableRows} />
-      </Suspense>
-      <div className="mt-4 min-w-0 border-t border-[var(--color-border-default)]">
+        <Suspense fallback={<div style={{ height: 280 }} />}>
+          <CategoryBarChart rows={tableRows} />
+        </Suspense>
+      </Card>
+      <Card className="min-w-0 gap-0 overflow-hidden rounded-[var(--radius-lg)] py-0">
         <CountTable
           testId="category-table"
           caption={t('byCategory.tableCaption')}
@@ -64,7 +67,7 @@ export function CategoryBreakdown({
           countHeader={t('byCategory.countColumn')}
           rows={tableRows}
         />
-      </div>
-    </Card>
+      </Card>
+    </section>
   )
 }

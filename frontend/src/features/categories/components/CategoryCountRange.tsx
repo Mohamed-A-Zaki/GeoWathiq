@@ -26,6 +26,9 @@ export function CategoryCountRange({
           <Input
             id={id + key}
             inputMode="numeric"
+            placeholder={t('filters.countPlaceholder', {
+              value: key === 'minAssetCount' ? 10 : 100,
+            })}
             value={value[key]}
             onChange={(event) =>
               onChange({ ...value, [key]: event.target.value })

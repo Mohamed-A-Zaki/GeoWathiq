@@ -149,7 +149,7 @@ export function Composer({
         ) : null}
       </p>
       <form
-        className="flex min-w-0 items-end gap-[var(--assistant-composer-gap)]"
+        className="flex min-w-0 items-center gap-[var(--assistant-composer-gap)]"
         onSubmit={(event) => {
           event.preventDefault()
           submit()

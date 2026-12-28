@@ -42,7 +42,8 @@ export function TopbarUserMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-64 max-w-[calc(100vw-2rem)]"
+        sideOffset={16}
+        className="z-[calc(var(--shell-topbar-z)+1)] w-64 max-w-[calc(100vw-2rem)]"
       >
         <DropdownMenuLabel className="flex flex-col gap-1 wrap-anywhere">
           <BidiText>{user.name}</BidiText>
